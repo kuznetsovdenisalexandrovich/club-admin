@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v276 -->
+<!-- FILE_VERSION: admin-v277 -->
 <html lang="ru" data-theme="light">
 <head>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
@@ -1719,7 +1719,7 @@ select:disabled{opacity:.55;cursor:not-allowed}
         <option value="app_active">Пользуются приложением</option>
         <option value="stuck_hard">Оплатил и пропал</option>
         <option value="empty">Пустые карточки</option>
-      </select>
+      <option value="premium">Премиум</option><option value="premium_paused">Премиум на паузе</option></select>
     </div>
     <button class="action-btn" onclick="mpAdminPending()" style="margin:12px 0">Проекты на одобрение</button><div id="mp-admin-pending" hidden></div>
     <div class="card">
@@ -3860,7 +3860,7 @@ select:disabled{opacity:.55;cursor:not-allowed}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v276';
+const BUILD_VERSION = 'admin-v277';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -4878,6 +4878,8 @@ function renderUsersList(){
   const f=document.getElementById('user-filter').value;
   let users=allUsers;
   if(f==='active') users=users.filter(u=>u.is_member);
+  else if(f==='premium') users=users.filter(u=>u.premium_active);
+  else if(f==='premium_paused') users=users.filter(u=>u.premium_entitled&&!u.premium_active);
   else if(f==='transfer') users=users.filter(u=>u.billing_method==='transfer');
   /* v121: «пользуется приложением» считает сервер (app_usage_map) — здесь
      только отбор. Фильтры по приложению — среди участников */
@@ -4914,7 +4916,7 @@ function renderUsersList(){
     return `<div class="list-item member-card${frozen?' frozen':''}" onclick="openPopup(Number(${jsArg(u.id)}))">
       <div class="avatar">${escapeHtmlAdm(initials(display))}</div>
       <div class="item-info">
-        <div class="member-name">${name}</div>
+        <div class="member-name">${name}</div>${u.premium_entitled?'<div class="item-sub">VIP · '+(u.premium_active?'Премиум':'Премиум на паузе')+(u.premium_active&&u.premium_until?' до '+escapeHtmlAdm(new Date(u.premium_until+'Z').toLocaleDateString('ru-RU')):'')+'</div>':''}
         ${contact && contact!==display?'<div class="item-sub">'+escapeHtmlAdm(contact)+'</div>':''}
         <div class="member-billing">${escapeHtmlAdm(billing)}</div>
         <div class="member-date">${frozen?'Пауза до '+escapeHtmlAdm(u.frozen_until):(date?'Следующая оплата: '+date:'Дата оплаты не указана')}</div>
