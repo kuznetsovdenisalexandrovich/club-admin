@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v279 -->
+<!-- FILE_VERSION: admin-v280 -->
 <html lang="ru" data-theme="light">
 <head>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
@@ -3862,7 +3862,7 @@ select:disabled{opacity:.55;cursor:not-allowed}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v279';
+const BUILD_VERSION = 'admin-v280';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -22128,23 +22128,27 @@ async function secEnforce(on){
 var ASST = { history: [], only: 'all', tab: 'chat' };
 function asstEsc(v){ return escapeHtmlAdm(v == null ? '' : String(v)); }
 function asstKb(){
-  var out = [];
-  document.querySelectorAll('.section').forEach(function(sec){
-    var t = sec.querySelector('.section-title');
-    if (!t) return;
-    var groups = sec.querySelectorAll('.tools-group');
-    if (groups.length){
-      out.push('Раздел главной «' + t.textContent.trim() + '»:');
-      groups.forEach(function(g){
-        var gt = g.querySelector('.tools-group-t');
-        var btns = Array.prototype.map.call(g.querySelectorAll('button'), function(b){ return b.textContent.trim(); }).filter(Boolean);
-        out.push('  группа «' + (gt ? gt.textContent.trim() : '') + '»: ' + btns.join(', '));
-      });
-    } else {
-      var btns2 = Array.prototype.map.call(sec.querySelectorAll('.section-head button, .card > .tools-grid button'), function(b){ return b.textContent.trim(); }).filter(Boolean);
-      out.push('Раздел главной «' + t.textContent.trim() + '»' + (btns2.length ? ': ' + btns2.join(', ') : ''));
-    }
+  var out = ['Текущая сборка: ' + BUILD_VERSION, 'НАВИГАЦИЯ ПО ВКЛАДКАМ (включая неактивные вкладки):'];
+  document.querySelectorAll('.dashboard-panel').forEach(function(panel){
+    var heading = panel.querySelector('h1');
+    if (!heading) return;
+    var title = heading.textContent.trim();
+    out.push('Вкладка «' + title + '»:');
+    panel.querySelectorAll('.dashboard-tool').forEach(function(tool){
+      var button = tool.querySelector('button');
+      if (!button) return;
+      var details = tool.closest('details');
+      var summary = details && details.querySelector('summary');
+      out.push(title + ' → ' + (summary ? summary.textContent.trim() + ' → ' : '') + button.textContent.trim() + ' — ' + (tool.querySelector('p')?.textContent.trim() || ''));
+    });
+    panel.querySelectorAll('.section').forEach(function(sec){
+      var t = sec.querySelector('.section-title');
+      if (!t) return;
+      var btns = Array.from(sec.querySelectorAll('.section-head button')).map(function(b){ return b.textContent.trim(); }).filter(Boolean);
+      out.push(title + ' → ' + t.textContent.trim() + (btns.length ? ' → ' + btns.join(' / ') : ''));
+    });
   });
+  out.push('Вверху дашборда поиск «Найти инструмент». Старого раздела «Инструменты» нет.');
   /* Окна (открываются кнопками выше): заголовки внутри и кнопки — чтобы
      отвечать «где это» на уровень глубже, чем главная */
   out.push('', 'ОКНА ДАШБОРДА (заголовки разделов внутри окна; кнопки):');
@@ -22158,7 +22162,7 @@ function asstKb(){
     var uniq = btns.filter(function(x, i){ return btns.indexOf(x) === i; }).slice(0, 25);
     out.push('- «' + heads[0] + '»' + (heads.length > 1 ? ': ' + heads.slice(1, 12).join(' · ') : '') + (uniq.length ? ' [кнопки: ' + uniq.join(', ') + ']' : ''));
   });
-  out.push('', 'НАСТРОЙКИ КЛУБА (Инструменты → «Настройки клуба»), по группам. Формат: ключ — название — пояснение:');
+  out.push('', 'НАСТРОЙКИ КЛУБА (Настройки → «Основные настройки»), по группам. Формат: ключ — название — пояснение:');
   var used = {};
   (typeof SETTINGS_GROUPS !== 'undefined' ? SETTINGS_GROUPS : []).forEach(function(g){
     out.push('## ' + g[0]);
