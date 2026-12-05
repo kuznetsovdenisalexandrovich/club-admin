@@ -3580,6 +3580,7 @@ select:disabled{opacity:.55;cursor:not-allowed}
     <div class="popup-body">
     <div class="popup-section-title" style="margin-top:0">Настройки клуба</div>
     <div id="settings-body"><div class="loading">Загрузка...</div></div>
+    <div id="nonrf-control" style="padding:16px 0;border-top:1px solid var(--border)"></div>
     <button class="popup-save" style="background:transparent;border:1px solid var(--border);color:var(--text)" onclick="closeSettingsPopup()">Закрыть</button>
     </div>
   </div>
@@ -3862,7 +3863,7 @@ select:disabled{opacity:.55;cursor:not-allowed}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v280';
+const BUILD_VERSION = 'admin-v281';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -4592,6 +4593,37 @@ const SETTINGS_GROUPS = [
 function openSettingsPopup(){
   document.getElementById('settings-popup-overlay').classList.add('open');
   loadSettings();
+  loadNonrfControl();
+}
+let nonrfControlState=null,nonrfControlBusy=false;
+async function nonrfControlRequest(method,body){
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
+ try{
+  const r=await fetch(API+'/nonrf/control',{method,signal:controller.signal,headers:{'X-Admin-Token':ADMIN_TOKEN,'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});
+  const d=await r.json();if(!r.ok||typeof d.enabled!=='boolean'||!Number.isInteger(d.revision))throw Error('control');return d;
+ }finally{clearTimeout(timer);}
+}
+function renderNonrfControl(message){
+ const box=document.getElementById('nonrf-control');if(!box)return;
+ box.replaceChildren();
+ const title=document.createElement('div');title.className='popup-section-title';title.textContent='Подключение из-за пределов РФ';box.append(title);
+ const row=document.createElement('label');row.style.cssText='display:flex;align-items:center;gap:12px;min-height:46px;cursor:pointer';
+ const input=document.createElement('input');input.type='checkbox';input.setAttribute('role','switch');input.checked=!!nonrfControlState?.enabled;input.disabled=nonrfControlBusy||!nonrfControlState;input.onchange=()=>saveNonrfControl(input.checked);
+ const track=document.createElement('span');track.className='switch-track';track.setAttribute('aria-hidden','true');
+ const toggle=document.createElement('span');toggle.className='switch';toggle.style.opacity=input.disabled?'.5':'1';toggle.append(input,track);
+ const name=document.createElement('span');name.textContent='Разрешить защищённый маршрут Railway';row.append(toggle,name);box.append(row);
+ const text=document.createElement('p');text.style.cssText='font-size:13px;line-height:1.5;opacity:.7';text.textContent=message||'Выключение запрещает новые запросы через Railway. Обычный запуск остаётся прежним; уже начатые операции повторно не отправляются.';box.append(text);
+}
+async function loadNonrfControl(){
+ if(nonrfControlBusy)return;nonrfControlBusy=true;renderNonrfControl('Проверяем состояние…');
+ let message='';try{nonrfControlState=await nonrfControlRequest('GET');}catch(e){nonrfControlState=null;message='Не удалось подтвердить состояние. Открой настройки ещё раз.';}
+ finally{nonrfControlBusy=false;renderNonrfControl(message);}
+}
+async function saveNonrfControl(enabled){
+ if(nonrfControlBusy||!nonrfControlState)return;nonrfControlBusy=true;renderNonrfControl('Сохраняем…');let message='';
+ try{nonrfControlState=await nonrfControlRequest('PUT',{enabled,revision:nonrfControlState.revision});}
+ catch(e){nonrfControlState=null;message='Ответ не получен. Проверяем состояние без повторного изменения…';try{nonrfControlState=await nonrfControlRequest('GET');message='Показано подтверждённое состояние.';}catch(ignore){message='Не удалось подтвердить состояние. Не считаем переключение выполненным.';}}
+ finally{nonrfControlBusy=false;renderNonrfControl(message);}
 }
 function closeSettingsPopup(){ document.getElementById('settings-popup-overlay').classList.remove('open'); }
 
