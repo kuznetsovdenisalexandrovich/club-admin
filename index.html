@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v281 -->
+<!-- FILE_VERSION: admin-v282 -->
 <html lang="ru" data-theme="light">
 <head>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
@@ -3863,7 +3863,7 @@ select:disabled{opacity:.55;cursor:not-allowed}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v281';
+const BUILD_VERSION = 'admin-v282';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -24322,7 +24322,7 @@ function initDashboardNavigation(){
  const materialButton=document.createElement('button');materialButton.className='action-btn dashboard-tool-button';materialButton.textContent='Лидмагниты и ссылки';materialButton.onclick=openLeadMaterialsPopup;
  const materialNote=document.createElement('p');materialNote.textContent='Каталог бесплатных материалов, загрузка видео и отдельные ссылки для каждого размещения.';materialCard.append(materialButton,materialNote);
  panel('messages').querySelector('.dashboard-tool-grid').append(materialCard);dashboardTools.push({button:materialButton,section:'messages',label:materialButton.textContent,description:materialNote.textContent});
- const guide=document.createElement('div');guide.className='card';guide.innerHTML='<h2>Как подготовить запуск</h2><p>1. В «Лидмагнитах и ссылках» сохрани материал и создай ссылки для нужных площадок.</p><p>2. В «Цепочках и сообщениях» выбери гостей, участников или отменивших подписку. Добавь сообщение, ролик, кнопки и при необходимости акцию.</p><p>3. Выбери, кому доступен новый шаг, и его задержку. «Применить» меняет черновик, «Сохранить сценарий» публикует настройки. Уже доставленные шаги сохраняют историю.</p><p>4. До готовности контента оставляй автоматические отправки выключенными. Если прежняя цепочка уже включена, сохранение её правок может повлиять на текущих получателей.</p><p>5. Статистика сообщений, версий, покупок после фильма и согласий — в том же редакторе. Уведомления администратору сохраняются отдельно.</p><p>«Разовая рассылка» отправляет сообщение людям. Она не нужна для подготовки цепочки или создания ссылки.</p>';
+ const guide=document.createElement('details');guide.className='card messages-launch-guide';guide.style.cssText='padding:18px 22px;margin:0 0 20px;line-height:1.55';guide.innerHTML='<summary style="cursor:pointer;font-weight:650;font-size:17px">Как подготовить запуск</summary><ol style="margin:14px 0 0;padding-left:22px;font-size:15px;max-width:780px"><li>Сохрани материал и создай ссылку в «Лидмагнитах и ссылках».</li><li>В «Цепочках и сообщениях» выбери аудиторию, добавь шаг и задай задержку.</li><li>Проверь текст, ролик и кнопки. «Применить» меняет черновик; «Сохранить сценарий» публикует настройки.</li></ol><p style="margin:12px 0 0;font-size:14px;max-width:780px">Правки включённой цепочки могут повлиять на текущих получателей. «Разовая рассылка» сразу отправляет сообщение людям.</p>';
  panel('messages').insertBefore(guide,panel('messages').children[2]);
  const contentOrder=['openNewsPopup','openStreamsPopup','openMagazinePopup','openDigestPopup','openGamesPopup','openStoriesPopup','openBonusPopup','openHelpDocsPopup','openTextsPopup'];
  const contentGrid=panel('content').querySelector('.dashboard-tool-grid');
