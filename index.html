@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v283 -->
+<!-- FILE_VERSION: admin-v284 -->
 <html lang="ru" data-theme="light">
 <head>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
@@ -3863,7 +3863,7 @@ select:disabled{opacity:.55;cursor:not-allowed}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v283';
+const BUILD_VERSION = 'admin-v284';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -10947,7 +10947,7 @@ async function submitPin(){
     const былОтложенный = adminRetryQueue.length > 0;
     adminRetryPending();                 // v114: сначала довершаем то, на чём споткнулись
     if(location.hash==='#finish-meeting')setTimeout(evOpenFinishLink,0);
-    if(location.hash.startsWith('#quiz-review='))setTimeout(openQuizReviewLink,0);
+    if(location.hash.startsWith('#quiz-review=')||location.hash==='#quiz-drafts')setTimeout(openQuizReviewLink,0);
     if (!былОтложенный) loadAll();       // а при повторном входе с нуля — обычная загрузка
   } catch (e) {
     /* v206: вместо голого «Load failed» — что происходит. Сеть оборвалась —
@@ -24426,8 +24426,8 @@ initOverviewConversion();
 if(ADMIN_TOKEN)loadOverviewConversion();
 </script>
 <script src="recovery-admin.js?v=235"></script>
-<script src="telegram-editor.js?v=238" defer></script><script src="quiz-editor.js?v=5"></script><script>QuizEditor.init({base:()=>API,token:()=>ADMIN_TOKEN});
-function openQuizReviewLink(){const match=location.hash.match(/^#quiz-review=([a-f0-9]{32})$/);if(match&&ADMIN_TOKEN&&window.QuizEditor)QuizEditor.open(match[1]);}
+<script src="telegram-editor.js?v=238" defer></script><script src="quiz-editor.js?v=6"></script><script>QuizEditor.init({base:()=>API,token:()=>ADMIN_TOKEN});
+function openQuizReviewLink(){if(!ADMIN_TOKEN||!window.QuizEditor)return;const match=location.hash.match(/^#quiz-review=([a-f0-9]{32})$/);if(match)QuizEditor.open(match[1]);else if(location.hash==='#quiz-drafts')QuizEditor.open();}
 window.addEventListener('hashchange',openQuizReviewLink);
 openQuizReviewLink();</script>
 <script>
