@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v284 -->
+<!-- FILE_VERSION: admin-v286 -->
 <html lang="ru" data-theme="light">
 <head>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
@@ -3867,7 +3867,7 @@ select:disabled{opacity:.55;cursor:not-allowed}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v285';
+const BUILD_VERSION = 'admin-v286';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -8209,12 +8209,14 @@ async function eventControlRefresh(){
 }
 function eventControlRender(){
  const d=eventControlState||{},s=d.session||{},ev=d.event||{},active=!!d.active,video=active&&!s.finished_at;
+ const publicPending=(s.restreams||[]).some(p=>(p.open||p.platform==='instagram')&&!p.killed&&p.id);
  const status=document.getElementById('event-console-status');
  if(!eventControlBusy)status.textContent=active?(video?'Занятие идёт. ':'Видео остановлено. ')+(s.practice_on?'Телемост открыт.':'Телемост ещё не отправлен.'):(ev.ended_at?'Занятие завершено. Ссылка на запись остаётся в приложении.':'Готовим новое занятие.');
  document.querySelectorAll('#event-console-actions [data-action]').forEach(b=>{
-  const a=b.dataset.action;b.hidden=a==='start'?active||evIsMeetOnly():a==='close_free'?!video||!s.free_open:a==='stop_video'?!active||ev.video_state==='stopped':!active;
+  const a=b.dataset.action;b.hidden=a==='start'?active||evIsMeetOnly():a==='close_free'?!video||(!s.free_open&&!publicPending):a==='stop_video'?!active||ev.video_state==='stopped':!active;
   b.disabled=eventControlBusy;
-  const next=!active?'start':s.free_open&&!s.finished_at?'close_free':!s.practice_on?'telemost':!s.finished_at?'stop_video':'finish';b.className=a===next?'popup-save':'action-btn';
+  if(a==='close_free')b.textContent=s.free_open?'Закрыть бесплатную часть':'Повторить отключение открытых площадок';
+  const next=!active?'start':(s.free_open||publicPending)&&!s.finished_at?'close_free':!s.practice_on?'telemost':!s.finished_at?'stop_video':'finish';b.className=a===next?'popup-save':'action-btn';
  });
  const setup=document.getElementById('event-console-setup');if(setup.dataset.phase!==String(active)){setup.open=!active;document.getElementById('event-console-audience').open=!active;setup.dataset.phase=String(active);}
  // Chat and VIP questions belong to the event, including the practice phase.
@@ -10089,6 +10091,7 @@ async function liveShowTargets(){
       return '  • ' + t.label + (t.open ? ' (открытая)' : ' (закрытая)'); }).join('\n') || '  — не настроено');
     msg += '\n\nTelegram:\n' + ((d.tg||[]).map(function(t){
       return '  • ' + t.label + (t.open ? ' (открытый)' : ' (закрытый)'); }).join('\n') || '  — не настроено');
+    msg += '\n\nInstagram:\n' + ((d.instagram||[]).map(t=>'  • '+t.label+' (только бесплатная часть)').join('\n') || '  — не настроено');
     if ((d.hints||[]).length) msg += '\n\n' + d.hints.join('\n');
     alert(msg);
   }catch(e){ alert('Ошибка: ' + (e && e.message || e)); }
