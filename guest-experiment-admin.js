@@ -6,7 +6,7 @@ async function guestExperimentAdminApi(path,body){
 }
 function openGuestExperiment(){
  let el=document.getElementById('guest-experiment-editor');
- if(!el){el=document.createElement('div');el.id='guest-experiment-editor';el.className='popup-overlay popup-centered';el.innerHTML='<div class="popup" style="max-width:900px;width:100%;max-height:90dvh;overflow:auto;padding:24px"><div class="ie-toolbar"><h2>Четыре ветки после фильма</h2><button class="scroll-btn" data-ge="close">Закрыть</button></div><div id="ge-body"></div><p id="ge-status" role="status"></p></div>';document.body.appendChild(el);}
+ if(!el){el=document.createElement('div');el.id='guest-experiment-editor';el.className='popup-overlay popup-centered';el.innerHTML='<div class="popup" style="max-width:900px;width:100%;max-height:90dvh;overflow:auto;padding:24px"><div class="ie-toolbar"><h2>Четыре ветки после фильма</h2><button class="ui-close-control scroll-btn" data-ge="close" aria-label="Закрыть" type="button"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div><div id="ge-body"></div><p id="ge-status" role="status"></p></div>';document.body.appendChild(el);}
  el.classList.add('open');guestExperimentAdminLoad();
 }
 async function guestExperimentAdminLoad(){
