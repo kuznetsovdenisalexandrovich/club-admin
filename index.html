@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v287 -->
+<!-- FILE_VERSION: admin-v288 -->
 <html lang="ru" data-theme="light">
 <head>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
@@ -1414,6 +1414,12 @@ select:disabled{opacity:.55;cursor:not-allowed}
 #live-popup-overlay .html-toolbar button{min-width:44px;min-height:44px;padding:8px 12px}
 #live-popup-overlay .event-primary-actions{display:grid;gap:14px;margin:20px 0;padding:16px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
 #live-popup-overlay .event-primary-actions button{margin:0!important;width:100%}
+#live-popup-overlay #ev-meeting-management{display:grid;gap:16px;margin:16px 0;min-width:0}
+#live-popup-overlay .event-meeting-actions{display:grid;gap:16px;justify-items:start;min-width:0}
+#live-popup-overlay .event-meeting-actions>button{margin:0;max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}
+#live-popup-overlay #ev-meeting-state{overflow-wrap:anywhere}
+#live-popup-overlay #ev-meeting-management .pay-meta{margin:0;line-height:1.5}
+@media(max-width:520px){#live-popup-overlay .event-meeting-actions>button{width:100%}}
 #live-popup-overlay summary{padding:12px 0;cursor:pointer;line-height:1.5}
 #live-popup-overlay .meeting-upload{margin:12px 0 20px}
 #live-popup-overlay .meeting-upload-link{display:inline-flex;margin:0 0 10px}
@@ -2868,8 +2874,10 @@ button.ui-close-control:focus-visible{outline:2px solid var(--lav-deep,#9c77bb);
           <div id="ev-meetup-out" class="pay-meta" style="margin:6px 2px 12px;white-space:pre-line"></div>
 
         </div><div id="ev-meeting-management"><div id="ev-meeting-state" class="pay-meta"></div>
+          <div class="event-meeting-actions">
           <button class="popup-save" id="ev-meetup-finish" style="display:none;background:transparent;border:1px solid var(--border);color:var(--text)" onclick="evFinishMeetup()">Встреча завершена</button>
 <button class="action-btn" onclick="evMeetupCheck()">Обновить состояние</button>
+</div>
 <div class="pay-meta">После завершения бот заменяет доставленные приглашения главным меню. Новое сообщение не рассылается. Автозавершение — через 3 часа.</div></div>
         <div class="pay-meta" id="ev-start-meet-note" style="display:none;margin:4px 2px 12px;color:var(--text)">Событие «Только телемост» — эфир не запускается. Встреча начинается отдельной рассылкой ссылки здесь. Для предварительного приглашения используй «Анонсы до / после».</div>
         <div id="ev-start-box">
@@ -3878,7 +3886,7 @@ button.ui-close-control:focus-visible{outline:2px solid var(--lav-deep,#9c77bb);
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v287';
+const BUILD_VERSION = 'admin-v288';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
