@@ -76,7 +76,7 @@ function chart(){if(!data)return;const key=el('metric').value,cur=data.series,pr
  for(const [rows,cls,index]of[[cur,'an-current',0],[prev,'an-previous',1]]){
  if(el('style').value==='bars'){rows.forEach((s,i)=>{if(s[key]==null)return;const v=Number(s[key]),x=X(i)+(index?1:-1)*bar*.55;svg+=`<rect x="${x-bar/2}" y="${Math.min(zero,Y(v))}" width="${bar}" height="${Math.max(1,Math.abs(zero-Y(v)))}" fill="${index?'var(--an-green)':'var(--an-purple)'}" opacity=".8" rx="2"><title>${esc(s.date)} · ${esc(key==='payments'?number(v):money(v))}</title></rect>`})}
  else{let segment=[];const flush=()=>{if(segment.length)svg+=`<polyline class="${cls}" points="${segment.join(' ')}" fill="none" stroke-width="3" stroke-linejoin="round" ${index?'stroke-dasharray="6 5"':''}/>`;segment=[]};rows.forEach((s,i)=>{if(s[key]==null){flush();return}const v=Number(s[key]);segment.push(X(i)+','+Y(v));svg+=`<circle class="${cls}" cx="${X(i)}" cy="${Y(v)}" r="3" fill="var(--bg)"><title>${esc(s.date)} · ${esc(key==='payments'?number(v):money(v))}</title></circle>`});flush();}}
- for(let i=0;i<n;i+=Math.max(1,Math.ceil(n/(W<400?4:6))))svg+=`<text x="${X(i)}" y="${H-12}" text-anchor="middle">${i+1}</text>`;
+ for(let i=0;i<n;i+=Math.max(1,Math.ceil(n/(W<400?4:6))))svg+=`<text x="${X(i)}" y="${H-12}" text-anchor="middle">${cur[i]||prev[i]?1+Math.round((Date.parse((cur[i]||prev[i]).date)-Date.parse((cur[i]?cur[0]:prev[0]).date))/86400000):i+1}</text>`;
  el('chart').innerHTML=svg+'</svg>';
  const rows=[];for(let i=0;i<n;i++){const x=cur[i],y=prev[i],fmt=key==='payments'?number:money;rows.push([x?.date||'—',x?fmt(x[key]):'—',y?.date||'—',y?fmt(y[key]):'—'])}
  el('daily').innerHTML=table(['Дата','Выбранный','Дата сравнения','Сравнение'],rows);
