@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v288 -->
+<!-- FILE_VERSION: admin-v289 -->
 <html lang="ru" data-theme="light">
-<head>
+<head><script src="admin-theme.js?v=1" data-key="theme" data-attribute="theme"></script>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
 <meta charset="UTF-8">
 <script src="card-review.js?v=266"></script>
@@ -163,7 +163,9 @@ header{padding:calc(max(env(safe-area-inset-top), 8px) + 20px) 0 16px;display:fl
 .mark{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--lav),var(--coral));display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-weight:900;font-size:13px;color:white;box-shadow:0 6px 16px -4px rgba(155,140,242,0.45)}
 .brand-name{font-family:var(--disp);font-weight:700;font-size:13px;letter-spacing:-.01em}
 .brand-sub{font-size:11px;color:var(--text-faint);margin-top:1px}
-.header-right{display:flex;gap:8px;align-items:center}
+.header-right{display:flex;gap:12px;align-items:center;flex-shrink:0}
+.shell>header{flex-wrap:wrap;gap:16px}
+#revenueChart{max-width:100%}
 .icon-btn{width:36px;height:36px;border-radius:50%;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow);cursor:pointer;font-size:15px;transition:transform .15s;color:var(--text)}
 .icon-btn:active{transform:scale(0.92)}
 .refresh-btn:active{transform:scale(0.92) rotate(180deg) !important}
@@ -1442,7 +1444,9 @@ button.ui-close-control:focus-visible{outline:2px solid var(--lav-deep,#9c77bb);
 .popup-header>.ui-close-control{margin-left:auto}
 .ie-toolbar:has(>h2):has(>.ui-close-control){flex-wrap:nowrap;align-items:flex-start;justify-content:space-between;gap:16px}
 .ie-toolbar:has(>.ui-close-control)>h2{min-width:0;flex:1;margin:0}
-</style></head>
+</style><style>.theme-choice{box-sizing:border-box;appearance:none;-webkit-appearance:none;width:138px;min-width:138px;max-width:100%;height:46px;padding:0 28px 0 14px;border:1px solid var(--border,rgba(150,140,165,.3));border-radius:14px;background-color:var(--card,var(--surface,#f3efe9));color:var(--text);font-family:inherit;font-weight:500;line-height:1.2;font-size:14px;background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%2712%27 viewBox=%270 0 12 12%27%3E%3Cpath d=%27m3 4 3 3 3-3%27 fill=%27none%27 stroke=%27%23978da2%27 stroke-width=%271.5%27/%3E%3C/svg%3E");background-position:right 10px center;background-repeat:no-repeat;flex-shrink:0}.theme-choice:focus-visible{outline:2px solid #aa91d2;outline-offset:3px}[data-theme=dark] .theme-choice{background-color:var(--surface,#24202e);color:var(--text,#eee8f5)}</style><link rel="stylesheet" href="analytics.css?v=289">
+<script src="analytics.js?v=289" defer></script>
+</head>
 
 <body>
 
@@ -1460,7 +1464,7 @@ button.ui-close-control:focus-visible{outline:2px solid var(--lav-deep,#9c77bb);
       </div>
     </div>
     <div class="header-right">
-      <button class="icon-btn" onclick="toggleTheme()" id="theme-btn" title="Тёмная тема">🌙</button>
+      <select data-theme-choice aria-label="Оформление" title="Оформление: авто, светлая или тёмная" class="theme-choice"><option value="auto">Тема: авто</option><option value="light">Светлая</option><option value="dark">Тёмная</option></select>
       <button class="icon-btn refresh-btn" onclick="loadAll()" title="Обновить">↻</button>
     </div>
   </header>
@@ -3886,7 +3890,7 @@ button.ui-close-control:focus-visible{outline:2px solid var(--lav-deep,#9c77bb);
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v288';
+const BUILD_VERSION = 'admin-v289';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -3988,19 +3992,8 @@ function adminTokenExpired(){
 let allUsers=[], allPayments=[], revenueChart=null, currentPeriod='month', currentUser=null, pendingAction=null;
 
 /* ── Тема ── */
-function toggleTheme(){
-  const html=document.documentElement;
-  const isDark=html.dataset.theme==='dark';
-  html.dataset.theme=isDark?'light':'dark';
-  document.getElementById('theme-btn').textContent=isDark?'🌙':'☀️';
-  try{localStorage.setItem('theme',html.dataset.theme);sessionStorage.setItem('theme',html.dataset.theme);}catch(e){}
-  if(revenueChart) drawChart();
-}
-(function(){
-  let saved='light';try{saved=localStorage.getItem('theme')||sessionStorage.getItem('theme')||'light';}catch(e){}
-  document.documentElement.dataset.theme=saved;
-  document.getElementById('theme-btn').textContent=saved==='dark'?'☀️':'🌙';
-})();
+function toggleTheme(){ClubTheme.set(document.documentElement.dataset.theme==='dark'?'light':'dark');}
+window.addEventListener('club-theme-change',()=>{if(revenueChart)drawChart()});
 
 /* ── Utils ── */
 function initials(n){ if(!n||n==='—')return'?'; return n.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase(); }
@@ -4019,6 +4012,7 @@ async function deletePayment(id, e){
 }
 
 async function loadAll(){
+  window.ClubAnalytics?.ensure();
   loadSupport();
   loadRewardRequests();
   document.getElementById('last-update').textContent='Обновлено в '+new Date().toLocaleTimeString('ru');
@@ -24264,6 +24258,7 @@ const dashboardSections = [
 ];
 let dashboardTools=[];
 function dashboardTab(key,focusTab=false){
+ document.body.dataset.dashboardPanel=key;
  if(!dashboardSections.some(x=>x[0]===key))key='overview';
  document.querySelectorAll('.dashboard-panel').forEach(p=>p.hidden=p.id!=='dashboard-'+key);
  document.querySelectorAll('.dashboard-tab').forEach(b=>{
@@ -24272,6 +24267,7 @@ function dashboardTab(key,focusTab=false){
   if(on&&innerWidth<1000){const tabs=b.parentElement;tabs.scrollLeft=Math.max(0,b.offsetLeft-tabs.offsetLeft-12);}
  });
  try{sessionStorage.setItem('dashboard-section',key);}catch(e){}
+ if(key==='analytics')window.ClubAnalytics?.ensure();
  if(typeof revenueChart!=='undefined'&&revenueChart&&key==='overview')requestAnimationFrame(()=>revenueChart.resize());
 }
 function dashboardSearch(){

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- FILE_VERSION: tasks-v33 -->
 <html lang="ru" data-theme="light">
-<head>
+<head><script src="admin-theme.js?v=1" data-key="theme" data-attribute="theme"></script>
 <script src="rf-parallel.js?v=20261020"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
@@ -521,7 +521,7 @@ h1::before{
 .st-empty{font-size:12px;color:var(--text-dim);padding:6px 0}
 </style>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-</head>
+<style>.theme-choice{box-sizing:border-box;appearance:none;-webkit-appearance:none;width:138px;min-width:138px;max-width:100%;height:46px;padding:0 28px 0 14px;border:1px solid var(--border,rgba(150,140,165,.3));border-radius:14px;background-color:var(--card,var(--surface,#f3efe9));color:var(--text);font-family:inherit;font-weight:500;line-height:1.2;font-size:14px;background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%2712%27 viewBox=%270 0 12 12%27%3E%3Cpath d=%27m3 4 3 3 3-3%27 fill=%27none%27 stroke=%27%23978da2%27 stroke-width=%271.5%27/%3E%3C/svg%3E");background-position:right 10px center;background-repeat:no-repeat;flex-shrink:0}.theme-choice:focus-visible{outline:2px solid #aa91d2;outline-offset:3px}[data-theme=dark] .theme-choice{background-color:var(--surface,#24202e);color:var(--text,#eee8f5)}</style><style>header{flex-wrap:wrap;gap:16px}.head-acts{gap:16px;flex-wrap:wrap}</style></head>
 <body>
 
 
@@ -588,7 +588,7 @@ h1::before{
     <h1>Задачи клуба</h1>
     <div class="head-acts">
       <button class="round" onclick="dropAllDone()" title="Убрать закрытые">✕</button>
-      <button class="round" onclick="toggleTheme()" title="Тема">◐</button>
+      <select data-theme-choice aria-label="Оформление" title="Оформление: авто, светлая или тёмная" class="theme-choice"><option value="auto">Тема: авто</option><option value="light">Светлая</option><option value="dark">Тёмная</option></select>
       <button class="round" onclick="location.href='./'" title="К дашборду">←</button>
     </div>
   </header>
@@ -1815,16 +1815,7 @@ async function loadAll(){
   render();
 }
 
-function toggleTheme(){
-  const html = document.documentElement;
-  html.dataset.theme = html.dataset.theme === 'dark' ? 'light' : 'dark';
-  try { localStorage.setItem('theme', html.dataset.theme); } catch(e) {}
-}
-(function(){
-  let saved = 'light';
-  try { saved = localStorage.getItem('theme') || 'light'; } catch(e) {}
-  document.documentElement.dataset.theme = saved;
-})();
+function toggleTheme(){ClubTheme.set(document.documentElement.dataset.theme==='dark'?'light':'dark');}
 
 /* ═══ ПИН ═════════════════════════════════════════════════════════════════════
    Тот же механизм, что в дашборде: пин уходит на сервер, обратно приходит ключ
