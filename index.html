@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v289 -->
+<!-- FILE_VERSION: admin-v290 -->
 <html lang="ru" data-theme="light">
 <head><script src="admin-theme.js?v=1" data-key="theme" data-attribute="theme"></script>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
@@ -3890,7 +3890,7 @@ button.ui-close-control:focus-visible{outline:2px solid var(--lav-deep,#9c77bb);
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v289';
+const BUILD_VERSION = 'admin-v290';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -22303,10 +22303,11 @@ async function asstSend(){
     wait.remove();
     if (!r.ok) throw new Error(d.detail || ('HTTP ' + r.status));
     if ((d.steps || []).length){
-      var nSql = d.steps.filter(function(st){ return st.sql; }).length, nG = d.steps.length - nSql;
-      asstPush('<summary>' + [nG ? 'Открыл разделов базы знаний: ' + nG : '', nSql ? 'запросов к базе: ' + nSql : ''].filter(Boolean).join(' · ') + '</summary>' + d.steps.map(function(st){
+      asstPush('<summary>Проверено источников: ' + d.steps.length + '</summary>' + d.steps.map(function(st){
+        if (st.report) return '<div>Отчёт: ' + asstEsc(st.report) + '</div>';
+        if (st.sources) return '<div>Источники продаж за ' + asstEsc(st.sources) + ' дней</div>';
         if (st.guide) return '<div>Разделы: ' + asstEsc((st.guide || []).join(', ')) + '</div>';
-        return '<code>' + asstEsc(st.sql) + '</code>' + (st.error ? '<div style="color:#c0392b">' + asstEsc(st.error) + '</div>' : '<div>строк: ' + st.count + '</div>');
+        return '<code>' + asstEsc(st.sql || '') + '</code>' + (st.error ? '<div style="color:#c0392b">' + asstEsc(st.error) + '</div>' : '<div>строк: ' + Number(st.count || 0) + '</div>');
       }).join(''), 'asst-steps');
     }
     asstPush(asstEsc(d.reply || ''), 'asst-msg bot');
@@ -23314,18 +23315,18 @@ async function dgOpenPdf(id){
     <button class="ui-close-control popup-close-x" onclick="closeAsstPopup()" title="Закрыть" aria-label="Закрыть" type="button"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
     <div class="popup-body" style="padding-top:20px">
       <div class="popup-section-title" style="margin-top:0">ИИ-помощник</div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px">
         <button class="scroll-btn on" id="asst-tab-chat" onclick="asstTab('chat')">Спросить</button>
         <button class="scroll-btn" id="asst-tab-turns" onclick="asstTab('turns')">Вопросы участников</button>
         <button class="scroll-btn" id="asst-tab-guide" onclick="asstTab('guide')">База знаний</button>
       </div>
       <div id="asst-pane-chat">
         <div id="asst-chat" class="asst-chat"></div>
-        <div style="display:flex;gap:8px;align-items:flex-end;margin-top:10px">
-          <textarea id="asst-input" rows="2" class="popup-input" style="flex:1;resize:vertical" placeholder="Например: сколько оплат было вчера? где включить отсрочку дайджеста для гостей?" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();asstSend();}"></textarea>
+        <div style="display:flex;gap:12px;align-items:flex-end;margin-top:12px">
+          <textarea id="asst-input" rows="2" class="popup-input" style="flex:1;resize:vertical" placeholder="Сравни поступления этой недели с прошлой" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();asstSend();}"></textarea>
           <button class="action-btn primary" id="asst-send" onclick="asstSend()">Спросить</button>
         </div>
-        <div style="font-size:11px;opacity:.55;margin-top:6px">Помощник только читает базу — ничего не меняет. Телефоны и почты ему не видны. <span style="text-decoration:underline;cursor:pointer" onclick="asstReset()">Новый разговор</span></div>
+        <div style="font-size:11px;opacity:.55;margin-top:6px">Отчёты читают текущую базу. Карточку можно найти по телефону, почте, нику или ID. <span style="text-decoration:underline;cursor:pointer" onclick="asstReset()">Новый разговор</span></div>
       </div>
       <div id="asst-pane-guide" style="display:none">
         <div style="font-size:12px;opacity:.7;margin-bottom:8px">Подробное описание окон и настроек дашборда — по нему помощник отвечает «где и как». Разделы начинаются строкой «## Название», части — «# Название». Дописал окно или настройку — допиши раздел, иначе помощник знает о ней только по названию кнопки.</div>
@@ -23367,6 +23368,18 @@ async function dgOpenPdf(id){
 .asst-turn .q{font-weight:600;margin:4px 0}
 .asst-turn .a{opacity:.8;white-space:pre-wrap}
 .asst-turn .m{font-size:11px;opacity:.6}
+
+#asst-overlay .popup{position:relative;display:flex;flex-direction:column;max-height:calc(100dvh - 40px);padding-bottom:0}
+#asst-overlay .popup-close-x{position:absolute!important;top:12px;right:12px;float:none;margin:0}
+#asst-overlay .popup-body{display:flex;flex-direction:column;min-height:0;overflow:auto;padding-bottom:20px}
+#asst-overlay .popup-section-title{padding-right:44px;min-height:32px}
+#asst-pane-chat{display:flex;flex-direction:column;min-height:0}
+#asst-overlay .asst-chat{flex:1 1 auto;min-height:100px;max-height:48dvh;gap:12px}
+#asst-overlay .asst-chat>*{flex-shrink:0}
+#asst-input{min-width:0;margin-bottom:0;min-height:60px}
+#asst-overlay .scroll-btn{background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:14px;min-height:42px;padding:10px 14px}
+#asst-overlay .scroll-btn.on{background:var(--accent);color:white;border-color:transparent}
+#asst-overlay .asst-steps{font-size:12px;opacity:.8;overflow-wrap:anywhere;line-height:1.45}
 </style>
 
 <div class="popup-overlay popup-centered" id="qa-overlay" onclick="if(overlayShouldClose(event,this)) closeQaPopup()">
