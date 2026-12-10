@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v291 -->
+<!-- FILE_VERSION: admin-v292 -->
 <html lang="ru" data-theme="light">
 <head><script src="admin-theme.js?v=1" data-key="theme" data-attribute="theme"></script>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
@@ -3890,7 +3890,7 @@ button.ui-close-control:focus-visible{outline:2px solid var(--lav-deep,#9c77bb);
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v291';
+const BUILD_VERSION = 'admin-v292';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -4245,11 +4245,16 @@ async function loadRegistrationReport(){
     const rows = d.stuck_people.map(p=>{
       const badge = '<span class="badge badge-warn">вход требует сверки</span>';
       const mark=(current,ever)=>current?'вход записан':ever?'вступал ранее':'нет отметки';
-      const steps = p.platform==='vk' ? 'ВК: '+(p.vk_access_granted?'доступ записан':'нужна проверка') : p.platform==='tg' ? `канал: ${mark(p.channel_joined,p.channel_ever_joined)} · чат: ${mark(p.chat_joined,p.chat_ever_joined)}` : 'Площадка не определена';
+      const platforms=p.platforms||[p.platform];
+      const parts=[];
+      if(platforms.includes('tg'))parts.push(`Telegram · канал: ${mark(p.channel_joined,p.channel_ever_joined)} · чат: ${mark(p.chat_joined,p.chat_ever_joined)}`);
+      if(platforms.includes('vk'))parts.push('ВК: '+(p.vk_access_granted?'доступ записан':'нет отметки входа'));
+      const steps=parts.join(' · ')||'Площадка не определена';
+      const linked=p.linked_accounts_count>1?` · связанных карточек: ${Number(p.linked_accounts_count)}`:'';
       return `<div class="pay-item" onclick="closeRegistrationReport();openPopup(${p.user_id})" style="cursor:pointer">
         <div class="pay-info">
-          <div class="pay-name">${escapeHtmlAdm(p.name||'—')} ${badge}</div>
-          <div class="pay-meta">${Math.floor((p.hours_since_activation||0)/24)} дн. с активации · ${steps}<br>${escapeHtmlAdm(p.evidence_note||'Сохранённые отметки, не живая проверка.')}</div>
+          <div class="pay-name" style="display:flex;flex-wrap:wrap;gap:10px;white-space:normal;overflow:visible">${escapeHtmlAdm(p.name||'—')} ${badge}</div>
+          <div class="pay-meta">${Math.floor((p.hours_since_activation||0)/24)} дн. с активации · ${steps}${linked}</div>
         </div>
       </div>`;
     }).join('');
@@ -4268,11 +4273,12 @@ async function loadRegistrationReport(){
 
     el.innerHTML = `
       <div class="popup-stats-row" style="display:flex;gap:10px;margin-bottom:14px">
-        <div class="popup-stat"><div class="popup-stat-label">Активировались (7 дн.)</div><div class="popup-stat-val">${d.activated_total}</div></div>
-        <div class="popup-stat"><div class="popup-stat-label">Вход записан</div><div class="popup-stat-val">${d.completed_total}</div></div>
-        <div class="popup-stat"><div class="popup-stat-label">Требуют сверки</div><div class="popup-stat-val">${d.stuck_soft_now + d.stuck_hard_now}</div></div>
+        <div class="popup-stat"><div class="popup-stat-label">Начали вход · 7 дн.</div><div class="popup-stat-val">${d.activated_total}</div></div>
+        <div class="popup-stat"><div class="popup-stat-label">Вход пройден</div><div class="popup-stat-val">${d.completed_total}</div></div>
+        <div class="popup-stat"><div class="popup-stat-label">Без отметки</div><div class="popup-stat-val">${d.stuck_soft_now + d.stuck_hard_now}</div></div>
       </div>
-      ${rows || '<div class="empty">Сейчас никто не завис</div>'}
+      <p class="muted" style="font-size:13px;line-height:1.55;margin:0 0 16px">${escapeHtmlAdm(d.evidence_note||'Вход учитывается по всем связанным аккаунтам.')}</p>
+      ${rows || '<div class="empty">Нет участников без подтверждённого входа</div>'}
 
       <div class="popup-section-title" style="margin-top:18px">Воронка удержания</div>
       <div class="popup-stats-row" style="display:flex;gap:10px;margin-bottom:14px">
