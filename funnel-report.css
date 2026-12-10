@@ -1,0 +1,34 @@
+#guest-experiment-editor{padding:12px;box-sizing:border-box}
+#guest-experiment-editor>.popup{width:100%;max-width:1800px!important;height:calc(100dvh - 24px);max-height:calc(100dvh - 24px)!important;box-sizing:border-box;overflow:auto;padding:clamp(16px,2.4vw,36px)!important}
+#guest-experiment-editor .ie-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+#guest-experiment-editor .ie-toolbar h2{flex:1;min-width:0;margin:0;font-size:clamp(22px,3vw,34px)}
+#guest-experiment-editor .ie-toolbar .ui-close-control{flex:0 0 44px;position:static}
+.funnel-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:16px;align-items:end;margin:24px 0 16px}
+.funnel-filters label{display:grid;gap:10px;font-size:13px;min-width:0}
+.funnel-filters input,.funnel-filters select{box-sizing:border-box;width:100%;min-width:0;min-height:44px;background:var(--input-bg,var(--bg));color:var(--text);border:1px solid var(--line);border-radius:14px;padding:10px;font:inherit}
+#funnel-evidence section,#funnel-evidence>details,.funnel-payment-frequency{margin:24px 0;padding-top:16px;border-top:1px solid var(--line)}
+#funnel-evidence h3,.funnel-payment-frequency h3{margin:8px 0 16px;font-size:19px}
+#funnel-evidence summary{cursor:pointer;padding:12px 0;font-weight:600;line-height:1.5}
+.funnel-table-scroll{overflow:auto;max-width:100%;margin:16px 0;border:1px solid var(--line);border-radius:16px}
+.funnel-table-scroll table{border-collapse:collapse;min-width:650px;width:100%;text-align:left;font-size:14px;line-height:1.5}
+.funnel-table-scroll th,.funnel-table-scroll td{padding:16px;vertical-align:top;border-bottom:1px solid var(--line);min-width:85px;overflow-wrap:anywhere}
+.funnel-table-scroll th{font-weight:600;color:var(--text-muted,var(--text));background:var(--bg)}
+.funnel-table-scroll td:first-child{min-width:175px;font-weight:600}
+.funnel-table-scroll tbody tr:last-child td{border-bottom:0}
+.funnel-table-scroll tbody tr:nth-child(even){background:var(--card-bg)}
+.funnel-person{padding:0 12px;border-top:1px solid var(--line)}
+#ge-config{margin:20px 0;padding:16px;border:1px solid var(--line);border-radius:16px}
+#ge-config summary{cursor:pointer;font-weight:600;margin-bottom:12px}
+#guest-experiment-editor .pay-meta{line-height:1.6}
+@media(max-width:480px){#guest-experiment-editor{padding:6px}#guest-experiment-editor>.popup{height:calc(100dvh - 12px);max-height:calc(100dvh - 12px)!important;border-radius:22px}.funnel-table-scroll table{font-size:13px}.funnel-table-scroll th,.funnel-table-scroll td{padding:12px}}
+#retention-overlay{padding:12px;box-sizing:border-box;align-items:center}
+#retention-overlay>.popup{max-width:1800px!important;width:100%;max-height:calc(100dvh - 24px);border-radius:26px}
+#retention-overlay .popup-body{padding:clamp(16px,2.4vw,36px);padding-top:64px}
+#retention-overlay .popup-section-title{font-size:clamp(22px,3vw,32px);line-height:1.3}
+#ret-body>div[style*="overflow-x"]{margin:18px 0}
+#ret-body>div[style*="overflow-x"] th,#ret-body>div[style*="overflow-x"] td{padding:12px!important}
+#ret-body .pay-item{gap:16px;flex-wrap:wrap}
+.funnel-table-scroll th,.funnel-table-scroll td{min-width:140px;overflow-wrap:normal;word-break:normal}
+.funnel-table-scroll td:first-child{min-width:180px;overflow-wrap:anywhere}
+#retention-overlay .rtab{border:1px solid var(--line);border-radius:14px;padding:12px 18px;background:var(--card-bg,var(--bg));color:var(--text);min-height:44px}
+#retention-overlay .rtab.on{background:var(--orange,#f87829);color:white}
