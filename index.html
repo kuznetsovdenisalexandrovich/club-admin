@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v292 -->
+<!-- FILE_VERSION: admin-v293 -->
 <html lang="ru" data-theme="light">
 <head><script src="admin-theme.js?v=1" data-key="theme" data-attribute="theme"></script>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
@@ -3890,7 +3890,7 @@ button.ui-close-control:focus-visible{outline:2px solid var(--lav-deep,#9c77bb);
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v292';
+const BUILD_VERSION = 'admin-v293';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -4791,7 +4791,20 @@ const PAGE_SIZE = 10;
 let usersPage = 1;
 let paymentsPage = 1;
 
+let usersLoadRequest=null;
+async function loadMemberCount(request){
+  try{
+    const r=await fetch(API+'/users/count?x_admin_token='+encodeURIComponent(ADMIN_TOKEN));
+    if(!r.ok)return;
+    const d=await r.json();
+    if(usersLoadRequest===request&&!request.complete&&Number.isSafeInteger(d.active_members)&&d.active_members>=0)
+      document.getElementById('stat-members').textContent=d.active_members;
+  }catch(e){} // Keep the last known value; the full list remains a fallback.
+}
+
 async function loadUsers(){
+  const request=usersLoadRequest={complete:false};
+  void loadMemberCount(request);
   try{
     /* v113: 500 не хватало — каждый гость приложения теперь строка в users,
        старые участники выпадали из списка и поиска. Сервер (v310) отдаёт до 5000 */
@@ -4803,10 +4816,12 @@ async function loadUsers(){
     loadedUsers.push(...dU);
     if(dU.length<5000)break;
     }
+    if(usersLoadRequest!==request)return;
+    request.complete=true;
     allUsers = loadedUsers;
     document.getElementById('stat-members').textContent=allUsers.filter(u=>u.is_member).length;
     filterUsers();
-  }catch(e){ document.getElementById('users-list').innerHTML='<div class="empty">Ошибка загрузки</div>'; }
+  }catch(e){ if(usersLoadRequest===request)document.getElementById('users-list').innerHTML='<div class="empty">Ошибка загрузки</div>'; }
 }
 
 function renderPaginationControls(containerId, page, totalPages, prevFn, nextFn){
