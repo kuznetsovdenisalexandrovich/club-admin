@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v294 -->
+<!-- FILE_VERSION: admin-v295 -->
 <html lang="ru" data-theme="light">
 <head><script src="admin-theme.js?v=1" data-key="theme" data-attribute="theme"></script>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
@@ -1700,7 +1700,7 @@ button.ui-close-control:focus-visible{outline:2px solid var(--lav-deep,#9c77bb);
   </div>
 
   <div class="section">
-    <div class="section-head pa-question-head"><div class="section-title">Вопросы клубу</div><button id="pa-library" class="action-btn" type="button">Библиотека ответов</button></div>
+    <div class="section-head pa-question-head"><div class="section-title">Вопросы клубу</div><button id="pa-library" class="action-btn" type="button">Отвеченные</button></div>
     <div class="card">
       <div id="questions-list"><div class="loading">Загрузка...</div></div>
     </div>
@@ -3890,7 +3890,7 @@ button.ui-close-control:focus-visible{outline:2px solid var(--lav-deep,#9c77bb);
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v294';
+const BUILD_VERSION = 'admin-v295';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -4021,29 +4021,32 @@ async function loadAll(){
   await Promise.all([(typeof loadOverviewConversion==='function'?loadOverviewConversion():Promise.resolve()),loadStats(),loadUsers(),loadPayments(),loadNotificationLists(),loadCampaigns(),loadAdminCalendarMonth(),loadQuestions(),loadCardsWidget(),loadSeasonWidget(),loadLiveHero()]);
 }
 
+let questionFetch=0;
 async function loadQuestions(){
+  const request=++questionFetch;
   const el=document.getElementById('questions-list');
   try{
-    const rows=await admJson(API+'/questions?x_admin_token='+ADMIN_TOKEN);
+    const rows=await admJson(API+'/questions?x_admin_token='+ADMIN_TOKEN,{cache:'no-store'});
+    if(request!==questionFetch)return;
     if(!rows.length){ el.innerHTML='<div class="empty">Пока нет вопросов</div>'; return; }
     el.innerHTML=rows.map(q=>{
       const d=admUtcDate(q.created_at)||new Date(NaN);
       const date=isNaN(d)?'—':(d.toLocaleDateString('ru',{day:'2-digit',month:'short'})+' '+d.toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'}));
       const who=escapeHtmlAdm(q.name||('id '+q.telegram_id));
       /* v113: имя и текст — от участника, вставлялись сырыми (XSS) */
-      return `<div class="pay-item pa-admin-row">
+      return `<div class="pay-item pa-admin-row" data-pa-id="${Number(q.id)}">
         <div class="pay-info">
           <div class="pay-name">${who}</div>
           <div class="pay-meta">${date}</div>
           <div class="pa-admin-text">${escapeHtmlAdm(q.text)}</div>
         </div>
         <div class="pa-actions">
-          <button type="button" class="action-btn pa-main" data-pa-answer="${Number(q.id)}">Личный ответ</button>
+          <button type="button" class="action-btn pa-main" data-pa-answer="${Number(q.id)}">${q.private_status==='draft'?'Продолжить черновик':'Ответить'}</button>
           <button type="button" class="action-btn" onclick="resolveQuestion(${Number(q.id)})">Готово</button>
         </div>
       </div>`;
     }).join('');
-  }catch(e){ el.innerHTML='<div class="empty">Ошибка загрузки</div>'; }
+  }catch(e){ if(request===questionFetch)el.innerHTML='<div class="empty">Не удалось загрузить вопросы</div>'; }
 }
 
 /* ── Обращения в поддержку и заявки на награды ── */
@@ -24725,7 +24728,15 @@ async function loadPremiumConsultations(){try{const d=await vipAdminApi('consult
 #pa-admin #pa-list .action-btn{display:grid;gap:12px;text-align:left;width:100%}
 #pa-admin :focus-visible,#questions-list button:focus-visible,#pa-library:focus-visible{outline:2px solid #eb7b46;outline-offset:3px}
 #pa-admin button:disabled{opacity:.65}
-.pa-question-head.section-head{gap:16px}
+.pa-question-head.section-head{gap:16px;flex-wrap:wrap}
+#pa-admin .pa-filters{display:flex;flex-wrap:wrap;gap:14px}
+#pa-admin .pa-filters button[aria-pressed=true]{border:1px solid #ee7844!important;box-shadow:0 2px 12px #f3814630;color:var(--text);font-weight:700}
+#pa-admin .pa-filters button{flex:1 1 auto;padding-inline:12px}
+#pa-admin .pa-actions button,#questions-list .pa-actions button{height:auto;max-width:100%}
+#pa-admin #pa-list .action-btn{height:auto}
+#pa-admin input:focus-visible,#pa-admin textarea:focus-visible{outline-offset:2px}
+#pa-admin label{gap:16px}
+#pa-admin .pa-delivery{line-height:1.55}
 body:has(#pa-admin[open]){overflow:hidden}
 </style>
 <dialog id="pa-admin" aria-labelledby="pa-heading">
@@ -24737,7 +24748,7 @@ body:has(#pa-admin[open]){overflow:hidden}
 (()=>{
   const get=id=>document.getElementById(id);
   const win=get('pa-admin'),editor=get('pa-editor'),msg=get('pa-admin-status');
-  let seq=0,dirty=false,busy=false,source='library',filter='',all=false;
+  let seq=0,dirty=false,busy=false,source='library',filter='',tab='answered';
   const make=(tag,value='',cls='')=>{const el=document.createElement(tag);el.className=cls;el.textContent=value;return el;};
   function button(value,handler,main=false){
     const b=make('button',value,'action-btn'+(main?' pa-main':''));
@@ -24771,6 +24782,16 @@ body:has(#pa-admin[open]){overflow:hidden}
     const r=win.getBoundingClientRect();
     if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dismiss();
   });
+  function delivery(row){
+    const status=row.notice||{},where=status.platform==='vk'?'ВК':'Telegram';
+    if(!row.published)return row.version?'Черновик':'Без личного ответа';
+    if(status.state==='pending'&&status.due){
+      const when=new Date(status.due);
+      const time=when.toLocaleString('ru-RU',{timeZone:'Europe/Moscow',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+      return where+' · '+(when>Date.now()?'в очереди на '+time+' МСК':'в очереди');
+    }
+    return ({sent:where+' · уведомление отправлено',sending:where+' · отправляем',review:'Доставку нужно проверить',blocked:'Бот не смог отправить уведомление',opened:'Ответ открыт',cancelled:'Уведомление отменено'})[status.state]||'Доступен автору';
+  }
   async function library(){
     if(!leave())return;
     dirty=false;source='library';const n=++seq;
@@ -24782,23 +24803,30 @@ body:has(#pa-admin[open]){overflow:hidden}
     const input=make('input');input.type='search';input.autocomplete='off';input.placeholder='Имя, № или текст';
     input.setAttribute('aria-label',input.placeholder);input.value=filter;
     const list=make('div');list.id='pa-list';
-    const toggle=button('',()=>{all=!all;render();});
+    const filters=make('div','','pa-filters');
+    const groups={answered:'Отвеченные',draft:'Черновики',all:'Все'};
+    for(const [key,name] of Object.entries(groups)){
+      const b=button(name,()=>{tab=key;render();});b.dataset.filter=key;filters.append(b);
+    }
     function render(){
       filter=input.value;
       const match=filter.toLocaleLowerCase().trim();
-      const shown=items.filter(c=>(all||c.version)&&('#'+c.id+' '+c.name+' '+c.question).toLocaleLowerCase().includes(match));
-      list.replaceChildren();toggle.textContent=all?'Только с ответами':'Все вопросы';
+      const shown=items.filter(c=>(tab==='all'||(tab==='answered'?c.published:!c.published&&c.version))&&
+        ('#'+c.id+' '+c.name+' '+c.question).toLocaleLowerCase().includes(match));
+      shown.sort((a,b)=>(b.updated||b.published||'').localeCompare(a.updated||a.published||''));
+      list.replaceChildren();
+      for(const b of filters.children)b.setAttribute('aria-pressed',String(tab===b.dataset.filter));
       for(const row of shown){
         const b=button('',()=>card(row.id));
         b.append(make('strong',(row.name||'Участник')+' · № '+row.id),
           make('span',row.question.length>130?row.question.slice(0,130)+'…':row.question),
-          make('small',row.published?'Доступен автору':row.version?'Черновик':'Без личного ответа'));
+          make('small',delivery(row),'pa-delivery'));
         list.append(b);
       }
-      if(!shown.length)list.append(make('small',match?'Совпадений нет.':'Пока нет сохранённых ответов.'));
+      if(!shown.length)list.append(make('small',match?'Совпадений нет.':'Здесь пока пусто.'));
     }
     input.oninput=render;render();
-    draw('Библиотека ответов',make('small','Закрытая подборка. Участник видит только опубликованный ответ на свой вопрос.'),input,actions(toggle),list);
+    draw('Личные ответы',filters,input,list);
   }
   async function card(id){
     if(!Number.isSafeInteger(id)||busy)return;
@@ -24812,7 +24840,7 @@ body:has(#pa-admin[open]){overflow:hidden}
     const question=make('blockquote',row.question);
     const input=make('textarea');input.autocomplete='off';input.spellcheck=true;
     input.value=row.answer;input.id='pa-answer';
-    input.placeholder='Вставь свой ответ из переписки';
+    input.placeholder='Напиши или вставь ответ';
     input.oninput=()=>{dirty=input.value.trim()!==row.answer;msg.textContent='';};
     function edit(){
       const field=make('label','Твой ответ');field.append(input);
@@ -24820,7 +24848,7 @@ body:has(#pa-admin[open]){overflow:hidden}
       if(!row.published)group.append(button('Сохранить черновик',()=>save('draft')));
       else group.append(button('Скрыть у участника',()=>preview('withdraw')));
       if(source==='library')group.append(button('К списку',library));
-      draw(who,question,field,make('small',row.published?'Ответ видит только автор вопроса.':'Черновик виден только в админке.'),group);
+      draw(who,question,field,make('small',row.published?delivery(row):'Черновик виден только в админке.'),group);
     }
     function valid(){
       if(input.value.trim()&&input.value.trim().length<=16000)return true;
@@ -24832,8 +24860,10 @@ body:has(#pa-admin[open]){overflow:hidden}
       if(hide&&dirty){msg.textContent='Сначала верни исходный текст или сохрани изменения.';return;}
       const text=make('div',input.value.trim());text.id='pa-preview';
       draw(who,question,text,
-        make('strong',hide?'Останется в закрытой библиотеке.':'Увидит только автор вопроса. В Telegram ничего не отправится.'),
-        actions(button(hide?'Подтвердить скрытие':'Показать в приложении',()=>save(action),true),button('К тексту',edit)));
+        make('small',hide?'Ссылка перестанет открываться. Уже отправленное сообщение останется в чате.':row.published?
+          'В приложении обновится ответ. Повторного сообщения не будет.':
+          'Бот пришлёт автору первые 300 знаков и ссылку на ответ. С 23:00 до 10:00 МСК уведомления ждут утра.','pa-delivery'),
+        actions(button(hide?'Подтвердить скрытие':row.published?'Сохранить изменения':'Опубликовать ответ',()=>save(action),true),button('К тексту',edit)));
     }
     async function save(action){
       if(!current(n)||busy||!valid())return;
@@ -24844,14 +24874,21 @@ body:has(#pa-admin[open]){overflow:hidden}
         if(!current(n))return;
         if(!result.version||result.id!==id||!!result.published!==(action==='publish'))throw Error();
         dirty=false;
-        draw(who,make('strong',result.published?'Ответ доступен автору в приложении.':'Сохранено в закрытой библиотеке.'),
+        if(result.published){
+          get('questions-list').querySelector('[data-pa-id="'+id+'"]')?.remove();
+          if(!get('questions-list').querySelector('[data-pa-id]'))get('questions-list').replaceChildren(make('div','Пока нет вопросов','empty'));
+        }
+        void loadQuestions();
+        tab=result.published?'answered':'draft';
+        draw(who,make('strong',result.published?'Ответ опубликован':'Сохранено в черновиках'),
+          make('small',result.published?delivery(result):'Текст виден только в админке.','pa-delivery'),
           actions(button('Готово',dismiss,true),button('В библиотеку',library)));
       }catch(e){if(current(n))msg.textContent=e.message||'Не удалось подтвердить сохранение. Проверь библиотеку.';}
       finally{busy=false;input.readOnly=false;controls.forEach(b=>b.disabled=false);}
     }
     edit();
   }
-  get('pa-library').onclick=()=>{all=false;library();};
+  get('pa-library').onclick=()=>{tab='answered';filter='';library();};
   get('questions-list').addEventListener('click',e=>{
     const b=e.target.closest('[data-pa-answer]');if(!b)return;
     source='questions';card(Number(b.dataset.paAnswer));
