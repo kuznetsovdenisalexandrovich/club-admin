@@ -1,3 +1,28 @@
 #mp-admin-card,#mp-admin-pending{padding:20px 0;border-top:1px solid var(--line);margin:20px 0}#mp-admin-pending{padding:20px;background:var(--card-bg,var(--bg));border:1px solid var(--line);border-radius:16px}.mp-admin-actions{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}.mp-admin-actions button{min-height:46px}.mp-admin-field{display:flex;flex-direction:column;gap:16px;margin:20px 0}.mp-admin-field textarea{box-sizing:border-box;width:100%;min-height:100px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--input-bg);color:var(--text);font:inherit;resize:vertical}.mp-admin-field textarea:focus-visible{outline:2px solid #9a83bd;outline-offset:3px}.mp-admin-copy{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}.mp-admin-pending-row{display:flex;gap:16px;align-items:center;justify-content:space-between;padding:16px 0;border-bottom:1px solid var(--line)}.mp-admin-pending-row>div{min-width:0;overflow-wrap:anywhere}.mp-admin-pending-row button{flex:none}@media(max-width:480px){.mp-admin-pending-row{align-items:stretch;flex-direction:column}.mp-admin-actions button{flex:1}}
 
 #mp-admin-card a,#mp-admin-inline a{color:var(--text);text-underline-offset:3px;overflow-wrap:anywhere}
+
+.pm-actions,#pm-find,#pm-dialog header{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+#pm-dialog{width:min(540px,100% - 28px);margin:auto;box-sizing:border-box;max-height:calc(100dvh - 44px);color:var(--text);background:var(--popup-bg);border-radius:24px;padding:22px;border:1px solid var(--border);overscroll-behavior:contain}
+#pm-dialog::backdrop{background:#12101b99;backdrop-filter:blur(6px)}
+#pm-dialog [hidden]{display:none}
+#pm-dialog header{justify-content:space-between;margin-bottom:18px}
+#pm-dialog h2{font-size:21px;margin:0}
+#pm-dialog .action-btn,.pm-actions .action-btn{min-height:44px;width:auto;padding:10px 14px;font-size:14px;white-space:normal;overflow-wrap:anywhere}
+#pm-dialog :is(input:not([type=checkbox]),textarea,select){min-width:0;width:100%;box-sizing:border-box;font:inherit;color:var(--text);background:var(--input-bg);border:1px solid var(--border);border-radius:12px;padding:12px}
+#pm-dialog :is(button,input,textarea,select):focus-visible{outline:2px solid var(--accent,var(--text));outline-offset:3px}
+#pm-dialog :is(label,#pm-detail,#pm-list,#pm-confirm):not([hidden]){display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+#pm-dialog #pm-list:not([hidden]){margin-top:16px}
+#pm-dialog #pm-find input{flex:1 1 150px}
+#pm-dialog #pm-find select{flex:1 1 140px}
+#pm-dialog #pm-list [data-pm-id]{display:grid;gap:10px;text-align:left;width:100%;padding:14px;line-height:1.4}
+#pm-dialog small,#pm-dialog p{color:var(--text-dim);font-weight:400;font-size:14px;line-height:1.45;margin:0}
+#pm-dialog #pm-note:not(:empty){margin-top:16px}
+#pm-dialog #pm-detail{overflow-wrap:anywhere;font-size:15px}
+#pm-dialog img{border-radius:50%;object-fit:cover}
+#pm-dialog #pm-detail label.pm-remove{display:flex;align-items:center}
+#pm-remove{height:20px;width:20px}
+#pm-dialog :is([data-pm=save],[data-pm=restore]){border-color:var(--accent,var(--text))}
+#pm-dialog :is([data-pm=delete],[data-pm=confirm]){border-color:var(--red)}
+#pm-dialog .pm-actions:empty{display:none}
+@media(max-width:380px){#pm-dialog{padding:16px}#pm-dialog #pm-find input{flex-basis:100%}}
