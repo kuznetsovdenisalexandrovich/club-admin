@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v297 -->
+<!-- FILE_VERSION: admin-v298 -->
 <html lang="ru" data-theme="light">
 <head><script src="admin-theme.js?v=1" data-key="theme" data-attribute="theme"></script>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
@@ -166,6 +166,16 @@ header{padding:calc(max(env(safe-area-inset-top), 8px) + 20px) 0 16px;display:fl
 .header-right{display:flex;gap:12px;align-items:center;flex-shrink:0}
 .shell>header{flex-wrap:wrap;gap:16px}
 #revenueChart{max-width:100%}
+#revenue-kpi>div{gap:14px;flex-wrap:wrap}
+#revenue-kpi>div>div{min-width:0;max-width:100%}
+#revenue-kpi>div>div:last-child{margin-left:auto}
+#revenue-kpi .kpi-val{font-size:clamp(17px,5.9vw,28px);line-height:1.15;overflow-wrap:anywhere}
+#revenue-tabs{gap:14px;flex-wrap:wrap}
+#revenue-tabs button{min-height:36px;padding:6px 9px}
+#revenue-tabs button:focus-visible{outline:2px solid var(--warm-deep);outline-offset:2px}
+#revenue-period-sum{display:flex;align-items:baseline;flex-wrap:wrap;gap:10px 16px;padding:16px 18px 4px;color:var(--text-dim);font-size:12px}
+#revenue-period-sum .revenue-range{width:100%;font-weight:600;text-wrap:balance}
+#revenue-period-sum strong{font-size:22px;line-height:1.15;color:var(--text);overflow-wrap:anywhere}
 .icon-btn{width:36px;height:36px;border-radius:50%;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow);cursor:pointer;font-size:15px;transition:transform .15s;color:var(--text)}
 .icon-btn:active{transform:scale(0.92)}
 .refresh-btn:active{transform:scale(0.92) rotate(180deg) !important}
@@ -258,7 +268,9 @@ header{padding:calc(max(env(safe-area-inset-top), 8px) + 20px) 0 16px;display:fl
 .support-actions .action-btn{min-height:46px}
 @media(max-width:600px){.support-item{align-items:stretch;flex-direction:column}.support-actions{align-self:flex-end}.support-contact{min-height:44px}}
 .pay-amount{font-size:13px;font-weight:700;flex-shrink:0}
-.filter-row{display:flex;gap:8px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line)}
+.filter-row{display:flex;gap:14px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line)}
+#payment-filters input{flex:1 1 118px;min-width:118px;padding-inline:6px}
+#payment-filters select{flex:1 1 132px;min-width:126px}
 .filter-row input,.filter-row select{font-size:12px;font-family:var(--body);padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--input-bg);color:var(--text);flex:1;min-width:90px}
 .pay-summary{padding:10px 16px;font-size:12px;color:var(--text-faint);text-align:center}
 .search-wrap{padding:12px 16px;border-bottom:1px solid var(--line)}
@@ -1520,7 +1532,7 @@ button.ui-close-control:focus-visible{outline:2px solid var(--lav-deep,#9c77bb);
       <div class="kpi-val" id="stat-points-paid">—</div>
       <div class="kpi-sub" id="stat-points-paid-users">уникальных участников</div>
     </div>
-    <div class="kpi kpi-wide">
+    <div class="kpi kpi-wide" id="revenue-kpi">
       <div style="display:flex;justify-content:space-between;align-items:flex-start">
         <div>
           <div class="kpi-label">Общая выручка</div>
@@ -1538,7 +1550,7 @@ button.ui-close-control:focus-visible{outline:2px solid var(--lav-deep,#9c77bb);
   <div class="section">
     <div class="section-head">
       <div class="section-title">Выручка</div>
-      <div class="period-tabs">
+      <div class="period-tabs" id="revenue-tabs">
         <button class="ptab active" onclick="setPeriod('month',this)">30д</button>
         <button class="ptab" onclick="setPeriod('quarter',this)">3м</button>
         <button class="ptab" onclick="setPeriod('year',this)">Год</button>
@@ -1546,7 +1558,7 @@ button.ui-close-control:focus-visible{outline:2px solid var(--lav-deep,#9c77bb);
       </div>
     </div>
     <div class="card">
-      <div id="revenue-period-sum" style="display:flex;gap:16px;align-items:baseline;flex-wrap:wrap;padding:16px 18px 4px"></div>
+      <div id="revenue-period-sum" aria-live="polite"></div>
       <div class="chart-wrap">
         <div class="chart-canvas-wrap">
           <canvas id="revenueChart" role="img" aria-label="График выручки">Загрузка...</canvas>
@@ -1805,10 +1817,10 @@ button.ui-close-control:focus-visible{outline:2px solid var(--lav-deep,#9c77bb);
   <div class="section">
     <div class="section-head"><div class="section-title">Платежи</div></div>
     <div class="card">
-      <div class="filter-row">
-        <input type="date" id="date-from" onchange="filterPayments()">
-        <input type="date" id="date-to" onchange="filterPayments()">
-        <select id="pay-status" onchange="filterPayments()">
+      <div class="filter-row" id="payment-filters">
+        <input type="date" id="date-from" aria-label="Начало периода, МСК" onchange="filterPayments()">
+        <input type="date" id="date-to" aria-label="Конец периода, МСК" onchange="filterPayments()">
+        <select id="pay-status" aria-label="Статус платежа" onchange="filterPayments()">
           <option value="ok" selected>Успешные</option>
           <option value="all">Все</option>
           <option value="fail">Ошибки</option>
@@ -3920,7 +3932,7 @@ button.ui-close-control:focus-visible{outline:2px solid var(--lav-deep,#9c77bb);
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v297';
+const BUILD_VERSION = 'admin-v298';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -4036,7 +4048,7 @@ async function deletePayment(id, e){
   if(!confirm('Удалить этот платёж?')) return;
   try{
     const r=await fetch(API+'/payments/'+id+'?x_admin_token='+ADMIN_TOKEN,{method:'DELETE'});
-    if(r.ok||r.status===204){ allPayments=allPayments.filter(p=>p.id!==id); filterPayments(); loadStats(); }
+    if(r.ok||r.status===204){ allPayments=allPayments.filter(p=>p.id!==id); filterPayments(); drawChart(); loadStats(); }
     else alert('Ошибка удаления');
   }catch(e){alert('Ошибка');}
 }
@@ -5084,10 +5096,9 @@ function nextPaymentsPage(){ paymentsPage++; renderPaymentsList(); }
 async function loadPayments(){
   try{
     allPayments=await fetch(API+'/payments?limit=20000&x_admin_token='+encodeURIComponent(ADMIN_TOKEN)).then(r=>r.json());
-    const now=new Date(),from=new Date();
-    from.setDate(now.getDate()-30);
-    document.getElementById('date-to').value=admLocalYmd(now);
-    document.getElementById('date-from').value=admLocalYmd(from);
+    const now=paymentMsk(new Date()),from=revenuePeriodStart('month',now);
+    document.getElementById('date-to').value=now.toISOString().slice(0,10);
+    document.getElementById('date-from').value=from.toISOString().slice(0,10);
     filterPayments();
     drawChart();
   }catch(e){ document.getElementById('payments-list').innerHTML='<div class="empty">Ошибка загрузки</div>'; }
@@ -5103,8 +5114,10 @@ function renderPaymentsList(){
   const to=document.getElementById('date-to').value;
   const sf=document.getElementById('pay-status').value;
   let pays=allPayments;
-  if(from) pays=pays.filter(p=>new Date(p.payment_date)>=new Date(from));
-  if(to)   pays=pays.filter(p=>new Date(p.payment_date)<=new Date(to+'T23:59:59'));
+  if(from||to)pays=pays.filter(p=>{
+    const day=paymentMsk(p.payment_date)?.toISOString().slice(0,10);
+    return day&&(!from||day>=from)&&(!to||day<=to);
+  });
   if(sf==='ok')   pays=pays.filter(p=>isOk(p.status));
   if(sf==='fail') pays=pays.filter(p=>!isOk(p.status));
   const totalNet=pays.reduce((s,p)=>s+parseFloat(p.actual_amount||0),0);
@@ -5118,8 +5131,7 @@ function renderPaymentsList(){
     const pageItems=pays.slice((paymentsPage-1)*PAGE_SIZE, paymentsPage*PAGE_SIZE);
     el.innerHTML=pageItems.map(p=>{
     const ok=isOk(p.status);
-    const d=new Date(p.payment_date);
-    const date=d.toLocaleDateString('ru',{day:'2-digit',month:'short'});
+    const date=paymentDateLabel(p.payment_date);
     const clickable = !!p.user_id;
     return `<div class="pay-item"${clickable ? ` onclick="openPopup(${p.user_id})" style="cursor:pointer"` : ''}>
       <div class="pay-icon ${ok?'pay-icon-ok':'pay-icon-err'}">${ok?'✓':'✗'}</div>
@@ -5526,44 +5538,93 @@ function setPeriod(p,btn){
   btn.classList.add('active'); currentPeriod=p; drawChart();
 }
 
+// The payment API emits naive UTC. Work in Moscow calendar coordinates throughout,
+// including period boundaries, group keys, list filters and chart labels.
+function paymentMsk(value){
+  const instant=admUtcDate(value);
+  return instant ? new Date(instant.getTime()+3*3600000) : null;
+}
+function paymentDateLabel(value,year=false){
+  const d=paymentMsk(value);
+  return d ? d.toLocaleDateString('ru',{timeZone:'UTC',day:'2-digit',month:'short',...(year?{year:'2-digit'}:{})}) : '—';
+}
+function revenuePeriodStart(period,end){
+  if(period==='all')return null;
+  const start=new Date(end);
+  if(period==='month'){
+    start.setUTCDate(end.getUTCDate()-30);
+  }else{
+    // Clamp 31 May to the end of February instead of rolling over into March.
+    start.setUTCMonth(end.getUTCMonth()-(period==='quarter'?3:12),1);
+    const last=new Date(Date.UTC(start.getUTCFullYear(),start.getUTCMonth()+1,0));
+    start.setUTCDate(Math.min(end.getUTCDate(),last.getUTCDate()));
+  }
+  return start;
+}
+function revenueSeries(payments,period,now=new Date()){
+  const end=paymentMsk(now),start=revenuePeriodStart(period,end);
+  const daily=period==='month';
+  const keyOf=d=>d.toISOString().slice(0,daily?10:7);
+  const first=start&&keyOf(start),last=keyOf(end);
+  const months=['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
+  const day=d=>d.getUTCDate()+' '+months[d.getUTCMonth()];
+  const time=d=>d.toISOString().slice(11,16);
+  const groups=new Map();
+  let firstMonth=0,count=0,total=0;
+  for(const p of payments){
+    if(!isOk(p.status))continue;
+    const d=paymentMsk(p.payment_date);
+    if(!d||d>end)continue;
+    const key=keyOf(d);
+    const cents=Math.round(Number(p.actual_amount||0)*100);
+    if(!Number.isFinite(cents))continue;
+    if(!daily&&key===first)firstMonth+=cents;
+    if(start&&d<start)continue;
+    total+=cents;
+    count++;
+    groups.set(key,(groups.get(key)||0)+cents);
+  }
+  const bars=[...groups.keys()].sort().map(key=>{
+    const d=new Date(key+(daily?'':'-01')+'T00:00:00Z');
+    const month=months[d.getUTCMonth()];
+    const partialStart=key===first&&start.getTime()!==d.getTime();
+    const partialEnd=key===last;
+    const n=partialEnd?end.getUTCDate():new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate();
+    const a=partialStart?start.getUTCDate():1;
+    const range=a===n?String(n):a+'–'+n;
+    const label=daily?day(d):(partialStart||partialEnd?range+' '+month:period==='quarter'?month:month+' ’'+key.slice(2,4));
+    const title=partialStart?'С '+day(start)+', '+time(start)+' МСК':partialEnd?'По '+day(end)+', '+time(end)+' МСК':label;
+    const comparison=!daily&&partialStart?'Весь '+d.toLocaleDateString('ru',{month:'long',timeZone:'UTC'})+' · '+(firstMonth/100).toLocaleString('ru-RU',{maximumFractionDigits:2})+' ₽':'';
+    return {label,title,comparison,value:groups.get(key)/100};
+  });
+  const sameYear=start&&start.getUTCFullYear()===end.getUTCFullYear();
+  const label=start?day(start)+(sameYear?'':' ’'+String(start.getUTCFullYear()).slice(-2))+' – '+day(end)+(sameYear?'':' ’'+String(end.getUTCFullYear()).slice(-2))+' · МСК':'За всё время';
+  return {bars,count,total:total/100,label};
+}
+
 function drawChart(){
   const isDark=document.documentElement.dataset.theme==='dark';
-  const now=new Date(),from=new Date();
-  if(currentPeriod==='month')   from.setDate(now.getDate()-30);
-  if(currentPeriod==='quarter') from.setMonth(now.getMonth()-3);
-  if(currentPeriod==='year')    from.setFullYear(now.getFullYear()-1);
-  if(currentPeriod==='all')     from.setFullYear(2020);
-  const pays=allPayments.filter(p=>new Date(p.payment_date)>=from&&isOk(p.status));
-  const byKey={};
-  for(const p of pays){
-    const d=new Date(p.payment_date);
-    const key=currentPeriod==='month'?d.toISOString().slice(0,10):d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
-    const label=currentPeriod==='month'?d.toLocaleDateString('ru',{day:'2-digit',month:'short'}):d.toLocaleDateString('ru',{month:'short',year:'2-digit'});
-    if(!byKey[key])byKey[key]={label,val:0};
-    byKey[key].val+=parseFloat(p.actual_amount||0);
-  }
-  const sorted=Object.entries(byKey).sort((a,b)=>a[0].localeCompare(b[0]));
-  /* ⚠️ СУММА СЧИТАЕТСЯ ПО ТОМУ ЖЕ `pays`, ЧТО И СТОЛБЦЫ. Отдельный запрос или
-     свой фильтр дали бы цифру, расходящуюся с графиком — а расхождение между
-     подписью и картинкой люди трактуют как враньё одного из них. */
-  const periodSum=pays.reduce((a,p)=>a+parseFloat(p.actual_amount||0),0);
+  const {bars,count,total,label}=revenueSeries(allPayments,currentPeriod);
   const sumBox=document.getElementById('revenue-period-sum');
   if(sumBox){
-    const label={month:'за 30 дней',quarter:'за 3 месяца',year:'за год',all:'за всё время'}[currentPeriod]||'';
-    sumBox.innerHTML=pays.length
-      ? '<div><span style="font-size:11px;color:var(--text-faint);text-transform:uppercase;letter-spacing:.04em">'+label+'</span>'
-        +'<div style="font-size:22px;font-weight:700;line-height:1.15">'+fmt(periodSum)+'</div></div>'
-        +'<div style="font-size:12px;color:var(--text-faint)">платежей: '+pays.length
-        +' · средний '+fmt(periodSum/pays.length)+'</div>'
-      : '<div style="font-size:12px;color:var(--text-faint)">'+label+': платежей нет</div>';
+    sumBox.innerHTML='<div class="revenue-range">После комиссии · '+label+'</div>'+(count
+      ? '<strong>'+fmt(total)+'</strong><span>Платежей '+count+' · средний '+fmt(total/count)+'</span>'
+      : '<span>Нет успешных платежей</span>');
   }
-  if(revenueChart)revenueChart.destroy();
-  const tickColor=isDark?'#5e5a78':'#a7a2bd';
+  if(revenueChart){revenueChart.destroy();revenueChart=null;}
+  const chartWrap=document.getElementById('revenueChart').closest('.chart-wrap');
+  chartWrap.hidden=!count;
+  if(!count)return;
+  const tickColor=getComputedStyle(document.documentElement).getPropertyValue('--text-dim').trim();
   const gridColor=isDark?'rgba(255,255,255,0.06)':'rgba(124,108,240,0.08)';
   revenueChart=new Chart(document.getElementById('revenueChart'),{
     type:'bar',
-    data:{labels:sorted.map(([,v])=>v.label),datasets:[{data:sorted.map(([,v])=>Math.round(v.val)),backgroundColor:'#9b8cf2',borderRadius:6,borderSkipped:false}]},
-    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>Math.round(ctx.raw).toLocaleString('ru')+' ₽'}}},scales:{x:{grid:{display:false},ticks:{font:{size:10},color:tickColor,autoSkip:true,maxTicksLimit:10,maxRotation:0}},y:{grid:{color:gridColor},ticks:{font:{size:10},color:tickColor,callback:v=>Math.round(v/1000)+'к ₽'}}}}
+    data:{labels:bars.map(b=>b.label),datasets:[{data:bars.map(b=>b.value),backgroundColor:'#9b8cf2',borderRadius:6,borderSkipped:false}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{displayColors:false,callbacks:{
+      title:items=>bars[items[0].dataIndex].title,
+      label:ctx=>ctx.raw.toLocaleString('ru-RU',{maximumFractionDigits:2})+' ₽',
+      afterLabel:ctx=>bars[ctx.dataIndex].comparison
+    }}},scales:{x:{grid:{display:false},ticks:{font:{size:10},color:tickColor,autoSkip:true,maxTicksLimit:10,maxRotation:0}},y:{grid:{color:gridColor},ticks:{font:{size:10},color:tickColor,callback:v=>v>=1000?(v/1000).toLocaleString('ru')+'к ₽':v.toLocaleString('ru')+' ₽'}}}}
   });
 }
 
