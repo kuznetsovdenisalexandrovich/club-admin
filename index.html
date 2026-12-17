@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v298 -->
+<!-- FILE_VERSION: admin-v299 -->
 <html lang="ru" data-theme="light">
 <head><script src="admin-theme.js?v=1" data-key="theme" data-attribute="theme"></script>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
@@ -1469,8 +1469,43 @@ select:disabled{opacity:.55;cursor:not-allowed}
 #live-popup-overlay .meeting-upload-link{display:inline-flex;margin:0 0 10px}
 #live-popup-overlay #ev-ann-file{display:block;width:100%;margin:10px 0 16px;min-height:44px}
 #live-popup-overlay #ev-ann-image{margin:16px 0}
-#live-popup-overlay #ev-announce-btn{margin:0!important}
-@media(max-width:520px){#live-popup-overlay .popup-body{padding:20px 16px}#live-popup-overlay #ev-strip{gap:8px!important}#live-popup-overlay #ev-strip .ptab{flex:1 1 calc(50% - 8px);font-size:13px}#live-popup-overlay .ev-stage>div[style*="display:flex"]>.popup-save{width:100%!important}#live-popup-overlay .pay-meta{font-size:13px}}
+#live-popup-overlay #ev-announce-btn{margin:12px 0!important}
+#live-popup-overlay #ev-meetup-out{white-space:pre-line;overflow-wrap:anywhere;line-height:1.6;font-size:15px}
+#ev-meetup-out:empty,#ev-meeting-management:has(#ev-meeting-state[hidden]):has(#ev-meetup-out:empty):has(#ev-meetup-refresh[hidden]){display:none!important}
+#live-popup-overlay #ev-meetup-start{margin:0;white-space:normal;width:100%}
+#ev-meet-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:12px}
+#ev-meet-options label{min-width:0;display:grid;align-content:space-between;gap:10px}
+#live-popup-overlay #ev-stage-0 #ev-meet-options input{margin:0!important}
+#ev-meet-options{margin-bottom:14px}
+#live-popup-overlay #live-admin-status{margin-top:22px}
+#live-popup-overlay #handout-file{min-height:44px;padding:8px}
+#live-popup-overlay #event-console-tools .pay-meta{margin-top:12px!important}
+#live-popup-overlay #ev-stage-0 .popup-input,#live-popup-overlay #ev-stage-0>div[style*="display:flex"]{margin-bottom:14px!important}
+#live-popup-overlay #ev-stage-0 div[style*="display:flex"],#live-popup-overlay #ev-stage-1 div[style*="display:flex"],#live-popup-overlay #ev-strip{gap:12px!important}
+#live-popup-overlay #ev-stage-0 div[style*="display:flex"]>.popup-input{margin-bottom:0!important}
+#live-popup-overlay #ev-invite-label{display:block;margin-bottom:10px}
+#live-popup-overlay #ev-stage-1 .action-btn{white-space:normal}
+#live-popup-overlay #ev-stage-1 .pay-meta,#live-popup-overlay #ev-stage-1 .popup-input{display:block;margin:12px 0}
+#live-popup-overlay #ev-stage-1 .pay-meta:empty{display:none}
+#live-popup-overlay #ev-stage-1 .pay-meta{overflow-wrap:anywhere}
+#live-popup-overlay #live-announce-targets .pay-name{white-space:normal;overflow-wrap:anywhere}
+#live-popup-overlay #live-announce-targets label{gap:12px;min-height:44px;margin:12px 0}
+#live-popup-overlay #ev-strip{margin-bottom:12px!important}
+@media(max-width:520px){#live-popup-overlay .popup-body{padding:20px 16px}#live-popup-overlay #ev-strip{gap:12px!important}#live-popup-overlay #ev-strip .ptab{flex:1 1 calc(50% - 8px);font-size:13px}#live-popup-overlay .ev-stage>div[style*="display:flex"]>.popup-save{width:100%!important}#live-popup-overlay .pay-meta{font-size:13px}}
+#live-popup-overlay #ev-strip.meeting-tabs .ptab{flex:1 1 0;min-width:0;padding:10px 4px}
+#live-popup-overlay #ev-strip{margin-top:24px!important}
+#live-popup-overlay details[open]>summary{margin-bottom:12px}
+#live-popup-overlay .ev-stage #ev-return-start{margin:14px 0}
+#live-popup-overlay #handout-file{max-width:100%;margin-bottom:14px!important}
+#live-popup-overlay .meeting-only #live-announce-targets .pay-item{padding:10px 0}
+#live-popup-overlay #ev-stage-1 .pay-item .pay-meta{margin:4px 0 0}
+#live-popup-overlay #ev-stage-1 .popup-save{width:100%!important}
+#live-popup-overlay #ev-stage-1 #ev-return-start{display:block}
+#live-popup-overlay #ev-stage-1 #ev-announce-btn{display:block}
+#live-popup-overlay #ev-stage-1 #ev-ann-phase{padding-right:34px}
+#live-popup-overlay #ev-stage-1 .html-toolbar{gap:12px}
+#live-popup-overlay #ev-stage-1 .html-toolbar button{min-width:44px}
+#live-popup-overlay button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 </style><style>
 .ie-field{display:grid;gap:12px;margin:18px 0;font-size:13px;min-width:0}.ie-field input,.ie-field textarea{box-sizing:border-box;width:100%;min-width:0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--input-bg);color:var(--text);font:inherit}.ie-field input{height:46px}.ie-field textarea{resize:vertical}.ie-step{border:1px solid var(--line);border-radius:18px;padding:18px;margin:20px 0}.ie-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}.ie-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:12px}.ie-toolbar>strong{flex:1;min-width:0;overflow-wrap:anywhere}.ie-toolbar button{min-height:46px;flex-shrink:0}.ie-check{display:flex;gap:10px;align-items:center;font-size:13px}.ie-footer{position:sticky;bottom:0;background:var(--bg);padding:16px 0}.ie-field :focus-visible{outline:2px solid #ab8aca;outline-offset:3px}@media(max-width:600px){.ie-grid{grid-template-columns:1fr}#intro-editor>.popup{padding:20px!important}.ie-toolbar>strong{flex-basis:100%}}
 
@@ -2824,14 +2859,14 @@ button.ui-close-control:focus-visible{outline:2px solid var(--lav-deep,#9c77bb);
       <div class="ev-stage" id="ev-stage-0">
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
           <select class="popup-input" id="ev-cls" style="flex:1;min-width:150px;margin:0" onchange="evDraftChanged()">
-            <option value="lesson">Живое занятие (теория + практика)</option>
+            <option value="lesson">Занятие клуба</option>
             <option value="book">Книжный клуб</option>
             <option value="friday">Пятничная встреча</option>
             <option value="other">Другое</option>
           </select>
           <select class="popup-input" id="ev-kind" style="flex:1;min-width:150px;margin:0" onchange="evDraftChanged()">
             <option value="live_meet">Эфир + телемост</option>
-            <option value="meet_only">Только телемост</option>
+            <option value="meet_only">Только телемост без эфира</option>
           </select>
         </div>
         <!-- v126: в режиме «Только телемост» трансляция не нужна — блок прячется -->
@@ -2843,18 +2878,13 @@ button.ui-close-control:focus-visible{outline:2px solid var(--lav-deep,#9c77bb);
           </select>
         </div>
         </div>
-        <div class="pay-meta" id="ev-meet-only-note" style="display:none;margin:0 2px 8px;color:var(--text)">Книжный клуб и пятничная встреча проходят только в телемосте. Предварительный анонс не открывает встречу. Ссылка рассылается отдельно, когда пора начинать.</div>
-        <input class="popup-input" type="text" id="live-admin-title" placeholder="Название эфира (увидят участники и площадки)" style="margin-bottom:8px" oninput="evDraftChanged()">
-        <textarea class="popup-input" id="live-admin-desc" placeholder="Описание трансляции и текст приглашения при запуске. Предварительный анонс — в соседней вкладке." style="margin-bottom:8px;min-height:60px" oninput="evDraftChanged()"></textarea>
-        
+        <input class="popup-input" id="live-admin-title" aria-label="Название занятия" placeholder="Название занятия" oninput="evDraftChanged()">
+        <label class="pay-meta" id="ev-invite-label" for="live-admin-desc">Приглашение при запуске</label>
+        <textarea class="popup-input" id="live-admin-desc" rows="2" placeholder="Текст приглашения" oninput="evDraftChanged()"></textarea>
         <input class="popup-input" type="text" id="ev-meet-link" placeholder="Ссылка на телемост (постоянная)" style="margin-bottom:8px" oninput="evDraftChanged()">
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin:0 2px 4px">
-          <div class="pay-meta" style="flex:1;min-width:120px">Баллы за приход (0 — не начислять)</div>
-          <div class="pay-meta" style="flex:2;min-width:160px">Надпись на кнопке телемоста</div>
-        </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
-          <input class="popup-input" type="number" id="ev-points" min="0" max="100000" step="10" placeholder="Баллы за приход" style="flex:1;min-width:120px;margin:0" oninput="evDraftChanged()">
-          <input class="popup-input" type="text" id="ev-meet-label" placeholder="Надпись на кнопке телемоста" style="flex:2;min-width:160px;margin:0" oninput="evDraftChanged()">
+        <div id="ev-meet-options">
+          <label class="pay-meta">Баллы за приход<input class="popup-input" type="number" id="ev-points" min="0" max="100000" step="10" placeholder="0" oninput="evDraftChanged()"></label>
+          <label class="pay-meta">Текст кнопки<input class="popup-input" id="ev-meet-label" placeholder="Подключиться" oninput="evDraftChanged()"></label>
         </div>
         <details id="ev-btn-box"><summary>Кнопка приглашения при запуске</summary>
         <div class="section-title" style="margin:6px 0 6px;font-size:13px">Кнопка приглашения на эфир</div>
@@ -2873,7 +2903,8 @@ button.ui-close-control:focus-visible{outline:2px solid var(--lav-deep,#9c77bb);
           </div>
         </label>
         <div class="pay-meta" id="ev-draft-state" style="margin:0 2px 10px">Черновик сохраняется сам.</div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <details id="event-console-tools"><summary>Площадки и раздаточный файл</summary>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
           <button class="action-btn" onclick="openTargetsPopup()">Настроить площадки</button>
           <button class="action-btn" onclick="checkTelegramLink()">Проверить связь с Telegram</button>
           <button class="action-btn" onclick="liveShowTargets()">Какие площадки настроены</button>
@@ -2886,7 +2917,7 @@ button.ui-close-control:focus-visible{outline:2px solid var(--lav-deep,#9c77bb);
           <button class="action-btn" onclick="uploadHandout()">Загрузить PDF</button>
           <button class="action-btn" onclick="deleteHandout()">Убрать файл</button>
         </div>
-        <div class="pay-meta" style="margin-top:4px">До 25 МБ, только PDF. Участники увидят кнопку под окном эфира, гостям она откроет оплату.</div>
+        <div class="pay-meta" style="margin-top:4px">До 25 МБ, только PDF. Участники увидят кнопку под окном эфира, гостям она откроет оплату.</div></details>
 
       </div>
 
@@ -2894,7 +2925,7 @@ button.ui-close-control:focus-visible{outline:2px solid var(--lav-deep,#9c77bb);
       <div class="ev-stage" id="ev-stage-1" style="display:none">
         <div class="pay-meta" id="ev-announce-hint" style="margin:0 2px 8px"></div>
         <label class="pay-meta" for="ev-ann-phase">Какое сообщение готовим</label>
-<select id="ev-ann-phase" class="popup-input" onchange="evAnnouncementLoad()"><option value="before">До занятия — приглашение заранее</option><option value="after">После занятия — итоги и запись</option></select>
+<select id="ev-ann-phase" class="popup-input" onchange="evAnnouncementLoad()"><option value="before">До занятия</option><option value="after">После занятия — итоги и запись</option></select>
 <div class="html-toolbar"><button onclick="applyFormat('ev-ann-text','bold')"><b>B</b></button><button onclick="applyFormat('ev-ann-text','italic')"><i>I</i></button><button onclick="applyLinkFormat('ev-ann-text')">Ссылка в тексте</button><button onclick="evAnnouncementHtml()">HTML</button></div>
 <div id="ev-ann-source" hidden><label class="pay-meta" for="ev-ann-html">HTML-код анонса</label><textarea id="ev-ann-html" class="popup-input" rows="5"></textarea><button class="action-btn" onclick="evAnnouncementApplyHtml()">Применить HTML</button></div>
 <div id="ev-ann-text" class="popup-input rich-input" role="textbox" aria-label="Текст анонса" aria-multiline="true" style="font-size:15px;line-height:1.5;min-height:120px" contenteditable="true" oninput="evAnnouncementChanged()" data-placeholder="Например: завтра в 14:00 встречаемся в книжном клубе. Ссылку пришлю перед началом."></div>
@@ -2904,28 +2935,29 @@ button.ui-close-control:focus-visible{outline:2px solid var(--lav-deep,#9c77bb);
 <div id="ev-ann-status" class="pay-meta" role="status"></div>
 <div id="live-announce-targets"></div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0">
-          <button class="action-btn" onclick="evAnnouncementPreview()">Предпросмотр анонса</button>
-          <button class="popup-save" style="width:auto;padding:8px 14px" id="ev-announce-btn" onclick="evAnnouncementSend()">Отправить анонс</button>
-          <button class="action-btn" onclick="openTargetsPopup()">Настроить площадки</button>
+          <button class="action-btn primary" onclick="evAnnouncementPreview()">Предпросмотр анонса</button>
         </div>
-        <div id="live-announce-out" class="pay-meta" style="margin:0 2px 12px"></div>
+
+        <div id="live-announce-out" class="pay-meta" style="margin:0 2px 12px" role="status"></div>
+        <button class="popup-save" id="ev-announce-btn" hidden onclick="evAnnouncementSend()">Отправить анонс</button>
+        <button class="action-btn" id="ev-return-start" onclick="evShow(2)">Вернуться в пульт</button>
 
       </div>
 
       <!-- ── 2 · СТАРТ ── -->
       <div class="ev-stage" id="ev-stage-2" style="display:none">
         <div id="ev-meetup-box" style="display:none">
-          <div class="pay-meta" style="margin:0 2px 8px">Событие без эфира: одна кнопка создаёт встречу и рассылает ссылку на телемост — подписчикам бота и в площадки, выбранные на вкладке «Анонсы до / после». С этого момента вечная ссылка «на встречу» в аппе ведёт на телемост и начисляет баллы.</div>
-          <button class="popup-save" onclick="evSendMeetup()">Разослать ссылку на встречу</button>
-          <div id="ev-meetup-out" class="pay-meta" style="margin:6px 2px 12px;white-space:pre-line"></div>
-
-        </div><div id="ev-meeting-management"><div id="ev-meeting-state" class="pay-meta"></div>
+          <button class="popup-save" id="ev-meetup-start" disabled onclick="evSendMeetup()">Начать встречу и отправить ссылку</button>
+        </div>
+        <div id="ev-meeting-management" hidden>
+          <div id="ev-meeting-state" class="pay-meta" role="status"></div>
+          <div id="ev-meetup-out" role="status"></div>
           <div class="event-meeting-actions">
-          <button class="popup-save" id="ev-meetup-finish" style="display:none;background:transparent;border:1px solid var(--border);color:var(--text)" onclick="evFinishMeetup()">Встреча завершена</button>
-<button class="action-btn" onclick="evMeetupCheck()">Обновить состояние</button>
-</div>
-<div class="pay-meta">После завершения бот заменяет доставленные приглашения главным меню. Новое сообщение не рассылается. Автозавершение — через 3 часа.</div></div>
-        <div class="pay-meta" id="ev-start-meet-note" style="display:none;margin:4px 2px 12px;color:var(--text)">Событие «Только телемост» — эфир не запускается. Встреча начинается отдельной рассылкой ссылки здесь. Для предварительного приглашения используй «Анонсы до / после».</div>
+            <button class="popup-save" id="ev-meetup-finish" style="display:none" onclick="evFinishMeetup()">Завершить встречу</button>
+            <button class="action-btn" id="ev-meetup-refresh" onclick="evMeetupCheck()">Обновить состояние</button>
+          </div>
+          <div class="pay-meta" id="ev-meeting-info" hidden>После завершения бот заменит приглашения меню. Встреча завершится автоматически через 3 часа.</div>
+        </div>
         <div id="ev-start-box">
           <button class="popup-save" onclick="liveAutoStart()">Запустить трансляцию</button>
           <div class="pay-meta" style="margin-top:6px">Сам включит трансляцию, создаст площадки ВК и пропишет точки ретрансляции. Название, анонс, баллы и галочка бесплатной части — из вкладки «Подготовка».</div>
@@ -3932,7 +3964,7 @@ button.ui-close-control:focus-visible{outline:2px solid var(--lav-deep,#9c77bb);
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v298';
+const BUILD_VERSION = 'admin-v299';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -8312,6 +8344,9 @@ async function loadLiveHero(){
 }
 
 async function openLivePopup(){
+  evDraftReady=false;evMeetupReady=false;evMeetupSeq++;
+  if(!evMeetupSending)document.getElementById('ev-meetup-out').textContent='';
+  document.getElementById('live-announce-targets').replaceChildren();
   eventConsoleMount();evStage=2;evShow(2);
   document.getElementById('live-popup-overlay').classList.add('open');
   chatAdminLastId = 0;
@@ -8349,7 +8384,8 @@ function eventConsoleMount(){
  const audience=document.createElement('details');audience.id='event-console-audience';audience.className='workflow-advanced';audience.open=true;
  audience.innerHTML='<summary>Куда приглашаем</summary><p class="pay-meta">В ботах — подписчики выбранного вида встреч с учётом их настроек уведомлений.</p>';
  audience.append(document.getElementById('live-announce-targets'));setup.after(audience);
- const ann=document.createElement('details');ann.id='event-console-announcement';ann.className='workflow-advanced';ann.innerHTML='<summary>Анонс заранее / сообщение после</summary>';
+ const ann=document.createElement('details');ann.id='event-console-announcement';ann.className='workflow-advanced';ann.innerHTML='<summary>Анонс без запуска встречи</summary>';
+
  const old=document.getElementById('ev-stage-1');old.classList.remove('ev-stage');old.style.display='block';ann.append(old);audience.after(ann);
  const bar=document.createElement('section');bar.id='event-console-actions';bar.className='event-console-actions';bar.innerHTML='<div class="event-console-buttons"><button class="popup-save" data-action="start" onclick="eventControlDo(\'start\')">Начать занятие и пригласить</button><button class="action-btn" data-action="close_free" onclick="eventControlDo(\'close_free\')">Закрыть открытую часть</button><button class="action-btn" data-action="telemost" onclick="eventControlDo(\'telemost\')">Пригласить в телемост</button><button class="action-btn" data-action="stop_video" onclick="eventControlDo(\'stop_video\')">Остановить видео</button><button class="action-btn" data-action="finish" onclick="eventControlDo(\'finish\')">Завершить занятие</button><button class="action-btn" onclick="eventControlRefresh()">Обновить</button></div><div id="event-console-status" class="pay-meta" role="status" aria-live="polite">Загружаю состояние занятия…</div>';
  stage.prepend(bar);
@@ -8362,7 +8398,11 @@ function eventConsoleMount(){
  document.querySelector('#ev-running-box>.event-primary-actions').hidden=true;
  document.getElementById('ev-practice-shortcut').hidden=true;
  document.querySelectorAll('#ev-strip [data-ev="0"],#ev-strip [data-ev="1"]').forEach(x=>x.hidden=true);
- document.querySelector('#ev-strip [data-ev="2"]').textContent='Пульт занятия';
+ const actionsTab=document.querySelector('#ev-strip [data-ev="2"]');
+ actionsTab.textContent='Пульт';
+ const annTab=document.querySelector('#ev-strip [data-ev="1"]');
+ annTab.textContent='Анонс';
+ actionsTab.after(annTab);
 }
 async function eventControlApi(method,body){
  const r=await fetch(API+'/admin/live/control?x_admin_token='+encodeURIComponent(ADMIN_TOKEN),{method,headers:{'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});
@@ -8383,7 +8423,7 @@ function eventControlRender(){
   if(a==='close_free')b.textContent=s.free_open?'Закрыть бесплатную часть':'Повторить отключение открытых площадок';
   const next=!active?'start':(s.free_open||publicPending)&&!s.finished_at?'close_free':!s.practice_on?'telemost':!s.finished_at?'stop_video':'finish';b.className=a===next?'popup-save':'action-btn';
  });
- const setup=document.getElementById('event-console-setup');if(setup.dataset.phase!==String(active)){setup.open=!active;document.getElementById('event-console-audience').open=!active;setup.dataset.phase=String(active);}
+ evMeetingControls();
  // Chat and VIP questions belong to the event, including the practice phase.
  if(active){document.getElementById('ev-running-box').style.display='block';document.getElementById('ev-start-box').style.display='none';document.getElementById('ev-meeting-management').hidden=true;}
  if(active&&s.finished_at)document.getElementById('live-admin-status').textContent=(s.title||'Занятие')+' · видео остановлено, занятие продолжается';
@@ -8431,7 +8471,23 @@ let evDraftReady = false;
 let evDraft = null;        // черновик этапа 0 (admin_doc «event_draft»)
 let evDraftTimer = null;
 function evShow(n){
-  if(document.getElementById('event-console-actions') && [0,1,5].includes(n)){
+  const standalone=n===1&&document.getElementById('ev-stage-2').classList.contains('meeting-only');
+  const editor=document.getElementById('ev-stage-1'), holder=document.getElementById('event-console-announcement');
+  const audience=document.getElementById('event-console-audience');
+  if(standalone){
+    document.getElementById('ev-stage-2').before(editor);
+    document.getElementById('ev-ann-phase').after(document.getElementById('live-admin-title'));
+    editor.classList.add('ev-stage');
+    document.getElementById('ev-ann-status').after(audience);
+    audience.open=true;
+  }else if(holder && editor.parentElement!==holder){
+    document.getElementById('event-console-setup').after(audience);
+    document.getElementById('ev-invite-label').before(document.getElementById('live-admin-title'));
+    audience.open=!evMeetupLive;
+    editor.classList.remove('ev-stage');
+    holder.append(editor);
+  }
+  if(!standalone && document.getElementById('event-console-actions') && [0,1,5].includes(n)){
     const details=document.getElementById(n===1?'event-console-announcement':'event-console-setup');
     if(details)details.open=true;
     if(n===1){evAnnouncementLoad();}
@@ -8446,8 +8502,11 @@ function evShow(n){
   if (n === 4) evLoadAttendees();
   if (n === 6) {evLoadReactions();evLoadRecordState();}
   if (n === 5) evRenderMeetTargets();
-  if (n === 1) { evRenderAnnounceHint(); evAnnouncementLoad(); }
-  if (n === 2) evMeetupCheck();
+  if (n === 1 || n === 2) {
+    document.getElementById('event-stage-guide').hidden=standalone||document.getElementById('ev-stage-2').classList.contains('meeting-only');
+    document.querySelector('#live-popup-overlay .popup').scrollTop=0;
+  }
+  if (n === 2 && evDraftReady) evMeetupCheck();
 }
 /* Какой этап подсказать по состоянию: нет сессии → настройки или старт;
    идёт с открытой бесплатной частью → 3; закрыта → 4 */
@@ -8512,21 +8571,18 @@ function evKindApply(){
   const kind = select.value || 'live_meet';
   const meetOnly = kind === 'meet_only';
   const fr = document.getElementById('ev-free-row'); if (fr) fr.style.display = meetOnly ? 'none' : '';
-  const mb = document.getElementById('ev-meetup-box'); if (mb) mb.style.display = meetOnly && !evMeetupLive ? '' : 'none';
+  evMeetingControls();
   /* v126: раньше кнопка «Начать эфир» лишь бледнела и оставалась нажимаемой —
      одно касание запускало настоящую трансляцию Кинескопа и эфиры ВК. Теперь
      в режиме «Только телемост» старт спрятан целиком (и охраняется в самих
      liveStart/liveAutoStart), выбор трансляции и кнопка анонсов — тоже.
      Идущий эфир не прячем: его надо уметь завершить в любом режиме */
-  const running = !!(liveAdminState && liveAdminState.active);
-  document.getElementById('ev-meeting-management').hidden=!meetOnly&&!evMeetupLive;
+  const running = !!(liveAdminState?.active || eventControlState?.active);
   document.getElementById('ev-practice-shortcut').hidden=true;
 
   const sb = document.getElementById('ev-start-box'); if (sb && !running){ sb.style.opacity = ''; sb.style.display = meetOnly ? 'none' : ''; }
-  const sn = document.getElementById('ev-start-meet-note'); if (sn) sn.style.display = (meetOnly && !running) ? '' : 'none';
   const kb = document.getElementById('ev-kin-box'); if (kb) kb.style.display = meetOnly ? 'none' : '';
   const bb = document.getElementById('ev-btn-box'); if (bb) bb.style.display = meetOnly ? 'none' : '';
-  const mn = document.getElementById('ev-meet-only-note'); if (mn) mn.style.display = meetOnly ? '' : 'none';
 }
 function evIsMeetOnly(){
   return ((document.getElementById('ev-kind') || {}).value) === 'meet_only';
@@ -8544,6 +8600,7 @@ async function evDraftLoad(){
     const d = await r.json();
     evDraftApply((d && d.data) || {});
     evDraftReady = true;
+    evAnnouncementLoad();evMeetingControls();
     document.getElementById('ev-draft-state').textContent='Черновик загружен. Изменения сохраняются автоматически.';
   }catch(e){
     document.getElementById('ev-draft-state').innerHTML='Не удалось загрузить черновик. Сохранение и запуск остановлены, чтобы не потерять настройки. <button class="action-btn" onclick="evDraftLoad()">Повторить загрузку</button>';
@@ -8551,7 +8608,13 @@ async function evDraftLoad(){
 }
 function evDraftChanged(){
   if(!evDraftReady)return;
+  const panel=document.getElementById('ev-stage-2'), wasOnly=panel.classList.contains('meeting-only');
   evKindApply();
+  const changed=wasOnly!==panel.classList.contains('meeting-only');
+  if(changed&&!liveAdminState?.active&&document.querySelector('.ann-t')){
+    evDraft.target_ids=evDraftFields().target_ids;
+    renderAnnounceTargets();
+  }
   const st = document.getElementById('ev-draft-state'); if (st) st.textContent = 'Сохраняю…';
   if (evDraftTimer) clearTimeout(evDraftTimer);
   evDraftTimer = setTimeout(evDraftSave, 700);
@@ -8588,62 +8651,118 @@ function evRenderAnnounceHint(){
  document.querySelectorAll("#live-announce-targets details").forEach(x=>x.remove());
 }
 /* ── 1 · встреча без эфира: кампания «просто встреча» + рассылка ── */
-let evMeetupSending=false;
-async function evSendMeetup(){
-  if(evMeetupSending||evMeetupLive){alert("Встреча уже идёт или отправка ещё выполняется. Обнови состояние.");return;}
-  if(!evDraftReady){alert("Сначала дождись загрузки черновика на вкладке «Подготовка».");return;}
-  const d = evDraftFields();
-  const out = document.getElementById('ev-meetup-out');
-  if (!d.meet_link){ alert('Впиши ссылку на телемост на этапе 0'); return; }
-  const listId = d.cls === 'book' ? 2100154 : 2100153;
-  if (!confirm('Разослать ссылку на встречу подписчикам списка ' + (d.cls === 'book' ? '«Книжный клуб»' : '«Живые занятия»') + '? Отозвать нельзя.')) return;
-  evMeetupSending=true;
-  try{
-    const r = await fetch(API + '/campaigns?x_admin_token=' + ADMIN_TOKEN, {
-      method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ list_id: listId, title: d.title || 'Встреча', announce_text: d.desc || '', flow: 'meetup', meeting_link: d.meet_link, click_points: d.points || 0 })
-    });
-    const c = await r.json();
-    if (!r.ok) throw new Error(c.detail || ('сервер ответил ' + r.status));
-    const id = (c.campaign && c.campaign.id) || c.id;
-    const r2 = await fetch(API + '/campaigns/' + id + '/send-meetup?x_admin_token=' + ADMIN_TOKEN, { method:'POST' });
-    const d2 = await r2.json();
-    if (!r2.ok) throw new Error(d2.detail || ('сервер ответил ' + r2.status));
-    let rep = 'Бот: ушло подписчикам списка.';
-    /* admin-v187: и в отмеченные площадки (кроме бота — ему ушло кампанией) */
-    const ids = Array.prototype.map.call(document.querySelectorAll('.ann-t:checked'), function(x){ return parseInt(x.value, 10); });
-    if (ids.length){
-      try{
-        const r3 = await fetch(API + '/admin/meetup/announce?x_admin_token=' + ADMIN_TOKEN, {
-          method:'POST', headers:{'Content-Type':'application/json'},
-          body: JSON.stringify({ url: d.meet_link, title: d.title || '', text: d.desc || '', label: d.meet_label || '', target_ids: ids }) });
-        const d3 = await r3.json();
-        if (!r3.ok) throw new Error(d3.detail || r3.status);
-        rep += '\n' + (d3.report || []).map(function(x){ return (x.ok ? '✓ ' : '✗ ') + x.name + (x.ok ? (x.note && /^https?:/.test(x.note) ? ' · ' + x.note : '') : ' — ' + x.error); }).join('\n');
-      }catch(e){ rep += '\nПлощадки: не ушло — ' + (e.message || e); }
-    }
-    if (out) out.textContent = rep + '\nВстреча идёт — вечная ссылка ведёт на телемост. Когда закончишь — «Встреча завершена» ниже (автоматически завершится через 3 часа).';
-    evMeetupCheck();
-    loadCampaigns && loadCampaigns();
-  }catch(e){ if (out) out.textContent = 'Не ушло: ' + (e.message || e); }
-  finally{evMeetupSending=false;}
+let evMeetupSending=false, evMeetupReady=false, evMeetupSeq=0, evMeetupPending=null, evMeetupLive=null;
+function evMeetingReport(rows){
+  return rows.map(r=>{
+    const statuses={sent:'опубликовано',pending:'ожидает отправки',unconfirmed:'нет подтверждения, проверь площадку',
+      requested:'запрошено '+r.count,empty:'в очередь никто не добавлен',queued:'в очереди '+r.queued};
+    return r.name+' · '+(statuses[r.status]||'нет подтверждения')+
+      (r.skipped?' · пропущено '+r.skipped:'')+(r.held?' · удержано '+r.held:'');
+  }).join('\n');
 }
-/* admin-v187: «Встреча завершена» прямо здесь, а не в кампаниях */
-let evMeetupLive = null;
-async function evMeetupCheck(){
-  const b = document.getElementById('ev-meetup-finish'); if (!b) return;
+function evMeetingTargets(){
+  return [...document.querySelectorAll('#live-announce-targets .ann-t:checked')]
+    .map(x=>targetsCache.find(t=>t.active && Number(t.id)===Number(x.value)));
+}
+function evMeetingControls(){
+  const only=evIsMeetOnly(), video=!!(eventControlState?.active || liveAdminState?.active);
+  const own=only&&!video, meeting=!!evMeetupLive;
+  const panel=document.getElementById('ev-stage-2');
+  panel.classList.toggle('meeting-only',own);
+  const byId=id=>document.getElementById(id);
+  byId('ev-meetup-box').style.display=own&&!meeting?'':'none';
+  byId('ev-meeting-management').hidden=!own&&!meeting;
+  byId('ev-meetup-start').disabled=!evDraftReady||!evMeetupReady||evMeetupSending||meeting;
+  byId('ev-meetup-finish').style.display=meeting?'':'none';
+  byId('ev-meetup-finish').disabled=!evMeetupReady||evMeetupSending;
+  byId('ev-meeting-info').hidden=!meeting;
+  byId('ev-meeting-state').textContent=meeting?'Идёт встреча · '+evMeetupLive.title:
+    evMeetupReady?'':'Проверяю состояние встречи…';
+  byId('ev-meeting-state').hidden=!byId('ev-meeting-state').textContent;
+  byId('ev-meetup-refresh').hidden=evMeetupSending||(!meeting&&evMeetupReady&&!byId('ev-meetup-out').textContent);
+  byId('live-admin-title').placeholder=only?'Название встречи':'Название эфира';
+  byId('ev-invite-label').textContent=only?'Приглашение при запуске встречи':'Описание эфира и приглашение при запуске';
+  byId('live-admin-desc').placeholder=only?'Ссылка на телемост добавится автоматически':'Текст приглашения';
+  if(!evMeetupReady&&!evMeetupSending&&byId('ev-meetup-refresh').dataset.failed==='1')
+    byId('ev-meeting-state').textContent='Не удалось проверить встречу. Обнови состояние.';
+  if(!byId('event-console-actions'))return;
+  const bar=byId('event-console-actions');
+  if(bar.hidden!==own&&evStage===2)updateEventGuide(2);
+  bar.hidden=own;
+  if(!video)bar.querySelector('[data-action=start]').hidden=own||!eventControlState;
+  byId('event-console-report').hidden=own;
+  byId('live-admin-status').hidden=own;
+  byId('event-stage-guide').hidden=own&&evStage===2;
+  const setup=byId('event-console-setup'), audience=byId('event-console-audience');
+  const tab=document.querySelector('#ev-strip [data-ev="1"]');
+  tab.hidden=!own;
+  byId('ev-strip').classList.toggle('meeting-tabs',own);
+  byId('event-console-announcement').hidden=own;
+  byId('ev-return-start').hidden=!own;
+
+  document.querySelector('#ev-strip [data-ev="2"]').textContent=own?'Пульт':'Пульт занятия';
+  if(own&&evStage===1)byId('event-stage-guide').hidden=true;
+  const phase=own&&meeting?'meeting':String(video);
+  if(setup.dataset.phase!==phase){
+    setup.open=audience.open=phase==='false';
+    setup.dataset.phase=phase;
+  }
+}
+async function evSendMeetup(){
+  if(!evIsMeetOnly()||evMeetupSending||evMeetupLive||!evDraftReady||!evMeetupReady||eventControlState?.active||liveAdminState?.active)return;
+  const d=evDraftFields(), targets=evMeetingTargets(), out=document.getElementById('ev-meetup-out');
+  if(!d.meet_link.trim()){alert('Вставь ссылку на телемост в подготовке занятия.');return;}
+  if(!targets.length||targets.some(t=>!t)){alert('Выбери получателей в блоке «Куда приглашаем».');return;}
+  const allowed={b_tg_club:'tg_channel',b_vk_club_wall:'vk_wall',b_vk_club_chat:'vk_chat',b_bot_service:'salebot_list'};
+  const blocked=targets.filter(t=>allowed[t.key]!==t.method);
+  if(blocked.length){alert('Сними отметки с площадок вне клуба: '+blocked.map(t=>t.name).join(', '));return;}
+  const book=d.cls==='book', names=targets.map(t=>t.method==='salebot_list'?'Лично через бота · '+(book?'Книжный клуб':'Живые занятия'):t.name);
+  if(!confirm('Начать встречу «'+(d.title||'Встреча')+'» и отправить ссылку?\n\n'+names.join('\n')+'\n\nОтозвать приглашения нельзя.'))return;
+  const data={list_id:book?2100154:2100153,title:d.title,text:d.desc,link:d.meet_link,label:d.meet_label,
+    points:d.points,target_ids:targets.map(t=>t.id)};
+  const signature=JSON.stringify(data);
+  if(evMeetupPending?.signature!==signature)evMeetupPending={signature,id:crypto.randomUUID()};
+  evMeetupSending=true;evMeetupSeq++;evMeetingControls();
+  out.textContent='Отправляю приглашения…';
   try{
-    const r = await fetch(API + '/admin/meetup/current?x_admin_token=' + ADMIN_TOKEN);
-    const d = await r.json();
-    evMeetupLive = (d && d.meeting) || null;
-  }catch(e){ evMeetupLive = null; }
-  b.style.display = evMeetupLive ? '' : 'none';
-  const state=document.getElementById('ev-meeting-state');
-  if(state)state.textContent=evMeetupLive?'Идёт телемост: '+evMeetupLive.title:'Активного телемоста нет. Завершённые приглашения обрабатываются ботом.';
-  if(evMeetupLive && !liveAdminState?.active)document.getElementById('live-admin-status').textContent='Идёт встреча: '+evMeetupLive.title;
-  else renderLiveAdmin();
+    const r=await fetch(API+'/admin/meetup/start?x_admin_token='+encodeURIComponent(ADMIN_TOKEN),{
+      method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,request_id:evMeetupPending.id})});
+    const result=await r.json();
+    if(!r.ok||!Array.isArray(result.report)){
+      out.textContent=r.status===404?'Пульт ещё не обновлён на сервере. Отправка не запущена.':
+        typeof result.detail==='string'?result.detail:'Не удалось подтвердить запуск. Проверь состояние встречи.';
+    }else{
+      out.textContent=evMeetingReport(result.report);
+      evMeetupLive={id:result.campaign_id,title:d.title||'Встреча'};
+    }
+  }catch(e){out.textContent='Связь прервалась. Проверь состояние встречи и площадки перед новой отправкой.';}
+  finally{
+    evMeetupSending=false;
+    await evMeetupCheck();
+    out.scrollIntoView({block:'nearest'});
+  }
+}
+async function evMeetupCheck(){
+  if(evMeetupSending)return;
+  const seq=++evMeetupSeq, out=document.getElementById('ev-meetup-out');
+  evMeetupReady=false;evMeetingControls();
+  try{
+    const r=await fetch(API+'/admin/meetup/current?x_admin_token='+encodeURIComponent(ADMIN_TOKEN));
+    const d=await r.json();
+    if(seq!==evMeetupSeq)return;
+    if(!r.ok||!Object.hasOwn(d,'meeting'))throw Error();
+    document.getElementById('ev-meetup-refresh').dataset.failed='0';
+    if(evMeetupLive&&!d.meeting)evMeetupPending=null;
+    evMeetupLive=d.meeting;
+    evMeetupReady=true;
+    if(evMeetupLive)out.textContent=evMeetingReport(d.report||[]);
+    else if(!liveAdminState?.active)renderLiveAdmin();
+  }catch(e){
+    if(seq!==evMeetupSeq)return;
+    document.getElementById('ev-meetup-refresh').dataset.failed='1';
+  }
   evKindApply();
-  if (evMeetupLive) b.textContent = 'Завершить и вернуть меню · «' + (evMeetupLive.title || 'встреча') + '»';
+
 }
 async function evFinishMeetup(){
   if (!evMeetupLive) return;
@@ -9544,9 +9663,8 @@ function renderAnnounceTargets(){
   const openT = act.filter(function(t){ return evTargetIsOpen(t); });
   box.innerHTML =
       (closedT.length ? '<div class="section-title" style="margin:4px 0 4px;font-size:13px">Закрытые — клуб</div>' + closedT.map(row).join('') : '')
-    + (openT.length ? '<div class="section-title" style="margin:10px 0 4px;font-size:13px">Открытые — ' + (freePart ? 'у события есть бесплатная часть' : 'бесплатной части нет, не отмечены') + '</div>' + openT.map(row).join('') : '')
-    + '<div class="pay-meta" style="margin-top:4px">Состав справочника — кнопкой «Настроить площадки».</div>'
-    + annOneHtml();
+    + (openT.length ? '<div class="section-title" style="margin:12px 0;font-size:13px">Открытые' + (evIsMeetOnly()?' · только для анонса':'') + '</div>' + openT.map(row).join('') : '')
+    + (evIsMeetOnly()?'':annOneHtml());
 }
 
 /* ══ ОТПРАВИТЬ ТОЧЕЧНО (v122, ev12) ═════════════════════════════════════════
@@ -24591,7 +24709,7 @@ function initDashboardNavigation(){
  let saved='overview';try{saved=sessionStorage.getItem('dashboard-section')||saved;}catch(e){}dashboardTab(saved);
 }
 function updateEventGuide(n){
- const guide=document.getElementById('event-stage-guide');if(!guide)return;
+ const guide=document.getElementById('event-stage-guide');if(!guide)return;guide.hidden=false;
  const text=[
   'Подготовка: выбери формат, название, трансляцию и ссылку на телемост. Черновик сохраняется автоматически; дождись подтверждения сохранения.',
   'Анонсы: выбери «До занятия» или «После занятия», напиши текст, добавь картинку и проверь предпросмотр. Отправка не запускает встречу.',
@@ -24599,8 +24717,8 @@ function updateEventGuide(n){
   'Доступ: закрытие бесплатной части оставляет продолжение участникам клуба. Открытые площадки будут остановлены. Это действие не завершает весь эфир.',
   'Участники: проверь список пришедших и баллы. Изменение баллов не запускает трансляцию и не рассылает приглашения.',
   'Телемост: проверь ссылку и площадки рассылки. Затем покажи кнопку встречи зрителям и отправь приглашение. Завершение эфира — кнопкой «Вернуться к встрече и чату».',
-  'Записи: Kinescope и телемост сохраняются отдельно. Сохранение не отправляет анонс; для этого открой «Анонсы до / после».'
- ];guide.textContent=n===2&&evIsMeetOnly()?'Начни встречу отдельной рассылкой ссылки. По окончании — «Завершить и вернуть меню».':text[n]||'';
+  'Записи: Kinescope и телемост сохраняются отдельно. Сохранение записи не отправляет анонс.'
+ ];guide.textContent=text[n]||'';
  document.querySelectorAll('#ev-strip [data-ev]').forEach(b=>b.setAttribute('aria-selected',String(Number(b.dataset.ev)===n)));
 }
 initDashboardNavigation();
@@ -24864,14 +24982,15 @@ window.loadMemberProfileAdmin=load;window.mpAdminPending=pending;
 </script>
 <script>
 let evAnnImage='',evAnnImageUrl='',evAnnPreview=null,evAnnBusy=false,evAnnPhase='before';
-function evAnnouncementSpec(){return {phase:document.getElementById('ev-ann-phase').value,cls:document.getElementById('ev-cls').value,title:document.getElementById('live-admin-title').value,message:getRichText('ev-ann-text'),image:evAnnImage,target_ids:checkedTargetIds()};}
+function evAnnouncementSpec(){return {phase:document.getElementById('ev-ann-phase').value,cls:document.getElementById('ev-cls').value,title:document.getElementById('live-admin-title').value,message:getRichText('ev-ann-text'),image:evAnnImage,target_ids:[...document.querySelectorAll('#live-announce-targets .ann-t:checked')].map(b=>Number(b.value))};}
 function evAnnouncementChanged(){
- if(!evDraftReady)return;evAnnPreview=null;
+ if(!evDraftReady)return;evAnnPreview=null;document.getElementById('ev-announce-btn').hidden=true;
+ document.getElementById('live-announce-out').replaceChildren();
  evDraft.announcements=Object.assign({},evDraft.announcements,{[evAnnPhase]:{text:getRichText('ev-ann-text'),image:evAnnImage,image_url:evAnnImageUrl}});evDraftChanged();
 }
 function evAnnouncementLoad(){
  document.getElementById('ev-ann-source').hidden=true;
- evAnnPreview=null;evAnnPhase=document.getElementById('ev-ann-phase').value;
+ document.getElementById('ev-announce-btn').hidden=true;evAnnPreview=null;evAnnPhase=document.getElementById('ev-ann-phase').value;
  const draft=(evDraft?.announcements||{})[evAnnPhase]||{};
  // Stored Telegram HTML is sanitized through the existing rich-text converter on save.
  document.getElementById('ev-ann-text').innerHTML=sanitizeAnnouncementHtml(draft.text||'');
@@ -24894,15 +25013,22 @@ async function evAnnouncementUpload(file){
 async function evAnnouncementPrevious(){try{const r=await fetch(API+'/admin/event-announcements/image/'+document.getElementById('ev-cls').value+'?x_admin_token='+encodeURIComponent(ADMIN_TOKEN));const d=await r.json();if(!r.ok)throw Error(d.detail||r.status);if(!d.image)throw Error('Для этого типа занятия ещё нет отправленной картинки');evAnnouncementImage(d.image,d.url);document.getElementById('ev-ann-status').textContent='Картинка из анонса «'+d.title+'»';}catch(e){document.getElementById('ev-ann-status').textContent=e.message;}}
 async function evAnnouncementPreview(){
  if(evAnnBusy||!evDraftReady)return;const out=document.getElementById('live-announce-out');evAnnBusy=true;evAnnPreview=null;
- try{evAnnouncementChanged();const spec=evAnnouncementSpec();const r=await fetch(API+'/admin/event-announcements/preview?x_admin_token='+encodeURIComponent(ADMIN_TOKEN),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(spec)});const d=await r.json();if(!r.ok)throw Error(typeof d.detail==='string'?d.detail:'Проверь название, текст и площадки');evAnnPreview={id:d.preview_id,spec:JSON.stringify(spec)};
+ try{evAnnouncementChanged();const spec=evAnnouncementSpec();
+ if(!spec.title.trim())throw Error('Введи название занятия.');
+ if(!spec.message.trim())throw Error('Напиши текст анонса.');
+ if(!spec.target_ids.length)throw Error('Отметь получателей в блоке «Куда приглашаем».');
+ const r=await fetch(API+'/admin/event-announcements/preview?x_admin_token='+encodeURIComponent(ADMIN_TOKEN),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(spec)});const d=await r.json();if(!r.ok)throw Error(typeof d.detail==='string'?d.detail:'Проверь название, текст и площадки');evAnnPreview={id:d.preview_id,spec:JSON.stringify(spec)};
+ if(JSON.stringify(evAnnouncementSpec())!==evAnnPreview.spec){evAnnPreview=null;out.textContent='Данные изменились. Обнови предпросмотр.';return;}
+ document.getElementById('ev-announce-btn').textContent=spec.phase==='before'?'Отправить анонс':'Отправить сообщение';
+ document.getElementById('ev-announce-btn').hidden=false;
  out.replaceChildren();for(const item of d.items){const card=document.createElement('section');card.className='card';card.style.cssText='padding:14px;margin:12px 0';const name=document.createElement('strong');name.textContent=item.name+(item.count!==undefined?' · получателей: '+item.count:'');card.append(name);if(item.image){const img=document.createElement('img');img.src=item.image;img.alt='Картинка сообщения';img.style.cssText='display:block;width:100%;max-height:160px;object-fit:contain;margin:8px 0';card.append(img);}const text=document.createElement('div');text.style.cssText='white-space:pre-wrap;margin-top:8px';text.innerHTML=sanitizeAnnouncementHtml(item.text);card.append(text);const note=document.createElement('p');note.textContent=item.note||'Без автоматической кнопки встречи';note.className='pay-meta';card.append(note);out.append(card);}const note=document.createElement('p');note.textContent=d.note+' Предпросмотр действует 15 минут.';out.append(note);out.scrollIntoView({block:'start',behavior:'smooth'});
  }catch(e){out.textContent=e.message;}finally{evAnnBusy=false;}
 }
 async function evAnnouncementSend(){
  if(evAnnBusy)return;const spec=evAnnouncementSpec(),out=document.getElementById('live-announce-out');
- if(!evAnnPreview||evAnnPreview.spec!==JSON.stringify(spec)){await evAnnouncementPreview();if(!evAnnPreview)return;}
- if(!confirm('Отправить '+(spec.phase==='before'?'анонс до занятия':'сообщение после занятия')+' в площадки из предпросмотра? Встреча не запустится.'))return;
- evAnnBusy=true;try{const r=await fetch(API+'/admin/event-announcements/send?x_admin_token='+encodeURIComponent(ADMIN_TOKEN),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({preview_id:evAnnPreview.id})});const d=await r.json();if(!r.ok)throw Error(d.detail||r.status);out.replaceChildren();for(const row of Object.values(d.results)){const p=document.createElement('p');const statuses={sent:'отправлено',queued:'в очереди бота',sending:'результат не подтверждён; повторная отправка заблокирована',unconfirmed:'результат не подтверждён; проверь площадку'};p.textContent=row.name+': '+(statuses[row.status]||row.status)+(row.queued!==undefined?' '+row.queued+' · пропущено '+row.skipped+' · удержано '+row.held:'')+(row.note?' · '+row.note:'');out.append(p);}}catch(e){out.textContent='Не удалось подтвердить результат: '+e.message+'. Повторное нажатие с этим предпросмотром не создаёт новую рассылку.';}finally{evAnnBusy=false;}
+ if(!evAnnPreview||evAnnPreview.spec!==JSON.stringify(spec)){await evAnnouncementPreview();return;}
+ if(!confirm('Отправить '+(spec.phase==='before'?'анонс до занятия':'сообщение после занятия')+' на площадки из предпросмотра? Встреча не запустится.'))return;
+ evAnnBusy=true;try{const r=await fetch(API+'/admin/event-announcements/send?x_admin_token='+encodeURIComponent(ADMIN_TOKEN),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({preview_id:evAnnPreview.id})});const d=await r.json();if(!r.ok)throw Error(d.detail||r.status);document.getElementById('ev-announce-btn').hidden=true;out.replaceChildren();out.scrollIntoView({block:'center'});for(const row of Object.values(d.results)){const p=document.createElement('p');const statuses={sent:'отправлено',queued:'в очереди бота',sending:'результат не подтверждён; повторная отправка заблокирована',unconfirmed:'результат не подтверждён; проверь площадку'};p.textContent=row.name+': '+(statuses[row.status]||row.status)+(row.queued!==undefined?' '+row.queued+' · пропущено '+row.skipped+' · удержано '+row.held:'')+(row.note?' · '+row.note:'');out.append(p);}}catch(e){out.textContent='Не удалось подтвердить результат: '+e.message+'. Повторное нажатие с этим предпросмотром не создаёт новую рассылку.';}finally{evAnnBusy=false;}
 }
 
 </script>
@@ -24918,7 +25044,7 @@ async function evLiveInvite(preview){
  if(!liveAdminState?.active){out.textContent='Сначала запусти эфир и проверь картинку.';return;}
  if(!ids.length){out.textContent='Выбери площадки во вкладке анонсов.';return;}
  if(!preview && evLiveInvitePreview!==signature){out.textContent='Сначала проверь предпросмотр приглашения.';return;}
- if(!preview && !confirm('Отправить приглашение со ссылкой на идущий эфир в площадки из предпросмотра?'))return;
+ if(!preview && !confirm('Отправить приглашение со ссылкой на идущий эфир на площадки из предпросмотра?'))return;
  evLiveInviteBusy=true;
  if(!preview)evLiveInvitePreview='';
  try{const r=await fetch(API+'/admin/live/announce?x_admin_token='+encodeURIComponent(ADMIN_TOKEN),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({target_ids:ids,preview})});const d=await r.json();if(!r.ok)throw Error(d.detail||r.status);out.replaceChildren();
