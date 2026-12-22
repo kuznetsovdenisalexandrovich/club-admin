@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v299 -->
+<!-- FILE_VERSION: admin-v300 -->
 <html lang="ru" data-theme="light">
 <head><script src="admin-theme.js?v=1" data-key="theme" data-attribute="theme"></script>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
@@ -1694,6 +1694,7 @@ button.ui-close-control:focus-visible{outline:2px solid var(--lav-deep,#9c77bb);
         <div class="tools-group-t">Баллы и карточки</div>
         <div class="tools-grid">
           <button class="action-btn" onclick="openBulkPointsPopup()">Раздать баллы нескольким</button>
+          <button class="action-btn" onclick="openDesignRules()">Оформления приложения</button>
           <button class="action-btn" onclick="openLevelConfigPopup()">Настроить уровни</button>
           <button class="action-btn" onclick="openRewardCatalogPopup()">Управление наградами</button>
           <button class="action-btn" onclick="openRafflePopup()">Розыгрыши</button>
@@ -3561,6 +3562,7 @@ button.ui-close-control:focus-visible{outline:2px solid var(--lav-deep,#9c77bb);
       </div>
       </div>
 
+      <button class="action-btn" style="width:100%;margin:12px 0" onclick="openDesignGift()">Подарить оформление</button>
       <!-- Диагностика: снимок участника глазами приложения -->
       <div class="popup-section-title">Диагностика</div>
       <button class="action-btn" id="view-start-btn" style="width:100%;margin-bottom:10px" onclick="startViewSession()">Смотреть глазами</button>
@@ -3964,7 +3966,7 @@ button.ui-close-control:focus-visible{outline:2px solid var(--lav-deep,#9c77bb);
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v299';
+const BUILD_VERSION = 'admin-v300';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -6199,6 +6201,63 @@ async function loadRewardCatalog(){
     rewardCatalogRows = await fetch(API+'/reward-catalog').then(r=>r.json());
   }catch(e){ rewardCatalogRows = []; }
   return rewardCatalogRows;
+}
+
+function openDesignRules(){designAdmin(null)}
+function openDesignGift(){if(currentUser?.id)designAdmin(currentUser)}
+async function designAdmin(person){
+ const dlg=document.getElementById('design-admin'),body=dlg.querySelector('form'),status=dlg.querySelector('[role=status]');
+ const uid=person?.id,seq=dlg.seq=(dlg.seq||0)+1;
+ const path=API+'/app-designs/'+(uid?'member/'+uid:'rules');
+ const live=()=>seq===dlg.seq&&dlg.open&&(!uid||currentUser?.id===uid);
+ dlg.querySelector('h2').textContent=uid?'Подарить оформление':'Оформления приложения';
+ body.replaceChildren();status.textContent='Загрузка…';
+ if(!dlg.open)dlg.showModal();
+ async function request(payload){
+   const response=await fetch(path,{method:payload?'POST':'GET',headers:{'X-Admin-Token':ADMIN_TOKEN,'Content-Type':'application/json'},cache:'no-store',body:payload?JSON.stringify(payload):undefined});
+   const data=await response.json();
+   if(!response.ok)throw Error(typeof data.detail==='string'?data.detail:'Проверь данные и открой окно заново.');
+   return data
+ }
+ function paint(data){
+   body.replaceChildren();
+   function add(tag,text){const n=document.createElement(tag);n.textContent=text;body.append(n);return n}
+   add('strong','Слои');
+   let payload;
+   if(uid){
+     const item=data.items.find(x=>x.key==='layers');
+     add('p',String(person.name||person.full_name||person.username||'Участник')+' · № '+uid);
+     const rights=[item.paid&&'Покупка за баллы',item.earned&&'Награда за уровень',item.gift&&'Подарок',data.vip&&'Премиум'].filter(Boolean);
+     add('p',rights.join(' · ')||'Пока нет доступа к стилю');
+     if(!item.gift&&(item.paid||item.earned))return;
+     add('p',item.gift?'Отзыв снимает только подарок. Другие права сохранятся.':'Без списания баллов. Участник выберет стиль в настройках.');
+     payload=()=>({key:'layers',grant:!item.gift});
+     add('button',item.gift?'Отозвать подарок':'Подарить «Слои»').className='action-btn';
+   }else{
+     const item=data.items.layers;
+     const price=document.createElement('input');price.type='number';price.min=1;price.max=100000000;price.required=true;price.value=item.price;
+     add('label','Цена в баллах').append(price);
+     const level=document.createElement('select');level.add(new Option('Выключено',''));
+     const values=new Set(data.levels);if(item.level)values.add(item.level);
+     for(const n of values)level.add(new Option('Уровень '+n+(data.levels.includes(n)?'':' (не настроен)'),n));
+     level.value=item.level||'';
+     add('label','Бесплатно с уровня').append(level);
+     add('p','В премиуме все стили доступны сразу. Новые условия сохранят уже полученные оформления.');
+     payload=()=>({key:'layers',price:price.valueAsNumber,level:Number(level.value)||null,revision:data.revision});
+     add('button','Сохранить').className='action-btn';
+   }
+   body.onsubmit=async e=>{
+     e.preventDefault();if(!live()||!payload||body.querySelector('button').disabled)return;
+     const input=payload();body.querySelectorAll('button,input,select').forEach(x=>x.disabled=true);
+     status.textContent='Сохранение…';
+     try{
+       const result=await request(input);
+       if(live()){paint(result);status.textContent=uid?(input.grant?'Подарок выдан':'Подарок отозван'):'Условия сохранены'}
+     }catch(err){if(live())status.textContent=err.status===409?err.message:'Не удалось подтвердить изменение. Закрой и открой окно, чтобы проверить.'}
+   }
+ }
+ try{const data=await request();if(live()){paint(data);status.textContent=''}}
+ catch(e){if(live())status.textContent='Не удалось загрузить данные. Открой окно заново.'}
 }
 
 function openLevelConfigPopup(){
@@ -24646,6 +24705,7 @@ function initDashboardNavigation(){
   openViewLog:['analytics','История просмотров','Открытия материалов участниками.'],
   openDupes:['members','Связанные аккаунты','Проверка связей карточек Telegram, ВК и других входов.'],
   openBulkPointsPopup:['rewards','Начислить баллы','Выдача баллов выбранным участникам.'],
+  openDesignRules:['rewards','Оформления приложения','Цена в баллах и бесплатный доступ по уровню.'],
   openLevelConfigPopup:['rewards','Уровни участников','Пороги и правила повышения уровня.'],
   openRewardCatalogPopup:['rewards','Каталог наград','Что можно получить за баллы.'],
   openRafflePopup:['rewards','Розыгрыши','Подготовка и проведение розыгрышей.'],
@@ -25353,5 +25413,20 @@ body:has(#pa-admin[open]){overflow:hidden}
 })();
 </script>
 
+<style>
+#design-admin{margin:auto;box-sizing:border-box;width:min(410px,94vw);max-height:88dvh;overflow:auto;background:var(--bg);color:var(--text);border:1px solid var(--border);padding:20px;border-radius:22px;box-shadow:0 12px 50px #16121b44;overflow-wrap:anywhere}
+#design-admin::backdrop{background:#15101b80;backdrop-filter:blur(6px)}
+#design-admin>div{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:16px}
+#design-admin h2{font-size:19px;margin:0}
+#design-admin form,#design-admin label{display:grid;gap:14px;min-width:0;font-size:14px}
+#design-admin form>*{min-width:0}
+#design-admin :is(input,select,button){min-height:44px;background:var(--card-bg,var(--bg));border-radius:14px;padding:10px 12px;color:inherit;font:inherit;border:1px solid var(--border);width:100%;box-sizing:border-box}
+#design-admin button{cursor:pointer;font-weight:600;white-space:normal}
+#design-admin>div button{width:44px;flex:none;font-size:22px}
+#design-admin p{line-height:1.45;margin:0}
+#design-admin [role=status]:not(:empty){margin-top:14px}
+</style>
+<dialog id="design-admin" aria-labelledby="design-admin-title"><div><h2 id="design-admin-title">Оформления приложения</h2><button aria-label="Закрыть" onclick="this.closest('dialog').close()">×</button></div><form></form><p role="status"></p></dialog>
+<script>document.getElementById('design-admin').addEventListener('click',function(e){if(e.target===this){const r=this.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)this.close()}})</script>
 </body>
 </html>
