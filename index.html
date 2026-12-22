@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v300 -->
+<!-- FILE_VERSION: admin-v301 -->
 <html lang="ru" data-theme="light">
 <head><script src="admin-theme.js?v=1" data-key="theme" data-attribute="theme"></script>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
@@ -3966,7 +3966,7 @@ button.ui-close-control:focus-visible{outline:2px solid var(--lav-deep,#9c77bb);
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v300';
+const BUILD_VERSION = 'admin-v301';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -6219,22 +6219,30 @@ async function designAdmin(person){
    if(!response.ok)throw Error(typeof data.detail==='string'?data.detail:'Проверь данные и открой окно заново.');
    return data
  }
- function paint(data){
+ function paint(data,key='layers'){
+   body.onsubmit=e=>e.preventDefault();
    body.replaceChildren();
    function add(tag,text){const n=document.createElement(tag);n.textContent=text;body.append(n);return n}
-   add('strong','Слои');
+   const picker=document.createElement('select');
+   const titles={layers:'Слои',flow:'Поток'};
+   for(const k of Object.keys(titles)){
+     if(uid?data.items.some(x=>x.key===k):data.items[k])picker.add(new Option(titles[k],k));
+   }
+   picker.value=key;
+   picker.onchange=()=>{status.textContent='';paint(data,picker.value);body.querySelector('select').focus()};
+   add('label','Оформление').append(picker);
    let payload;
    if(uid){
-     const item=data.items.find(x=>x.key==='layers');
+     const item=data.items.find(x=>x.key===key);
      add('p',String(person.name||person.full_name||person.username||'Участник')+' · № '+uid);
      const rights=[item.paid&&'Покупка за баллы',item.earned&&'Награда за уровень',item.gift&&'Подарок',data.vip&&'Премиум'].filter(Boolean);
      add('p',rights.join(' · ')||'Пока нет доступа к стилю');
      if(!item.gift&&(item.paid||item.earned))return;
      add('p',item.gift?'Отзыв снимает только подарок. Другие права сохранятся.':'Без списания баллов. Участник выберет стиль в настройках.');
-     payload=()=>({key:'layers',grant:!item.gift});
-     add('button',item.gift?'Отозвать подарок':'Подарить «Слои»').className='action-btn';
+     payload=()=>({key,grant:!item.gift});
+     add('button',item.gift?'Отозвать подарок':'Подарить «'+titles[key]+'»').className='action-btn';
    }else{
-     const item=data.items.layers;
+     const item=data.items[key];
      const price=document.createElement('input');price.type='number';price.min=1;price.max=100000000;price.required=true;price.value=item.price;
      add('label','Цена в баллах').append(price);
      const level=document.createElement('select');level.add(new Option('Выключено',''));
@@ -6243,7 +6251,7 @@ async function designAdmin(person){
      level.value=item.level||'';
      add('label','Бесплатно с уровня').append(level);
      add('p','В премиуме все стили доступны сразу. Новые условия сохранят уже полученные оформления.');
-     payload=()=>({key:'layers',price:price.valueAsNumber,level:Number(level.value)||null,revision:data.revision});
+     payload=()=>({key,price:price.valueAsNumber,level:Number(level.value)||null,revision:data.revision});
      add('button','Сохранить').className='action-btn';
    }
    body.onsubmit=async e=>{
@@ -6252,7 +6260,7 @@ async function designAdmin(person){
      status.textContent='Сохранение…';
      try{
        const result=await request(input);
-       if(live()){paint(result);status.textContent=uid?(input.grant?'Подарок выдан':'Подарок отозван'):'Условия сохранены'}
+       if(live()){paint(result,key);status.textContent=uid?(input.grant?'Подарок выдан':'Подарок отозван'):'Условия сохранены'}
      }catch(err){if(live())status.textContent=err.status===409?err.message:'Не удалось подтвердить изменение. Закрой и открой окно, чтобы проверить.'}
    }
  }
