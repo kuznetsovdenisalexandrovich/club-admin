@@ -45,7 +45,7 @@ async function load(){
  const response=await fetch(API+'/admin/analytics/report?'+params,{headers:{'X-Admin-Token':ADMIN_TOKEN},signal:controller.signal});
  const result=await response.json();if(!response.ok)throw Error(typeof result.detail==='string'?result.detail:'Не удалось получить отчёт (HTTP '+response.status+')');
  if(!result.current||!Array.isArray(result.series))throw Error('Сервер вернул неполный отчёт');
- data=result;loaded=true;render();
+ detailRequest?.abort();applied=Object.fromEntries(params);data=result;loaded=true;render();
  el('status').textContent='Обновлено '+new Date(data.as_of).toLocaleString('ru-RU',{timeZone:'Europe/Moscow',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' МСК. Автоопроса нет.';
  }catch(error){el('status').textContent=(error.name==='AbortError'?'Расчёт не ответил вовремя. Попробуй ещё раз.':error.message)+(data?' Ниже остаётся предыдущий отчёт с его датами.':'');}
  finally{clearTimeout(timer);busy=false;el('apply').disabled=false;}
@@ -78,8 +78,66 @@ function chart(){if(!data)return;const key=el('metric').value,cur=data.series,pr
  else{let segment=[];const flush=()=>{if(segment.length)svg+=`<polyline class="${cls}" points="${segment.join(' ')}" fill="none" stroke-width="3" stroke-linejoin="round" ${index?'stroke-dasharray="6 5"':''}/>`;segment=[]};rows.forEach((s,i)=>{if(s[key]==null){flush();return}const v=Number(s[key]);segment.push(X(i)+','+Y(v));svg+=`<circle class="${cls}" cx="${X(i)}" cy="${Y(v)}" r="3" fill="var(--bg)"><title>${esc(s.date)} · ${esc(key==='payments'?number(v):money(v))}</title></circle>`});flush();}}
  for(let i=0;i<n;i+=Math.max(1,Math.ceil(n/(W<400?4:6))))svg+=`<text x="${X(i)}" y="${H-12}" text-anchor="middle">${cur[i]||prev[i]?1+Math.round((Date.parse((cur[i]||prev[i]).date)-Date.parse((cur[i]?cur[0]:prev[0]).date))/86400000):i+1}</text>`;
  el('chart').innerHTML=svg+'</svg>';
- const rows=[];for(let i=0;i<n;i++){const x=cur[i],y=prev[i],fmt=key==='payments'?number:money;rows.push([x?.date||'—',x?fmt(x[key]):'—',y?.date||'—',y?fmt(y[key]):'—'])}
- el('daily').innerHTML=table(['Дата','Выбранный','Дата сравнения','Сравнение'],rows);
+ if(el('daily').dataset.metric!==key||el('daily').report!==data){
+   el('daily').report=data;el('daily').dataset.metric=key;
+   dailyRows(key);
+ }
+}
+let applied, detailRequest;
+function dailyRows(key){
+ const box=el('daily'),fmt=key==='payments'?number:money;
+ const dateLabel=date=>new Date(date+'T00:00Z').toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'2-digit',timeZone:'UTC'}).replace(' г.','');
+ function cell(row,side){
+  if(!row)return '<div></div>';
+  const label=dateLabel(row.date);
+  const title=row.payments||row.refund_operations?
+    `<button type="button" class="an-date" aria-expanded="false" data-side="${side}">${esc(label)}</button>`:`<span>${esc(label)}</span>`;
+  return `<div class="an-pair">${title}<b>${fmt(row[key])}</b></div>`;
+ }
+ const rows=['<div class="an-line an-caption"><span>Выбранный период</span><span>Сравнение</span></div>'];
+ for(let i=0;i<Math.max(data.series.length,data.previous_series.length);i++){
+  rows.push(`<div class="an-line" data-row="${i}">${cell(data.series[i],0)}${cell(data.previous_series[i],1)}</div>`);
+ }
+ box.innerHTML=rows.join('');
+ box.closest('details').querySelector('summary').textContent=applied.step==='week'?'Числа по неделям':'Числа по дням';
+ box.onclick=e=>{
+  const btn=e.target.closest('button.an-date');
+  if(!btn)return;
+  const open=btn.getAttribute('aria-expanded')==='true';
+  detailRequest?.abort();
+  box.querySelector('.an-operations')?.remove();
+  box.querySelector('[aria-expanded=true]')?.setAttribute('aria-expanded','false');
+  if(open)return;
+  const line=btn.closest('[data-row]'),i=Number(line.dataset.row),prev=btn.dataset.side==='1';
+  const series=prev?data.previous_series:data.series,range=prev?data.previous_range:data.current_range;
+  const row=series[i],start=i?row.date+'T00:00:00+03:00':range.start;
+  const end=series[i+1]?series[i+1].date+'T00:00:00+03:00':range.end;
+  const panel=document.createElement('div');panel.className='an-operations';panel.setAttribute('aria-live','polite');
+  line.after(panel);btn.setAttribute('aria-expanded','true');
+  const weekly=applied.step==='week';
+  const query=new URLSearchParams({start,end,source:applied.source,attribution:applied.attribution});
+  async function show(){
+    const controller=detailRequest=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
+    panel.textContent='Загружаю операции…';
+    try{
+     const response=await fetch(API+'/admin/analytics/payments?'+query,{headers:{'X-Admin-Token':ADMIN_TOKEN},cache:'no-store',signal:controller.signal});
+     if(!response.ok)throw Error();
+     const result=await response.json();
+     if(!panel.isConnected||detailRequest!==controller)return;
+     if(!['gross','refunds','payments','refund_operations'].every(k=>Number(result.totals[k])===Number(row[k]))){
+       panel.textContent='Данные изменились. Обнови отчёт кнопкой «Показать».';
+       return;
+     }
+     panel.innerHTML=`<div class="an-ops-head">${esc(dateLabel(row.date))} · Оплат ${number(row.payments)} на ${money(row.gross)}${row.refund_operations?' · Возвраты '+money(row.refunds):''}</div>`+
+       result.items.map(x=>`<div class="an-op"><div><b>${esc(x.name)}</b><div>${weekly?esc(dateLabel(x.at.slice(0,10)))+' · ':''}${esc(x.at.slice(11,16))} · ${esc(x.purpose)}</div></div><strong>${x.refund?'−':''}${money(x.amount)}</strong></div>`).join('');
+    }catch{
+     if(!panel.isConnected||detailRequest!==controller)return;
+     panel.innerHTML='Не удалось загрузить операции. <button type="button" class="an-date-retry">Повторить</button>';
+     panel.querySelector('button').onclick=show;
+    }finally{clearTimeout(timer)}
+  }
+  show();
+ };
 }
 function csv(){if(!data)return;const rows=[['Период','Дата','Поступления','Возвраты','После возвратов','Оплат','Средний чек']];for(const [name,series]of[[data.current_range.label,data.series],[data.previous_range.label,data.previous_series]])for(const x of series)rows.push([name,x.date,x.gross,x.refunds,x.net,x.payments,x.average_check??'']);const text='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\r\n'),url=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='club-analytics.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function ensure(){mount();if(root&&!root.closest('.dashboard-panel').hidden&&!loaded&&!busy&&ADMIN_TOKEN)load()}

@@ -42,3 +42,11 @@ test('all-time has no invented start, failed payments and missing dates never pr
   assert.equal(r.count,0);assert.equal(r.total,0);assert.equal(r.bars.length,0);
  }
 });
+test('previous-month marker uses identical Moscow time, commission, leap days and year rollover',()=>{
+ const prior=(time,rows)=>scope.priorRevenue(rows,new Date(time)).value;
+ assert.equal(prior('2026-01-22T13:18:00+03:00',[
+  pay('2025-11-30T20:59:59',900),pay('2025-11-30T21:00:00',1.25),pay('2025-12-22T10:18:00',2.30),
+  pay('2025-12-22T10:18:01',900),pay('2025-12-21T00:00:00',900,'failed')]),3.55);
+ assert.equal(prior('2024-03-31T12:00:00Z',[pay('2024-02-29T20:59:59',5),pay('2024-02-29T21:00:00',2)]),5);
+ assert.equal(prior('2026-03-31T12:00:00Z',[pay('2026-02-28T20:59:59',5),pay('2026-02-28T21:00:00',2)]),5);
+});

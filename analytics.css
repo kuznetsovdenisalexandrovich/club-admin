@@ -47,3 +47,23 @@
 body[data-dashboard-panel="analytics"] #asst-fab{display:none}
 body[data-dashboard-panel="analytics"] #dashboard-build-mark{position:static!important;text-align:right;padding:16px}
 .an-range .an-actions{margin-top:0}
+.analytics-view [data-an=daily]{container-type:inline-size;border-radius:0;font-size:14px;font-variant-numeric:tabular-nums}
+.an-line{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;border-bottom:1px solid var(--line);padding:8px 6px}
+.an-caption,.an-ops-head{font-size:13px;font-weight:600;color:var(--text-dim)}
+.an-pair,.an-op{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;overflow-wrap:anywhere}
+.analytics-view .an-date,.analytics-view .an-date-retry{background:none;border:none;box-shadow:none;padding:0;min-height:44px;color:var(--an-purple);text-decoration:underline;text-underline-offset:4px;font-weight:700;border-radius:4px}
+.analytics-view .an-date[aria-expanded=true]{color:var(--text);text-decoration-thickness:3px}
+.an-operations{padding:16px;border-radius:16px;background:var(--surface2);margin:8px 0}
+.an-ops-head{margin-bottom:4px;line-height:1.55}
+.an-op{padding:14px 0;line-height:1.4}
+.an-op+.an-op{border-top:1px solid var(--line)}
+.an-op:last-child{padding-bottom:0}
+.an-op>div{flex:1;min-width:min(100%,125px)}
+.an-op>div>div{font-size:13px;color:var(--text-dim);margin-top:5px}
+@container (max-width:510px){
+ .an-line{gap:14px}
+ .an-pair{flex-direction:column;align-items:flex-start;justify-content:start;gap:10px}
+ .an-pair>span{display:flex;min-height:44px;align-items:center}
+ .an-operations{padding:12px}
+ .an-op>div{min-width:min(100%,90px)}
+}

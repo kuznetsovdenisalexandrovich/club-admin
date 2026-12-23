@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v306 -->
+<!-- FILE_VERSION: admin-v307 -->
 <html lang="ru" data-theme="light">
 <head><script src="admin-theme.js?v=1" data-key="theme" data-attribute="theme"></script>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
@@ -165,6 +165,11 @@ header{padding:calc(max(env(safe-area-inset-top), 8px) + 20px) 0 16px;display:fl
 .brand-sub{font-size:11px;color:var(--text-faint);margin-top:1px}
 .header-right{display:flex;gap:12px;align-items:center;flex-shrink:0}
 .shell>header{flex-wrap:wrap;gap:16px}
+#revenue-compare{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 18px 14px;min-height:44px;font-size:13px;cursor:pointer;color:var(--text)}
+#revenue-compare[hidden]{display:none}
+#revenue-compare input{width:18px;height:18px;margin:0;accent-color:var(--lav-deep)}
+#revenue-compare span{flex:1;min-width:120px}
+#revenue-compare strong{border-bottom:2px dashed var(--text);padding:4px 0}
 #revenueChart{max-width:100%}
 #revenue-kpi>div{gap:14px;flex-wrap:wrap}
 #revenue-kpi>div>div{min-width:0;max-width:100%}
@@ -1521,8 +1526,8 @@ button.ui-close-control:focus-visible{outline:2px solid var(--lav-deep,#9c77bb);
 .popup-header>.ui-close-control{margin-left:auto}
 .ie-toolbar:has(>h2):has(>.ui-close-control){flex-wrap:nowrap;align-items:flex-start;justify-content:space-between;gap:16px}
 .ie-toolbar:has(>.ui-close-control)>h2{min-width:0;flex:1;margin:0}
-</style><style>.theme-choice{box-sizing:border-box;appearance:none;-webkit-appearance:none;width:138px;min-width:138px;max-width:100%;height:46px;padding:0 28px 0 14px;border:1px solid var(--border,rgba(150,140,165,.3));border-radius:14px;background-color:var(--card,var(--surface,#f3efe9));color:var(--text);font-family:inherit;font-weight:500;line-height:1.2;font-size:14px;background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%2712%27 viewBox=%270 0 12 12%27%3E%3Cpath d=%27m3 4 3 3 3-3%27 fill=%27none%27 stroke=%27%23978da2%27 stroke-width=%271.5%27/%3E%3C/svg%3E");background-position:right 10px center;background-repeat:no-repeat;flex-shrink:0}.theme-choice:focus-visible{outline:2px solid #aa91d2;outline-offset:3px}[data-theme=dark] .theme-choice{background-color:var(--surface,#24202e);color:var(--text,#eee8f5)}</style><link rel="stylesheet" href="analytics.css?v=289">
-<script src="analytics.js?v=289" defer></script>
+</style><style>.theme-choice{box-sizing:border-box;appearance:none;-webkit-appearance:none;width:138px;min-width:138px;max-width:100%;height:46px;padding:0 28px 0 14px;border:1px solid var(--border,rgba(150,140,165,.3));border-radius:14px;background-color:var(--card,var(--surface,#f3efe9));color:var(--text);font-family:inherit;font-weight:500;line-height:1.2;font-size:14px;background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%2712%27 viewBox=%270 0 12 12%27%3E%3Cpath d=%27m3 4 3 3 3-3%27 fill=%27none%27 stroke=%27%23978da2%27 stroke-width=%271.5%27/%3E%3C/svg%3E");background-position:right 10px center;background-repeat:no-repeat;flex-shrink:0}.theme-choice:focus-visible{outline:2px solid #aa91d2;outline-offset:3px}[data-theme=dark] .theme-choice{background-color:var(--surface,#24202e);color:var(--text,#eee8f5)}</style><link rel="stylesheet" href="analytics.css?v=307">
+<script src="analytics.js?v=307" defer></script>
 </head>
 
 <body>
@@ -1599,6 +1604,7 @@ button.ui-close-control:focus-visible{outline:2px solid var(--lav-deep,#9c77bb);
           <canvas id="revenueChart" role="img" aria-label="График выручки">Загрузка...</canvas>
         </div>
       </div>
+      <label id="revenue-compare" hidden><input type="checkbox" onchange="drawChart()"><span>Сравнить с прошлым месяцем</span><strong hidden></strong></label>
     </div>
   </div>
 
@@ -3966,7 +3972,7 @@ button.ui-close-control:focus-visible{outline:2px solid var(--lav-deep,#9c77bb);
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v306';
+const BUILD_VERSION = 'admin-v307';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -5648,9 +5654,42 @@ function revenueSeries(payments,period,now=new Date()){
   return {bars,count,total:total/100,label};
 }
 
+function priorRevenue(payments,now=new Date()){
+  const end=paymentMsk(now),from=new Date(end);
+  from.setUTCMonth(end.getUTCMonth()-1,1);
+  from.setUTCHours(0,0,0,0);
+  const last=new Date(from);
+  last.setUTCMonth(from.getUTCMonth()+1,0);
+  last.setUTCHours(23,59,59,999);
+  const until=new Date(end);
+  until.setUTCMonth(end.getUTCMonth()-1,1);
+  if(end.getUTCDate()>last.getUTCDate())until.setTime(last.getTime());
+  else until.setUTCDate(end.getUTCDate());
+  let cents=0;
+  for(const p of payments){
+    const d=paymentMsk(p.payment_date),amount=Math.round(Number(p.actual_amount||0)*100);
+    if(isOk(p.status)&&d&&d>=from&&d<=until&&Number.isFinite(amount))cents+=amount;
+  }
+  const date=until.toLocaleString('ru-RU',{day:'numeric',month:'short',timeZone:'UTC'}).replace('.','');
+  return {value:cents/100,label:(until.getUTCDate()===1?'':'1–')+date+(until.getTime()===last.getTime()?'':' до '+until.toISOString().slice(11,16))+' МСК'};
+}
 function drawChart(){
   const isDark=document.documentElement.dataset.theme==='dark';
-  const {bars,count,total,label}=revenueSeries(allPayments,currentPeriod);
+  const now=new Date();
+  const {bars,count,total,label}=revenueSeries(allPayments,currentPeriod,now);
+  const control=document.getElementById('revenue-compare');
+  control.hidden=!count||currentPeriod==='month';
+  const checked=!control.hidden&&control.querySelector('input').checked;
+  const prior=checked?priorRevenue(allPayments,now):null;
+  const amount=control.querySelector('strong');
+  amount.hidden=!checked;
+  control.querySelector('span').textContent=checked?prior.label:'Сравнить с прошлым месяцем';
+  amount.textContent=checked?prior.value.toLocaleString('ru-RU',{maximumFractionDigits:2})+' ₽':'';
+  if(checked&&currentPeriod!=='quarter'){
+    const end=paymentMsk(now);
+    if(!allPayments.some(p=>isOk(p.status)&&paymentMsk(p.payment_date)?.toISOString().slice(0,7)===end.toISOString().slice(0,7)&&paymentMsk(p.payment_date)<=end))
+      bars.push({label:end.toLocaleString('ru',{month:'short',timeZone:'UTC'}),value:0,title:'Текущий месяц',comparison:''});
+  }
   const sumBox=document.getElementById('revenue-period-sum');
   if(sumBox){
     sumBox.innerHTML='<div class="revenue-range">После комиссии · '+label+'</div>'+(count
@@ -5665,12 +5704,19 @@ function drawChart(){
   const gridColor=isDark?'rgba(255,255,255,0.06)':'rgba(124,108,240,0.08)';
   revenueChart=new Chart(document.getElementById('revenueChart'),{
     type:'bar',
+    plugins:checked?[{id:'priorRevenue',afterDatasetsDraw(chart){
+      const bar=chart.getDatasetMeta(0).data.at(-1);
+      const ctx=chart.ctx,y=chart.scales.y.getPixelForValue(prior.value);
+      ctx.save();ctx.strokeStyle=getComputedStyle(control).color;ctx.lineWidth=2.5;
+      ctx.setLineDash(bar.width<30?[3,2]:[7,4]);
+      ctx.beginPath();ctx.moveTo(bar.x-bar.width/2,y);ctx.lineTo(bar.x+bar.width/2,y);ctx.stroke();ctx.restore();
+    }}]:[],
     data:{labels:bars.map(b=>b.label),datasets:[{data:bars.map(b=>b.value),backgroundColor:'#9b8cf2',borderRadius:6,borderSkipped:false}]},
     options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{displayColors:false,callbacks:{
       title:items=>bars[items[0].dataIndex].title,
       label:ctx=>ctx.raw.toLocaleString('ru-RU',{maximumFractionDigits:2})+' ₽',
-      afterLabel:ctx=>bars[ctx.dataIndex].comparison
-    }}},scales:{x:{grid:{display:false},ticks:{font:{size:10},color:tickColor,autoSkip:true,maxTicksLimit:10,maxRotation:0}},y:{grid:{color:gridColor},ticks:{font:{size:10},color:tickColor,callback:v=>v>=1000?(v/1000).toLocaleString('ru')+'к ₽':v.toLocaleString('ru')+' ₽'}}}}
+      afterLabel:ctx=>checked&&ctx.dataIndex===bars.length-1?prior.label+' · '+amount.textContent:bars[ctx.dataIndex].comparison
+    }}},scales:{x:{grid:{display:false},ticks:{font:{size:10},color:tickColor,autoSkip:true,maxTicksLimit:10,maxRotation:0}},y:{suggestedMax:checked?prior.value*1.04:undefined,grid:{color:gridColor},ticks:{font:{size:10},color:tickColor,callback:v=>v>=1000?(v/1000).toLocaleString('ru')+'к ₽':v.toLocaleString('ru')+' ₽'}}}}
   });
 }
 
