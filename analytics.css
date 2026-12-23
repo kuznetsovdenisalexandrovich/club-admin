@@ -67,3 +67,34 @@ body[data-dashboard-panel="analytics"] #dashboard-build-mark{position:static!imp
  .an-operations{padding:12px}
  .an-op>div{min-width:min(100%,90px)}
 }
+.an-film{margin-top:20px;overflow-wrap:anywhere}
+.an-film .an-filters,.an-film h3,.an-film .an-note,.an-film [role=status]:not(:empty),.an-film [data-an=f-retry]{margin-block:18px}
+.an-film [data-an=f-plot]:has(svg){display:grid;grid-template-columns:42px minmax(0,1fr);gap:14px;margin:24px 0}
+.an-film-axis,.an-film-time{display:flex;justify-content:space-between;font-size:12px;color:var(--text-dim)}
+.an-film-axis{height:220px;align-items:end;flex-direction:column}
+.an-film-time{margin-top:10px}
+.an-film svg{display:block;width:100%;height:220px;cursor:crosshair;touch-action:pan-y;background:linear-gradient(transparent 49.7%,var(--border) 50%,transparent 50.3%);border-block:1px solid var(--border)}
+.an-film path{stroke:currentColor;fill:none;stroke-width:1;vector-effect:non-scaling-stroke}
+.an-film path[class]{stroke-width:2.5}
+.an-film .series-0{color:var(--an-purple);font-weight:600}
+.an-film .series-1{color:var(--an-green);font-weight:600}
+.an-film .an-film-line input{margin:8px 0 0;padding:0;min-height:32px;accent-color:var(--an-purple)}
+.an-film-read{grid-column:1/-1;display:grid;gap:10px;font-size:14px}
+.an-ref{border-top:1px solid var(--border)}
+.an-film .an-cohort>*{min-width:0;max-width:100%}
+@media(max-width:480px){.an-film-time span:nth-child(even){display:none}.an-film .an-cohort strong{font-size:21px}}
+.analytics-view{grid-template-columns:minmax(0,1fr)}
+.analytics-view [data-an=report]{min-width:0}
+.an-film .an-cohort{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
+.an-film .an-cohort strong{font-size:clamp(18px,2vw,26px)}
+@media(max-width:1050px){.an-film .an-cohort{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){.an-film .an-cohort{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:980px){
+ .an-ref .an-table-wrap{overflow:visible}
+ .an-ref table,.an-ref tbody{display:block}
+ .an-ref thead{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+ .an-ref tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:18px 0;border-top:1px solid var(--border)}
+ .an-ref tr td{display:grid;gap:6px;white-space:normal;text-align:left;border:0;padding:0;overflow-wrap:anywhere}
+ .an-ref td:first-child{grid-column:1/-1;font-weight:600}
+ .an-ref td:before{content:attr(data-label);font-weight:400;font-size:12px;color:var(--text-dim)}
+}

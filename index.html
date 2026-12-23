@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v307 -->
+<!-- FILE_VERSION: admin-v308 -->
 <html lang="ru" data-theme="light">
 <head><script src="admin-theme.js?v=1" data-key="theme" data-attribute="theme"></script>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
@@ -1526,8 +1526,8 @@ button.ui-close-control:focus-visible{outline:2px solid var(--lav-deep,#9c77bb);
 .popup-header>.ui-close-control{margin-left:auto}
 .ie-toolbar:has(>h2):has(>.ui-close-control){flex-wrap:nowrap;align-items:flex-start;justify-content:space-between;gap:16px}
 .ie-toolbar:has(>.ui-close-control)>h2{min-width:0;flex:1;margin:0}
-</style><style>.theme-choice{box-sizing:border-box;appearance:none;-webkit-appearance:none;width:138px;min-width:138px;max-width:100%;height:46px;padding:0 28px 0 14px;border:1px solid var(--border,rgba(150,140,165,.3));border-radius:14px;background-color:var(--card,var(--surface,#f3efe9));color:var(--text);font-family:inherit;font-weight:500;line-height:1.2;font-size:14px;background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%2712%27 viewBox=%270 0 12 12%27%3E%3Cpath d=%27m3 4 3 3 3-3%27 fill=%27none%27 stroke=%27%23978da2%27 stroke-width=%271.5%27/%3E%3C/svg%3E");background-position:right 10px center;background-repeat:no-repeat;flex-shrink:0}.theme-choice:focus-visible{outline:2px solid #aa91d2;outline-offset:3px}[data-theme=dark] .theme-choice{background-color:var(--surface,#24202e);color:var(--text,#eee8f5)}</style><link rel="stylesheet" href="analytics.css?v=307">
-<script src="analytics.js?v=307" defer></script>
+</style><style>.theme-choice{box-sizing:border-box;appearance:none;-webkit-appearance:none;width:138px;min-width:138px;max-width:100%;height:46px;padding:0 28px 0 14px;border:1px solid var(--border,rgba(150,140,165,.3));border-radius:14px;background-color:var(--card,var(--surface,#f3efe9));color:var(--text);font-family:inherit;font-weight:500;line-height:1.2;font-size:14px;background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%2712%27 viewBox=%270 0 12 12%27%3E%3Cpath d=%27m3 4 3 3 3-3%27 fill=%27none%27 stroke=%27%23978da2%27 stroke-width=%271.5%27/%3E%3C/svg%3E");background-position:right 10px center;background-repeat:no-repeat;flex-shrink:0}.theme-choice:focus-visible{outline:2px solid #aa91d2;outline-offset:3px}[data-theme=dark] .theme-choice{background-color:var(--surface,#24202e);color:var(--text,#eee8f5)}</style><link rel="stylesheet" href="analytics.css?v=308">
+<script src="analytics.js?v=308" defer></script>
 </head>
 
 <body>
@@ -3972,7 +3972,7 @@ button.ui-close-control:focus-visible{outline:2px solid var(--lav-deep,#9c77bb);
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v307';
+const BUILD_VERSION = 'admin-v308';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -9444,7 +9444,7 @@ function renderAcquisitionSources(data){
  const origins=[...new Set(['Instagram','YouTube','ВКонтакте','Telegram',...leads.keys(),...visitors.keys()])];
  const esc=x=>escapeHtmlText(String(x??''));
  box.innerHTML='<h3>Откуда приходят люди</h3><p class="pay-meta">'+esc(data.start.split('-').reverse().join('.'))+' — '+esc(data.end.split('-').reverse().join('.'))+'</p>'
- +'<div class="overview-source-table"><table><thead><tr><th>Источник</th><th>Первые входы в бота</th><th>Посетители приложения с меткой</th></tr></thead><tbody>'
+ +'<div class="overview-source-table"><table><thead><tr><th>Источник</th><th>Первые входы</th><th>Посетители приложения с меткой</th></tr></thead><tbody>'
  +origins.map(o=>'<tr><th scope="row">'+esc(o==='Неизвестно'?'Источник не определён':o)+'</th><td>'+esc(leads.get(o)||'Нет зафиксированных')+'</td><td>'+esc(visitors.get(o)||'Нет зафиксированных')+'</td></tr>').join('')+'</tbody></table></div>'
  +'<p class="pay-meta overview-lead-help">Входы в бота и посетители приложения — разные выборки, их не складываем. Instagram → Telegram учитывается как Instagram. Отсутствие метки не означает отсутствие трафика. Один человек мог открывать ссылки разных источников.</p>';
 }
@@ -24902,7 +24902,7 @@ function initOverviewConversion(){
  <label>Источник<select id="overview-lead-source" onchange="renderOverviewConversion()"><option value="">Все источники</option></select></label>
  <button class="action-btn" onclick="loadOverviewConversion()">Обновить</button></div>
  <div id="overview-lead-status" role="status" class="pay-meta"></div><div id="overview-lead-result"></div>
- <p class="pay-meta overview-lead-help">Считаем первые входы в бота за выбранный период и первую успешную покупку после входа, известную на сегодня. Повторные списания не увеличивают конверсию. Один аккаунт на площадке — один лид; Telegram и ВК считаются отдельно. «Нет данных» означает, что часть истории свёрнута или контакт ещё не связан с оплатами.</p></div>`;
+ <p class="pay-meta overview-lead-help">Считаем первые входы в бота или приложение за выбранный период и первую успешную покупку после входа, известную на сегодня. Повторные списания не увеличивают конверсию. Один аккаунт на площадке — один лид; Telegram и ВК считаются отдельно. «Нет данных» означает, что часть истории свёрнута или контакт ещё не связан с оплатами.</p></div>`;
  const details=document.createElement('details');details.id='attr-technical-details';
  const summary=document.createElement('summary');summary.textContent='Техническая детализация входов и служебных меток';
  details.append(summary,section);document.querySelector('#attribution-popup .popup-body').append(details);

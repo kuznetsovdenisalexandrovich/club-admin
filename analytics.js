@@ -23,10 +23,30 @@ function mount(){
  <div class="an-kpis" data-an="kpis" style="margin-top:20px"></div>
  <section class="an-panel" style="margin-top:20px"><div class="an-chart-top"><div><h3>Динамика двух периодов</h3><p class="an-note">Периоды совмещены по номеру дня от начала.</p></div><div class="an-chart-controls"><label>Показатель<select data-an="metric"><option value="gross">Поступления</option><option value="refunds">Возвраты</option><option value="net">После возвратов</option><option value="payments">Число оплат</option><option value="average_check">Средний чек</option></select></label><label>Вид<select data-an="style"><option value="line">Линии</option><option value="bars">Столбцы</option></select></label></div></div><div class="an-chart" data-an="chart"></div><div class="an-legend"><span>Выбранный период</span><span>Период сравнения</span></div><details><summary>Числа по дням</summary><div class="an-table-wrap" data-an="daily"></div></details></section>
  <div class="an-grid" style="margin-top:20px"><section class="an-panel"><h3>Откуда пришли деньги</h3><p class="an-note">По метке, сохранённой у оплаты. Неизвестный источник показан отдельно.</p><div data-an="sources"></div><div class="an-table-wrap" data-an="source-table"></div></section><section class="an-panel"><h3>Новые лиды и конверсия</h3><div data-an="cohort"></div><div data-an="lead-sources"></div></section></div>
+ <details class="an-panel an-film" data-an="film"><summary>Фильм и рекомендации участников</summary>
+ <p class="an-note" data-an="f-range"></p>
+ <div class="an-filters">
+ <label>Источник зрителей<select data-an="f-source"></select></label>
+ <label>Сравнить с<select data-an="f-other"></select></label>
+ <label>Площадка аккаунта<select data-an="f-platform"><option value="">Все площадки</option><option value="tg">Telegram</option><option value="vk">ВКонтакте</option></select></label>
+ <label>Данные<select data-an="f-mode"><option value="exact">Просмотренные секунды</option><option value="history">История · шаг 15 секунд</option></select></label>
+ <label hidden>Длина фильма<select data-an="f-length"></select></label>
+ </div>
+ <div role="status" data-an="f-status"></div><button type="button" data-an="f-retry" hidden>Повторить</button>
+ <div data-an="f-results" hidden>
+ <h3 data-an="f-title"></h3><div data-an="f-plot"></div>
+ <div data-an="f-metrics"></div>
+ <p class="an-note" data-an="f-note"></p>
+ <div class="an-ref"><h3>Рекомендации участников</h3>
+ <p class="an-note">Первые входы за выбранный период по всем площадкам. Покупки этих людей по сегодняшний день. Фильтры фильма сюда не относятся.</p>
+ <div data-an="f-ref"></div>
+ <p class="an-note">Приглашение подтверждено в пределах 10 минут от первого входа, другой метки нет. Включены прямые входы в приложение. Суммы до возвратов и комиссий.</p>
+ </div></div></details>
  <section class="an-panel an-forecast" style="margin-top:20px" data-an="forecast"></section>
  <details class="an-panel" style="margin-top:20px"><summary>Как считаем и что не вошло в отчёт</summary><div data-an="quality"></div></details>
  </div>`;
  panel.insertBefore(root,panel.children[2]||null);
+ setupFilm();
  el('form').addEventListener('submit',e=>{e.preventDefault();load()});
  for(const field of ['preset','compare'])el(field).addEventListener('change',()=>{if(field==='preset')el('compare').value=el('preset').value==='week'?'previous_period':'previous_month';fields();el('status').textContent='Нажми «Показать», чтобы применить фильтры.'});
  for(const field of ['metric','style'])el(field).addEventListener('change',chart);
@@ -52,7 +72,106 @@ async function load(){
 }
 function delta(key){const v=data.delta[key];if(v.amount===null)return 'Нет базы для сравнения';const unit=key==='payments'?'': ' ₽';const value=Number(v.amount),good=key==='refunds'?value<0:value>0;return `<span class="an-delta ${value===0?'':good?'positive':'negative'}">${value>0?'+':''}${number(value)}${unit}${v.percent===null?' · % не определён':' · '+(v.percent>0?'+':'')+number(v.percent)+'%'}</span>`}
 function table(headers,rows){return '<table><thead><tr>'+headers.map(x=>'<th scope="col">'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
+let filmData,filmRequest;
+const stamp=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const percent=(v,n)=>n?number(v*100/n)+'%':'—';
+function setupFilm(){
+ el('film').addEventListener('toggle',()=>{if(el('film').open&&!filmData)loadFilm(true)});
+ for(const key of ['source','other','platform','length'])el('f-'+key).onchange=()=>loadFilm(false);
+ el('f-mode').onchange=()=>{if(filmData)drawFilm()};
+ el('f-retry').onclick=()=>loadFilm(!filmData);
+}
+async function loadFilm(reset){
+ if(!data)return;
+ const range=data.current_range;
+ const source=reset?applied.source:(el('f-source').value||'all');
+ let other=reset?'':el('f-other').value;
+ if(other===source)other='';
+ if(reset){el('f-platform').value='';el('f-length').replaceChildren()}
+ const params=new URLSearchParams({start:range.start,end:range.end,source,other,platform:el('f-platform').value,length:el('f-length').value||0});
+ filmRequest?.abort();
+ const request=filmRequest=new AbortController(),timeout=setTimeout(()=>request.abort(),25000);
+ el('f-range').textContent=range.label+' · Возвраты к просмотру учтены по сегодня';
+ el('f-status').textContent='Загружаю статистику…';
+ el('f-results').hidden=el('f-retry').hidden=true;
+ try{
+  const res=await fetch(API+'/admin/analytics/film?'+params,{headers:{'X-Admin-Token':ADMIN_TOKEN},cache:'no-store',signal:request.signal});
+  if(!res.ok)throw Error();
+  const result=await res.json();
+  if(request!==filmRequest)return;
+  const opts={all:'Все источники',...result.options};
+  if(!opts[source])opts[source]=data.source_options.find(o=>o.value===source)?.label||source;
+  if(other&&!opts[other])opts[other]=other;
+  for(const [id,value] of [['source',source],['other',other]]){
+   const select=el('f-'+id);select.replaceChildren();
+   if(id==='other')select.add(new Option('Без сравнения',''));
+   for(const [key,title] of Object.entries(opts))if(id==='source'||key!==source)select.add(new Option(title,key));
+   select.value=value;
+  }
+  const lens=el('f-length');lens.parentElement.hidden=result.lengths.length<2;
+  lens.replaceChildren(...result.lengths.map(n=>new Option(stamp(n),n)));lens.value=result.length;
+  if(reset||!result.groups.some(g=>g[el('f-mode').value].n))el('f-mode').value=result.groups.some(g=>g.exact.n)||!result.groups.some(g=>g.history.n)?'exact':'history';
+  filmData=result;
+  drawFilm();
+  el('f-status').textContent='';el('f-results').hidden=false;
+ }catch(e){
+  if(request!==filmRequest)return;
+  el('f-status').textContent='Не удалось загрузить статистику фильма и приглашений.';
+  el('f-retry').hidden=false;
+ }finally{clearTimeout(timeout)}
+}
+function drawFilm(){
+ const {groups,referrals:r}=filmData,mode=el('f-mode').value,old=mode==='history';
+ const len=old?1890:filmData.length;
+ const list=groups.map(g=>g[mode]);
+ const plot=el('f-plot');
+ el('f-title').textContent=old?'Время просмотра по старому таймеру':'Удержание зрителей';
+ plot.replaceChildren();
+ if(!list.some(s=>s.n)){
+  plot.textContent=old?'Для выбранного источника нет старых замеров.':'Пока нет записанных отрезков просмотра. Попробуй выбрать историю.';
+ }else{
+  plot.innerHTML='<div class="an-film-axis"><span>100%</span><span>50%</span><span>0%</span></div><div class="an-film-line"><svg viewBox="0 0 1000 220" preserveAspectRatio="none" aria-hidden="true"></svg><div class="an-film-time"></div><input type="range" min="0" aria-label="Секунда фильма"></div><div class="an-film-read"></div>';
+  const svg=plot.querySelector('svg'),slider=plot.querySelector('input'),read=plot.querySelector('.an-film-read');
+  slider.max=old?len:len-1;slider.step=old?15:1;slider.value=0;
+  plot.querySelector('.an-film-time').innerHTML=[0,.25,.5,.75,1].map(x=>'<span>'+stamp(Math.round(len*x))+'</span>').join('');
+  list.forEach((s,i)=>{
+   if(!s.n)return;
+   const path=document.createElementNS(svg.namespaceURI,'path');
+   path.setAttribute('d','M0 '+(220-s.points[0][1]*220/s.n)+' '+s.points.map(([sec,n])=>'H'+(sec/len*1000)+'V'+(220-n*220/s.n)).join(' ')+' H1000');
+   path.setAttribute('class','series-'+i);svg.append(path);
+  });
+  const cursor=document.createElementNS(svg.namespaceURI,'path');svg.append(cursor);
+  function show(sec){
+   slider.value=sec;slider.setAttribute('aria-valuetext',stamp(sec));
+   cursor.setAttribute('d','M'+(1000*sec/len)+' 0v220');
+   read.innerHTML='<strong>'+stamp(sec)+'</strong>'+list.map((s,i)=>{
+    let n=0;for(const [at,total] of s.points){if(at>(old?Math.max(0,sec-1):sec))break;n=total}
+    const stops=s.exits.find(p=>p[0]===sec)?.[1]||0;
+    return '<div class="series-'+i+'">'+esc(groups[i].title)+' · '+(s.n?number(n)+' из '+number(s.n)+' ('+percent(n,s.n)+')'+(old?'':' · остановились здесь '+number(stops)):'нет замеров')+'</div>';
+   }).join('');
+  }
+  svg.onpointermove=svg.onpointerdown=e=>{
+   const rect=svg.getBoundingClientRect(),step=+slider.step;
+   show(Math.max(0,Math.min(+slider.max,Math.round((e.clientX-rect.left)/rect.width*len/step)*step)));
+  };
+  slider.oninput=()=>show(+slider.value);show(old?15:0);
+ }
+ const kpis=rows=>'<div class="an-cohort">'+rows.map(([v,label])=>'<div><strong>'+esc(v)+'</strong><span>'+esc(label)+'</span></div>').join('')+'</div>';
+ el('f-metrics').innerHTML=list.map((s,i)=>{
+  const g=groups[i];
+  return '<div class="series-'+i+'">'+esc(g.title)+'</div>'+kpis([[number(g.starts),'начали смотреть'],[number(s.n),'с замером'],[s.n?stamp(s.average):'—','в среднем'],[percent(s.half,s.n),old?'не менее 15:45':'смотрели середину'],[percent(s.done,s.n),'досмотрели'],[percent(s.paid,s.n),'первая оплата за 7 дней']])+
+   '<p class="an-note">Без замера в обоих режимах — '+number(g.unmeasured)+'. '+(g.timer_only?'Замеров без записи о запуске — '+number(g.timer_only)+'. ':'')+'Первых оплат — '+number(s.paid)+', из них тест-драйвов — '+number(s.trials)+'.</p>';
+ }).join('');
+ el('f-note').textContent=(old?'Оценка по максимальному времени таймера с шагом в 15 секунд. Таймер не показывает место выхода из фильма. Досмотр определяется по событию завершения.':'Учитываем фактически просмотренные секунды один раз на человека. Остановка — последняя полученная позиция после суток без продолжения. Досмотр — последние три секунды фильма.')+' Проценты среди зрителей с замером в этом режиме. Первые оплаты отслеживаются до 7 дней с начала просмотра, у свежих просмотров срок ещё идёт.';
+ el('f-ref').innerHTML=kpis([[number(r.leads),'лидов'],[number(r.paid),'оплатили'],[percent(r.paid,r.leads),'конверсия'],[number(r.trials),'тест-драйвов'],[number(r.payments),'платежей'],[money(r.gross),'поступления']])+
+ (r.rows.length?'<div class="an-table-wrap" tabindex="0">'+table(['Кто пригласил','Лиды','Оплатили','Конверсия','Тест-драйвы','Платежи','Поступления'],r.rows.map(x=>[x.name+' · №'+x.id,x.leads,x.paid,percent(x.paid,x.leads),x.trials,x.payments,money(x.gross)]))+'</div>':'За этот период подтверждённых рекомендаций нет.');
+ const ref=el('f-ref');
+ const headings=Array.from(ref.querySelectorAll('th'),cell=>cell.textContent);
+ ref.querySelectorAll('td').forEach(cell=>cell.dataset.label=headings[cell.cellIndex]);
+}
+
 function render(){
+ filmRequest?.abort();filmRequest=null;filmData=null;if(el('film').open)loadFilm(true);
  el('report').hidden=false;el('ranges').innerHTML=esc(data.current_range.label)+'<br>Сравнение: '+esc(data.previous_range.label)+(data.equal_duration?'':'<br>Длительность периодов различается.');
  el('kpis').innerHTML=[['gross','Поступления'],['refunds','Возвраты'],['net','После возвратов'],['average_check','Средний чек']].map(([key,title])=>`<div class="an-kpi"><small>${title}</small><strong>${money(data.current[key])}</strong>${delta(key)}<small>Ранее ${money(data.previous[key])}</small></div>`).join('');
  const selected=el('source').value;el('source').innerHTML='<option value="all">Все источники</option>'+data.source_options.map(s=>`<option value="${esc(s.value)}">${esc(s.label)}</option>`).join('');el('source').value=selected;
