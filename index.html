@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v305 -->
+<!-- FILE_VERSION: admin-v306 -->
 <html lang="ru" data-theme="light">
 <head><script src="admin-theme.js?v=1" data-key="theme" data-attribute="theme"></script>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
@@ -3966,7 +3966,7 @@ button.ui-close-control:focus-visible{outline:2px solid var(--lav-deep,#9c77bb);
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v305';
+const BUILD_VERSION = 'admin-v306';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -5588,8 +5588,13 @@ function revenuePeriodStart(period,end){
   if(period==='month'){
     start.setUTCDate(end.getUTCDate()-30);
   }else{
-    // Clamp 31 May to the end of February instead of rolling over into March.
-    start.setUTCMonth(end.getUTCMonth()-(period==='quarter'?3:12),1);
+    if(period==='quarter'){
+      start.setUTCMonth(end.getUTCMonth()-2,1);
+      start.setUTCHours(0,0,0,0);
+      return start;
+    }
+    // Clamp leap day when shifting a full year.
+    start.setUTCMonth(end.getUTCMonth()-12,1);
     const last=new Date(Date.UTC(start.getUTCFullYear(),start.getUTCMonth()+1,0));
     start.setUTCDate(Math.min(end.getUTCDate(),last.getUTCDate()));
   }
@@ -5617,6 +5622,13 @@ function revenueSeries(payments,period,now=new Date()){
     total+=cents;
     count++;
     groups.set(key,(groups.get(key)||0)+cents);
+  }
+  if(period==='quarter'&&count){
+    for(let i=0;i<3;i++){
+      const d=new Date(start);
+      d.setUTCMonth(d.getUTCMonth()+i);
+      if(!groups.has(keyOf(d)))groups.set(keyOf(d),0);
+    }
   }
   const bars=[...groups.keys()].sort().map(key=>{
     const d=new Date(key+(daily?'':'-01')+'T00:00:00Z');

@@ -12,17 +12,16 @@ vm.runInNewContext([
 const at=new Date('2026-12-16T20:59:00+03:00');
 const pay=(payment_date,actual_amount,status='success')=>({payment_date,actual_amount,status});
 const report=(p,period='quarter',end=at)=>scope.revenueSeries(p,period,end);
-test('rolling window distinguishes the included part from the whole first month',()=>{
- const rows=[pay('2026-09-01T04:00:00','10.20'),pay('2026-09-16T17:58:59.999','1'),
-  pay('2026-09-16T17:59:00','30.40'),pay('2026-09-30T21:00:00','40.20','auto_payment'),
-  pay('2026-12-16T17:59:00Z','1.10','1'),pay('2026-12-16T17:59:01Z',334),pay('2026-10-12T10:00:00',999,'failed')];
- const q=report(rows),year=report(rows,'year');
- assert.equal(q.count,3);assert.equal(q.total,71.70);
- assert.equal(q.bars[0].value,30.4);assert.match(q.bars[0].title,/16 сен, 20:59 МСК/);
- assert.match(q.bars[0].label,/16–30 сен/);assert.match(q.bars[0].comparison,/Весь сентябрь.*41,6/);
- assert.equal(q.bars.at(-1).label,'1–16 дек');
- assert.equal(year.bars[0].value,41.6);assert.equal(year.bars[1].value,q.bars[1].value);
- assert.equal(year.bars[0].comparison,'');
+test('3м starts at Moscow midnight, includes two full months and this month to now',()=>{
+ const rows=[pay('2026-09-30T20:59:59.999',999),pay('2026-09-30T21:00:00','40.20','auto_payment'),
+ pay('2026-10-01T04:00:00','10.20'),pay('2026-12-16T17:59:00Z','1.10','1'),
+ pay('2026-12-16T17:59:01Z',334),pay('2026-11-12T10:00:00',999,'failed')];
+ const q=report(rows);
+ assert.equal(q.count,3);assert.equal(q.total,51.5);
+ assert.deepEqual(Array.from(q.bars,b=>b.value),[50.4,0,1.1]);
+ assert.deepEqual(Array.from(q.bars,b=>b.label),['окт','ноя','1–16 дек']);
+ assert.match(q.label,/1 окт/);
+ assert.equal(report(rows,'year').total,1050.5);
 });
 test('UTC, naive API timestamps and explicit offsets use the same Moscow day across months and years',()=>{
  const r=report([pay('2026-12-31T20:59:59.999999','0.01'),pay('2026-12-31T21:00:00','0.1'),
@@ -31,8 +30,8 @@ test('UTC, naive API timestamps and explicit offsets use the same Moscow day acr
  assert.equal(r.bars[1].label,'1 янв');assert.equal(r.bars[1].value,.6);assert.equal(r.total,.61);
  assert.match(scope.paymentDateLabel('2026-12-31T21:00:00'),/01 янв/);
 });
-test('month ends clamp to February instead of spilling into March',()=>{
- for(const [p,end,want] of [['quarter','2024-05-31','2024-02-29'],['quarter','2025-05-31','2025-02-28'],['year','2024-02-29','2023-02-28']]){
+test('calendar months and leap years',()=>{
+ for(const [p,end,want] of [['quarter','2024-05-31','2024-03-01'],['quarter','2025-05-31','2025-03-01'],['year','2024-02-29','2023-02-28']]){
   assert.equal(scope.revenuePeriodStart(p,new Date(end+'T10:00Z')).toISOString().slice(0,10),want);
  }
 });
