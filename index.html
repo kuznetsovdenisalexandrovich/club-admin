@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v304 -->
+<!-- FILE_VERSION: admin-v305 -->
 <html lang="ru" data-theme="light">
 <head><script src="admin-theme.js?v=1" data-key="theme" data-attribute="theme"></script>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
@@ -3966,7 +3966,7 @@ button.ui-close-control:focus-visible{outline:2px solid var(--lav-deep,#9c77bb);
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v304';
+const BUILD_VERSION = 'admin-v305';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -6836,7 +6836,7 @@ function openStoriesPopup(){
   document.getElementById('story-editor').style.display = 'none';
   loadStories();
 }
-function closeStoriesPopup(){ document.getElementById('stories-overlay').classList.remove('open'); }
+function closeStoriesPopup(){ storyCancelUploads(); document.getElementById('stories-overlay').classList.remove('open'); }
 
 async function loadStories(){
   const box = document.getElementById('stories-list');
@@ -6876,6 +6876,7 @@ function storyEdit(id){
   storyEditId = id; storyDrawEditor(s);
 }
 function storyDrawEditor(s){
+  storyCancelUploads();
   const box = document.getElementById('story-editor');
   const fld = function(label, id, val, type){
     return '<div class="f" style="display:flex;flex-direction:column;gap:3px;margin-bottom:8px"><label style="font-size:11px;color:var(--text-faint)">' + label + '</label>'
@@ -6892,31 +6893,31 @@ function storyDrawEditor(s){
     + sel('Вид', 'st-kind', s.kind, Object.keys(STORY_KIND_LABELS).map(function(k){ return [k, STORY_KIND_LABELS[k]]; }))
     + fld('Заголовок (видно под кружком)', 'st-title', s.title)
     + '<div class="f" style="margin-bottom:8px"><label style="font-size:11px;color:var(--text-faint)">Видео</label>'
-      + '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">'
-      + '<input type="file" id="st-video-file" accept="video/mp4,video/quicktime,video/webm" style="font-size:12px">'
+      + '<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">'
+      + '<input type="file" id="st-video-file" accept="video/mp4,video/quicktime,video/webm" style="font-size:12px;max-width:100%;min-width:0">'
       + '<span class="pay-meta" id="st-video-state">' + (s.video_url ? 'загружено · ' + (s.duration_s ? s.duration_s + ' с' : '') : 'не загружено') + '</span></div>'
       + '<input type="hidden" id="st-video-url" value="' + escapeHtmlAdm(s.video_url || '') + '">'
       + '<input type="hidden" id="st-duration" value="' + (s.duration_s || 0) + '"></div>'
     + '<div class="f" style="margin-bottom:8px"><label style="font-size:11px;color:var(--text-faint)">Обложка кружка (необязательно, квадрат)</label>'
-      + '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">'
-      + '<input type="file" id="st-cover-file" accept="image/jpeg,image/png,image/webp" style="font-size:12px">'
+      + '<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">'
+      + '<input type="file" id="st-cover-file" accept="image/jpeg,image/png,image/webp" style="font-size:12px;max-width:100%;min-width:0">'
       + '<span class="pay-meta" id="st-cover-state">' + (s.cover_url ? 'есть' : 'нет — кружок будет цветным') + '</span></div>'
       + '<input type="hidden" id="st-cover-url" value="' + escapeHtmlAdm(s.cover_url || '') + '"></div>'
-    + '<div style="display:flex;gap:8px"><div style="flex:1">' + fld('Кнопка (подпись)', 'st-cta', s.cta_label) + '</div>'
-      + '<div style="flex:1">' + sel('Куда ведёт', 'st-target', (STORY_TARGETS.some(function(t){ return t[0] === (s.cta_target || ''); }) ? (s.cta_target || '') : '__custom'), STORY_TARGETS.concat([['__custom','Экран или lecture:<slug>']])) + '</div></div>'
+    + '<div style="display:flex;gap:14px"><div style="flex:1;min-width:0">' + fld('Кнопка (подпись)', 'st-cta', s.cta_label) + '</div>'
+      + '<div style="flex:1;min-width:0">' + sel('Куда ведёт', 'st-target', (STORY_TARGETS.some(function(t){ return t[0] === (s.cta_target || ''); }) ? (s.cta_target || '') : '__custom'), STORY_TARGETS.concat([['__custom','Экран или lecture:<slug>']])) + '</div></div>'
     + '<div id="st-target-custom-wrap" style="display:' + (STORY_TARGETS.some(function(t){ return t[0] === (s.cta_target || ''); }) ? 'none' : '') + '">' + fld('Свой адрес (например lecture:sales_p1_l2_intro)', 'st-target-custom', s.cta_target) + '</div>'
-    + '<div style="display:flex;gap:8px"><div style="flex:1">' + sel('Кому', 'st-aud', s.audience, Object.keys(STORY_AUD_LABELS).map(function(k){ return [k, STORY_AUD_LABELS[k]]; })) + '</div>'
-      + '<div style="flex:1">' + fld('Срок (пусто — постоянная)', 'st-exp', s.expires_at ? s.expires_at.slice(0,10) : '', 'date') + '</div></div>'
+    + '<div style="display:flex;gap:14px"><div style="flex:1;min-width:0">' + sel('Кому', 'st-aud', s.audience, Object.keys(STORY_AUD_LABELS).map(function(k){ return [k, STORY_AUD_LABELS[k]]; })) + '</div>'
+      + '<div style="flex:1;min-width:0">' + fld('Срок (пусто — постоянная)', 'st-exp', s.expires_at ? s.expires_at.slice(0,10) : '', 'date') + '</div></div>'
     + fld('Ссылка для Telegram (HTTPS, вместо экрана)', 'st-url-tg', s.cta_url_tg)
     + fld('Ссылка для ВКонтакте (HTTPS, вместо экрана)', 'st-url-vk', s.cta_url_vk)
     + fld('Знакомство: с какого дня после первой оплаты (0 — обычная сториз)', 'st-onb-day', s.onboarding_day || 0, 'number')
     + fld('Показывать до дня включительно', 'st-onb-until', s.onboarding_until_day || 7, 'number')
     + '<div class="pay-meta">Для знакомства выбери аудиторию «Участники». День 1 — день первой оплаты по Москве; продления не запускают серию заново. Для постоянной серии оставь общий срок пустым.</div>'
-    + '<label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;margin-bottom:10px"><input type="checkbox" id="st-active" ' + (s.active ? 'checked' : '') + '> Показывать</label>'
-    + '<div style="display:flex;gap:8px">'
-      + '<button class="popup-save" style="flex:1" onclick="storySave()">Сохранить</button>'
+    + '<label style="display:flex;align-items:center;gap:14px;font-size:13px;cursor:pointer;margin-bottom:10px"><input type="checkbox" id="st-active" ' + (s.active ? 'checked' : '') + '> Показывать</label>'
+    + '<div style="display:flex;gap:14px">'
+      + '<button class="popup-save" style="flex:1;min-width:0" onclick="storySave()">Сохранить</button>'
       + (storyEditId ? '<button class="scroll-btn" onclick="storyDelete()">Удалить</button>' : '')
-      + '<button class="scroll-btn" onclick="document.getElementById(\'story-editor\').style.display=\'none\'">Отмена</button>'
+      + '<button class="scroll-btn" onclick="storyCancelUploads();document.getElementById(\'story-editor\').style.display=\'none\'">Отмена</button>'
     + '</div>';
   document.getElementById('st-target').onchange = function(){
     document.getElementById('st-target-custom-wrap').style.display = (this.value === '__custom') ? '' : 'none';
@@ -6927,35 +6928,70 @@ function storyDrawEditor(s){
 }
 /* Заливка напрямую в хранилище: сервер выдаёт подписанный адрес, браузер шлёт
    PUT ровно с тем Content-Type, что вернул сервер, иначе подпись не сойдётся */
+function storyCancelUploads(){
+  document.querySelectorAll('#story-editor [data-upload]').forEach(function(state){
+    state.controller?.abort();
+  });
+}
+function storyUploadBlocked(){
+  return !!document.querySelector('#story-editor [data-upload]');
+}
 async function storyUpload(file, kind){
   if (!file) return;
-  const state = document.getElementById(kind === 'video' ? 'st-video-state' : 'st-cover-state');
-  const ext = (file.name.split('.').pop() || '').toLowerCase();
-  state.textContent = 'заливаю…';
+  const video = kind === 'video';
+  const prefix = video ? 'st-video' : 'st-cover';
+  const state = document.getElementById(prefix + '-state');
+  const input = document.getElementById(prefix + '-file');
+  const save = document.querySelector('#story-editor .popup-save');
+  state.controller?.abort();
+  const controller = new AbortController();
+  const signal = controller.signal;
+  state.controller = controller;
+  state.dataset.upload = 'busy';
+  save.disabled = true;
+  let duration = 0, preparing = video;
+  const mb = n => (n / 1000000).toFixed(1).replace('.', ',');
+  const original = file.size;
   try{
-    const meta = await retPost('/admin/audio-upload-url', { slug: 'story-' + Date.now().toString(36), kind: kind, ext: ext });
-    const put = await fetch(meta.upload_url, { method:'PUT', headers:{ 'Content-Type': meta.content_type }, body: file });
-    if (!put.ok) throw new Error('хранилище ответило ' + put.status);
-    if (kind === 'video'){
-      document.getElementById('st-video-url').value = meta.public_url;
-      /* Длительность читаем из самого файла — в базе она нужна для полосок */
-      try {
-        const v = document.createElement('video'); v.preload = 'metadata';
-        v.onloadedmetadata = function(){
-          const d = Math.round(v.duration || 0);
-          document.getElementById('st-duration').value = d;
-          state.textContent = 'загружено · ' + d + ' с' + (d > 45 ? ' — длинновато, лучше до 40' : '');
-          URL.revokeObjectURL(v.src);
-        };
-        v.src = URL.createObjectURL(file);
-      } catch(e){ state.textContent = 'загружено'; }
-    } else {
-      document.getElementById('st-cover-url').value = meta.public_url;
-      state.textContent = 'есть';
+    if (video){
+      state.textContent = 'Готовлю видео…';
+      const {optimizeStory} = await import('./story-video-v305.js');
+      signal.throwIfAborted();
+      const result = await optimizeStory(file, function(percent){
+        if (!signal.aborted) state.textContent = 'Готовлю видео · ' + percent + '%';
+      }, signal);
+      signal.throwIfAborted();
+      file = result.file;
+      duration = result.duration;
+      preparing = false;
     }
-  }catch(e){ state.textContent = 'не залилось: ' + (e.message || e); }
+    const ext = (file.name.split('.').pop() || '').toLowerCase();
+    state.textContent = 'Загружаю…';
+    const meta = await retPost('/admin/audio-upload-url', { slug: 'story-' + Date.now().toString(36), kind: kind, ext: ext });
+    signal.throwIfAborted();
+    const put = await fetch(meta.upload_url, { method:'PUT', headers:{ 'Content-Type': meta.content_type }, body: file, signal });
+    signal.throwIfAborted();
+    if (!put.ok || !meta.public_url) throw new Error('upload');
+    document.getElementById(prefix + '-url').value = meta.public_url;
+    if (video){
+      document.getElementById('st-duration').value = duration;
+      state.textContent = 'Загружено · ' + duration + ' с · ' +
+        (mb(original) !== mb(file.size) && original > file.size ? mb(original) + ' → ' : '') +
+        mb(file.size) + ' МБ' + (duration > 45 ? ' — лучше до 40 с' : '');
+    } else state.textContent = 'Загружено';
+    delete state.dataset.upload;
+  }catch(e){
+    if (signal.aborted) return;
+    input.value = '';
+    state.dataset.upload = 'error';
+    state.textContent = preparing ? 'Не удалось подготовить видео. Выбери MP4 в формате H.264.' :
+      'Не удалось загрузить файл. Выбери его ещё раз.';
+  }finally{
+    if (!signal.aborted) save.disabled = storyUploadBlocked();
+  }
 }
 async function storySave(){
+  if (storyUploadBlocked()) return;
   const targetSel = document.getElementById('st-target').value;
   const payload = {
     id: storyEditId,

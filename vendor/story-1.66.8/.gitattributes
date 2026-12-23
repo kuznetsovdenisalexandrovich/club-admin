@@ -1,0 +1,2 @@
+# Embedded WASM bytes in the distributed JavaScript must be preserved verbatim.
+aac.js binary
