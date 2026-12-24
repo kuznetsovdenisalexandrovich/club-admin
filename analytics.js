@@ -1,4 +1,4 @@
-// Read-only analytics. One request on first opening / Apply; presentation changes are local.
+// Read-only reports and an explicit, confirmed consultation receipt. One request on first opening / Apply; presentation changes are local.
 (()=>{'use strict';
 let root=null,data=null,busy=false,loaded=false;
 const money=v=>v==null?'—':Number(v).toLocaleString('ru-RU',{maximumFractionDigits:2})+' ₽';
@@ -11,18 +11,31 @@ function mount(){
  root.innerHTML=`<form class="an-panel" data-an="form">
  <div class="an-filters">
  <label>Период<select data-an="preset"><option value="month">Этот месяц</option><option value="week">Эта неделя</option><option value="last30">Последние 30 дней</option><option value="previous_month">Прошлый месяц</option><option value="custom">Свои даты</option></select></label>
- <label>Сравнить с<select data-an="compare"><option value="previous_month">Тем же периодом прошлого месяца</option><option value="previous_period">Предыдущим периодом</option><option value="custom">Другими датами</option></select></label>
+ <label>Сравнить с<select data-an="compare"><option value="previous_month">Месяц назад, те же даты</option><option value="previous_period">Предыдущим периодом</option><option value="custom">Другими датами</option></select></label>
  <label>Источник<select data-an="source"><option value="all">Все источники</option></select></label>
  <div class="an-dates" data-an="dates" hidden><label>С даты<input type="date" data-an="start"></label><label>По дату включительно<input type="date" data-an="end"></label></div>
  <div class="an-dates" data-an="baseline" hidden><label>Сравнение: с даты<input type="date" data-an="baseline_start"></label><label>По дату включительно<input type="date" data-an="baseline_end"></label></div>
- <label>Источник оплаты<select data-an="attribution"><option value="first">Первое сохранённое касание</option><option value="last">Последнее перед оплатой</option></select></label>
+ <label>Источник оплаты<select data-an="attribution"><option value="first">Первое касание</option><option value="last">Последнее перед оплатой</option></select></label>
+ <label>Продукт<select data-an="product"><option value="all">Все продукты</option><option value="subscription">Подписки</option><option value="points">Покупки баллов</option><option value="premium">Премиум</option><option value="consultation">Личная консультация</option><option value="other">Прочее</option></select></label>
  <label>Шаг графика<select data-an="step"><option value="day">По дням</option><option value="week">По 7 дней</option></select></label>
  </div><div class="an-actions"><button class="an-primary" type="submit" data-an="apply">Показать</button><span class="an-status" data-an="status" role="status" aria-live="polite">Данные загружаются при открытии раздела.</span></div></form>
  <div data-an="report" hidden>
  <div class="an-range"><div><h2>Деньги и привлечение</h2><p data-an="ranges"></p></div><div class="an-actions"><button type="button" data-an="csv">Скачать CSV</button><button type="button" data-an="assistant">Спросить ИИ</button></div></div>
  <div class="an-kpis" data-an="kpis" style="margin-top:20px"></div>
- <section class="an-panel" style="margin-top:20px"><div class="an-chart-top"><div><h3>Динамика двух периодов</h3><p class="an-note">Периоды совмещены по номеру дня от начала.</p></div><div class="an-chart-controls"><label>Показатель<select data-an="metric"><option value="gross">Поступления</option><option value="refunds">Возвраты</option><option value="net">После возвратов</option><option value="payments">Число оплат</option><option value="average_check">Средний чек</option></select></label><label>Вид<select data-an="style"><option value="line">Линии</option><option value="bars">Столбцы</option></select></label></div></div><div class="an-chart" data-an="chart"></div><div class="an-legend"><span>Выбранный период</span><span>Период сравнения</span></div><details><summary>Числа по дням</summary><div class="an-table-wrap" data-an="daily"></div></details></section>
- <div class="an-grid" style="margin-top:20px"><section class="an-panel"><h3>Откуда пришли деньги</h3><p class="an-note">По метке, сохранённой у оплаты. Неизвестный источник показан отдельно.</p><div data-an="sources"></div><div class="an-table-wrap" data-an="source-table"></div></section><section class="an-panel"><h3>Новые лиды и конверсия</h3><div data-an="cohort"></div><div data-an="lead-sources"></div></section></div>
+ <section class="an-panel an-products"><div data-an="products"></div>
+ <details class="an-consult" data-an="consult"><summary>Записать оплату за консультацию</summary>
+ <form data-an="consult-form">
+ <p class="an-note">Только отдельный перевод. Консультация в составе премиума уже учтена.</p>
+ <div class="an-filters">
+ <label>Поиск клиента<input type="search" data-an="consult-search" placeholder="Имя, ник или номер карточки" autocomplete="off" required></label>
+ <label>Карточка клиента<select data-an="consult-user" required><option value="">Сначала введи данные</option></select></label>
+ <label>Сумма, ₽<input data-an="consult-amount" type="text" inputmode="decimal" maxlength="12" placeholder="0,00" required></label>
+ <label>Дата и время, МСК<input data-an="consult-date" type="datetime-local" required></label>
+ </div>
+ <div class="an-actions"><button type="submit" class="an-primary" data-an="consult-save">Записать оплату</button><span class="an-status" role="status" data-an="consult-status"></span></div>
+ </form></details></section>
+ <section class="an-panel" style="margin-top:20px"><div class="an-chart-top"><div><h3>Динамика двух периодов</h3><p class="an-note">Периоды совмещены по номеру дня от начала.</p></div><div class="an-chart-controls"><label>Показатель<select data-an="metric"><option value="gross">Поступления</option><option value="refunds">Возвраты</option><option value="net">После возвратов</option><option value="payments">Число оплат</option><option value="primary">Первичные</option><option value="repeat">Повторные</option><option value="discounted">Со скидкой</option><option value="discount_percent">Доля со скидкой, %</option><option value="discount_total">Сумма скидок</option><option value="shifts">Сдвиги платежей</option><option value="average_check">Средний чек</option></select></label><label>Вид<select data-an="style"><option value="line">Линии</option><option value="bars">Столбцы</option></select></label></div></div><div class="an-chart" data-an="chart"></div><div class="an-legend"><span>Выбранный период</span><span>Период сравнения</span></div><details><summary>Числа по дням</summary><div class="an-table-wrap" data-an="daily"></div></details></section>
+ <div class="an-grid" style="margin-top:20px"><section class="an-panel"><h3>Откуда пришли деньги</h3><p class="an-note">По метке, сохранённой у оплаты. Неизвестный источник показан отдельно.</p><div data-an="sources"></div><div class="an-table-wrap" data-an="source-table"></div></section><section class="an-panel"><h3>Новые лиды и конверсия</h3><p class="an-note">Конверсия в первую оплату любого продукта.</p><div data-an="cohort"></div><div data-an="lead-sources"></div></section></div>
  <details class="an-panel an-film" data-an="film"><summary>Фильм и рекомендации участников</summary>
  <p class="an-note" data-an="f-range"></p>
  <div class="an-filters">
@@ -46,7 +59,7 @@ function mount(){
  <details class="an-panel" style="margin-top:20px"><summary>Как считаем и что не вошло в отчёт</summary><div data-an="quality"></div></details>
  </div>`;
  panel.insertBefore(root,panel.children[2]||null);
- setupFilm();
+ setupFilm();consultationForm();
  el('form').addEventListener('submit',e=>{e.preventDefault();load()});
  for(const field of ['preset','compare'])el(field).addEventListener('change',()=>{if(field==='preset')el('compare').value=el('preset').value==='week'?'previous_period':'previous_month';fields();el('status').textContent='Нажми «Показать», чтобы применить фильтры.'});
  for(const field of ['metric','style'])el(field).addEventListener('change',chart);
@@ -59,12 +72,12 @@ async function load(){
  if(busy||!ADMIN_TOKEN)return;
  if(!el('form').reportValidity())return;
  busy=true;el('apply').disabled=true;el('status').textContent='Считаю по текущей базе…';
- const params=new URLSearchParams();for(const id of ['preset','compare','source','start','end','baseline_start','baseline_end','attribution','step'])params.set(id,el(id).value);
+ const params=new URLSearchParams();for(const id of ['preset','compare','source','start','end','baseline_start','baseline_end','attribution','step','product'])params.set(id,el(id).value);
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),25000);
  try{
  const response=await fetch(API+'/admin/analytics/report?'+params,{headers:{'X-Admin-Token':ADMIN_TOKEN},signal:controller.signal});
  const result=await response.json();if(!response.ok)throw Error(typeof result.detail==='string'?result.detail:'Не удалось получить отчёт (HTTP '+response.status+')');
- if(!result.current||!Array.isArray(result.series))throw Error('Сервер вернул неполный отчёт');
+ if(!result.current||!result.products||!Array.isArray(result.series))throw Error('Сервер вернул неполный отчёт');
  detailRequest?.abort();applied=Object.fromEntries(params);data=result;loaded=true;render();
  el('status').textContent='Обновлено '+new Date(data.as_of).toLocaleString('ru-RU',{timeZone:'Europe/Moscow',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' МСК. Автоопроса нет.';
  }catch(error){el('status').textContent=(error.name==='AbortError'?'Расчёт не ответил вовремя. Попробуй ещё раз.':error.message)+(data?' Ниже остаётся предыдущий отчёт с его датами.':'');}
@@ -170,14 +183,111 @@ function drawFilm(){
  ref.querySelectorAll('td').forEach(cell=>cell.dataset.label=headings[cell.cellIndex]);
 }
 
+const pct=v=>v==null?'—':Number(v).toLocaleString('ru-RU',{maximumFractionDigits:2})+'%';
+const fmtMetric=(key,v)=>key==='discount_percent'?pct(v):['primary','repeat','payments','discounted','shifts'].includes(key)?number(v):money(v);
+const shortDate=v=>v?v.slice(0,10).split('-').reverse().join('.'):'дата неизвестна';
+function operations(result,mode,weekly){
+ if(mode==='shifts')return result.shifts.map(x=>`<div class="an-op"><div><b>${esc(x.name)} · №${Number(x.user_id)}</b><div>${esc(shortDate(x.at))} · ${x.previous?'с '+esc(shortDate(x.previous))+' ':''}на ${esc(shortDate(x.target))}${x.restored?' · по истории':''}</div></div><strong>${x.days?'на '+number(x.days)+' дн.':'срок неизвестен'}</strong></div>`).join('');
+ const rows=result.items.filter(x=>mode==='discounted'?Number(x.discount)>0:mode==='primary'?x.primary===true:mode==='repeat'?x.primary===false:true);
+ return rows.map(x=>`<div class="an-op"><div><b>${esc(x.name)} · №${Number(x.user_id)}</b><div>${weekly?esc(shortDate(x.at))+' · ':''}${esc(x.at.slice(11,16))} · ${esc(x.purpose)}${x.refund||x.primary==null?'':x.primary?' · первичный':' · повторный'}${x.trial?' · пробный':''}</div>${Number(x.discount)>0?`<div>Скидка ${money(x.discount)} (${pct(x.discount_percent)}) от ${money(Number(x.amount)+Number(x.discount))}</div>`:''}</div><strong>${x.refund?'−':''}${money(x.amount)}</strong></div>`).join('');
+}
+let productRequest;
+function consultationForm(){
+ const form=el('consult-form'),panel=el('consult'),search=el('consult-search'),client=el('consult-user');
+ const amount=el('consult-amount'),date=el('consult-date'),status=el('consult-status'),submit=el('consult-save');
+ const now=()=>new Date(Date.now()+10800000).toISOString().slice(0,16);
+ let saving=false;
+ function find(){
+  const q=search.value.toLowerCase().trim().replace(/^[#@№]/,'');
+  const matches=q?allUsers.filter(x=>x.id&&(String(x.id)===q||[x.name,x.full_name,x.username].some(s=>s&&s.toLowerCase().includes(q)))):[];
+  matches.sort((a,b)=>Number(String(b.id)===q)-Number(String(a.id)===q));
+  client.replaceChildren(new Option(!q?'Сначала введи данные':matches.length?'Выбери карточку':'Нет совпадений',''));
+  for(const u of matches.slice(0,50)){
+   const title=(u.full_name||u.name||'Участник')+(u.username?' @'+u.username:'');
+   client.add(new Option('№'+u.id+' · '+title,String(u.id)));
+  }
+  status.textContent=matches.length>50?'Показаны первые 50. Уточни имя или номер карточки.':'';
+ }
+ panel.addEventListener('toggle',async()=>{
+  if(!panel.open||saving)return;
+  date.max=now();if(!date.value)date.value=date.max;
+  if(!allUsers.length){status.textContent='Загружаю карточки…';await loadUsers();find()}
+  if(!allUsers.length)status.textContent='Карточки недоступны. Обнови дашборд.';
+ });
+ search.addEventListener('input',find);
+ form.addEventListener('input',e=>{if(!saving&&e.target!==search)status.textContent=''});
+ date.addEventListener('focus',()=>date.max=now());
+ form.addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(saving||!form.reportValidity())return;
+  const value=amount.value.trim().replace(',','.');
+  if(!/^\d{1,9}(\.\d{1,2})?$/.test(value)||Number(value)<=0){status.textContent='Укажи сумму в рублях, например 5000 или 5000,50.';amount.focus();return}
+  if(date.value>now()){status.textContent='Время платежа ещё не наступило.';return}
+  const payload={user_id:Number(client.value),amount:value,paid_at:date.value,confirmed:true};
+  const description=client.selectedOptions[0].text+' · '+money(value)+' · '+shortDate(date.value)+' '+date.value.slice(11,16)+' МСК';
+  if(!confirm('Записать отдельную оплату за личную консультацию?\n'+description+'\n\nПодписка и премиум не изменятся.'))return;
+  saving=true;form.querySelectorAll('input,select,button').forEach(x=>x.disabled=true);
+  status.textContent='Сохраняю…';
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),25000);
+  try{
+   const res=await fetch(API+'/admin/analytics/consultation',{method:'POST',headers:{'X-Admin-Token':ADMIN_TOKEN,'Content-Type':'application/json'},body:JSON.stringify(payload),signal:controller.signal});
+   const result=await res.json();
+   if(!res.ok||!result.ok){status.textContent=typeof result.detail==='string'?result.detail:'Проверь данные и права доступа.';return}
+   form.reset();find();date.value=date.max=now();
+   status.textContent=(result.duplicate?'Уже учтено. Повторной записи нет. ':'Оплата учтена. ')+description;
+   await Promise.allSettled([loadPayments(),loadStats(),loadUsers(),load()]);
+  }catch{status.textContent='Нет подтверждения. Повтори с той же карточкой, суммой и временем. Повторный запрос защищён от дубля.'}
+  finally{clearTimeout(timer);saving=false;form.querySelectorAll('input,select,button').forEach(x=>x.disabled=false)}
+ });
+}
+function breakdown(){
+ productRequest?.abort();
+ const box=el('products'),r=data.current;
+ const rows=data.products.filter(x=>applied.product==='all'?x.payments||x.shifts||x.refund_operations:x.product===applied.product);
+ if(applied.product==='all')rows.push({...r,title:'Всего',product:'all'});
+ const labels=['Продукт','Поступило','Оплат','Первичные','Повторные','Со скидкой','Сдвиги'];
+ const link=(x,k,label=number(x[k]))=>['primary','repeat','shifts'].includes(k)&&!['subscription','all'].includes(x.product)?'—':x[k]?`<button type="button" class="an-drill" data-kind="${k}" aria-label="${esc(x.title)} · ${labels[['','','payments','primary','repeat','discounted','shifts'].indexOf(k)]} · ${label}" aria-expanded="false">${label}</button>`:label;
+ box.innerHTML=`<h3>Оплаты по продуктам</h3><div class="an-ledger"><table><thead><tr>${labels.map(x=>'<th scope="col">'+x+'</th>').join('')}</tr></thead><tbody>${rows.map((x,i)=>`<tr data-idx="${i}" class="${['all','subscription'].includes(x.product)?'':'an-single'}"><th scope="row">${esc(x.title)}</th>${[money(x.gross),link(x,'payments'),link(x,'primary'),link(x,'repeat'),link(x,'discounted',x.payments?number(x.discounted)+' · '+pct(x.discount_percent):'—'),link(x,'shifts')].map((v,j)=>`<td data-label="${labels[j+1]}">${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+ <p class="an-note">Первичные и повторные — только по подписке, с начала учёта. Доля скидок — от всех оплат в строке. ${r.discounted?'Сумма скидок '+money(r.discount_total)+'. ':''}${r.discount_unknown?'Нет данных о скидке для '+number(r.discount_unknown)+' из '+number(r.payments)+'. ':''}Сдвиги — по дате переноса, без заморозок. Источник — по последней оплате подписки.</p><div data-an="drill" class="an-operations" role="status" hidden></div>`;
+ const panel=el('drill');
+ box.onclick=async ev=>{
+  const btn=ev.target.closest('.an-drill');if(!btn)return;
+  const open=btn.getAttribute('aria-expanded')==='true';
+  productRequest?.abort();
+  box.querySelector('[aria-expanded=true]')?.setAttribute('aria-expanded','false');
+  if(open){panel.hidden=true;return}
+  btn.setAttribute('aria-expanded','true');
+  panel.hidden=false;panel.textContent='Загружаю детализацию…';
+  const x=rows[Number(btn.closest('tr').dataset.idx)],kind=btn.dataset.kind;
+  const query=new URLSearchParams({scope:'period',start:data.current_range.start,end:data.current_range.end,source:applied.source,attribution:applied.attribution,product:x.product});
+  const controller=productRequest=new AbortController(),timer=setTimeout(()=>controller.abort(),25000);
+  try{
+   const res=await fetch(API+'/admin/analytics/payments?'+query,{headers:{'X-Admin-Token':ADMIN_TOKEN},cache:'no-store',signal:controller.signal});
+   if(!res.ok)throw Error();
+   const result=await res.json();
+   if(productRequest!==controller||!panel.isConnected)return;
+   if(!sameTotals(result.totals,x)){panel.textContent='Данные изменились. Обнови отчёт кнопкой «Показать».';return}
+   panel.innerHTML=`<div class="an-ops-head">${esc(btn.getAttribute('aria-label'))}${kind==='discounted'?' · Сумма скидок '+money(x.discount_total):''}</div>`+operations(result,kind,true);
+   if(panel.getBoundingClientRect().top>innerHeight-150)panel.scrollIntoView({block:'start'});
+  }catch{
+   if(productRequest!==controller||!panel.isConnected)return;
+   panel.innerHTML='Не удалось загрузить детализацию. <button class="an-date-retry" type="button">Повторить</button>';
+   panel.querySelector('button').onclick=()=>{btn.setAttribute('aria-expanded','false');btn.click()};
+  }finally{clearTimeout(timer)}
+ };
+}
+function sameTotals(a,b){
+ return ['gross','refunds','payments','refund_operations','discounted','discount_total','shifts','primary','repeat'].every(k=>Number(a[k])===Number(b[k]));
+}
 function render(){
+ breakdown();
  filmRequest?.abort();filmRequest=null;filmData=null;if(el('film').open)loadFilm(true);
  el('report').hidden=false;el('ranges').innerHTML=esc(data.current_range.label)+'<br>Сравнение: '+esc(data.previous_range.label)+(data.equal_duration?'':'<br>Длительность периодов различается.');
  el('kpis').innerHTML=[['gross','Поступления'],['refunds','Возвраты'],['net','После возвратов'],['average_check','Средний чек']].map(([key,title])=>`<div class="an-kpi"><small>${title}</small><strong>${money(data.current[key])}</strong>${delta(key)}<small>Ранее ${money(data.previous[key])}</small></div>`).join('');
  const selected=el('source').value;el('source').innerHTML='<option value="all">Все источники</option>'+data.source_options.map(s=>`<option value="${esc(s.value)}">${esc(s.label)}</option>`).join('');el('source').value=selected;
  const sources=[...data.sources].sort((a,b)=>Number(b.gross)-Number(a.gross));const total=Number(data.current.gross);
  el('sources').innerHTML=sources.length?sources.map(s=>`<div class="an-source"><div class="an-source-head"><span class="an-source-name">${esc(s.origin)}</span><strong>${money(s.gross)}</strong></div><div class="an-bar"><i style="width:${total>0?Math.max(0,Math.min(100,Number(s.gross)/total*100)):0}%"></i></div></div>`).join(''):'<p class="an-empty">За эти даты оплат нет.</p>';
- el('source-table').innerHTML=table(['Источник','Поступило','Ранее','Вернули','Итог'],sources.map(s=>[s.origin,money(s.gross),money(s.previous_gross),money(s.refunds),money(s.net)]));
+ el('source-table').innerHTML=table(['Источник','Поступило','Ранее','Вернули','Итог','Первичные','Повторные','Со скидкой','Доля','Сдвиги'],sources.map(s=>[s.origin,money(s.gross),money(s.previous_gross),money(s.refunds),money(s.net),s.primary,s.repeat,s.discounted,pct(s.discount_percent),s.shifts]));
  const ac=data.acquisition;
  if(ac){const x=ac.current,y=ac.previous;el('cohort').innerHTML=`<div class="an-cohort"><div><strong>${number(x.leads)}</strong><span>лидов · ранее ${number(y.leads)}</span></div><div><strong>${x.conversion==null?'—':number(x.conversion)+'%'}</strong><span>конверсия · ранее ${y.conversion==null?'—':number(y.conversion)+'%'}</span></div></div><p class="an-note">${x.paid} оплативших из ${x.mature} карточек с завершённым окном 7 дней. ${esc(ac.definition)}</p><details style="margin-top:14px"><summary>Покрытие данных</summary><p>Окно ещё не завершено: ${x.pending}. Не связаны с карточкой: ${x.unmatched}. Неопределённая история оплат: ${x.uncertain_history}. Архив без идентификаторов: ${x.archived_unmatched}, отдельно от лидов выше. Неоднозначные связи в двух периодах: ${ac.ambiguous}. Эти категории могут пересекаться и не входят в знаменатель конверсии.</p></details>`;
  const groups=new Map();for(const s of x.sources)groups.set(s.origin,(groups.get(s.origin)||0)+s.leads);
@@ -193,8 +303,8 @@ function chart(){if(!data)return;const key=el('metric').value,cur=data.series,pr
  let svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(el('metric').selectedOptions[0].textContent)}: выбранный период и сравнение. Точные значения в таблице ниже.">`;
  for(let k=0;k<=4;k++){const v=min+(max-min)*k/4,y=Y(v);svg+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="currentColor" opacity=".14"/><text x="${L-10}" y="${y+4}" text-anchor="end">${esc(Intl.NumberFormat('ru',{notation:'compact',maximumFractionDigits:1}).format(v))}</text>`;}
  for(const [rows,cls,index]of[[cur,'an-current',0],[prev,'an-previous',1]]){
- if(el('style').value==='bars'){rows.forEach((s,i)=>{if(s[key]==null)return;const v=Number(s[key]),x=X(i)+(index?1:-1)*bar*.55;svg+=`<rect x="${x-bar/2}" y="${Math.min(zero,Y(v))}" width="${bar}" height="${Math.max(1,Math.abs(zero-Y(v)))}" fill="${index?'var(--an-green)':'var(--an-purple)'}" opacity=".8" rx="2"><title>${esc(s.date)} · ${esc(key==='payments'?number(v):money(v))}</title></rect>`})}
- else{let segment=[];const flush=()=>{if(segment.length)svg+=`<polyline class="${cls}" points="${segment.join(' ')}" fill="none" stroke-width="3" stroke-linejoin="round" ${index?'stroke-dasharray="6 5"':''}/>`;segment=[]};rows.forEach((s,i)=>{if(s[key]==null){flush();return}const v=Number(s[key]);segment.push(X(i)+','+Y(v));svg+=`<circle class="${cls}" cx="${X(i)}" cy="${Y(v)}" r="3" fill="var(--bg)"><title>${esc(s.date)} · ${esc(key==='payments'?number(v):money(v))}</title></circle>`});flush();}}
+ if(el('style').value==='bars'){rows.forEach((s,i)=>{if(s[key]==null)return;const v=Number(s[key]),x=X(i)+(index?1:-1)*bar*.55;svg+=`<rect x="${x-bar/2}" y="${Math.min(zero,Y(v))}" width="${bar}" height="${Math.max(1,Math.abs(zero-Y(v)))}" fill="${index?'var(--an-green)':'var(--an-purple)'}" opacity=".8" rx="2"><title>${esc(s.date)} · ${esc(fmtMetric(key,v))}</title></rect>`})}
+ else{let segment=[];const flush=()=>{if(segment.length)svg+=`<polyline class="${cls}" points="${segment.join(' ')}" fill="none" stroke-width="3" stroke-linejoin="round" ${index?'stroke-dasharray="6 5"':''}/>`;segment=[]};rows.forEach((s,i)=>{if(s[key]==null){flush();return}const v=Number(s[key]);segment.push(X(i)+','+Y(v));svg+=`<circle class="${cls}" cx="${X(i)}" cy="${Y(v)}" r="3" fill="var(--bg)"><title>${esc(s.date)} · ${esc(fmtMetric(key,v))}</title></circle>`});flush();}}
  for(let i=0;i<n;i+=Math.max(1,Math.ceil(n/(W<400?4:6))))svg+=`<text x="${X(i)}" y="${H-12}" text-anchor="middle">${cur[i]||prev[i]?1+Math.round((Date.parse((cur[i]||prev[i]).date)-Date.parse((cur[i]?cur[0]:prev[0]).date))/86400000):i+1}</text>`;
  el('chart').innerHTML=svg+'</svg>';
  if(el('daily').dataset.metric!==key||el('daily').report!==data){
@@ -204,14 +314,14 @@ function chart(){if(!data)return;const key=el('metric').value,cur=data.series,pr
 }
 let applied, detailRequest;
 function dailyRows(key){
- const box=el('daily'),fmt=key==='payments'?number:money;
+ const box=el('daily'),fmt=v=>fmtMetric(key,v);
  const dateLabel=date=>new Date(date+'T00:00Z').toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'2-digit',timeZone:'UTC'}).replace(' г.','');
  function cell(row,side){
   if(!row)return '<div></div>';
   const label=dateLabel(row.date);
-  const title=row.payments||row.refund_operations?
+  const title=row.payments||row.refund_operations||row.shifts?
     `<button type="button" class="an-date" aria-expanded="false" data-side="${side}">${esc(label)}</button>`:`<span>${esc(label)}</span>`;
-  return `<div class="an-pair">${title}<b>${fmt(row[key])}</b></div>`;
+  return `<div class="an-pair">${title}<b>${fmt(row[key])}</b><small>Первичные ${number(row.primary)} · Повторные ${number(row.repeat)}<br>Со скидкой ${number(row.discounted)} · ${pct(row.discount_percent)}<br>Сдвиги ${number(row.shifts)}</small></div>`;
  }
  const rows=['<div class="an-line an-caption"><span>Выбранный период</span><span>Сравнение</span></div>'];
  for(let i=0;i<Math.max(data.series.length,data.previous_series.length);i++){
@@ -234,7 +344,7 @@ function dailyRows(key){
   const panel=document.createElement('div');panel.className='an-operations';panel.setAttribute('aria-live','polite');
   line.after(panel);btn.setAttribute('aria-expanded','true');
   const weekly=applied.step==='week';
-  const query=new URLSearchParams({start,end,source:applied.source,attribution:applied.attribution});
+  const query=new URLSearchParams({start,end,source:applied.source,attribution:applied.attribution,product:applied.product});
   async function show(){
     const controller=detailRequest=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
     panel.textContent='Загружаю операции…';
@@ -243,12 +353,12 @@ function dailyRows(key){
      if(!response.ok)throw Error();
      const result=await response.json();
      if(!panel.isConnected||detailRequest!==controller)return;
-     if(!['gross','refunds','payments','refund_operations'].every(k=>Number(result.totals[k])===Number(row[k]))){
+     if(!sameTotals(result.totals,row)){
        panel.textContent='Данные изменились. Обнови отчёт кнопкой «Показать».';
        return;
      }
      panel.innerHTML=`<div class="an-ops-head">${esc(dateLabel(row.date))} · Оплат ${number(row.payments)} на ${money(row.gross)}${row.refund_operations?' · Возвраты '+money(row.refunds):''}</div>`+
-       result.items.map(x=>`<div class="an-op"><div><b>${esc(x.name)}</b><div>${weekly?esc(dateLabel(x.at.slice(0,10)))+' · ':''}${esc(x.at.slice(11,16))} · ${esc(x.purpose)}</div></div><strong>${x.refund?'−':''}${money(x.amount)}</strong></div>`).join('');
+       operations(result,'payments',weekly)+(result.shifts.length?'<h4>Сдвиги</h4>'+operations(result,'shifts',weekly):'');
     }catch{
      if(!panel.isConnected||detailRequest!==controller)return;
      panel.innerHTML='Не удалось загрузить операции. <button type="button" class="an-date-retry">Повторить</button>';
@@ -258,7 +368,7 @@ function dailyRows(key){
   show();
  };
 }
-function csv(){if(!data)return;const rows=[['Период','Дата','Поступления','Возвраты','После возвратов','Оплат','Средний чек']];for(const [name,series]of[[data.current_range.label,data.series],[data.previous_range.label,data.previous_series]])for(const x of series)rows.push([name,x.date,x.gross,x.refunds,x.net,x.payments,x.average_check??'']);const text='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\r\n'),url=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='club-analytics.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function csv(){if(!data)return;const rows=[['Период','Дата','Поступления','Возвраты','После возвратов','Оплат','Средний чек','Первичные','Повторные','Со скидкой','Доля, %','Сумма скидок','Сдвиги','Нет данных о скидке']];for(const [name,series]of[[data.current_range.label,data.series],[data.previous_range.label,data.previous_series]])for(const x of series)rows.push([name,x.date,x.gross,x.refunds,x.net,x.payments,x.average_check??'',x.primary,x.repeat,x.discounted,x.discount_percent??'',x.discount_total,x.shifts,x.discount_unknown]);const text='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\r\n'),url=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='club-analytics.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function ensure(){mount();if(root&&!root.closest('.dashboard-panel').hidden&&!loaded&&!busy&&ADMIN_TOKEN)load()}
 window.ClubAnalytics={ensure};
 let frame;window.addEventListener('resize',()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{if(root&&!root.closest('.dashboard-panel').hidden)chart()})});

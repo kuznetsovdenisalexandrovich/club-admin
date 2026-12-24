@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v308 -->
+<!-- FILE_VERSION: admin-v309 -->
 <html lang="ru" data-theme="light">
 <head><script src="admin-theme.js?v=1" data-key="theme" data-attribute="theme"></script>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
@@ -1526,8 +1526,8 @@ button.ui-close-control:focus-visible{outline:2px solid var(--lav-deep,#9c77bb);
 .popup-header>.ui-close-control{margin-left:auto}
 .ie-toolbar:has(>h2):has(>.ui-close-control){flex-wrap:nowrap;align-items:flex-start;justify-content:space-between;gap:16px}
 .ie-toolbar:has(>.ui-close-control)>h2{min-width:0;flex:1;margin:0}
-</style><style>.theme-choice{box-sizing:border-box;appearance:none;-webkit-appearance:none;width:138px;min-width:138px;max-width:100%;height:46px;padding:0 28px 0 14px;border:1px solid var(--border,rgba(150,140,165,.3));border-radius:14px;background-color:var(--card,var(--surface,#f3efe9));color:var(--text);font-family:inherit;font-weight:500;line-height:1.2;font-size:14px;background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%2712%27 viewBox=%270 0 12 12%27%3E%3Cpath d=%27m3 4 3 3 3-3%27 fill=%27none%27 stroke=%27%23978da2%27 stroke-width=%271.5%27/%3E%3C/svg%3E");background-position:right 10px center;background-repeat:no-repeat;flex-shrink:0}.theme-choice:focus-visible{outline:2px solid #aa91d2;outline-offset:3px}[data-theme=dark] .theme-choice{background-color:var(--surface,#24202e);color:var(--text,#eee8f5)}</style><link rel="stylesheet" href="analytics.css?v=308">
-<script src="analytics.js?v=308" defer></script>
+</style><style>.theme-choice{box-sizing:border-box;appearance:none;-webkit-appearance:none;width:138px;min-width:138px;max-width:100%;height:46px;padding:0 28px 0 14px;border:1px solid var(--border,rgba(150,140,165,.3));border-radius:14px;background-color:var(--card,var(--surface,#f3efe9));color:var(--text);font-family:inherit;font-weight:500;line-height:1.2;font-size:14px;background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%2712%27 viewBox=%270 0 12 12%27%3E%3Cpath d=%27m3 4 3 3 3-3%27 fill=%27none%27 stroke=%27%23978da2%27 stroke-width=%271.5%27/%3E%3C/svg%3E");background-position:right 10px center;background-repeat:no-repeat;flex-shrink:0}.theme-choice:focus-visible{outline:2px solid #aa91d2;outline-offset:3px}[data-theme=dark] .theme-choice{background-color:var(--surface,#24202e);color:var(--text,#eee8f5)}</style><link rel="stylesheet" href="analytics.css?v=309">
+<script src="analytics.js?v=309" defer></script>
 </head>
 
 <body>
@@ -1598,6 +1598,7 @@ button.ui-close-control:focus-visible{outline:2px solid var(--lav-deep,#9c77bb);
       </div>
     </div>
     <div class="card">
+      <select id="revenue-product" aria-label="Продукт на графике выручки"><option value="all">Все продукты</option><option value="subscription">Подписки</option><option value="points">Покупки баллов</option><option value="premium">Премиум</option><option value="consultation">Личная консультация</option><option value="other">Прочее</option></select>
       <div id="revenue-period-sum" aria-live="polite"></div>
       <div class="chart-wrap">
         <div class="chart-canvas-wrap">
@@ -3972,7 +3973,7 @@ button.ui-close-control:focus-visible{outline:2px solid var(--lav-deep,#9c77bb);
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v308';
+const BUILD_VERSION = 'admin-v309';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -5179,7 +5180,7 @@ function renderPaymentsList(){
         <div class="pay-name">${escapeHtmlAdm(p.sub_name||'Платёж')}</div>
         <div class="pay-meta">${date} · ${escapeHtmlAdm(p.client_name||('id '+p.telegram_id))}</div>
       </div>
-      <div style='display:flex;align-items:center;gap:8px'><div class="pay-amount" style="color:${ok?'var(--lav-deep)':'var(--red)'}">${fmt(parseFloat(p.actual_amount||0))}</div><button onclick="event.stopPropagation();deletePayment(${p.id},event)" style='background:none;border:none;cursor:pointer;color:var(--text-faint);font-size:14px;padding:2px 4px;border-radius:4px' title='Удалить'>✕</button></div>
+      <div style='display:flex;align-items:center;gap:8px'><div class="pay-amount" style="color:${ok?'var(--lav-deep)':'var(--red)'}">${fmt(parseFloat(p.actual_amount||0))}</div>${p.readonly||!Number.isInteger(p.id)?'':`<button onclick="event.stopPropagation();deletePayment(Number(${jsArg(p.id)}),event)"  style='background:none;border:none;cursor:pointer;color:var(--text-faint);font-size:14px;padding:2px 4px;border-radius:4px' title='Удалить'>✕</button>`}</div>
     </div>`;
     }).join('');
     renderPaginationControls('payments-pagination', paymentsPage, totalPages, 'prevPaymentsPage', 'nextPaymentsPage');
@@ -5673,21 +5674,24 @@ function priorRevenue(payments,now=new Date()){
   const date=until.toLocaleString('ru-RU',{day:'numeric',month:'short',timeZone:'UTC'}).replace('.','');
   return {value:cents/100,label:(until.getUTCDate()===1?'':'1–')+date+(until.getTime()===last.getTime()?'':' до '+until.toISOString().slice(11,16))+' МСК'};
 }
+document.getElementById('revenue-product').addEventListener('change',drawChart);
 function drawChart(){
+  const product=document.getElementById('revenue-product').value;
+  const visiblePayments=allPayments.filter(p=>product==='all'||p.product===product);
   const isDark=document.documentElement.dataset.theme==='dark';
   const now=new Date();
-  const {bars,count,total,label}=revenueSeries(allPayments,currentPeriod,now);
+  const {bars,count,total,label}=revenueSeries(visiblePayments,currentPeriod,now);
   const control=document.getElementById('revenue-compare');
   control.hidden=!count||currentPeriod==='month';
   const checked=!control.hidden&&control.querySelector('input').checked;
-  const prior=checked?priorRevenue(allPayments,now):null;
+  const prior=checked?priorRevenue(visiblePayments,now):null;
   const amount=control.querySelector('strong');
   amount.hidden=!checked;
   control.querySelector('span').textContent=checked?prior.label:'Сравнить с прошлым месяцем';
   amount.textContent=checked?prior.value.toLocaleString('ru-RU',{maximumFractionDigits:2})+' ₽':'';
   if(checked&&currentPeriod!=='quarter'){
     const end=paymentMsk(now);
-    if(!allPayments.some(p=>isOk(p.status)&&paymentMsk(p.payment_date)?.toISOString().slice(0,7)===end.toISOString().slice(0,7)&&paymentMsk(p.payment_date)<=end))
+    if(!visiblePayments.some(p=>isOk(p.status)&&paymentMsk(p.payment_date)?.toISOString().slice(0,7)===end.toISOString().slice(0,7)&&paymentMsk(p.payment_date)<=end))
       bars.push({label:end.toLocaleString('ru',{month:'short',timeZone:'UTC'}),value:0,title:'Текущий месяц',comparison:''});
   }
   const sumBox=document.getElementById('revenue-period-sum');
