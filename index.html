@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v318 -->
+<!-- FILE_VERSION: admin-v319 -->
 <html lang="ru" data-theme="light">
 <head><script src="admin-theme.js?v=2" data-designs="default layers flow terra mono cassette" data-key="theme" data-attribute="theme"></script>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
@@ -2221,7 +2221,7 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
   <div class="section">
     <div class="section-head"><div class="section-title">Заявки на награды</div></div>
     <div class="card">
-      <div id="rewards-list"><div class="loading">Загрузка...</div></div>
+      <div id="rewards-list" tabindex="-1"><div class="loading">Загрузка...</div></div>
     </div>
   </div>
 
@@ -4150,35 +4150,35 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
 </div>
 
 <!-- Настроить уровни: список level_config + форма добавления/редактирования -->
-<div class="popup-overlay" id="level-config-overlay" onclick="if(overlayShouldClose(event,this)) closeLevelConfigPopup()">
+<div class="popup-overlay" id="level-config-overlay" role="dialog" aria-modal="true" aria-labelledby="level-config-heading" onclick="if(overlayShouldClose(event,this)) closeLevelConfigPopup()">
   <div class="popup" style="max-width:520px">
     <button class="ui-close-control popup-close-x" onclick="closeLevelConfigPopup()" title="Закрыть" aria-label="Закрыть" type="button"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
     <div class="popup-handle"></div>
+    <h2 id="level-config-heading">Настроить уровни</h2>
     <div class="popup-body">
-      <div class="popup-section-title" style="margin-top:0">Настроить уровни</div>
       <div id="level-config-list"><div class="loading">Загрузка...</div></div>
-      <button onclick="addNewLevel()" style="width:100%;margin-top:12px;padding:10px;border-radius:10px;border:1px dashed var(--border);background:transparent;color:var(--text-faint);cursor:pointer;font-size:13px">+ Добавить уровень</button>
-
+      <button class="action-btn" type="button" id="level-add" onclick="addNewLevel()">Добавить уровень</button>
+      <div id="level-config-status" role="status"></div>
     </div>
   </div>
 </div>
 
-<!-- Управление наградами<!-- Управление наградами: CRUD каталога reward_catalog. 'month' — системная, только показывается -->
-<div class="popup-overlay" id="reward-catalog-overlay" onclick="if(overlayShouldClose(event,this)) closeRewardCatalogPopup()">
+<!-- Управление наградами: CRUD каталога reward_catalog. 'month' — системная, только показывается -->
+<div class="popup-overlay" id="reward-catalog-overlay" role="dialog" aria-modal="true" aria-labelledby="reward-catalog-heading" onclick="if(overlayShouldClose(event,this)) closeRewardCatalogPopup()">
   <div class="popup" style="max-width:480px">
     <button class="ui-close-control popup-close-x" onclick="closeRewardCatalogPopup()" title="Закрыть" aria-label="Закрыть" type="button"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
     <div class="popup-handle"></div>
+    <h2 id="reward-catalog-heading">Управление наградами</h2>
     <div class="popup-body">
-    <div class="popup-section-title" style="margin-top:0">Управление наградами</div>
-    <div id="reward-catalog-list"><div class="loading">Загрузка...</div></div>
+      <div id="reward-catalog-list"><div class="loading">Загрузка...</div></div>
 
-    <div class="popup-section-title" style="margin-top:14px">Добавить / изменить награду</div>
-    <input class="popup-input" type="text" id="reward-catalog-key" placeholder="Ключ (латиницей, напр. archive)">
-    <input class="popup-input" type="text" id="reward-catalog-title" placeholder="Название">
-    <input class="popup-input" type="number" id="reward-catalog-cost" placeholder="Стоимость в баллах">
-    <input class="popup-input" type="text" id="reward-catalog-hint" placeholder="Подсказка (необязательно)">
+    <strong id="reward-catalog-form-title">Добавить награду</strong>
+    <label>Ключ<input class="popup-input" id="reward-catalog-key" maxlength="50" placeholder="Например, archive"></label>
+    <label>Название<input class="popup-input" id="reward-catalog-title" maxlength="200"></label>
+    <label>Стоимость в баллах<input class="popup-input" id="reward-catalog-cost" type="number" step="1" min="1"></label>
+    <label>Подсказка (необязательно)<input class="popup-input" id="reward-catalog-hint" maxlength="500"></label>
     <button class="popup-save" onclick="submitRewardCatalog()">Сохранить награду</button>
-
+    <div id="reward-catalog-status" role="status"></div>
     </div>
   </div>
 </div>
@@ -4393,7 +4393,7 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v318';
+const BUILD_VERSION = 'admin-v319';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -5136,25 +5136,88 @@ async function resolveSupport(id){
   }
 }
 
-async function loadRewardRequests(){
-  const el = document.getElementById('rewards-list');
-  try{
-    const rows = await admJson(API+'/rewards/requests?x_admin_token='+ADMIN_TOKEN);
-    if(!rows.length){ el.innerHTML='<div class="empty">Заявок нет</div>'; return; }
-    el.innerHTML = rows.map(q=>`
-      <div class="pay-item">
-        <div class="pay-info">
-          <div class="pay-name">${q.title}</div>
-          <div class="pay-meta">${q.cost} баллов · telegram_id ${q.telegram_id||'—'}</div>
-        </div>
-        <button class="action-btn success" onclick="resolveReward(${q.id})">Выдал</button>
-      </div>`).join('');
-  }catch(e){ el.innerHTML='<div class="empty">Не удалось загрузить</div>'; }
+function rewardNode(tag,text='',cls=''){
+  const el=document.createElement(tag);
+  el.textContent=text;el.className=cls;
+  return el;
 }
-
+function rewardButton(text,action,cls=''){
+  const b=rewardNode('button',text,'action-btn '+cls);
+  b.type='button';b.onclick=action;
+  return b;
+}
+function rewardSignal(){
+  return typeof AbortSignal!=='undefined'&&AbortSignal.timeout?AbortSignal.timeout(25000):undefined;
+}
+async function rewardWrite(path,body){
+  const opts={method:body?'POST':'DELETE',signal:rewardSignal()};
+  if(body){opts.headers={'Content-Type':'application/json'};opts.body=JSON.stringify(body)}
+  const data=await admJson(API+path+'?x_admin_token='+ADMIN_TOKEN,opts);
+  if(data?.status!=='ok')throw Error('Сервер не подтвердил изменение.');
+  if(path==='/reward-catalog'||path.startsWith('/reward-catalog/')){
+    ++rewardCatalogSeq;
+    rewardCatalogRows=[];
+  }
+}
+function rewardRetry(list,message,handler){
+  const box=rewardNode('div',message,'empty');
+  box.setAttribute('role','status');
+  box.append(rewardButton('Повторить',handler));
+  list.replaceChildren(box);
+}
+let rewardRequestSeq=0;
+const rewardClosing=new Set();
+function rewardRecipient(id){
+  const user=id&&allUsers.find(u=>String(u.telegram_id)===String(id));
+  const contact=Number(id)>0?'Telegram '+id:user?.vk_id?'ВК '+user.vk_id:id?'ID '+id:'Контакт не указан';
+  if(!user)return contact;
+  const name=memberDisplayName(user);
+  return (name===contact?'':name+' · ')+'Карточка № '+user.id+' · '+contact;
+}
+function refreshRewardNames(){
+  for(const el of document.querySelectorAll('#rewards-list [data-recipient]'))el.textContent=rewardRecipient(el.dataset.recipient);
+}
+async function loadRewardRequests(){
+  const el=document.getElementById('rewards-list'),seq=++rewardRequestSeq;
+  try{
+    const rows=await admJson(API+'/rewards/requests?x_admin_token='+ADMIN_TOKEN,{cache:'no-store',signal:rewardSignal()});
+    if(seq!==rewardRequestSeq)return;
+    if(!Array.isArray(rows)||!rows.every(r=>Number.isSafeInteger(r?.id)&&r.id>0&&typeof r.title==='string'&&Number.isSafeInteger(r.cost)))throw Error();
+    if(!rows.length){el.replaceChildren(rewardNode('div','Заявок нет','empty'));return}
+    el.replaceChildren(...rows.map(q=>{
+      const row=rewardNode('div','','pay-item'),info=rewardNode('div','','pay-info');
+      row.id='reward-request-'+q.id;
+      const who=rewardNode('div',rewardRecipient(q.telegram_id),'pay-meta');
+      who.dataset.recipient=q.telegram_id||'';
+      const when=q.created_at?' · '+supportDate(q.created_at):'';
+      info.append(rewardNode('div',q.title,'pay-name'),who,rewardNode('div','№ '+q.id+' · '+q.cost.toLocaleString('ru-RU')+' баллов'+when,'pay-meta'));
+      const b=rewardButton('Выдал',()=>resolveReward(q.id),'primary');
+      b.disabled=rewardClosing.has(q.id);
+      row.append(info,b);
+      return row;
+    }));
+  }catch(e){
+    if(seq===rewardRequestSeq)rewardRetry(el,'Не удалось загрузить заявки.',loadRewardRequests);
+  }
+}
 async function resolveReward(id){
-  await fetch(API+'/rewards/requests/'+id+'?x_admin_token='+ADMIN_TOKEN,{method:'DELETE'});
-  loadRewardRequests();
+  const row=document.getElementById('reward-request-'+id);
+  if(!row||rewardClosing.has(id))return;
+  if(!confirm('Подтвердить, что награда уже выдана?\n'+row.querySelector('.pay-info').innerText+'\nЗаявка будет закрыта.'))return;
+  rewardClosing.add(id);
+  const b=row.querySelector('button');
+  b.disabled=true;
+  try{
+    await rewardWrite('/rewards/requests/'+id);
+    await loadRewardRequests();
+  }catch(e){
+    alert('Закрытие заявки № '+id+' не подтверждено. Обнови список перед повтором.');
+  }finally{
+    rewardClosing.delete(id);
+    const current=document.querySelector('#reward-request-'+id+' button');
+    if(current)current.disabled=false;
+    if(document.activeElement===document.body)(current||document.getElementById('rewards-list')).focus({preventScroll:true});
+  }
 }
 
 /* ── Глобальные настройки клуба ── */
@@ -5539,6 +5602,7 @@ async function loadUsers(){
     if(usersLoadRequest!==request)return;
     request.complete=true;
     allUsers = loadedUsers;
+    refreshRewardNames();
     const pending=pendingMemberLookup;
     pendingMemberLookup=null;
     document.getElementById('stat-members').textContent=allUsers.filter(u=>u.is_member).length;
@@ -7010,14 +7074,92 @@ async function submitBulkPoints(){
 
 /* ── Настроить уровни ──────────────────────────────────────────────────────── */
 
-let rewardCatalogRows = []; // общий кэш каталога — используется и попапом наград, и чекбоксами уровней
-let levelConfigRows = [];
-
+let rewardCatalogRows=[],levelConfigRows=[];
+let rewardCatalogSeq=0;
 async function loadRewardCatalog(){
+  const n=++rewardCatalogSeq;
+  const rows=await admJson(API+'/reward-catalog',{cache:'no-store',signal:rewardSignal()});
+  if(!Array.isArray(rows)||!rows.every(r=>r&&typeof r.key==='string'&&r.key&&typeof r.title==='string'&&Number.isSafeInteger(r.cost)))throw Error('Не удалось прочитать каталог.');
+  if(n===rewardCatalogSeq)rewardCatalogRows=rows;
+  return rows;
+}
+function rewardInteger(value,min){
+  if(!/^\d+$/.test(value))return null;
+  const n=Number(value);
+  return n>=min&&n<=2147483647?n:null;
+}
+function rewardOption(key,title,selected){
+  return new Option(title,key,key===selected,key===selected).outerHTML;
+}
+function rewardPanel(id){
+  return {id,seq:0,busy:false,ready:false,rows:[],get root(){return document.getElementById(this.id+'-overlay')},
+    get list(){return document.getElementById(this.id+'-list')}};
+}
+const catalogPanel=rewardPanel('reward-catalog'),levelsPanel=rewardPanel('level-config');
+function rewardStatus(panel,text){
+  const shared=document.getElementById(panel.id+'-status');
+  shared.textContent='';
+  const el=(panel===levelsPanel&&document.getElementById('level-current-status'))||shared;
+  el.textContent=text;
+  if(text)el.scrollIntoView({block:'nearest'});
+}
+function rewardControls(panel){
+  const locked=panel.busy||!panel.ready;
+  panel.root.querySelectorAll('input,select,button').forEach(el=>{
+    if(el.closest('.empty')||el.classList.contains('ui-close-control'))return;
+    el.disabled=locked;
+  });
+}
+function rewardStart(panel){
+  panel.ready=false;
+  panel.root.removeAttribute('data-load-error');
+  rewardStatus(panel,'');
+  panel.list.replaceChildren(rewardNode('div','Загрузка…','loading'));
+  rewardControls(panel);
+  return ++panel.seq;
+}
+function rewardOpen(panel,close){
+  if(panel.root.classList.contains('open'))return false;
+  panel.from=document.activeElement;
+  panel.root.classList.add('open');
+  panel.root.querySelector('.popup-body').scrollTop=0;
+  panel.root.querySelector('.ui-close-control').focus({preventScroll:true});
+  panel.keys=e=>{
+    if(e.isComposing||e.defaultPrevented)return;
+    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();return}
+    if(e.key!=='Tab')return;
+    const items=[...panel.root.querySelectorAll('button:enabled,input:enabled,select:enabled')].filter(el=>el.getClientRects().length);
+    if(!panel.root.contains(e.target)||e.target===(e.shiftKey?items[0]:items.at(-1))){
+      e.preventDefault();(e.shiftKey?items.at(-1):items[0]).focus();
+    }
+  };
+  document.addEventListener('keydown',panel.keys,true);
+  return true;
+}
+function rewardClose(panel,dirty){
+  if(!panel.root.classList.contains('open'))return;
+  if(panel.busy){rewardStatus(panel,'Дождись подтверждения изменения.');return}
+  if(dirty&&!confirm('Закрыть без сохранения изменений?'))return;
+  ++panel.seq;panel.ready=false;
+  document.removeEventListener('keydown',panel.keys,true);
+  panel.root.classList.remove('open');
+  panel.from?.focus({preventScroll:true});
+}
+async function rewardCommit(panel,work){
+  if(panel.busy||!panel.ready)return;
+  panel.busy=true;
+  const from=document.activeElement;
+  rewardControls(panel);
+  rewardStatus(panel,'Сохраняю…');
   try{
-    rewardCatalogRows = await fetch(API+'/reward-catalog').then(r=>r.json());
-  }catch(e){ rewardCatalogRows = []; }
-  return rewardCatalogRows;
+    await work();
+  }catch(e){
+    const detail=e.name==='Error'&&e.message&&!e.message.startsWith('сервер ответил')?' '+e.message:'';
+    rewardStatus(panel,'Изменение не подтверждено.'+detail+' Проверь данные перед повтором.');
+  }finally{
+    panel.busy=false;rewardControls(panel);
+    if(from?.isConnected&&panel.root.contains(from))from.focus({preventScroll:true});
+  }
 }
 
 function openDesignRules(){designAdmin(null)}
@@ -7086,248 +7228,263 @@ async function designAdmin(person){
 }
 
 function openLevelConfigPopup(){
-  document.getElementById('level-config-overlay').classList.add('open');
+  if(!rewardOpen(levelsPanel,closeLevelConfigPopup))return;
+  levelExpanded=null;
   loadLevelConfig();
 }
-function closeLevelConfigPopup(){
-  document.getElementById('level-config-overlay').classList.remove('open');
-}
-
-// Ключи открытий → человекочитаемые названия
-const UNLOCK_LABELS = { insights: 'Главные идеи', pdf: 'PDF-выжимки', quizzes:'Квизы', personal_digest:'Персональная выжимка' };
-const UNLOCK_KEYS   = Object.keys(UNLOCK_LABELS);
-
-let levelExpanded = null; // номер раскрытого уровня
+function closeLevelConfigPopup(){rewardClose(levelsPanel,levelDirty())}
+const UNLOCK_LABELS={insights:'Главные идеи',pdf:'PDF-выжимки',quizzes:'Квизы',personal_digest:'Персональная выжимка'};
+const UNLOCK_KEYS=Object.keys(UNLOCK_LABELS);
+let levelExpanded=null;
 
 async function loadLevelConfig(){
-  const el = document.getElementById('level-config-list');
-  el.innerHTML = '<div class="loading">Загрузка...</div>';
-  try {
-    await loadRewardCatalog();
-    levelConfigRows = await fetch(API+'/levels').then(r=>r.json());
+  const p=levelsPanel,n=rewardStart(p);
+  levelConfigRows=[];
+  try{
+    const [rewards,levels,badges]=await Promise.all([
+      loadRewardCatalog(),
+      admJson(API+'/levels',{cache:'no-store',signal:rewardSignal()}),
+      cardTypes.length?cardTypes:admJson(API+'/cards/admin/catalog?x_admin_token='+ADMIN_TOKEN,{cache:'no-store',signal:rewardSignal()}).catch(()=>[])
+    ]);
+    if(n!==p.seq)return;
+    if(!Array.isArray(levels)||!levels.every(l=>Number.isSafeInteger(l?.level)&&Number.isSafeInteger(l.points_required)&&Array.isArray(l.reward_keys)&&Array.isArray(l.unlock_keys)))throw Error();
+    p.rows=rewards;
+    p.badges=Array.isArray(badges)?badges.filter(c=>c?.card_class==='badge'):[];
+    levelConfigRows=levels;
+    p.ready=true;
     renderLevelAccordion();
-  } catch(e) {
-    el.innerHTML = '<div class="empty">Не удалось загрузить</div>';
+    rewardControls(p);
+  }catch(e){
+    if(n!==p.seq)return;
+    p.ready=false;
+    p.root.setAttribute('data-load-error','');
+    rewardRetry(p.list,'Не удалось загрузить уровни и награды.',loadLevelConfig);
   }
 }
-
-/* Список Знаков для выбора на уровне. Берём из уже загруженного каталога
-   карточек: заводить их отдельно негде, а разъехаться списки не должны */
 function badgeOptions(selected){
-  const rows = (typeof cardTypes !== 'undefined' && cardTypes) ? cardTypes : [];
-  const badges = rows.filter(function(c){ return (c.card_class||'') === 'badge'; });
-  let out = '<option value=""' + (selected?'':' selected') + '>без Знака</option>';
-  badges.forEach(function(c){
-    out += '<option value="' + c.key + '"' + (c.key===selected?' selected':'') + '>'
-        + ((c.title||c.key) + (c.god ? ' · ' + c.god : '')) + '</option>';
-  });
-  if (!badges.length){
-    out += '<option value="" disabled>сначала заведи карточку класса «Знак» в колоде</option>';
-  }
+  const badges=levelsPanel.badges||[];
+  let out=rewardOption('','Без знака',selected);
+  if(selected&&!badges.some(c=>c.key===selected))out+=rewardOption(selected,'Текущий знак · '+selected,selected);
+  for(const c of badges)out+=rewardOption(c.key,(c.title||c.key)+(c.god?' · '+c.god:''),selected);
   return out;
 }
-
-function renderLevelAccordion(){
-  const el = document.getElementById('level-config-list');
-  if (!levelConfigRows.length){
-    el.innerHTML = '<div class="empty">Уровни ещё не настроены</div>';
-    return;
+function levelValues(level){
+  const points=document.getElementById('lv-pts-'+level);
+  if(!points)return null;
+  const keys=group=>Array.from(document.querySelectorAll('#lv-'+group+'-'+level+' input:checked'),i=>i.value);
+  return {level,points_required:rewardInteger(points.value,0),reward_keys:keys('rewards'),unlock_keys:keys('unlocks'),badge_key:document.getElementById('lv-badge-'+level).value};
+}
+function levelDirty(){
+  if(!levelsPanel.ready||levelExpanded===null)return false;
+  const row=levelConfigRows.find(l=>l.level===levelExpanded);
+  return !!row&&!!(row.unsaved||JSON.stringify(levelValues(row.level))!==levelsPanel.initial);
+}
+function levelChoices(id,options,selected){
+  const box=rewardNode('div');
+  box.id=id;
+  for(const [key,title] of options){
+    const label=rewardNode('label'),input=document.createElement('input');
+    input.type='checkbox';input.value=key;input.checked=selected.includes(key);
+    label.append(input,rewardNode('span',title));box.append(label);
   }
-  el.innerHTML = levelConfigRows.map(l => {
-    const isOpen    = levelExpanded === l.level;
-    const unlockTitles = (l.unlock_keys||[]).map(k => UNLOCK_LABELS[k]||k);
-    const rewardTitles = (l.rewards||[]);
-    const allTags   = [
-      ...rewardTitles.map(t => `<span style="font-size:11px;padding:2px 8px;border-radius:20px;background:rgba(139,92,246,.15);color:#a78bfa">${t}</span>`),
-      ...unlockTitles.map(t => `<span style="font-size:11px;padding:2px 8px;border-radius:20px;background:rgba(34,197,94,.12);color:#4ade80">${t}</span>`)
-    ].join('');
-    const summary   = allTags || `<span style="font-size:12px;color:var(--text-faint)">без наград и открытий</span>`;
-
-    const rewardChecks = rewardCatalogRows.map(r => `
-      <label style="display:flex;align-items:center;gap:8px;padding:5px 0;font-size:13px;cursor:pointer">
-        <input type="checkbox" data-level="${l.level}" data-type="reward" value="${r.key}"
-          ${(l.reward_keys||[]).includes(r.key)?'checked':''}> ${r.title}
-      </label>`).join('');
-
-    const unlockChecks = UNLOCK_KEYS.map(k => `
-      <label style="display:flex;align-items:center;gap:8px;padding:5px 0;font-size:13px;cursor:pointer">
-        <input type="checkbox" data-level="${l.level}" data-type="unlock" value="${k}"
-          ${(l.unlock_keys||[]).includes(k)?'checked':''}> ${UNLOCK_LABELS[k]}
-      </label>`).join('');
-
-    return `
-    <div style="border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:8px">
-      <div onclick="toggleLevelAccordion(${l.level})"
-           style="display:flex;align-items:center;gap:12px;padding:12px 16px;cursor:pointer">
-        <div style="width:30px;height:30px;border-radius:50%;background:var(--surface);border:1px solid var(--border);
-                    display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;
-                    color:var(--text);flex-shrink:0">${l.level}</div>
-        <div style="flex:1;min-width:0">
-          <div style="font-size:14px;font-weight:500;color:var(--text)">${l.points_required.toLocaleString()} баллов</div>
-          <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px">${summary}</div>
-        </div>
-        <span style="color:var(--text-faint);font-size:16px">${isOpen?'▲':'▼'}</span>
-      </div>
-      ${isOpen ? `
-      <div style="padding:0 16px 16px;border-top:1px solid var(--border)">
-        <div style="padding-top:12px;display:flex;flex-direction:column;gap:12px">
-          <label style="display:flex;flex-direction:column;gap:4px">
-            <span style="font-size:11px;font-weight:600;color:var(--text-faint);text-transform:uppercase;letter-spacing:.05em">Баллов для уровня</span>
-            <input type="number" id="lv-pts-${l.level}" value="${l.points_required}" min="0" step="100"
-              style="padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--input-bg);color:var(--text);font-size:14px">
-          </label>
-          <div>
-            <div style="font-size:11px;font-weight:600;color:var(--text-faint);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px">Награды из каталога</div>
-            <div id="lv-rewards-${l.level}">${rewardChecks || '<div style="font-size:12px;color:var(--text-faint)">Нет наград в каталоге</div>'}</div>
-          </div>
-          <div>
-            <div style="font-size:11px;font-weight:600;color:var(--text-faint);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px">Что открывается в приложении</div>
-            <div id="lv-unlocks-${l.level}">${unlockChecks}</div>
-          </div>
-          <label style="display:flex;flex-direction:column;gap:4px">
-            <span style="font-size:11px;font-weight:600;color:var(--text-faint);text-transform:uppercase;letter-spacing:.05em">Знак за этот уровень</span>
-            <select id="lv-badge-${l.level}"
-              style="padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--input-bg);color:var(--text);font-size:14px">
-              ${badgeOptions(l.badge_key||'')}
-            </select>
-            <span style="font-size:11px;color:var(--text-faint);line-height:1.5">Карточка приходит сама, когда человек добирается до уровня. В списке — карточки класса «Знак»</span>
-          </label>
-          <div style="display:flex;gap:8px">
-            <button onclick="saveLevelAccordion(${l.level})"
-              style="flex:1;padding:9px;border-radius:9px;border:none;background:var(--accent);color:#fff;cursor:pointer;font-size:13px;font-weight:600">
-              Сохранить
-            </button>
-            <button onclick="deleteLevelAccordion(${l.level})"
-              style="padding:9px 14px;border-radius:9px;border:1px solid #ef4444;background:transparent;color:#ef4444;cursor:pointer;font-size:13px">
-              Удалить
-            </button>
-          </div>
-        </div>
-      </div>` : ''}
-    </div>`;
-  }).join('');
+  return box;
 }
-
+function levelForm(row){
+  const level=row.level,body=rewardNode('div');
+  const label=rewardNode('label','Баллов для уровня');
+  const points=document.createElement('input');
+  points.type='number';points.min='0';points.step='1';points.id='lv-pts-'+level;points.value=row.points_required;
+  label.append(points);
+  const options=levelsPanel.rows.map(r=>[r.key,r.title]);
+  for(const key of row.reward_keys)if(!options.some(([k])=>k===key))options.push([key,'Нет в каталоге · '+key]);
+  const unlocks=[...new Set([...UNLOCK_KEYS,...row.unlock_keys])].map(k=>[k,UNLOCK_LABELS[k]||k]);
+  const badge=rewardNode('label','Знак за этот уровень'),select=document.createElement('select');
+  select.id='lv-badge-'+level;select.innerHTML=badgeOptions(row.badge_key||'');
+  badge.append(select);
+  const actions=rewardNode('div');
+  actions.append(rewardButton('Сохранить',()=>saveLevelAccordion(level),'primary'),
+    rewardButton(row.unsaved?'Отменить':'Удалить',()=>deleteLevelAccordion(level),row.unsaved?'':'danger'));
+  body.append(label,rewardNode('strong','Награды из каталога'),
+    options.length?levelChoices('lv-rewards-'+level,options,row.reward_keys):rewardNode('span','Наград пока нет'),
+    rewardNode('strong','Что открывается в приложении'),levelChoices('lv-unlocks-'+level,unlocks,row.unlock_keys),badge);
+  if(!levelsPanel.badges.length||row.badge_key&&!levelsPanel.badges.some(c=>c.key===row.badge_key)){
+    body.append(rewardNode('small',row.badge_key?'Текущего знака нет в списке. Его привязка сохранена.':'Нет доступных знаков. Проверь колоду карточек.'));
+  }
+  const status=rewardNode('div');
+  status.id='level-current-status';status.setAttribute('role','status');
+  body.append(actions,status);
+  return body;
+}
+function renderLevelAccordion(focusLevel){
+  const p=levelsPanel;
+  if(!levelConfigRows.length){p.list.replaceChildren(rewardNode('div','Уровни ещё не настроены','empty'));return}
+  p.list.replaceChildren(...levelConfigRows.map(row=>{
+    const level=row.level,open=levelExpanded===level,box=rewardNode('section');
+    const toggle=rewardButton('',()=>toggleLevelAccordion(level));
+    toggle.setAttribute('aria-expanded',String(open));toggle.id='level-toggle-'+level;
+    const desc=rewardNode('span');
+    const summary=[...row.reward_keys.map(k=>p.rows.find(r=>r.key===k)?.title||k),...row.unlock_keys.map(k=>UNLOCK_LABELS[k]||k)];
+    if(row.badge_key)summary.push(p.badges.find(c=>c.key===row.badge_key)?.title||'Знак «'+row.badge_key+'»');
+    desc.append(rewardNode('strong',open?'Настройки':row.points_required.toLocaleString('ru-RU')+' баллов'));
+    if(!open)desc.append(rewardNode('span',summary.join(' · ')||'Без наград и открытий'));
+    toggle.append(rewardNode('span',level),desc);
+    box.append(toggle);
+    if(open)box.append(levelForm(row));
+    return box;
+  }));
+  p.initial=JSON.stringify(levelValues(levelExpanded));
+  if(focusLevel!=null){
+    const target=document.getElementById('level-toggle-'+focusLevel)||document.getElementById('level-add');
+    target.focus({preventScroll:true});target.scrollIntoView({block:'nearest'});
+  }
+}
+function discardLevel(){
+  if(levelDirty()&&!confirm('Отменить несохранённые изменения уровня?'))return false;
+  levelConfigRows=levelConfigRows.filter(l=>!l.unsaved);
+  rewardStatus(levelsPanel,'');
+  return true;
+}
 function toggleLevelAccordion(level){
-  levelExpanded = levelExpanded === level ? null : level;
-  renderLevelAccordion();
+  if(!levelsPanel.ready||levelsPanel.busy||!discardLevel())return;
+  levelExpanded=levelExpanded===level?null:level;
+  renderLevelAccordion(level);
 }
-
 async function saveLevelAccordion(level){
-  const ptsEl = document.getElementById(`lv-pts-${level}`);
-  const points_required = parseInt(ptsEl?.value, 10);
-  if (!points_required && points_required !== 0){ alert('Укажи количество баллов'); return; }
-  const reward_keys = Array.from(
-    document.querySelectorAll(`#lv-rewards-${level} input:checked`)
-  ).map(i => i.value);
-  const unlock_keys = Array.from(
-    document.querySelectorAll(`#lv-unlocks-${level} input:checked`)
-  ).map(i => i.value);
-  try {
-    const r = await fetch(API+'/levels?x_admin_token='+ADMIN_TOKEN, {
-      method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ level, points_required, reward_keys, unlock_keys,
-                             badge_key: (document.getElementById(`lv-badge-${level}`)?.value || '') })
-    });
-    if (!r.ok) throw new Error((await r.json().catch(()=>({}))).detail || 'Ошибка');
-    // Обновляем локально и перерисовываем без перезагрузки
-    const row = levelConfigRows.find(l => l.level === level);
-    if (row){
-      row.points_required = points_required;
-      row.reward_keys     = reward_keys;
-      row.unlock_keys     = unlock_keys;
-      row.badge_key       = document.getElementById(`lv-badge-${level}`)?.value || '';
-      row.rewards         = reward_keys.map(k => rewardCatalogRows.find(r=>r.key===k)?.title || k);
-    }
-    levelExpanded = null;
-    renderLevelAccordion();
-  } catch(e){ alert('Не удалось сохранить: ' + e.message); }
+  const p=levelsPanel,row=levelConfigRows.find(l=>l.level===level);
+  if(!p.ready||p.busy||levelExpanded!==level||!row)return;
+  const data=levelValues(level);
+  if(data.points_required===null)return rewardStatus(p,'Укажи целое число баллов от нуля.');
+  if(data.reward_keys.some(k=>!p.rows.some(r=>r.key===k)))return rewardStatus(p,'Награды нет в каталоге. Восстанови её или сними отметку перед сохранением.');
+  await rewardCommit(p,async()=>{
+    await rewardWrite('/levels',data);
+    Object.assign(row,data,{unsaved:false,rewards:data.reward_keys.map(k=>p.rows.find(r=>r.key===k).title)});
+    levelExpanded=null;
+    renderLevelAccordion(level);
+    rewardStatus(p,'Уровень '+level+' сохранён.');
+  });
 }
-
 async function deleteLevelAccordion(level){
-  if (!confirm(`Удалить уровень ${level}?`)) return;
-  await fetch(API+'/levels/'+level+'?x_admin_token='+ADMIN_TOKEN, { method:'DELETE' });
-  levelConfigRows = levelConfigRows.filter(l => l.level !== level);
-  if (levelExpanded === level) levelExpanded = null;
-  renderLevelAccordion();
+  const p=levelsPanel,row=levelConfigRows.find(l=>l.level===level);
+  if(!p.ready||p.busy||!row||levelExpanded!==level)return;
+  if(row.unsaved){toggleLevelAccordion(level);return}
+  if(!confirm('Удалить уровень '+level+' вместе с его настройками?'))return;
+  await rewardCommit(p,async()=>{
+    await rewardWrite('/levels/'+level);
+    levelConfigRows=levelConfigRows.filter(l=>l.level!==level);
+    levelExpanded=null;
+    renderLevelAccordion();
+    rewardStatus(p,'Уровень '+level+' удалён.');
+  });
 }
-
 function addNewLevel(){
-  const maxNum = levelConfigRows.reduce((m, l) => Math.max(m, l.level), 0);
-  const maxPts = levelConfigRows.reduce((m, l) => Math.max(m, l.points_required), 0);
-  const newLevel = { level: maxNum+1, points_required: maxPts+1000,
-                     reward_keys:[], unlock_keys:[], rewards:[] };
-  levelConfigRows.push(newLevel);
-  levelExpanded = newLevel.level;
-  renderLevelAccordion();
+  if(!levelsPanel.ready||levelsPanel.busy||!discardLevel())return;
+  const level=Math.max(0,...levelConfigRows.map(l=>l.level))+1;
+  levelConfigRows.push({level,points_required:Math.max(0,...levelConfigRows.map(l=>l.points_required))+1000,
+    reward_keys:[],unlock_keys:[],badge_key:'',unsaved:true});
+  levelExpanded=level;
+  renderLevelAccordion(level);
+  document.getElementById('lv-pts-'+level).focus();
 }
-
-async function deleteLevelConfig(level){
-  await deleteLevelAccordion(level);
-}
+async function deleteLevelConfig(level){await deleteLevelAccordion(level)}
 
 /* ── Управление наградами (каталог reward_catalog) ──────────────────────────── */
 
+function catalogInput(key){return document.getElementById('reward-catalog-'+key)}
+const rewardFields=['key','title','cost','hint'];
+function fillRewardForm(row={}){
+  catalogPanel.edit=row.key||'';
+  rewardFields.forEach(k=>{catalogInput(k).value=row[k]??''});
+  catalogPanel.initial=rewardFields.map(k=>catalogInput(k).value);
+  catalogInput('form-title').textContent=row.key?'Изменить награду':'Добавить награду';
+}
+function catalogDirty(){
+  return rewardFields.some((k,i)=>catalogInput(k).value!==catalogPanel.initial[i]||catalogInput(k).validity.badInput);
+}
 function openRewardCatalogPopup(){
-  document.getElementById('reward-catalog-key').value = '';
-  document.getElementById('reward-catalog-title').value = '';
-  document.getElementById('reward-catalog-cost').value = '';
-  document.getElementById('reward-catalog-hint').value = '';
-  document.getElementById('reward-catalog-overlay').classList.add('open');
-  loadRewardCatalog().then(renderRewardCatalogList);
+  if(!rewardOpen(catalogPanel,closeRewardCatalogPopup))return;
+  fillRewardForm();
+  refreshRewardCatalog();
 }
-function closeRewardCatalogPopup(){ document.getElementById('reward-catalog-overlay').classList.remove('open'); }
-
-function renderRewardCatalogList(){
-  const el = document.getElementById('reward-catalog-list');
-  if (!rewardCatalogRows.length){ el.innerHTML = '<div class="empty">Наград пока нет</div>'; return; }
-  el.innerHTML = rewardCatalogRows.map(r => {
-    const isSystem = r.kind === 'payment';
-    return `<div class="pay-item" ${isSystem ? '' : `style="cursor:pointer" onclick="editRewardCatalog('${r.key}')"`}>
-      <div class="pay-info">
-        <div class="pay-name">${r.title}${isSystem ? ' <span class="badge badge-warn">системная</span>' : ''}</div>
-        <div class="pay-meta">${r.cost} баллов${r.hint ? ' · ' + r.hint : ''}</div>
-      </div>
-      ${isSystem ? '' : `<button class="action-btn danger" onclick="event.stopPropagation();deleteRewardCatalog('${r.key}')">✕</button>`}
-    </div>`;
-  }).join('');
-}
-
-function editRewardCatalog(key){
-  const r = rewardCatalogRows.find(x => x.key === key);
-  if (!r || r.kind === 'payment') return;
-  document.getElementById('reward-catalog-key').value = r.key;
-  document.getElementById('reward-catalog-title').value = r.title;
-  document.getElementById('reward-catalog-cost').value = r.cost;
-  document.getElementById('reward-catalog-hint').value = r.hint || '';
-}
-
-async function submitRewardCatalog(){
-  const key = document.getElementById('reward-catalog-key').value.trim();
-  const title = document.getElementById('reward-catalog-title').value.trim();
-  const cost = parseInt(document.getElementById('reward-catalog-cost').value, 10);
-  const hint = document.getElementById('reward-catalog-hint').value.trim();
-  if (!key || !title || !cost){ alert('Заполни ключ, название и стоимость'); return; }
+function closeRewardCatalogPopup(){rewardClose(catalogPanel,catalogDirty())}
+async function refreshRewardCatalog(saved=''){
+  const p=catalogPanel,n=rewardStart(p);
   try{
-    const r = await fetch(API+'/reward-catalog?x_admin_token='+ADMIN_TOKEN, {
-      method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ key, title, cost, hint })
-    });
-    if (!r.ok) throw new Error((await r.json().catch(()=>({}))).detail || 'Не получилось');
-    document.getElementById('reward-catalog-key').value = '';
-    document.getElementById('reward-catalog-title').value = '';
-    document.getElementById('reward-catalog-cost').value = '';
-    document.getElementById('reward-catalog-hint').value = '';
-    await loadRewardCatalog();
+    const rows=await loadRewardCatalog();
+    if(n!==p.seq)return;
+    p.rows=rows;
+    p.ready=true;
     renderRewardCatalogList();
-  }catch(e){ alert(e.message || 'Не получилось'); }
+    rewardControls(p);
+    rewardStatus(p,saved);
+  }catch(e){
+    if(n!==p.seq)return;
+    p.ready=false;
+    if(!catalogDirty())p.root.setAttribute('data-load-error','');
+    p.root.querySelector('.popup-body').scrollTop=0;
+    rewardRetry(p.list,(saved?saved+' ':'')+'Не удалось загрузить каталог.',()=>refreshRewardCatalog(saved));
+  }
 }
-
+function systemReward(row){return row.key==='month'||row.kind==='payment'}
+function renderRewardCatalogList(){
+  const p=catalogPanel;
+  if(!p.rows.length){p.list.replaceChildren(rewardNode('div','Наград пока нет','empty'));return}
+  p.list.replaceChildren(...p.rows.map(r=>{
+    const row=rewardNode('div','','pay-item');
+    const info=systemReward(r)?rewardNode('div'):rewardButton('',()=>editRewardCatalog(r.key));
+    info.className='pay-info';
+    info.append(rewardNode('span',r.title,'pay-name'),rewardNode('span',r.cost.toLocaleString('ru-RU')+' баллов'+(r.hint?' · '+r.hint:''),'pay-meta'));
+    row.append(info);
+    if(systemReward(r))info.append(rewardNode('span','Системная','badge'));
+    else{
+      info.dataset.edit=r.key;
+      info.setAttribute('aria-label','Изменить награду «'+r.title+'»');
+      const remove=rewardButton('Удалить',()=>deleteRewardCatalog(r.key),'danger');
+      remove.setAttribute('aria-label','Удалить награду «'+r.title+'»');
+      row.append(remove);
+    }
+    return row;
+  }));
+}
+function editRewardCatalog(key){
+  const p=catalogPanel,r=p.rows.find(x=>x.key===key);
+  if(!r||systemReward(r)||!p.ready||p.busy)return;
+  if(p.edit!==key){
+    if(catalogDirty()&&!confirm('Перейти к другой награде без сохранения изменений?'))return;
+    fillRewardForm(r);
+  }
+  rewardStatus(p,'');
+  catalogInput('title').focus();
+  catalogInput('form-title').scrollIntoView({block:'start'});
+}
+async function submitRewardCatalog(){
+  const p=catalogPanel;
+  if(!p.ready||p.busy)return;
+  const [key,title,raw,hint]=rewardFields.map(k=>catalogInput(k).value.trim());
+  const cost=rewardInteger(raw,1);
+  const row=p.rows.find(r=>r.key===key);
+  if(!key||!title)return rewardStatus(p,'Заполни ключ и название награды.');
+  if(key.includes('-'))return rewardStatus(p,'В ключе замени дефис на подчёркивание.');
+  if(key.includes('/')||key==='.'||key==='..')return rewardStatus(p,'Этот ключ нельзя использовать в адресе награды.');
+  if(cost===null)return rewardStatus(p,'Стоимость должна быть целым положительным числом баллов.');
+  if(row&&systemReward(row)||key==='month')return rewardStatus(p,'Системную награду менять нельзя.');
+  if(row&&key!==p.edit&&!confirm('Заменить награду «'+row.title+'» с ключом '+key+'?'))return;
+  if(!row&&p.edit&&!confirm('Новый ключ создаст отдельную награду. Исходная останется в каталоге. Продолжить?'))return;
+  await rewardCommit(p,async()=>{
+    await rewardWrite('/reward-catalog',{key,title,cost,hint});
+    fillRewardForm();
+    await refreshRewardCatalog('Награда сохранена.');
+  });
+}
 async function deleteRewardCatalog(key){
-  if (!confirm('Удалить эту награду?')) return;
-  await fetch(API+'/reward-catalog/'+key+'?x_admin_token='+ADMIN_TOKEN, { method:'DELETE' });
-  await loadRewardCatalog();
-  renderRewardCatalogList();
+  const p=catalogPanel,row=p.rows.find(r=>r.key===key);
+  if(!row||systemReward(row)||!p.ready||p.busy)return;
+  if(key.includes('/')||key==='.'||key==='..')return rewardStatus(p,'Не удалось определить адрес награды.');
+  if(!confirm('Удалить награду «'+row.title+'» ('+key+')? Связи с уровнями и карточками автоматически не удаляются.'+(p.edit===key&&catalogDirty()?' Несохранённые изменения пропадут.':'')))return;
+  await rewardCommit(p,async()=>{
+    await rewardWrite('/reward-catalog/'+encodeURIComponent(key));
+    if(p.edit===key)fillRewardForm();
+    await refreshRewardCatalog('Награда удалена.');
+  });
 }
 
 function openPointsPopup(){
@@ -15572,11 +15729,10 @@ function overlayShouldClose(event, overlayEl){
 /* Ключ награды — не свободное поле, а выбор из каталога наград: руками
    правильный ключ угадать невозможно, а ошибка тихо ломает карточку */
 function rewardSelect(value, idx){
-  const opts = ['<option value="">— не открывает награду —</option>'].concat(
-    (rewardCatalogRows || []).map(function(r){
-      return '<option value="' + r.key + '"' + (r.key === value ? ' selected' : '') + '>' + (r.title || r.key) + '</option>';
-    })
-  ).join('');
+  const rows=rewardCatalogRows||[];
+  const opts=rewardOption('','— не открывает награду —',value)
+    +(value&&!rows.some(r=>r.key===value)?rewardOption(value,'Текущая награда · '+value,value):'')
+    +rows.map(r=>rewardOption(r.key,r.title||r.key,value)).join('');
   return '<label style="display:flex;flex-direction:column;gap:3px;flex:1;min-width:150px">'
     + '<span style="font-size:11px;color:var(--text-faint)">Какую награду открывает</span>'
     + '<select id="cf-reward_key-' + idx + '" style="padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:var(--input-bg);color:var(--text);font-size:13px">'
@@ -26610,6 +26766,63 @@ async function loadPremiumConsultations(retry=false){
 }
 
 </script>
+<style>
+:is(#reward-catalog-overlay,#level-config-overlay) .popup{display:flex;flex-direction:column;position:relative;max-height:88dvh;overflow:visible;padding:0;min-width:0}
+:is(#reward-catalog-overlay,#level-config-overlay) .popup>.popup-close-x{position:absolute!important;float:none;top:14px;right:16px;margin:0}
+:is(#reward-catalog-overlay,#level-config-overlay) .popup-handle{flex:none;margin-bottom:0}
+:is(#reward-catalog-overlay,#level-config-overlay) h2{margin:0;padding:0 70px 0 20px;min-height:44px;display:flex;align-items:center;font:700 16px/1.45 var(--disp);overflow-wrap:anywhere;flex:none}
+:is(#reward-catalog-overlay,#level-config-overlay) .popup-body{margin-top:8px;overflow:auto;scroll-padding-block:16px;overscroll-behavior:contain;padding:16px 20px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px;line-height:1.55;font-size:14px;overflow-wrap:anywhere}
+:is(#reward-catalog-overlay,#level-config-overlay) .popup-body>*{flex:none;margin:0;min-width:0}
+:is(#reward-catalog-overlay,#level-config-overlay) :is(input:not([type=checkbox]),select,.popup-save){min-height:46px;border-radius:12px;width:100%;min-width:0;box-sizing:border-box;font:inherit;line-height:1.45;margin:0}
+:is(#reward-catalog-overlay,#level-config-overlay) :is(input:not([type=checkbox]),select){padding:10px 12px;color:var(--text);background:var(--input-bg);border:1px solid var(--border)}
+:is(#reward-catalog-overlay,#level-config-overlay) :is(label,section>div){display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0}
+:is(#reward-catalog-overlay,#level-config-overlay) [role=status]:empty{display:none}
+:is(#rewards-list,#reward-catalog-overlay,#level-config-overlay) .empty{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:16px}
+:is(#rewards-list,#reward-catalog-overlay,#level-config-overlay) .action-btn{min-height:46px;min-width:0;max-width:100%;padding:10px 14px;line-height:1.45;font-size:14px;overflow-wrap:anywhere;white-space:normal}
+:is(#rewards-list,#reward-catalog-overlay,#level-config-overlay) :focus-visible{outline:2px solid var(--lav-deep);outline-offset:3px}
+:is(#rewards-list,#reward-catalog-overlay,#level-config-overlay) :disabled{opacity:.65;cursor:wait}
+html:not([data-admin-design]) :is(#rewards-list,#reward-catalog-overlay,#level-config-overlay) :is(.action-btn.primary,.popup-save){color:#291f1a!important}
+html :is(#reward-catalog-overlay,#level-config-overlay) .danger{color:#ffaaa6!important}
+html[data-theme=light] :is(#reward-catalog-overlay,#level-config-overlay) .danger{color:#982221!important}
+:is(#rewards-list,#reward-catalog-list) .pay-item{flex-wrap:wrap;gap:16px;padding:16px;cursor:default}
+#reward-catalog-list .pay-item{padding-inline:0}
+:is(#rewards-list,#reward-catalog-list) .pay-info{display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;gap:10px;overflow-wrap:anywhere;flex:1 1 175px;min-width:0}
+:is(#rewards-list,#reward-catalog-list) .pay-name{font-size:14px;line-height:1.5;font-weight:650;white-space:normal;overflow:visible}
+:is(#rewards-list,#reward-catalog-list) .pay-meta{margin:0;font-size:13px;line-height:1.5;color:var(--text-dim)}
+:is(#rewards-list,#reward-catalog-list) .pay-item .action-btn{margin-left:auto}
+#reward-catalog-list button.pay-info{cursor:pointer;background:none;border:0;text-align:left;padding:0;color:var(--text);font:inherit;min-height:46px}
+#reward-catalog-list button.pay-info .pay-name{color:var(--lav-deep);text-decoration:underline currentColor;text-underline-offset:3px}
+html:not([data-admin-design])[data-theme=light] #reward-catalog-list button.pay-info .pay-name{color:#a44314}
+html:not([data-admin-design])[data-theme=dark] #reward-catalog-list button.pay-info .pay-name{color:#ffab76}
+#reward-catalog-overlay .popup-body .popup-save{font-weight:700}
+#reward-catalog-overlay[data-load-error] #reward-catalog-list~*,#level-config-overlay[data-load-error] #level-add{display:none}
+#cards-editor-slot label:has(>select[id^="cf-reward_key-"]){gap:16px!important;margin-block:8px;min-width:min(100%,150px)!important}
+#cards-editor-slot select[id^="cf-reward_key-"]{min-height:44px;min-width:0;max-width:100%;width:100%;box-sizing:border-box}
+#cards-editor-slot select[id^="cf-reward_key-"]:focus-visible{outline:2px solid var(--lav-deep);outline-offset:3px}
+#level-config-list{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+#level-config-list section{border:1px solid var(--border);border-radius:14px}
+#level-config-list button[aria-expanded]{display:grid;grid-template-columns:auto minmax(0,1fr) 10px;gap:14px;width:100%;align-items:center;text-align:left;font-weight:400;background:transparent!important;box-shadow:none!important;border:1px solid transparent!important;padding:14px}
+#level-config-list button[aria-expanded=true]{border-color:var(--lav-deep)!important}
+#level-config-list button[aria-expanded]::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+#level-config-list button[aria-expanded=true]::after{transform:rotate(225deg)}
+#level-config-list button[aria-expanded]>span:first-child{min-width:32px;min-height:32px;padding:5px;border:1px solid var(--border);border-radius:18px;text-align:center}
+#level-config-list button[aria-expanded]>span+span{display:grid;gap:10px;min-width:0}
+#level-config-list button[aria-expanded]>span+span>span,#level-config-list small{font-size:13px;color:var(--text-dim)}
+#level-config-list section>div{padding:16px}
+#level-config-list section>div>div{display:grid;gap:16px;min-width:0}
+#level-config-list section>div>div>label{grid-template-columns:auto minmax(0,1fr);align-items:center;min-height:44px;cursor:pointer}
+#level-config-list section>div>div>label input{margin:0}
+#level-config-list section>div>div:has(>.action-btn){display:flex;flex-wrap:wrap}
+#level-config-list section>div>div:has(>.action-btn) button{flex:1 1 max-content}
+#rewards-list .pay-info{flex-basis:154px}
+#rewards-list .pay-item{padding:14px}
+#rewards-list .pay-item .action-btn{padding-inline:11px}
+@media(max-width:390px){
+ :is(#level-config-overlay,#reward-catalog-overlay) .popup-body{padding-inline:16px}
+ #level-config-list section>div{padding-inline:12px}
+ #reward-catalog-list .pay-item .pay-info{flex-basis:100%}
+}
+</style>
 <style id="answer-admin-style">
 #questions-list .pa-admin-row{display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;padding:16px}
 #questions-list .pa-admin-row .pay-info{flex:1 1 270px;min-width:0;overflow-wrap:anywhere}
