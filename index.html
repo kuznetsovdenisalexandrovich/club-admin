@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v331 -->
+<!-- FILE_VERSION: admin-v332 -->
 <html lang="ru" data-theme="light">
 <head><script src="admin-theme.js?v=2" data-designs="default layers flow terra mono cassette" data-key="theme" data-attribute="theme"></script>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
 <meta charset="UTF-8">
-<script src="card-review.js?v=266"></script>
+<script src="card-review.js?v=332"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -2184,8 +2184,8 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
       <span id="cards-widget-count" style="font-size:12px;color:var(--text-faint)"></span>
     </div>
     <div class="card">
-      <div style="padding:14px">
-        <label class="toggle-switch" style="margin-bottom:10px">
+      <div id="deck-overview" style="padding:14px">
+        <label class="toggle-switch">
           <input type="checkbox" id="cards-widget-show-secret" onchange="toggleCardsWidgetSecret()">
           <span class="toggle-track"><span class="toggle-thumb"></span></span>
           <span class="toggle-label-text">Показать секретные</span>
@@ -2198,7 +2198,8 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
         <!-- v125: арты пачкой — файл кладётся в карточку с ключом = имя файла -->
         <button class="action-btn" style="width:100%;margin-top:8px" onclick="openPackUpload()">Загрузить арты пачкой</button>
         <input type="file" id="bulk-art-input" accept="image/*" multiple style="display:none" onchange="bulkUploadArts(this.files); this.value=''">
-        <div style="font-size:11px;color:var(--text-faint);margin-top:6px;line-height:1.45">Выбираешь файлы — каждый станет картой. Бога дашборд узнаёт по имени файла (<code>zeus</code>, <code>зевс</code>, <code>zevs</code>), тему — по яркости картинки, остальное предлагает сам. Новые карты помечены «не проверена», пока не посмотришь. Файл с именем уже существующей карты (<code>prologue-zeus.png</code>) просто заменит ей арт, как раньше.</div>
+        <div style="font-size:11px;color:var(--text-faint);margin-top:6px;line-height:1.45">Имя файла помогает определить персонажа. Уже загруженные изображения пропускаются. Перед отправкой проверь выбранную серию и редкость.
+</div>
         <div id="bulk-art-status" style="font-size:12px;margin-top:8px;line-height:1.5"></div>
       </div>
     </div>
@@ -4061,9 +4062,9 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
       <button id="pu-choose" class="action-btn" style="width:100%" onclick="document.getElementById('pu-files').click()">Выбрать файлы</button>
       <input type="file" id="pu-files" accept="image/*" multiple style="display:none" onchange="packUpAdd(this.files); this.value=''">
       <label style="display:block;margin-top:10px">Сжатие изображений
-      <select class="popup-input" id="pu-compression"><option value="balanced">1600 px · 85%</option><option value="small">1200 px · 78%</option><option value="original">2400 px · 90%</option></select></label>
+      <select class="popup-input" id="pu-compression" onchange="packResetSize()"><option value="balanced">1600 px · 85%</option><option value="small">1200 px · 78%</option><option value="original">2400 px · 90%</option></select></label>
       <button class="action-btn" onclick="packEstimateCompression()">Посчитать размер после сжатия</button><span id="pu-size" role="status"></span>
-      <details style="margin:12px 0"><summary>Импорт подготовленной папки</summary><p>Выбери папку с manifest.json и изображениями. Коллекции, редкости и индивидуальные переливы восстановятся автоматически. Исходные файлы не изменятся.</p><input type="file" webkitdirectory multiple onchange="preparedRead(this.files)"><button class="action-btn" id="prepared-go" disabled onclick="preparedUpload()">Загрузить на ревью</button><div id="prepared-status" role="status" style="white-space:pre-wrap"></div></details>
+      <details style="margin:12px 0"><summary>Импорт подготовленной папки</summary><p>Выбери папку с manifest.json и изображениями. Коллекции, редкости и индивидуальные переливы восстановятся автоматически. Исходные файлы не изменятся.</p><input type="file" aria-label="Подготовленная папка" webkitdirectory multiple onchange="preparedRead(this.files)"><button class="action-btn" id="prepared-go" disabled onclick="preparedUpload()">Загрузить на проверку</button><div id="prepared-status" role="status" style="white-space:pre-wrap"></div></details>
       <div id="pu-note" style="font-size:11.5px;color:var(--text-faint);margin:8px 0;line-height:1.45"></div>
       <div id="pu-rows"></div>
       <div class="action-result err" id="pu-error"></div>
@@ -4386,7 +4387,7 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v331';
+const BUILD_VERSION = 'admin-v332';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -16916,14 +16917,17 @@ function cardArtEncode(file, opts){
     reader.readAsDataURL(file);
   });
 }
-async function cardArtPost(key, enc){
+async function cardArtPost(key, enc, batch=false){
   const r = await fetch(API + '/cards/admin/upload-art?x_admin_token=' + encodeURIComponent(ADMIN_TOKEN), {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
+    ...(batch?{signal:rewardSignal(),retryMutation:false}:{}),
     body: JSON.stringify({ card_key: key, image_base64: enc.thumb,
                            image_full_base64: enc.full, ext: enc.ext })
   });
   const d = await r.json().catch(function(){ return {}; });
-  if (!r.ok) throw new Error(d.detail || ('HTTP ' + r.status));
+  if(!r.ok)throw Object.assign(Error(d?.detail||'HTTP '+r.status),{status:r.status});
+  if(batch&&(d?.status!=='ok'||typeof d.url!=='string'||!d.url.trim()||
+    (enc.full&&(typeof d.full_url!=='string'||!d.full_url.trim()))))throw Error('Нет подтверждения загрузки.');
   return d;
 }
 
@@ -17142,11 +17146,13 @@ function packHamming(a, b){
 const PACK_DUP_BITS = 6;
 let packHashes = null;
 async function packLoadHashes(){
+  const generation=packDialog.generation;
   if (packHashes) return packHashes;
   try {
     const r = await fetch(API + '/cards/admin/art-hashes?x_admin_token=' + encodeURIComponent(ADMIN_TOKEN));
-    packHashes = r.ok ? await r.json() : {};
-  } catch(e){ packHashes = {}; }
+    const data=r.ok?await r.json():null;
+    if(generation===packDialog.generation&&data&&typeof data==='object'&&!Array.isArray(data))packHashes=data;
+  }catch(e){}
   return packHashes;
 }
 function packFindDup(row){
@@ -17161,17 +17167,26 @@ function packFindDup(row){
   return bestD <= PACK_DUP_BITS ? best : '';
 }
 function packUpForce(i){
+  if(packUpBusy||packDialog.reading||preparedCards.busy)return;
+  packResetNotice();
   const r = packUp[i]; if (!r) return;
-  r.dup = ''; r.done = false; r.status = ''; packUpRender();
+  r.forced=true;r.dup = ''; r.done = false; r.status = ''; packUpRender();
 }
 
-const packDialog={};
+const packDialog={generation:0,estimate:0,reading:false};
+function packResetNotice(){
+  packResetSize();
+  const el=document.getElementById('pu-error');
+  el.textContent='';el.style.display='none';el.className='action-result err';
+}
 function packDialogKey(e){
   if(e.key==='Escape'&&!e.isComposing&&!e.defaultPrevented&&!packDialog.root.inert){
     e.preventDefault();e.stopPropagation();closePackUpload();
   }
 }
 async function openPackUpload(){
+  if(packUpBusy||preparedCards.busy||packDialog.root?.classList.contains('open'))return;
+  const generation=++packDialog.generation;
   packDialog.from=document.activeElement;
   if (!cardTypes || !cardTypes.length){ try { await loadCardTypes(); } catch(e){} }
   const sel = document.getElementById('pu-series');
@@ -17192,8 +17207,12 @@ async function openPackUpload(){
      каждой папке GPT одинаковое, поэтому ключ новой карты = <серия>-<имя>,
      иначе вторая серия приняла бы свои файлы за «уже загруженные» */
   if (!cardSetsList.length){ try { await loadCardSets(); } catch(e){} }
+  if(generation!==packDialog.generation)return;
+  preparedReset();packResetNotice();packProg(null);
   packUpFillSets('');
-  packUp = []; packHashes = null; packUpRender();
+  packUp = []; packHashes = null;
+  document.getElementById('pu-active').checked=false;
+  packUpRender();
   packDialog.root=document.getElementById('pack-up-overlay');
   packDialog.stopWatching?.();
   watchBulkPointsBar(packDialog);
@@ -17262,7 +17281,9 @@ function packUpSetKey(){
   return (v && v !== '__new__') ? v : '';
 }
 function closePackUpload(){
-  if (packUpBusy && !confirm('Загрузка ещё идёт. Закрыть окно? Уже загруженное останется.')) return;
+  if(preparedCards.busy||packUpBusy){alert('Дождись завершения загрузки.');return}
+  ++packDialog.generation;packDialog.reading=false;
+  preparedReset();packResetNotice();packProg(null);
   document.removeEventListener('keydown',packDialogKey,true);
   packDialog.stopWatching?.();
   document.getElementById('pack-up-overlay').classList.remove('open');
@@ -17270,6 +17291,16 @@ function closePackUpload(){
   packUp.forEach(function(r){ try { URL.revokeObjectURL(r.url); } catch(e){} });
 }
 async function packUpAdd(fileList){
+  if(packDialog.reading||packUpBusy||preparedCards.busy||!fileList?.length)return;
+  const generation=packDialog.generation;
+  packDialog.reading=true;packResetNotice();packUpRender();
+  try{await packReadFiles(fileList,generation)}
+  finally{
+    if(generation===packDialog.generation){packDialog.reading=false;packProg(null);packUpRender()}
+  }
+}
+async function packReadFiles(fileList,generation){
+  let repeated=0,invalid=0;
   const files = Array.prototype.slice.call(fileList || []);
   const rar = document.getElementById('pu-rarity').value;
   let fi = 0;
@@ -17281,6 +17312,7 @@ async function packUpAdd(fileList){
     /* admin-v213: в серии ключ карты — <серия>-<имя файла> (если имя уже не начинается с серии) */
     const pset = packUpSetKey();
     const key = (pset && base.indexOf(pset + '-') !== 0 && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(base)) ? (pset + '-' + base) : base;
+    if(packUp.some(r=>r.fileKey===key)){URL.revokeObjectURL(url);repeated++;continue}
     const existing = (cardTypes || []).find(function(c){ return c.key === key; });
     /* admin-v176: КАРТА С ТАКИМ ИМЕНЕМ УЖЕ ЕСТЬ И АРТ В НЕЙ ЕСТЬ — это повтор,
        пропускаем без сверки картинок. Есть, но пустая — догружаем в неё */
@@ -17307,19 +17339,24 @@ async function packUpAdd(fileList){
        имени — и пустую догрузит, и полную пропустит */
     if (!existing && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(key) && key.length <= 60) row.nameKey = key;
     if (byName){ row.dup = byName; row.done = true; row.status = '= уже есть: ' + byName; row.byName = true; }
+    row.fileKey=key;
+    if(row.styleGuess)row.style=await packStyleGuess(url);
+    if(generation!==packDialog.generation){URL.revokeObjectURL(url);return}
+    const th=await packThumb(url);
+    if(generation!==packDialog.generation){URL.revokeObjectURL(url);return}
+    if(!th.thumb){invalid++;URL.revokeObjectURL(url);continue}
     packUp.push(row);
-    if (row.styleGuess) row.style = await packStyleGuess(url);
-    const th = await packThumb(url);
     row.thumb = th.thumb; row.hash = th.hash;
     if (row.thumb){ try { URL.revokeObjectURL(url); } catch(e){} row.url = row.thumb; }
   }
   packProg(null);
   /* admin-v174: уже залитые арты — пропускаем (сверка отпечатков с сервером) */
   await packLoadHashes();
+  if(generation!==packDialog.generation)return;
   let dups = 0, byName = 0;
   packUp.forEach(function(r){
-    if (r.byName){ if (r.done) byName++; return; }
-    if (r.done || r.dup === '') return;
+    if (r.byName){ if (r.done&&!r.forced) byName++; return; }
+    if(r.done||r.forced||r.key||r.pending)return;
     const k = packFindDup(r);
     if (k){ r.dup = k; r.done = true; r.status = '= уже есть: ' + k; dups++; }
     else r.dup = '';
@@ -17330,7 +17367,7 @@ async function packUpAdd(fileList){
   const serSel = plusMode ? '' : document.getElementById('pu-series').value;
   const emptyPool = {};
   (cardTypes || []).forEach(function(c){
-    if (c.image_url || !c.needs_review || (c.card_class || 'regular') !== 'regular') return;
+    if ((c.set_key||'')!==packUpSetKey()||c.image_url || !c.needs_review || (c.card_class || 'regular') !== 'regular') return;
     const k = (c.god || '') + '|' + (c.series_key || '');
     emptyPool[k] = (emptyPool[k] || 0) + 1;
   });
@@ -17341,6 +17378,9 @@ async function packUpAdd(fileList){
     if (emptyPool[k] > 0){ emptyPool[k]--; fill++; }
   });
   const msg = [];
+  if(invalid)msg.push('Не удалось прочитать изображений: '+invalid+'.');
+  if(repeated)msg.push('Пропущено повторов имени: '+repeated+'.');
+  if(!packHashes)msg.push('Не удалось сверить изображения с колодой. Проверь повторы перед отправкой.');
   if (byName + dups) msg.push('Уже загружено раньше: ' + (byName + dups)
     + (byName && dups ? ' (по имени ' + byName + ', по картинке ' + dups + ')' : '') + ' — эти пропущу.');
   if (fill) msg.push('Пустых карт без картинки от прошлой загрузки: ' + fill + ' — заполню их, а не заведу новые.');
@@ -17348,7 +17388,7 @@ async function packUpAdd(fileList){
   if (msg.length){
     const err = document.getElementById('pu-error');
     err.textContent = msg.join(' ');
-    err.className = 'action-result ok'; err.style.display = 'block';
+    err.className = 'action-result '+(invalid||!packHashes?'err':'ok'); err.style.display = 'block';
   }
   packUpRender();
 }
@@ -17379,7 +17419,7 @@ function packProg(label, done, total){
   document.getElementById('pu-prog-eta').textContent = eta;
 }
 function packUpSetRarity(v){
-  packUp.forEach(function(r){ if (!r.rarityOwn) r.rarity = v; });
+  packUp.forEach(function(r){ if (!r.rarityOwn&&!r.key&&!r.pending&&!r.done&&!r.replaceKey) r.rarity = v; });
   packUpRender();
 }
 function packUpRow(i, field, value){
@@ -17390,6 +17430,8 @@ function packUpRow(i, field, value){
   packUpRender();
 }
 function packUpDrop(i){
+  if(packUpBusy||packDialog.reading||preparedCards.busy)return;
+  packResetNotice();
   const r = packUp[i]; if (r) { try { URL.revokeObjectURL(r.url); } catch(e){} }
   packUp.splice(i, 1); packUpRender();
 }
@@ -17397,17 +17439,21 @@ function packUpRender(){
   const psel = document.getElementById('pu-set');
   document.getElementById('pu-go').hidden=!packUp.length;
   document.getElementById('pu-choose').classList.toggle('popup-save',!packUp.length);
-  if (psel) psel.disabled = packUp.length > 0;   // серия решает ключи карт — менять её посреди пачки нельзя
+  const locked=packUpBusy||packDialog.reading||preparedCards.busy;
+  const root=document.getElementById('pack-up-overlay');
+  root.querySelectorAll('.popup-body input,.popup-body button,.popup-body select').forEach(el=>{el.disabled=locked});
+  document.getElementById('prepared-go').disabled=locked||!preparedCards.rows.length;
+  if (psel) psel.disabled = locked||packUp.length > 0;   // серия решает ключи карт — менять её посреди пачки нельзя
   const box = document.getElementById('pu-rows');
   const note = document.getElementById('pu-note');
   const go = document.getElementById('pu-go');
   if (!box) return;
   const plus = document.getElementById('pu-kind').value === 'plus';
   const gods = packGodNames();
-  const noGod = packUp.filter(function(r){ return !r.replaceKey && !r.god; }).length;
+  const noGod = packUp.filter(function(r){ return !r.done&&!r.replaceKey && !r.god; }).length;
   note.innerHTML = !packUp.length
     ? (plus ? 'Платный пролог: по одной картинке на бога. Карта станет версией участника для гостевой карты пролога того же бога.'
-            : 'Каждый файл станет новой картой колоды. Название — имя бога, вес и баллы предложу по редкости, стиль угадаю по яркости. Метка «не проверена» висит, пока не посмотришь карту.')
+            : 'Вес и баллы зависят от редкости. Стиль определяется по яркости изображения.')
     : ('Файлов: ' + packUp.length + (noGod ? ' · <b style="color:#e8614a">без бога: ' + noGod + '</b> — выбери в строке' : ''));
   const opt = function(list, cur){
     return list.map(function(x){ return '<option value="' + escapeHtmlAdm(x[0]) + '"' + (x[0] === cur ? ' selected' : '') + '>' + escapeHtmlAdm(x[1]) + '</option>'; }).join('');
@@ -17420,12 +17466,12 @@ function packUpRender(){
         if (r.replaceKey) info = 'заменит арт карты <b>' + escapeHtmlAdm(r.replaceKey) + '</b>';
         else if (plus && plusKey && (cardTypes || []).some(function(c){ return c.key === plusKey; })) info = 'заменит арт платного пролога';
         else if (plus && r.god && !(cardTypes || []).some(function(c){ return c.key === 'prologue-' + godSlug(r.god); })) info = '<span style="color:#e8614a">нет гостевого пролога этого бога — участнику не во что превратиться</span>';
-        const dis = r.replaceKey ? ' disabled' : '';
+        const dis = r.replaceKey||r.key||r.pending||r.done ? ' disabled' : '';
         return '<div style="border:1.5px solid ' + (r.god || r.replaceKey ? rc : '#e8614a') + ';border-radius:10px;overflow:hidden;background:var(--surface);font-size:11px">'
           + '<div style="position:relative;aspect-ratio:3/4;background:#0001"><img src="' + r.url + '" alt="" style="width:100%;height:100%;object-fit:cover;display:block">'
           + (packUpBusy ? '' : '<button onclick="packUpDrop(' + i + ')" title="Убрать" style="position:absolute;top:4px;right:4px;border:none;border-radius:50%;width:22px;height:22px;background:#000a;color:#fff;cursor:pointer" aria-label="Убрать"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6" stroke="currentColor" stroke-width="2"/></svg></button>')
-          + (r.status ? '<div style="position:absolute;left:0;right:0;bottom:0;padding:4px 6px;background:#000b;color:#fff">' + r.status + '</div>' : '')
-          + '</div><div style="padding:6px;display:flex;flex-direction:column;gap:4px">'
+          + (r.status ? '<div style="position:absolute;left:0;right:0;bottom:0;padding:4px 6px;background:#000b;color:#fff">' + escapeHtmlAdm(r.status) + '</div>' : '')
+          + '</div><div style="padding:12px;display:flex;flex-direction:column;gap:16px">'
           + '<div style="color:var(--text-faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="' + escapeHtmlAdm(r.file.name) + '">' + escapeHtmlAdm(r.file.name) + '</div>'
           + '<select class="popup-input" style="padding:5px;font-size:12px"' + dis + ' onchange="packUpGod(' + i + ',this.value)">'
             + '<option value="">— бог —</option>' + opt(gods.concat(r.god && gods.indexOf(r.god) === -1 ? [r.god] : []).map(function(g){ return [g, g]; }), r.god)
@@ -17444,7 +17490,8 @@ function packUpRender(){
     const todo = packUp.filter(function(r){ return !r.done; }).length;
     /* admin-v177: всё загружено — кнопка становится «Готово» и закрывает окно */
     const allDone = !packUpBusy && packUp.length && !todo;
-    go.disabled = packUpBusy || (!todo && !allDone);
+    if(locked)box.querySelectorAll('button,select').forEach(el=>{el.disabled=true});
+    go.disabled = locked || (!todo && !allDone);
     go.textContent = packUpBusy ? 'Загружаю…' : (todo ? 'Загрузить: ' + todo + ' шт.' : (allDone ? 'Готово' : 'Загрузить'));
   }
 }
@@ -17460,6 +17507,8 @@ function packUpGoOrClose(){
   packUpGo();
 }
 async function packUpGo(){
+  if(packUpBusy||preparedCards.busy||packDialog.reading||!packUp.some(r=>!r.done))return;
+  packResetNotice();
   const err = document.getElementById('pu-error');
   err.style.display = 'none';
   const todo = packUp.filter(function(r){ return !r.done; });
@@ -17473,7 +17522,16 @@ async function packUpGo(){
   packUpBusy = true; packUpRender();
   let ok = 0, bad = 0;
   let ui = 0;
-  const reused = {};
+  const reused = Object.create(null);
+  for(const row of todo){
+    const reserved=row.key||row.replaceKey||row.pending?.key;
+    if(reserved)reused[reserved]=1;
+  }
+  try{
+    cardTypes=reviewCatalog(await cardReviewRequest('/cards/admin/catalog'));
+  }catch(e){
+    packUpBusy=false;packUpRender();err.textContent='Не удалось проверить колоду. Повтори загрузку.';err.style.display='block';return;
+  }
   packProg('Загружаю', 0, todo.length);
   for (const r of todo){
     r.status = 'гружу…'; packUpRender();
@@ -17482,11 +17540,27 @@ async function packUpGo(){
       /* admin-v173: карта уже заведена прошлым нажатием, а арт не долетел —
          догружаем в НЕЁ, а не заводим вторую */
       let key = r.replaceKey || r.key || '';
+      if(r.pending){
+        const c=cardTypes.find(c=>c.key===r.pending.key);
+        if(c){
+          if(!packIdentity(c,r.pending)||!c.needs_review)throw Error('Проверь карту '+c.key+' в колоде.');
+          key=c.key;
+        }
+        r.pending=null;
+      }
+      if(!key&&!plus&&!r.plus&&r.nameKey&&cardTypes.some(c=>c.key===r.nameKey))throw Error('Имя уже занято. Выбери файлы заново.');
+      if(key){
+        const c=cardTypes.find(c=>c.key===key);
+        if(!c)throw Error('Карта не найдена. Проверь колоду.');
+        if(c.image_url&&!r.forced){
+          r.done=true;r.status='Уже есть: '+key;ok++;continue;
+        }
+      }
       if (!key && (plus || r.plus)){
         const pk = 'prologue-' + godSlug(r.god) + '-plus';
         if ((cardTypes || []).some(function(c){ return c.key === pk; })) key = pk;
         else {
-          await packCreate({ key: pk, god: r.god, title: r.god, rarity: r.rarityOwn ? r.rarity : 'uncommon',
+          await packCreate(r,{ key: pk, god: r.god, title: r.god, rarity: r.rarityOwn ? r.rarity : 'uncommon',
                              weight: 0, card_class: 'prologue', style: r.style, series_key: '',
                              effect_points: 0, active: true });
           key = pk;
@@ -17509,7 +17583,7 @@ async function packUpGo(){
         if (empty){
           key = empty.key; reused[key] = 1;
           if (empty.rarity !== r.rarity || (empty.style || 'dark') !== r.style){
-            await packCreate({ key: key, god: r.god, title: empty.title || r.god, rarity: r.rarity,
+            await packCreate(r,{ key: key, god: r.god, title: empty.title || r.god, rarity: r.rarity,
                                weight: packRand(s.w, 5), card_class: 'regular', style: r.style,
                                series_key: ser, effect_points: packRand(s.p, 10), active: active,
                                create_only: false, set_key: packUpSetKey() || null });
@@ -17518,56 +17592,51 @@ async function packUpGo(){
         else {
         key = (r.nameKey && !(cardTypes || []).some(function(c){ return c.key === r.nameKey; }))
               ? r.nameKey : packFreeKey((packUpSetKey() || ser || 'bank') + '-' + godSlug(r.god));
-        await packCreate({ key: key, god: r.god, title: r.god, rarity: r.rarity,
+        await packCreate(r,{ key: key, god: r.god, title: r.god, rarity: r.rarity,
                            weight: packRand(s.w, 5), card_class: 'regular', style: r.style,
                            series_key: ser, effect_points: packRand(s.p, 10), active: active,
                            set_key: packUpSetKey() || null });
         }
       }
       r.key = key;
-      /* admin-v173: «Load failed» — запрос оборвался по дороге (тяжёлый PNG или
-         сеть). Три попытки: обычная, потом полегче — полная версия до 1600 px
-         и JPEG, если прозрачности нет; потом ещё легче */
-      const tries = [{}, { maxFull: 1600, forceJpeg: true }, { maxFull: 1200, forceJpeg: true }];
-      let lastErr = null, sent = false;
-      for (let t = 0; t < tries.length && !sent; t++){
-        try {
-          if (t) { r.status = 'ещё попытка ' + (t + 1) + '…'; packUpRender(); await new Promise(function(z){ setTimeout(z, 1500); }); }
-          const enc = await cardArtEncode(r.file, Object.assign({}, cardCompressionOptions(), tries[t]));
-          await cardArtPost(key, enc);
-          sent = true;
-        } catch(e){ lastErr = e; }
+      reused[key]=1;
+      const tries=[{},{maxFull:1600,forceJpeg:true},{maxFull:1200,forceJpeg:true}];
+      for(const options of tries){
+        const enc=await cardArtEncode(r.file,{...cardCompressionOptions(),...options});
+        try{await cardArtPost(key,enc,true);break}
+        catch(e){if(e.status!==413||options===tries[tries.length-1])throw e}
       }
-      if (!sent) throw (lastErr || new Error('не загрузилось'));
-      r.done = true; r.status = '✓ ' + key; ok++;
-    } catch(e){
-      r.status = '✗ ' + escapeHtmlAdm(e.message || String(e)); bad++;
+      r.done=true;r.status='Загружено: '+key;ok++;
+    }catch(e){
+      if(r.pending)reused[r.pending.key]=1;
+      r.status=e.status||/подтвержден/.test(e.message)?e.message:'Проверь соединение и повтори загрузку.';bad++;
     }
     packUpRender();
   }
-  packUpBusy = false;
-  packProg('Загружено', todo.length, todo.length);
+  try{await loadCardTypes();renderCardsWidget()}catch(e){}
+  packUpBusy=false;packProg(null);
   packUpRender();
-  err.textContent = 'Готово: ' + ok + (bad ? ', не вышло ' + bad + ' — причина на картинке, можно нажать ещё раз' : '');
+  err.textContent = 'Готово: '+ok+(bad?'. Не подтверждено: '+bad+'. Повтори загрузку оставшихся файлов.':'');
   err.style.display = 'block';
   err.className = 'action-result ' + (bad ? 'err' : 'ok');
-  try { await loadCardTypes(); renderCardsWidget(); } catch(e){}
 }
-async function packCreate(fields){
+async function packCreate(row,fields){
   const body = Object.assign({ description: '', monthly_limit: 0, limit_period_months: 1,
                                effect_type: 'points', reward_key: '', media_url: '',
                                image_url: '', image_full_url: '', personal: false, secret: false,
                                badge_trigger: '', badge_threshold: 0, theme: 'any',
                                unique_card: false, needs_review: true, create_only: true }, fields);
-  const r = await fetch(API + '/cards/admin/catalog?x_admin_token=' + encodeURIComponent(ADMIN_TOKEN), {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
-  });
-  if (!r.ok){
-    const d = await r.json().catch(function(){ return {}; });
-    throw new Error('карта не заведена: ' + (d.detail || ('HTTP ' + r.status)));
+  row.pending=body;
+  try{
+    const d=await cardReviewRequest('/cards/admin/catalog',body);
+    if(d.status!=='ok')throw Error('Создание карты не подтверждено.');
+    row.pending=null;
+    if(!cardTypes.some(c=>c.key===body.key))cardTypes.push({...body});
+  }catch(e){
+    if(e.status>=400&&e.status<500)row.pending=null;
+    throw e;
   }
-  cardTypes = cardTypes || [];
-  if (!cardTypes.some(function(c){ return c.key === body.key; })) cardTypes.push({ key: body.key, god: body.god });
+
 }
 
 /* «Не проверена» → проверена, без пересохранения всей карты */
@@ -17711,36 +17780,25 @@ function openGodCardsFromMain(god,key,slot,tile){
 }
 
 let widgetWaitingForDeck=false;
+let widgetRequest=0;
 async function loadCardsWidget(){
-  const el = document.getElementById('cards-widget');
-  if (!el) return;
-  const catalogAtStart=grantCatalogSeq;
-  // Отрисовка ВНУТРИ try и тайм-аут: иначе любая ошибка оставляла бы вечную
-  // «Загрузку», не сказав, что именно сломалось
-  try {
-    const ctrl = new AbortController();
-    const timer = setTimeout(function(){ ctrl.abort(); }, 15000);
-    let r;
-    try {
-      r = await fetch(API+'/cards/admin/catalog?x_admin_token='+ADMIN_TOKEN, { signal: ctrl.signal });
-    } finally {
-      clearTimeout(timer);
-    }
-    if (!r.ok) throw new Error('сервер ответил ' + r.status + ' — задеплоен ли бэкенд с карточками?');
-    const data = await r.json();
-    if(catalogAtStart!==grantCatalogSeq||cardsPopupOpen()){
-      if(grantCatalogState==='loading')widgetWaitingForDeck=true;
-      else renderCardsWidget();
+  const el=document.getElementById('cards-widget');
+  if(!el)return;
+  const version=++widgetRequest,seq=grantCatalogSeq;
+  const stale=()=>version!==widgetRequest||seq!==grantCatalogSeq||cardsPopupOpen()||cardReview.active;
+  try{
+    const rows=await seasonRead('catalog');
+    if(stale()){
+      if(version===widgetRequest&&grantCatalogState==='loading')widgetWaitingForDeck=true;
       return;
     }
-    cardTypes = Array.isArray(data) ? data : [];
+    cardTypes=reviewCatalog(rows);
     renderCardsWidget();
-  } catch(e){
-    const msg = (e && e.name === 'AbortError')
-      ? 'бэкенд не ответил за 15 секунд'
-      : ((e && e.message) ? e.message : String(e));
-    el.innerHTML = '<div class="empty" style="line-height:1.5">Не удалось загрузить колоду'
-      + '<div style="font-size:11px;margin-top:4px;opacity:.8">' + msg + '</div></div>';
+  }catch(e){
+    if(stale())return;
+    document.getElementById('cards-widget-count').textContent='';
+    document.getElementById('cards-widget-pager').replaceChildren();
+    rewardRetry(el,'Не удалось загрузить колоду.',loadCardsWidget);
   }
 }
 
@@ -17764,9 +17822,12 @@ function renderCardsWidget(){
   const totalWeight = cardTypes.filter(cardInPacksAdm).reduce(function(a,c){ return a + (c.weight||0); }, 0);
   if (countEl){
     countEl.textContent = cardTypes.length
-      ? cardTypes.length + ' карточек, ' + active.length + ' в обороте'
-        + (function(){ const n = cardTypes.filter(function(c){ return c.needs_review; }).length;
-                       return n ? ' · не проверено ' + n : ''; })()
+      ? cardTypes.length + ' '+cardWord(cardTypes.length)+', ' + active.length + ' в обороте'
+        + (function(){
+            const pending=cardTypes.filter(c=>c.needs_review);
+            const ready=pending.filter(c=>c.image_url).length,missing=pending.length-ready;
+            return (ready?' · на проверке '+ready:'')+(missing?' · без арта '+missing:'');
+          })()
       : '';
   }
 
@@ -17784,57 +17845,47 @@ function renderCardsWidget(){
   const shown = sorted.slice(cardsWidgetPage * CARDS_WIDGET_SLOTS,
                              (cardsWidgetPage + 1) * CARDS_WIDGET_SLOTS);
 
-  let html = '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px">';
-
-  html += shown.map(function(c){
-    const rc = RARITY_COLORS[c.rarity] || '#94a3b8';
-    const chance = (totalWeight > 0 && cardInPacksAdm(c)) ? ((c.weight||0)/totalWeight*100) : 0;
-    const art = c.image_url
-      ? '<img src="' + c.image_url + '" alt="" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.style.display=\'none\'">'
-      : '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:19px;color:' + rc + ';opacity:.5">◆</div>';
-    const personalMark = c.personal
-      ? '<div style="position:absolute;top:4px;right:4px;width:14px;height:14px;border-radius:50%;background:#f59e0b;color:#fff;font-size:9px;display:flex;align-items:center;justify-content:center">Л</div>'
-      : '';
-    const secretMark = (c.secret
-      ? '<div style="position:absolute;top:4px;left:4px;width:14px;height:14px;border-radius:50%;background:#64748b;color:#fff;font-size:9px;display:flex;align-items:center;justify-content:center">С</div>'
-      : '') + reviewMark(c);
-    return '<div onclick="openCardFromWidget(' + jsArg(c.key) + ')" '
-      + 'style="cursor:pointer;border:1.5px solid ' + rc + ';border-radius:10px;overflow:hidden;background:var(--surface);'
-      + (c.active ? '' : 'opacity:.4;') + '">'
-      + '<div style="position:relative;aspect-ratio:3/4;background:rgba(255,255,255,.03)">' + art + personalMark + secretMark + '</div>'
-      + '<div style="padding:5px 6px">'
-        + '<div style="font-size:10px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + (c.title || c.key) + '</div>'
-        + '<div style="font-size:9px;color:var(--text-faint);margin-top:1px">' + chance.toFixed(1) + '%</div>'
-      + '</div></div>';
-  }).join('');
-
-  // РОВНО ОДНО место под новую карточку. Раньше полка добивалась пустыми до
-  // двенадцати, и их число скакало от количества карточек — выглядело случайным
-  html += '<div onclick="addCardFromWidget()" style="cursor:pointer;border:1.5px dashed var(--line);border-radius:10px;'
-    + 'display:flex;flex-direction:column;align-items:center;justify-content:center;aspect-ratio:3/4.5;'
-    + 'color:var(--text-faint);gap:3px">'
-    + '<div style="font-size:18px">+</div><div style="font-size:9px">новая</div></div>';
-  html += '</div>';
-
-  el.innerHTML = html;
-
-  // Листалка — только когда есть что листать
-  if (pagerEl){
-    pagerEl.innerHTML = pages > 1
-      ? '<button class="action-btn" style="min-width:44px" ' + (cardsWidgetPage === 0 ? 'disabled' : '')
-        + ' onclick="cardsWidgetGo(-1)">←</button>'
-        + '<span style="font-size:12px;color:var(--text-faint)">' + (cardsWidgetPage + 1) + ' из ' + pages + '</span>'
-        + '<button class="action-btn" style="min-width:44px" ' + (cardsWidgetPage >= pages - 1 ? 'disabled' : '')
-        + ' onclick="cardsWidgetGo(1)">→</button>'
-      : '';
+  const grid=rewardNode('div','','deck-grid');
+  for(const c of shown){
+    const button=rewardNode('button','','deck-tile');
+    button.type='button';
+    button.dataset.key=c.key;
+    button.onclick=()=>openCardFromWidget(c.key);
+    button.style.borderColor=RARITY_COLORS[c.rarity]||'var(--border)';
+    const art=rewardNode('div','','deck-art');
+    if(c.image_url){
+      const img=document.createElement('img');img.alt='';img.src=c.image_url;
+      img.onerror=()=>{img.remove();art.prepend('Нет превью')};
+      art.append(img);
+    }else art.textContent='Без арта';
+    if(c.personal||c.secret)art.append(rewardNode('span',[c.personal?'Личная':'',c.secret?'Секретная':''].filter(Boolean).join(' · '),'deck-badge'));
+    if(c.needs_review)art.append(rewardNode('span','На проверке','deck-review'));
+    const chance=totalWeight>0&&cardInPacksAdm(c)?100*(c.weight||0)/totalWeight:0;
+    button.append(art,rewardNode('span',c.title||c.key),rewardNode('small',c.active?chance.toFixed(1)+'%':'Выключена'));
+    grid.append(button);
+  }
+  const add=rewardNode('button','Новая карточка','deck-tile deck-new');
+  add.type='button';add.onclick=addCardFromWidget;grid.append(add);
+  el.replaceChildren(grid);
+  if(pagerEl){
+    pagerEl.replaceChildren();
+    if(pages>1){
+      const prev=rewardButton('Назад',()=>cardsWidgetGo(-1));
+      const next=rewardButton('Дальше',()=>cardsWidgetGo(1));
+      prev.disabled=!cardsWidgetPage;next.disabled=cardsWidgetPage>=pages-1;
+      pagerEl.append(prev,rewardNode('span',(cardsWidgetPage+1)+' из '+pages),next);
+    }
   }
 
   wireCardsWidgetSwipe();
 }
 
 function cardsWidgetGo(delta){
+  const pager=document.getElementById('cards-widget-pager');
+  const restore=pager.contains(document.activeElement);
   cardsWidgetPage += delta;
   renderCardsWidget();
+  if(restore)pager.querySelector('button:enabled')?.focus({preventScroll:true});
 }
 
 /* Свайп по полке — с ПРОТЯЖКОЙ ЗА ПАЛЬЦЕМ. Раньше страница просто
@@ -17875,6 +17926,7 @@ function cardsWidgetCommit(dir){
   const out = -(w + 40) * dir;
   cardsWidgetShift(out, true);
   setTimeout(function(){
+    if(!grid?.isConnected)return;
     cardsWidgetPage += dir;
     renderCardsWidget();
     cardsWidgetShift(-out, false);
@@ -17945,11 +17997,15 @@ function wireCardsWidgetSwipe(){
   }, { passive: false });
 }
 function openCardFromWidget(key){
-  openCardsPopup(function(){ openCardEditor(key); });
+  openCardsPopup(function(){
+    if(!seasonVisible())return;
+    if(!cardTypes.some(c=>c.key===key)){switchDeckView('deck');return}
+    openCardEditor(key);
+  });
 }
 
 function addCardFromWidget(){
-  openCardsPopup(function(){ addCardType(); });
+  openCardsPopup(function(){ if(seasonVisible())addCardType(); });
 }
 
 
@@ -18897,6 +18953,9 @@ function holoPreview(){
   document.getElementById('hfe-status').textContent='';
 }
 
+function holoPreviewMotion(){
+  return typeof withClubCardMotion==='function'?withClubCardMotion(holoEd.S):holoEd.S;
+}
 function renderHoloEditor(){
   if (holoEd.fx){ holoEd.fx.destroy(); holoEd.fx = null; }
   var S = holoEd.S, h = '';
@@ -18953,7 +19012,7 @@ function renderHoloEditor(){
   });
   var card = document.getElementById('hfe-card');
   // Перелив — в окне под арт, рамка сверху; наклоняется вся карта
-  holoEd.fx = HoloFX.mount(document.getElementById('hfe-win'), holoEd.S, { input: card, tiltEl: card });
+  holoEd.fx = HoloFX.mount(document.getElementById('hfe-win'), holoPreviewMotion(), { input: card, tiltEl: card });
   holoSyncJson();
 }
 
@@ -18993,12 +19052,12 @@ function holoShowFrame(i){
 function holoSlide(k, kind, v){
   holoEd.S[k] = +v;
   var o = document.getElementById('hfe-' + k + '-out'); if (o) o.textContent = holoFmt(kind, v);
-  if (holoEd.fx) holoEd.fx.set(holoEd.S);
+  if (holoEd.fx) holoEd.fx.set(holoPreviewMotion());
   holoSyncJson();
 }
 
 function holoApply(rerenderSliders){
-  if (holoEd.fx){ holoEd.fx.set(holoEd.S); holoEd.S = holoEd.fx.get(); }
+  if (holoEd.fx){ holoEd.fx.set(holoPreviewMotion()); holoEd.S = HoloFX.normalize(holoEd.S); }
   if (rerenderSliders){
     HOLO_GROUPS.forEach(function(g){ g[1].forEach(function(f){
       var el = document.getElementById('hfe-' + f[0]); if (el) el.value = holoEd.S[f[0]];
@@ -28632,6 +28691,80 @@ html:not([data-admin-design]) #pack-up-overlay :is(#pu-choose.popup-save,#pu-go)
 #pu-rows>div>div>div:nth-child(2){gap:16px!important;padding:12px!important;font:400 14px/1.45 var(--body)}
 #pu-rows>div>div>div:nth-child(2)>div{margin:0!important;white-space:normal!important;overflow-wrap:anywhere;color:var(--text-dim)!important}
 #pu-rows [title="Убрать"]{width:38px!important;height:38px!important;display:grid;place-items:center;top:10px!important;right:10px!important}
+
+#deck-overview{display:flex;flex-direction:column;gap:16px;min-width:0}
+#deck-overview>*,#deck-overview .cr-entry button{margin:0!important}
+#deck-overview>.toggle-switch{gap:16px;min-height:44px}
+#deck-overview .toggle-label-text,#cards-widget-count,#deck-overview>div:has(code),#deck-overview>input+div{font:400 14px/1.45 var(--body)!important;color:var(--text-dim)!important}
+#deck-overview .cr-entry,#cards-widget-pager{display:flex;flex-wrap:wrap;gap:16px!important;align-items:center}
+#deck-overview :is(button,input,summary,select):focus-visible{outline:2px solid var(--lav-deep);outline-offset:3px}
+#deck-overview :is(.action-btn,.popup-save){margin:0!important;min-height:46px;font:600 14px/1.45 var(--body);padding:10px 12px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+#deck-overview .cr-entry button{flex:1 1 190px}
+#deck-overview .cr-entry{align-items:stretch}
+#deck-overview :is(#cards-widget-pager,#bulk-art-status):empty{display:none!important}
+#cards-widget-pager{font-size:14px}
+.deck-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,108px),1fr));gap:16px}
+#deck-overview .deck-tile{min-width:0;border:1px solid var(--border);border-radius:12px;background:var(--input-bg);color:var(--text);padding:0 0 10px;display:flex;flex-direction:column;gap:10px;align-items:stretch;cursor:pointer;font:600 14px/1.45 var(--body);text-align:left;overflow-wrap:anywhere}
+.deck-tile>span,.deck-tile small{padding:0 8px}
+.deck-tile small{font-size:13px;font-weight:400;color:var(--text-dim);margin-top:auto}
+#deck-overview .deck-new{border-style:dashed;min-height:84px;align-items:center;justify-content:center;text-align:center;padding:12px}
+.deck-art{position:relative;display:grid;place-items:center;aspect-ratio:3/4;min-height:108px;text-align:center;font-size:12px}
+.deck-art img{position:absolute;inset:0;width:100%;height:100%;border-radius:11px 11px 0 0;object-fit:cover}
+.deck-art span{position:absolute;left:5px;max-width:calc(100% - 10px);background:#241c18e8;color:white;border-radius:6px;padding:3px 6px;font-size:12px}
+.deck-badge{top:5px}
+.deck-review{bottom:5px}
+#card-review-workspace{margin:0;padding:16px;min-width:0;overflow-wrap:anywhere;scroll-margin-top:16px}
+#card-review-workspace [hidden]{display:none!important}
+#card-review-workspace :is(h3,p,.cr-toolbar,.cr-footer,.hfe-h,.cr-holo-group,.hfe-row,summary){margin:0}
+#card-review-workspace .cr-toolbar{padding:0 0 16px;gap:16px;font:700 15px/1.45 var(--body)}
+#card-review-workspace .cr-layout{padding:0;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:22px}
+#card-review-workspace :is(.cr-preview,.cr-settings,.cr-footer,#cr-controls,.empty){display:flex;flex-direction:column;gap:16px;min-width:0}
+#card-review-workspace .cr-preview{position:static;align-items:stretch}
+#card-review-workspace :is(.cr-note,#cr-status,.hfe-nav){font:400 14px/1.45 var(--body);color:var(--text-dim)}
+#card-review-workspace .hfe-nav{gap:16px;justify-content:center;text-align:center;min-height:24px}
+#card-review-workspace .hfe-nav button{padding:0;width:44px;flex:none;display:grid;place-items:center}
+#card-review-workspace .cr-scene{width:min(100%,232px,31dvh);margin:8px auto}
+#card-review-workspace .cr-copy{font-size:clamp(14px,4vw,20px);text-shadow:0 1px 5px #000}
+#card-review-workspace .cr-actions{gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,118px),1fr))}
+#card-review-workspace .cr-actions .popup-save{font-weight:700;width:100%}
+html:not([data-admin-design]) #cr-approve{color:#291f1a!important;background:linear-gradient(135deg,#ff9b5f,#ff7132)!important}
+#card-review-workspace :is(#cr-status,#cr-controls,#cr-ratio):empty{display:none}
+#card-review-workspace>p{padding:0 0 16px}
+#card-review-workspace .hfe-on{gap:16px;min-height:44px;font-size:14px}
+#card-review-workspace .hfe-h{letter-spacing:normal;text-transform:none;font:700 15px/1.45 var(--body);color:var(--text)}
+#card-review-workspace .hfe-pats{gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,92px),1fr))}
+#card-review-workspace .hfe-pat{min-width:0;gap:10px;padding:10px 4px;font:600 14px/1.4 var(--body);white-space:normal;overflow-wrap:anywhere}
+#card-review-workspace summary{min-height:44px;padding:12px 0;font:700 14px/1.45 var(--body)}
+#card-review-workspace .hfe-row{display:grid;gap:16px;grid-template-columns:minmax(0,1fr) fit-content(45%);font-size:14px;min-width:0}
+#card-review-workspace details.cr-holo-group[open] .hfe-row{margin:16px 0 0}
+#card-review-workspace label.hfe-row:has(#cr-blend){display:flex;flex-direction:column;align-items:stretch;gap:16px}
+#card-review-workspace .hfe-row :is(label,output){font-size:14px;line-height:1.45}
+#card-review-workspace input[type=range]{height:28px;display:block;padding:0;cursor:pointer}
+#card-review-workspace #cr-blend{min-width:0;width:100%;margin:0;font-size:16px}
+#card-review-workspace .cr-frame-grid{gap:16px;padding:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,80px),1fr))}
+#card-review-workspace .cr-frame-option{display:flex;flex-direction:column;gap:16px;padding:8px;align-items:center}
+#card-review-workspace input[type=checkbox]{position:relative;inset:auto;flex:none;margin:0;width:22px;height:22px}
+#pack-up-overlay details[open]>*:not(summary){display:block;max-width:100%;margin:16px 0 0;overflow-wrap:anywhere}
+#pack-up-overlay details #prepared-status:empty,#pack-up-overlay #pu-size:empty{display:none}
+#pack-up-overlay #pu-size:not(:empty){display:block;margin:16px 0;line-height:1.45}
+#pack-up-overlay details input[type=file]::file-selector-button,#pack-up-overlay #prepared-go,#pu-rows button,#pu-rows select{min-height:44px}
+#pu-rows button[title]{width:44px!important;display:grid;place-items:center;top:8px!important;right:8px!important}
+#pu-rows>div{gap:16px!important;grid-template-columns:repeat(auto-fill,minmax(min(176px,100%),1fr))!important}
+#pu-rows>div>div{min-width:0;font-size:13px!important;overflow-wrap:anywhere}
+#pu-rows>div>div>div:first-child>div{position:static!important;padding:8px!important}
+#pu-rows>div>div>div:first-child{aspect-ratio:auto!important}
+#pu-rows img{aspect-ratio:3/4;height:auto!important}
+#pu-rows div[title]{white-space:normal!important;overflow:visible!important}
+#pu-rows select{width:100%;font-size:14px!important}
+#pack-up-overlay #pu-error{margin:16px 0 0;overflow-wrap:anywhere}
+#pack-up-overlay #pu-prog>div:first-child{gap:12px;flex-wrap:wrap}
+#pack-up-overlay details #prepared-go{width:100%;font-size:14px;min-height:46px}
+html:not([data-admin-design]) #pack-up-overlay #prepared-go:enabled{background:linear-gradient(135deg,#ff9b5f,#ff7132)!important;color:#291f1a!important}
+html:not([data-admin-design]) #pack-up-overlay:has(#prepared-go:enabled) #pu-choose.popup-save{background:var(--surface)!important;color:var(--text)!important;box-shadow:none;border:1px solid var(--border)}
+#pack-up-overlay #pu-error{font-size:14px;line-height:1.45}
+#pack-up-overlay #pu-error.err{color:var(--text);border:1px solid #cb594e}
+#pack-up-overlay details[open] p{margin-bottom:16px}
+#pack-up-overlay details summary{min-height:44px;align-content:center}
 
 #godcards-popup-overlay{bottom:var(--bulk-bar-height,0px)}
 #godcards-popup-overlay .popup{position:relative;display:flex;flex-direction:column;overflow:visible;max-height:min(88dvh,100%);padding:0}
