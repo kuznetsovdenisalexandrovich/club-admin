@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v330 -->
+<!-- FILE_VERSION: admin-v331 -->
 <html lang="ru" data-theme="light">
 <head><script src="admin-theme.js?v=2" data-designs="default layers flow terra mono cassette" data-key="theme" data-attribute="theme"></script>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
@@ -2690,7 +2690,7 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
 
 <!-- admin-v211: конструктор перелива серии -->
 <!-- admin-v214: поверх окна карточек пантеона (у него z-index 140), иначе перелив карты открывался под ним -->
-<div class="popup-overlay popup-centered" id="holo-popup-overlay" style="z-index:160" onclick="if(overlayShouldClose(event,this)) closeHoloEditor()">
+<div class="popup-overlay popup-centered" id="holo-popup-overlay" role="dialog" aria-modal="true" aria-labelledby="hfe-title" style="z-index:160" onclick="if(overlayShouldClose(event,this)) closeHoloEditor()">
   <div class="popup" style="max-width:980px">
     <button class="ui-close-control popup-close-x" onclick="closeHoloEditor()" title="Закрыть" aria-label="Закрыть" type="button"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
     <div id="holo-editor-body"></div>
@@ -4032,19 +4032,18 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
 
 <!-- v120: скидка и сдвиг платежа — окном, а не prompt(): в окне видно, что уйдёт человеку -->
 <!-- admin-v166 · ветка Е: пачка артов → карты колоды -->
-<div class="popup-overlay popup-centered" id="pack-up-overlay" onclick="if(overlayShouldClose(event,this)) closePackUpload()">
+<div class="popup-overlay popup-centered" id="pack-up-overlay" role="dialog" aria-modal="true" aria-labelledby="pu-title" onclick="if(overlayShouldClose(event,this)) closePackUpload()">
   <div class="popup" style="max-width:760px">
     <button class="ui-close-control popup-close-x" onclick="closePackUpload()" title="Закрыть" aria-label="Закрыть" type="button"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
-    <div class="popup-handle"></div>
+    <div class="popup-section-title" id="pu-title">Арты пачкой</div>
     <div class="popup-body">
-      <div class="popup-section-title" style="margin-top:0">Арты пачкой</div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:8px">
         <label style="font-size:11px;color:var(--text-faint)">Что это за пачка
           <select class="popup-input" id="pu-kind" onchange="packUpRender()">
-            <option value="regular">Банк колоды — обычные карты</option>
-            <option value="plus">Платный пролог — версия для участников</option>
+            <option value="regular">Обычные карты</option>
+            <option value="plus">Платный пролог</option>
           </select></label>
-        <label style="font-size:11px;color:var(--text-faint)">Серия (папка от GPT)
+        <label style="font-size:11px;color:var(--text-faint)">Серия карточек
           <select class="popup-input" id="pu-set" onchange="packUpSetChanged(this.value)"></select></label>
         <label style="font-size:11px;color:var(--text-faint)">Сезон
           <select class="popup-input" id="pu-series"></select></label>
@@ -4059,23 +4058,22 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
         <span class="toggle-track"><span class="toggle-thumb"></span></span>
         <span class="toggle-label-text">Сразу в колоду (выпадают из паков)</span>
       </label>
-      <button class="action-btn" style="width:100%" onclick="document.getElementById('pu-files').click()">Выбрать файлы</button>
+      <button id="pu-choose" class="action-btn" style="width:100%" onclick="document.getElementById('pu-files').click()">Выбрать файлы</button>
       <input type="file" id="pu-files" accept="image/*" multiple style="display:none" onchange="packUpAdd(this.files); this.value=''">
       <label style="display:block;margin-top:10px">Сжатие изображений
-      <select class="popup-input" id="pu-compression"><option value="balanced">1600 px · качество 85% — сбалансированно</option><option value="small">1200 px · качество 78% — компактно</option><option value="original">2400 px · качество 90% — подробнее</option></select></label>
+      <select class="popup-input" id="pu-compression"><option value="balanced">1600 px · 85%</option><option value="small">1200 px · 78%</option><option value="original">2400 px · 90%</option></select></label>
       <button class="action-btn" onclick="packEstimateCompression()">Посчитать размер после сжатия</button><span id="pu-size" role="status"></span>
       <details style="margin:12px 0"><summary>Импорт подготовленной папки</summary><p>Выбери папку с manifest.json и изображениями. Коллекции, редкости и индивидуальные переливы восстановятся автоматически. Исходные файлы не изменятся.</p><input type="file" webkitdirectory multiple onchange="preparedRead(this.files)"><button class="action-btn" id="prepared-go" disabled onclick="preparedUpload()">Загрузить на ревью</button><div id="prepared-status" role="status" style="white-space:pre-wrap"></div></details>
       <div id="pu-note" style="font-size:11.5px;color:var(--text-faint);margin:8px 0;line-height:1.45"></div>
       <div id="pu-rows"></div>
       <div class="action-result err" id="pu-error"></div>
-      <div style="position:sticky;bottom:calc(-24px - env(safe-area-inset-bottom));background:var(--popup-bg);padding:10px 0 calc(24px + env(safe-area-inset-bottom));margin:6px 0 calc(-24px - env(safe-area-inset-bottom));z-index:2">
-      <!-- admin-v177: полоса хода внизу, у кнопки, и вместе с ней прилипает к низу окна -->
+    </div>
+    <div id="pu-footer">
       <div id="pu-prog" style="display:none;margin:0 0 8px">
         <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px"><span id="pu-prog-text"></span><span id="pu-prog-eta" style="color:var(--text-faint)"></span></div>
         <div style="height:8px;border-radius:6px;background:rgba(127,127,127,.18);overflow:hidden"><div id="pu-prog-bar" style="height:100%;width:0;background:linear-gradient(90deg,#f0a070,#e0703c);transition:width .25s"></div></div>
       </div>
         <button class="popup-save" id="pu-go" style="margin-top:0" onclick="packUpGoOrClose()">Загрузить</button>
-      </div>
     </div>
   </div>
 </div>
@@ -4388,7 +4386,7 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v330';
+const BUILD_VERSION = 'admin-v331';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -14752,7 +14750,7 @@ function grantNavigation(route){
       if(seasonView.dialog)return;
       if(seasonVisible()&&document.querySelector('.popup-overlay.open:not(#cards-popup-overlay)'))return;
       if(seasonVisible()&&e.key==='Escape'){
-        if(cardSetExpanded!==null&&seriesExpanded===null)return;
+        if(cardSetExpanded!==null){e.preventDefault();closeCardSet();return}
         e.preventDefault();
         if(seriesExpanded!==null)cancelSeason();
         else closeCardsPopup();
@@ -17167,7 +17165,14 @@ function packUpForce(i){
   r.dup = ''; r.done = false; r.status = ''; packUpRender();
 }
 
+const packDialog={};
+function packDialogKey(e){
+  if(e.key==='Escape'&&!e.isComposing&&!e.defaultPrevented&&!packDialog.root.inert){
+    e.preventDefault();e.stopPropagation();closePackUpload();
+  }
+}
 async function openPackUpload(){
+  packDialog.from=document.activeElement;
   if (!cardTypes || !cardTypes.length){ try { await loadCardTypes(); } catch(e){} }
   const sel = document.getElementById('pu-series');
   let list = (typeof seriesList !== 'undefined' && seriesList) || [];
@@ -17189,7 +17194,13 @@ async function openPackUpload(){
   if (!cardSetsList.length){ try { await loadCardSets(); } catch(e){} }
   packUpFillSets('');
   packUp = []; packHashes = null; packUpRender();
-  document.getElementById('pack-up-overlay').classList.add('open');
+  packDialog.root=document.getElementById('pack-up-overlay');
+  packDialog.stopWatching?.();
+  watchBulkPointsBar(packDialog);
+  packDialog.root.classList.add('open');
+  packDialog.root.querySelector('.popup-body').scrollTop=0;
+  packDialog.root.querySelector('.popup-close-x').focus({preventScroll:true});
+  document.addEventListener('keydown',packDialogKey,true);
 }
 function packUpFillSets(cur){
   const sel = document.getElementById('pu-set');
@@ -17197,25 +17208,47 @@ function packUpFillSets(cur){
     return '<option value="' + escapeHtmlAdm(x.key) + '">' + escapeHtmlAdm(x.title || x.key) + ' · ' + escapeHtmlAdm(x.key) + '</option>';
   }).join('') + '<option value="__new__">+ новая серия…</option>';
   sel.value = cur || '';
+  sel.dataset.saved=sel.value;
 }
 async function packUpSetChanged(v){
   if (v === '__new__'){
-    const key = ((prompt('Ключ новой серии латиницей — как GPT назвал папку (например, marble-gods):') || '').trim().toLowerCase());
-    if (!key){ packUpFillSets(''); return; }
-    const title = (prompt('Название серии по-русски (можно оставить пустым):') || '').trim();
-    const season = document.getElementById('pu-series').value || '';
-    const rarity = document.getElementById('pu-rarity').value || '';
-    try {
-      const r = await fetch(API + '/cards/admin/sets?x_admin_token=' + encodeURIComponent(ADMIN_TOKEN), {
-        method:'POST', headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({ key: key, title: title, season_key: season, rarity: rarity }) });
-      const d = await r.json().catch(function(){ return {}; });
-      if (!r.ok) throw new Error(d.detail || ('сервер ответил ' + r.status));
-      await loadCardSets();
-      packUpFillSets(d.key);
-    } catch(e){ alert('Серия не заведена: ' + e.message); packUpFillSets(''); }
+    const sel=document.getElementById('pu-set');
+    const previous=sel.dataset.saved||'';
+    const key=(prompt('Ключ новой серии латиницей, например marble-gods')||'').trim().toLowerCase();
+    sel.value=previous;
+    if(!key)return;
+    if(!/^[a-z0-9][a-z0-9_-]{0,59}$/.test(key)){alert('Проверь ключ серии. Допустимы до 60 латинских букв, цифры, дефис и подчёркивание.');return}
+    const title=prompt('Название серии по-русски (можно оставить пустым)');
+    if(title===null)return;
+    const body={key,title:title.trim(),season_key:document.getElementById('pu-series').value,
+      rarity:document.getElementById('pu-rarity').value,sort_order:100};
+    const root=document.getElementById('pack-up-overlay');
+    let sent=false;
+    root.inert=true;
+    try{
+      const data=checkedSets(await seasonRead('sets'));
+      if(data.sets.some(s=>s.key===key)){
+        alert('Этот ключ уже занят. Выбери существующую серию или введи другой ключ.');
+        return;
+      }
+      sent=true;
+      try{
+        await fetch(seasonUrl('sets'),{method:'POST',headers:{'Content-Type':'application/json'},
+          signal:rewardSignal(),retryMutation:false,body:JSON.stringify(body)});
+      }catch(e){/* Проверка только чтением. */}
+      const fresh=checkedSets(await seasonRead('sets'));
+      if(!setMatches(fresh.sets.find(s=>s.key===key),body))throw Error();
+      ++seasonView.sets;
+      cardSetsList=fresh.sets;
+      cardSetsUnassigned=fresh.unassigned;
+      packUpFillSets(key);
+    }catch(e){
+      alert(sent?'Создание не подтверждено. Проверь список серий.':'Не удалось проверить список. Серия не отправлена.');
+    }finally{root.inert=false;sel.focus()}
+
     return;
   }
+  document.getElementById('pu-set').dataset.saved=v;
   // Серия знает свой сезон и редкость — подставляем их в пачку
   const st = cardSetByKey(v);
   if (st){
@@ -17230,7 +17263,10 @@ function packUpSetKey(){
 }
 function closePackUpload(){
   if (packUpBusy && !confirm('Загрузка ещё идёт. Закрыть окно? Уже загруженное останется.')) return;
+  document.removeEventListener('keydown',packDialogKey,true);
+  packDialog.stopWatching?.();
   document.getElementById('pack-up-overlay').classList.remove('open');
+  if(packDialog.from?.isConnected)packDialog.from.focus({preventScroll:true});
   packUp.forEach(function(r){ try { URL.revokeObjectURL(r.url); } catch(e){} });
 }
 async function packUpAdd(fileList){
@@ -17359,6 +17395,8 @@ function packUpDrop(i){
 }
 function packUpRender(){
   const psel = document.getElementById('pu-set');
+  document.getElementById('pu-go').hidden=!packUp.length;
+  document.getElementById('pu-choose').classList.toggle('popup-save',!packUp.length);
   if (psel) psel.disabled = packUp.length > 0;   // серия решает ключи карт — менять её посреди пачки нельзя
   const box = document.getElementById('pu-rows');
   const note = document.getElementById('pu-note');
@@ -17385,7 +17423,7 @@ function packUpRender(){
         const dis = r.replaceKey ? ' disabled' : '';
         return '<div style="border:1.5px solid ' + (r.god || r.replaceKey ? rc : '#e8614a') + ';border-radius:10px;overflow:hidden;background:var(--surface);font-size:11px">'
           + '<div style="position:relative;aspect-ratio:3/4;background:#0001"><img src="' + r.url + '" alt="" style="width:100%;height:100%;object-fit:cover;display:block">'
-          + (packUpBusy ? '' : '<button onclick="packUpDrop(' + i + ')" title="Убрать" style="position:absolute;top:4px;right:4px;border:none;border-radius:50%;width:22px;height:22px;background:#000a;color:#fff;cursor:pointer">✕</button>')
+          + (packUpBusy ? '' : '<button onclick="packUpDrop(' + i + ')" title="Убрать" style="position:absolute;top:4px;right:4px;border:none;border-radius:50%;width:22px;height:22px;background:#000a;color:#fff;cursor:pointer" aria-label="Убрать"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6" stroke="currentColor" stroke-width="2"/></svg></button>')
           + (r.status ? '<div style="position:absolute;left:0;right:0;bottom:0;padding:4px 6px;background:#000b;color:#fff">' + r.status + '</div>' : '')
           + '</div><div style="padding:6px;display:flex;flex-direction:column;gap:4px">'
           + '<div style="color:var(--text-faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="' + escapeHtmlAdm(r.file.name) + '">' + escapeHtmlAdm(r.file.name) + '</div>'
@@ -18296,7 +18334,7 @@ function cancelSeason(restore=true){
 }
 function leaveSeason(){
   if(cardsSection!=='deck'||deckView!=='series')return true;
-  if(!cancelSeason(false))return false;
+  if(!closeCardSet(false)||!cancelSeason(false))return false;
   seasonView.open=null;
   ++seasonView.list;
   ++shelfSeq;
@@ -18354,7 +18392,8 @@ function renderSeriesList(){
   box.replaceChildren(switches,slot);
 }
 function openSeriesEditor(key){
-  if(!seasonVisible()||seriesExpanded!==null||seasonView.busy)return;
+  if(!seasonVisible()||seriesExpanded!==null||seasonView.busy||!closeCardSet())return;
+  ++seasonView.list;
   seasonView.open=null;
   document.getElementById('season-status').replaceChildren();
   seriesExpanded=key||'';
@@ -18480,8 +18519,7 @@ async function loadCardSets(){
   try{
     const d=await seasonRead('sets');
     if(version!==seasonView.sets)return;
-    if(!Array.isArray(d?.sets)||!d.sets.every(s=>typeof s?.key==='string'&&Number.isInteger(s.cards_count))||
-       !Number.isInteger(d.unassigned))throw Error();
+    checkedSets(d);
     cardSetsList=d.sets;
     cardSetsUnassigned=d.unassigned;
   }catch(e){
@@ -18494,6 +18532,7 @@ function cardSetByKey(k){ return cardSetsList.filter(function(x){ return x.key =
 
 function renderCardSets(){
   var box = document.getElementById('sets-block'); if (!box) return;
+  const old=box.querySelector('#set-editor-slot>div');
   var h = '<div class="cards-toolbar"><h3 class="cards-page-title">Серии карточек</h3>'
     + '<button class="action-btn" onclick="openCardSetEditor(&quot;&quot;)">Новая серия</button></div>'
     + '<p class="cards-caption">Общий стиль, редкость и перелив для группы карточек. Серии объединяются в сезоны.</p>';
@@ -18506,11 +18545,28 @@ function renderCardSets(){
   });
   if (!cardSetsList.length) h += '<p class="cards-caption">Серий пока нет. Карточки можно добавить и без серии.</p>';
   if (cardSetsUnassigned) h += '<p class="cards-caption">Карточек без серии: '+cardSetsUnassigned+'. Привязать их можно в редакторе серии по началу ключа.</p>';
-  h += '<div id="set-editor-slot">'+(cardSetExpanded !== null ? cardSetEditorHtml(cardSetExpanded) : '')+'</div>';
-  box.innerHTML = h;
+  h += '<div id="set-editor-slot">'+(!old&&cardSetExpanded!==null?cardSetEditorHtml(cardSetExpanded):'')+'</div>';
+  box.innerHTML=h;
+  if(old&&cardSetExpanded!==null)box.querySelector('#set-editor-slot').append(old);
+  if(cardSetExpanded!==null){
+    const idx=cardSetsList.findIndex(x=>x.key===cardSetExpanded);
+    setForm.from=box.querySelectorAll('.cards-set-row button')[idx]||box.querySelector('.cards-toolbar button');
+  }
 }
-
-function openCardSetEditor(key){ if(!cancelSeason())return; cardSetExpanded = key || ''; renderCardSets(); }
+function openCardSetEditor(key){
+  if(!seasonVisible()||!cancelSeason()||!closeCardSet())return;
+  const row=key?cardSetByKey(key):null;
+  if(key&&!row)return;
+  if(row?.season_key&&!seriesList.some(x=>x.key===row.season_key)){
+    rewardRetry(document.getElementById('sets-block'),'Обнови список сезонов и серий.',loadSeries);
+    return;
+  }
+  setForm.row=row?{...row}:null;
+  cardSetExpanded=key||'';
+  renderCardSets();
+  setForm.initial=setSnapshot();
+  document.getElementById(key?'cs-title':'cs-key').focus();
+}
 
 function cardSetEditorHtml(key){
   var s = cardSetByKey(key) || { key:'', title:'', season_key:'', rarity:'', cards_count:0 };
@@ -18520,8 +18576,8 @@ function cardSetEditorHtml(key){
   var rar = '<option value="">У каждой карты своя</option>' + Object.keys(RARITY_LABELS).map(function(k){
     return '<option value="' + k + '"' + (k === s.rarity ? ' selected' : '') + '>' + RARITY_LABELS[k] + '</option>'; }).join('');
   return '<div style="border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:10px;margin-bottom:14px">'
-    + '<div class="ui-dialog-heading"><strong>Серия карточек</strong><button class="ui-close-control action-btn" onclick="cardSetExpanded=null;renderCardSets()" aria-label="Закрыть" type="button"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>'
-    + '<label style="display:flex;flex-direction:column;gap:3px">' + elLbl('Ключ серии (латиницей, как назвал GPT)')
+    + '<div class="ui-dialog-heading"><strong>Серия карточек</strong><button class="ui-close-control action-btn" onclick="closeCardSet()" aria-label="Закрыть" type="button"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>'
+    + '<label style="display:flex;flex-direction:column;gap:3px">' + elLbl('Ключ серии латиницей')
       + '<input id="cs-key" value="' + elEsc(s.key) + '" ' + (isNew ? 'placeholder="marble-gods"' : 'readonly') + ' style="' + elInput() + '"></label>'
     + '<label style="display:flex;flex-direction:column;gap:3px">' + elLbl('Название')
       + '<input id="cs-title" value="' + elEsc(s.title) + '" placeholder="Мраморные боги" style="' + elInput() + '"></label>'
@@ -18536,58 +18592,190 @@ function cardSetEditorHtml(key){
       + (isNew ? '' : '<button class="action-btn" style="margin-left:auto" onclick="deleteCardSet(' + jsArg(s.key) + ')">Удалить серию</button>')
     + '</div>'
     + (isNew ? '' : '<div style="border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:6px">'
-        + elLbl('Привязать уже заведённые карты: все, чей ключ начинается так')
-        + '<div style="display:flex;gap:8px;flex-wrap:wrap"><input id="cs-prefix" placeholder="' + elEsc(s.key) + '-" style="' + elInput() + 'flex:1;min-width:160px">'
+        + elLbl('Привязать карточки по началу ключа')
+        + '<div style="display:flex;gap:8px;flex-wrap:wrap"><input id="cs-prefix" aria-label="Начало ключа карточек" oninput="document.getElementById(' + jsArg('cs-status') + ').replaceChildren()" placeholder="' + elEsc(s.key) + '-" style="' + elInput() + 'flex:1;min-width:160px">'
         + '<button class="action-btn" onclick="assignCardSet(' + jsArg(s.key) + ',true)">Посчитать</button>'
         + '<button class="action-btn" onclick="assignCardSet(' + jsArg(s.key) + ',false)">Привязать</button></div></div>')
-    + '<div id="cs-status" style="font-size:11.5px;color:var(--text-faint);min-height:1.4em"></div></div>';
+    + '<div id="cs-status" role="status" style="font-size:11.5px;color:var(--text-faint);min-height:1.4em"></div></div>';
 }
 
+const setForm={busy:false,initial:'',row:null,pending:null,from:null};
+function checkedSets(d){
+  const count=n=>Number.isSafeInteger(n)&&n>=0;
+  if(!Array.isArray(d?.sets)||!count(d.unassigned)||!d.sets.every(s=>typeof s?.key==='string'&&s.key.trim()&&
+    typeof s.title==='string'&&count(s.cards_count)&&(!s.rarity||Object.hasOwn(RARITY_LABELS,s.rarity)))||
+    new Set(d.sets.map(s=>s.key)).size!==d.sets.length)throw Error('Нет списка серий');
+  return d;
+}
+function setMatches(row,expected){
+  return !!row&&!!expected&&['key','title','season_key','rarity','sort_order'].every(k=>(row[k]??'')===(expected[k]??''));
+}
+function setAssignment(rows,prefix){
+  const start=prefix.trim().toLowerCase();
+  if(!/^[a-z0-9_-]+$/.test(start)||!Array.isArray(rows)||
+    !rows.every(c=>typeof c?.key==='string'&&c.key.trim()===c.key&&c.key&&typeof c.set_key==='string')||
+    new Set(rows.map(c=>c.key)).size!==rows.length)throw Error('Нет списка карточек');
+  return rows.filter(c=>c.key.startsWith(start));
+}
+function setSnapshot(){
+  return JSON.stringify([...document.querySelectorAll('#set-editor-slot input:not(#cs-prefix),#set-editor-slot select')].map(e=>e.type==='checkbox'?e.checked:e.value));
+}
+function closeCardSet(restore=true){
+  if(cardSetExpanded===null)return true;
+  if(setForm.busy||holoEd.fx)return false;
+  if((setForm.pending||setForm.initial!==setSnapshot())&&!confirm(setForm.pending?'Результат не проверен. Закрыть форму?':'Отменить несохранённые изменения серии?'))return false;
+  const from=setForm.from,refresh=!!setForm.pending;
+  setForm.pending=null;
+  cardSetExpanded=null;
+  document.getElementById('set-editor-slot')?.replaceChildren();
+  if(restore&&from?.isConnected)from.focus();
+  if(restore&&refresh){loadSeries();return false}
+  return true;
+}
+function setNotice(text,verify=false){
+  const st=document.getElementById('cs-status');
+  if(!st)return;
+  st.replaceChildren(rewardNode('div',text));
+  if(verify)st.append(rewardButton('Проверить результат',verifyCardSet));
+  st.tabIndex=-1;
+  st.focus({preventScroll:true});
+  st.scrollIntoView({block:'nearest'});
+}
+function lockCardSet(busy){
+  setForm.busy=busy;
+  for(const el of document.querySelectorAll('#set-editor-slot :is(input,select,button)')){
+    el.disabled=busy||!!setForm.pending&&!el.closest('#cs-status')&&!el.matches('.ui-close-control');
+  }
+}
+async function freshSet(key,creating=false){
+  const d=checkedSets(await seasonRead('sets')),row=d.sets.find(s=>s.key===key);
+  if(creating?!!row:!setMatches(row,setForm.row)||row.cards_count!==setForm.row.cards_count){
+    setNotice(creating?'Ключ уже занят. Выбери другой.':'Серия изменилась. Открой список заново.');
+    return false;
+  }
+  return true;
+}
+async function writeCardSet(action){
+  setForm.pending=action;
+  const opts={method:action.body?'POST':'DELETE',retryMutation:false,signal:rewardSignal()};
+  if(action.body){opts.headers={'Content-Type':'application/json'};opts.body=JSON.stringify(action.body)}
+  try{
+    const r=await fetch(seasonUrl(action.path),opts);
+    if([400,401,403,404,409,422].includes(r.status)){
+      setForm.pending=null;
+      setNotice('Сервер отклонил изменение. Проверь данные серии.');
+      return;
+    }
+    if(r.ok)action.receipt=await r.json();
+  }catch(e){/* Сверяем результат отдельным чтением. */}
+  await readCardSetResult(action);
+}
+async function verifyCardSet(){
+  if(!setForm.pending||setForm.busy)return;
+  lockCardSet(true);
+  try{await readCardSetResult(setForm.pending)}finally{lockCardSet(false)}
+}
+async function readCardSetResult(action){
+  const {key,body,receipt}=action;
+  let d,row;
+  try{
+    d=checkedSets(await seasonRead('sets'));
+    row=d.sets.find(s=>s.key===key);
+    if(body?.card_keys){
+      const catalog=await seasonRead('catalog'),byKey=new Map(catalog.map(c=>[c.key,c]));
+      if(!row||!body.card_keys.every(k=>byKey.get(k)?.set_key===key&&(!row.season_key||byKey.get(k).series_key===row.season_key)))throw Error();
+    }else if(body){
+      if(!setMatches(row,body))throw Error();
+      if(body.apply_rarity&&!(receipt?.status==='ok'&&receipt.key===key&&Number.isInteger(receipt.rarity_changed))){
+        throw Error();
+      }
+    }else if(row)throw Error();
+  }catch(e){
+    setNotice('Результат не подтверждён. Проверь без повторной отправки.',true);
+    return;
+  }
+  ++seasonView.sets;
+  cardSetsList=d.sets;
+  cardSetsUnassigned=d.unassigned;
+  setForm.pending=null;
+  const assigned=body?.card_keys;
+  if(!assigned){
+    cardSetExpanded=body?key:null;
+    document.getElementById('set-editor-slot').replaceChildren();
+  }
+  renderCardSets();
+  if(body){
+    setForm.row={...row};
+    if(!assigned)setForm.initial=setSnapshot();
+    setNotice(assigned?'Привязано карточек: '+assigned.length:body.apply_rarity?'Сохранено. Изменено карточек: '+receipt.rarity_changed:'Серия сохранена.');
+  }else document.querySelector('#sets-block .cards-toolbar button')?.focus();
+  if(assigned||body?.season_key||body?.apply_rarity||!body){
+    loadCardTypes();
+    loadSeasonWidget();
+    if(assigned||body?.season_key)refreshSetSeasons();
+  }
+}
+async function refreshSetSeasons(){
+  const version=++seasonView.list;
+  try{
+    const d=seasonListData(await seasonRead('series'));
+    if(version!==seasonView.list||!seasonVisible()||seriesExpanded!==null)return;
+    seriesList=d.series;
+    seasonView.loose=d.unassigned;
+    currentSeries=seasonChoice(d,currentSeries,seasonView.chosen);
+    renderSeriesList();
+    loadShelf(currentSeries);
+  }catch(e){
+    if(version===seasonView.list&&seasonVisible()&&seriesExpanded===null)
+      rewardRetry(document.getElementById('series-shelf'),'Не удалось обновить полку.',refreshSetSeasons);
+  }
+}
+async function setOperation(key,run){
+  if(setForm.busy||setForm.pending||!seasonVisible()||cardSetExpanded!==key||!document.getElementById('cs-key'))return;
+  lockCardSet(true);
+  try{await run()}catch(e){
+    if(setForm.pending)setNotice('Результат не подтверждён.',true);
+    else setNotice('Не удалось проверить данные. Изменения не отправлены.');
+  }finally{lockCardSet(false)}
+}
 async function saveCardSet(){
-  var v = function(id){ var e = document.getElementById(id); return e ? e.value : ''; };
-  var st = document.getElementById('cs-status');
-  var apply = !!(document.getElementById('cs-apply') && document.getElementById('cs-apply').checked);
-  var body = { key: v('cs-key').trim().toLowerCase(), title: v('cs-title').trim(), season_key: v('cs-season'),
-               rarity: v('cs-rarity'), apply_rarity: apply };
-  if (!body.key){ st.textContent = 'Нужен ключ серии'; return; }
-  if (apply && !body.rarity){ st.textContent = 'Чтобы разнести редкость, выбери её'; return; }
-  if (apply && !confirm('У всех карт серии станет редкость «' + (RARITY_LABELS[body.rarity] || body.rarity) + '», а вес и баллы — по этой редкости. Продолжить?')) return;
-  st.textContent = 'Сохраняю…';
-  try {
-    var r = await fetch(API + '/cards/admin/sets?x_admin_token=' + encodeURIComponent(ADMIN_TOKEN), {
-      method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
-    var d = await r.json().catch(function(){ return {}; });
-    if (!r.ok) throw new Error(d.detail || ('сервер ответил ' + r.status));
-    cardSetExpanded = d.key;
-    await loadCardSets();
-    var st2 = document.getElementById('cs-status');
-    if (st2) st2.textContent = 'Сохранено' + (apply ? ', редкость у карт: ' + d.rarity_changed + ' изменено' : '');
-    if (apply || body.season_key) { try { await loadCardTypes(); } catch(e){} }
-  } catch(e){ st.textContent = 'Не сохранилось: ' + e.message; }
+  const editing=cardSetExpanded;
+  return setOperation(editing,async()=>{
+    const field=id=>document.getElementById('cs-'+id);
+    const key=editing||field('key').value.trim().toLowerCase();
+    const body={key,title:field('title').value.trim(),season_key:field('season').value,
+      rarity:field('rarity').value,apply_rarity:!!field('apply')?.checked,sort_order:setForm.row?.sort_order??100};
+    if(!/^[a-z0-9][a-z0-9_-]{0,59}$/.test(key))return setNotice('Ключ до 60 символов. Начни с латинской буквы или цифры. Допустимы дефис и подчёркивание.');
+    if(!editing&&cardSetByKey(key))return setNotice('Ключ уже занят. Выбери другой.');
+    if(body.apply_rarity&&!body.rarity)return setNotice('Выбери редкость для карточек.');
+    if(body.apply_rarity&&!confirm('У всех карт серии станет редкость «'+RARITY_LABELS[body.rarity]+'», а вес и баллы изменятся по этой редкости. Продолжить?'))return;
+    if(!await freshSet(key,!editing))return;
+    await writeCardSet({key,body,path:'sets'});
+  });
 }
-
 async function deleteCardSet(key){
-  if (!confirm('Удалить серию «' + key + '»? Карты останутся в колоде, просто без серии.')) return;
-  await fetch(API + '/cards/admin/sets?key=' + encodeURIComponent(key) + '&x_admin_token=' + encodeURIComponent(ADMIN_TOKEN), { method:'DELETE' });
-  cardSetExpanded = null;
-  loadCardSets();
+  return setOperation(key,async()=>{
+    if(!key||!confirm('Удалить серию «'+key+'»? Карты останутся в колоде без серии. Несохранённые изменения будут потеряны.'))return;
+    if(await freshSet(key))await writeCardSet({key,path:'sets?key='+encodeURIComponent(key)});
+  });
 }
-
-async function assignCardSet(key, dry){
-  var st = document.getElementById('cs-status');
-  var prefix = (document.getElementById('cs-prefix').value || '').trim();
-  if (!prefix){ st.textContent = 'Впиши начало ключа карт'; return; }
-  st.textContent = dry ? 'Считаю…' : 'Привязываю…';
-  try {
-    var r = await fetch(API + '/cards/admin/sets/assign?x_admin_token=' + encodeURIComponent(ADMIN_TOKEN), {
-      method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ set_key: key, prefix: prefix, dry_run: !!dry }) });
-    var d = await r.json().catch(function(){ return {}; });
-    if (!r.ok) throw new Error(d.detail || ('сервер ответил ' + r.status));
-    if (dry){ st.textContent = 'Под это начало попадает карт: ' + d.count + (d.count ? ' — ' + d.keys.slice(0, 8).join(', ') + (d.count > 8 ? '…' : '') : ''); return; }
-    await loadCardSets();
-    var st2 = document.getElementById('cs-status'); if (st2) st2.textContent = 'Привязано карт: ' + d.count;
-    try { await loadCardTypes(); } catch(e){}
-  } catch(e){ st.textContent = 'Не получилось: ' + e.message; }
+async function assignCardSet(key,dry){
+  return setOperation(key,async()=>{
+    const prefix=document.getElementById('cs-prefix').value.trim().toLowerCase();
+    if(!/^[a-z0-9_-]+$/.test(prefix))return setNotice('Введи начало ключа. Подойдут латинские буквы, цифры, дефис и подчёркивание.');
+    setNotice('Проверяю карточки…');
+    if(!await freshSet(key))return;
+    const matches=setAssignment(await seasonRead('catalog'),prefix);
+    if(!matches.length)return setNotice('Совпадений нет.');
+    const keys=matches.map(c=>c.key);
+    const other=matches.filter(c=>c.set_key&&c.set_key!==key).length;
+    const season=setForm.row.season_key;
+    const moved=matches.filter(c=>season&&c.series_key!==season).length;
+    const summary='Найдено карточек: '+keys.length+'. Из других серий: '+other+'.'+(moved?' Сменят сезон: '+moved+'.':'')+' '+keys.slice(0,8).join(', ')+(keys.length>8?'…':'');
+    setNotice(summary);
+    if(dry||!confirm(summary+'\nПривязать к серии «'+(setForm.row.title||key)+'» с её сохранёнными настройками?'))return;
+    await writeCardSet({key,path:'sets/assign',body:{set_key:key,card_keys:keys,dry_run:false}});
+  });
 }
 
 /* ── конструктор перелива: серия или одна карта ── */
@@ -18612,18 +18800,28 @@ function holoFmt(kind, v){
 }
 
 function openHoloForSet(key){
+  if(holoEd.fx||setForm.busy||setForm.pending)return;
+  if(grantCatalogState!=='ready'){
+    setNotice('Каталог ещё не загружен.');
+    document.getElementById('cs-status').append(rewardButton('Повторить',async()=>{
+      await loadCardTypes();
+      if(cardSetExpanded===key&&seasonVisible())openHoloForSet(key);
+    }));
+    return;
+  }
   var s = cardSetByKey(key); if (!s) return;
   var cards = (cardTypes || []).filter(function(c){ return c.set_key === key && c.image_url; });
   holoEd.mode = 'set'; holoEd.key = key; holoEd.title = 'серии «' + (s.title || s.key) + '»';
   holoEd.S = HoloFX.normalize(s.holo || HoloFX.defaults('lines'));
   holoEd.on = s.holo ? !!s.holo.on : true; holoEd.own = !!s.holo;
-  holoEd.arts = cards.map(function(c){ return { url: c.image_url, title: c.title || c.god || c.key, style: c.style || 'dark' }; });
+  holoEd.arts = cards.map(function(c){ return { url: c.image_url, title: c.title || c.god || c.key, rarity:c.rarity,season:c.series_key,style: c.style || 'dark' }; });
   holoEd.rarity = s.rarity || (cards[0] && cards[0].rarity) || 'common';
   holoEd.season = s.season_key || ''; holoEd.style = (cards[0] && cards[0].style) || 'dark';
   holoOpen();
 }
 
 function openHoloForCard(cardKey){
+  if(holoEd.fx)return;
   var c = (cardTypes || []).filter(function(x){ return x.key === cardKey; })[0]; if (!c) return;
   var s = c.set_key ? cardSetByKey(c.set_key) : null;
   holoEd.mode = 'card'; holoEd.key = cardKey; holoEd.title = 'карты «' + (c.title || c.key) + '»';
@@ -18636,23 +18834,67 @@ function openHoloForCard(cardKey){
   holoOpen();
 }
 
-async function holoOpen(){
-  holoEd.artIdx = 0; holoEd.frames = []; holoEd.frameIdx = -1;
-  document.getElementById('holo-popup-overlay').classList.add('open');
-  renderHoloEditor();
-  holoShowArt(0);
-  try {
-    var d = await fetch(API + '/cards/admin/frame-candidates?rarity=' + encodeURIComponent(holoEd.rarity)
-      + '&season_key=' + encodeURIComponent(holoEd.season) + '&style=' + encodeURIComponent(holoEd.style)
-      + '&x_admin_token=' + encodeURIComponent(ADMIN_TOKEN)).then(function(r){ return r.json(); });
-    holoEd.frames = d.frames || [];
-  } catch(e){ holoEd.frames = []; }
-  holoShowFrame(holoEd.frames.length ? 0 : -1);
+function holoState(){
+  return JSON.stringify([holoEd.on,holoEd.S,document.getElementById('hfe-json').value]);
 }
-
+function holoKeys(e){
+  if(e.isComposing||e.defaultPrevented)return;
+  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeHoloEditor();return}
+  if(e.key!=='Tab')return;
+  const a=[...document.querySelectorAll('#holo-popup-overlay :is(button,input,textarea,select):enabled')].filter(el=>el.getClientRects().length);
+  if(a.length&&e.target===(e.shiftKey?a[0]:a.at(-1))){
+    e.preventDefault();(e.shiftKey?a.at(-1):a[0]).focus();
+  }
+}
+function holoOpen(){
+  const el=document.getElementById('holo-popup-overlay');
+  holoEd.root=el;
+  watchBulkPointsBar(holoEd);
+  holoEd.from=document.activeElement;
+  holoEd.artIdx=0;
+  holoEd.busy=false;
+  el.classList.add('open');
+  renderHoloEditor();
+  holoEd.initial=holoState();
+  holoShowArt(0);
+  document.getElementById('holo-editor-body').scrollTop=0;
+  el.querySelector('button').focus({preventScroll:true});
+  document.addEventListener('keydown',holoKeys,true);
+}
 function closeHoloEditor(){
-  if (holoEd.fx){ holoEd.fx.destroy(); holoEd.fx = null; }
+  if(holoEd.busy)return;
+  if(holoEd.fx&&holoState()!==holoEd.initial&&!confirm('Закрыть без сохранения перелива?'))return;
+  holoEd.stopWatching?.();
+  ++holoFrameVersion;
+  if(holoEd.fx){holoEd.fx.destroy();holoEd.fx=null}
+  document.removeEventListener('keydown',holoKeys,true);
   document.getElementById('holo-popup-overlay').classList.remove('open');
+  document.getElementById('holo-editor-body').replaceChildren();
+  if(holoEd.from?.isConnected)holoEd.from.focus({preventScroll:true});
+}
+let holoFrameVersion=0;
+async function holoFrames(art){
+  const version=++holoFrameVersion;
+  holoEd.frames=[];
+  holoEd.frameIdx=-1;
+  holoShowFrame(-1);
+  const name=document.getElementById('hfe-frame-name');
+  name.textContent='Загружаю рамки…';
+  const params=new URLSearchParams({rarity:art?.rarity||holoEd.rarity,season_key:art?.season??holoEd.season,style:art?.style||holoEd.style});
+  try{
+    const d=await seasonRead('frame-candidates?'+params);
+    if(version!==holoFrameVersion)return;
+    if(!Array.isArray(d?.frames)||!d.frames.every(f=>typeof f?.url==='string'&&f.url))throw Error();
+    holoEd.frames=d.frames;
+    holoShowFrame(d.frames.length?0:-1);
+  }catch(e){
+    if(version===holoFrameVersion)name.replaceChildren(rewardButton('Повторить загрузку рамок',()=>holoFrames(art)));
+  }
+}
+function holoPreview(){
+  const fx=document.querySelector('#hfe-win .hfx');
+  if(fx)fx.hidden=!holoEd.on;
+  document.getElementById('hfe-status').textContent='';
 }
 
 function renderHoloEditor(){
@@ -18660,17 +18902,17 @@ function renderHoloEditor(){
   var S = holoEd.S, h = '';
   var cardMode = holoEd.mode === 'card';
   h += '<div class="hfe-wrap"><div class="hfe-prev">'
-    +  '<div style="font-size:13px;font-weight:700;text-align:center;padding-right:30px">Перелив ' + elEsc(holoEd.title) + '</div>'
+    +  '<div id="hfe-title">Перелив ' + elEsc(holoEd.title) + '</div>'
     +  '<div class="hfe-scene"><div class="hfe-card is-bare" id="hfe-card"><div class="hfe-win" id="hfe-win"><img id="hfe-art" alt=""></div><img class="hfe-frame" id="hfe-frame" alt="" hidden></div></div>'
-    +  '<div class="hfe-nav"><button class="action-btn" style="padding:6px 10px" onclick="holoShowArt(holoEd.artIdx-1)">‹</button>'
-    +  '<span id="hfe-art-name">Арт</span><button class="action-btn" style="padding:6px 10px" onclick="holoShowArt(holoEd.artIdx+1)">›</button></div>'
-    +  '<div class="hfe-nav"><button class="action-btn" style="padding:6px 10px" onclick="holoShowFrame(holoEd.frameIdx-1)">‹</button>'
-    +  '<span id="hfe-frame-name">Рамка</span><button class="action-btn" style="padding:6px 10px" onclick="holoShowFrame(holoEd.frameIdx+1)">›</button></div>'
-    +  '<div style="font-size:11px;color:var(--text-faint);text-align:center;max-width:250px;line-height:1.45">Веди мышкой по карточке — она наклоняется, как на телефоне. Рамки — те, что выдача даст карте этой редкости, сезона и стиля; перелив ложится под рамку.</div>'
+    +  '<div class="hfe-nav"><button class="action-btn" aria-label="Назад, арт" onclick="holoShowArt(holoEd.artIdx-1)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="m15 6-6 6 6 6" stroke="currentColor" stroke-width="2" fill="none"/></svg></button>'
+    +  '<span id="hfe-art-name">Арт</span><button class="action-btn" aria-label="Вперёд, арт" onclick="holoShowArt(holoEd.artIdx+1)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2" fill="none"/></svg></button></div>'
+    +  '<div class="hfe-nav"><button class="action-btn" aria-label="Назад, рамка" onclick="holoShowFrame(holoEd.frameIdx-1)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="m15 6-6 6 6 6" stroke="currentColor" stroke-width="2" fill="none"/></svg></button>'
+    +  '<span id="hfe-frame-name">Рамка</span><button class="action-btn" aria-label="Вперёд, рамка" onclick="holoShowFrame(holoEd.frameIdx+1)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2" fill="none"/></svg></button></div>'
+    +  '<div style="font-size:11px;color:var(--text-faint);text-align:center;max-width:250px;line-height:1.45">Проведи по карточке, чтобы увидеть наклон и перелив.</div>'
     +  '</div><div style="min-width:0">'
-    +  '<label class="hfe-on"><input type="checkbox" id="hfe-on"' + (holoEd.on ? ' checked' : '') + ' onchange="holoEd.on=this.checked"> '
+    +  '<label class="hfe-on"><input type="checkbox" id="hfe-on"' + (holoEd.on ? ' checked' : '') + ' onchange="holoEd.on=this.checked;holoPreview()"> '
     +  (cardMode ? 'Перелив у этой карты включён' : 'Перелив включён у этой серии') + '</label>'
-    +  (cardMode ? '<div style="font-size:11px;color:var(--text-faint);margin-top:6px">' + (holoEd.own ? 'У карты своя настройка — серия её не меняет.' : 'Сейчас карта берёт перелив у серии. Сохранишь — у неё станет своя настройка.') + '</div>' : '')
+    +  (cardMode ? '<div id="hfe-own">' + (holoEd.own ? 'У карты своя настройка — серия её не меняет.' : 'Сейчас карта берёт перелив у серии. Сохранишь — у неё станет своя настройка.') + '</div>' : '')
     +  '<div class="hfe-h">Узор</div><div class="hfe-pats" id="hfe-pats"></div>';
   HOLO_GROUPS.forEach(function(g){
     h += '<div class="hfe-h">' + g[0] + '</div>';
@@ -18686,14 +18928,14 @@ function renderHoloEditor(){
     });
   });
   h += '<div class="hfe-h">Готовые настройки</div>'
-    +  '<textarea id="hfe-json" spellcheck="false" style="' + elInput() + 'width:100%;min-height:90px;font-family:ui-monospace,Menlo,monospace;font-size:11px;box-sizing:border-box"></textarea>'
+    +  '<textarea aria-label="Настройки перелива" id="hfe-json" spellcheck="false" style="' + elInput() + 'width:100%;min-height:90px;font-family:ui-monospace,Menlo,monospace;font-size:11px;box-sizing:border-box"></textarea>'
     +  '<div style="font-size:11px;color:var(--text-faint);margin:4px 0 10px">Можно вставить текст из песочницы «Голо-лаборатория» или из другой серии и нажать «Применить текст».</div>'
     +  '<div style="display:flex;gap:8px;flex-wrap:wrap">'
-    +  '<button class="action-btn" onclick="holoSave()">' + (cardMode ? 'Сохранить для карты' : 'Сохранить для серии') + '</button>'
+    +  '<button class="popup-save" onclick="holoSave()">' + (cardMode ? 'Сохранить для карты' : 'Сохранить для серии') + '</button>'
     +  '<button class="action-btn" onclick="holoPaste()">Применить текст</button>'
     +  '<button class="action-btn" onclick="holoReset()">Сбросить</button>'
-    +  (cardMode && holoEd.own ? '<button class="action-btn" onclick="holoDropOwn()">Как у серии</button>' : '')
-    +  '</div><div id="hfe-status" style="font-size:11.5px;color:var(--text-faint);margin-top:8px;min-height:1.4em"></div>'
+    +  (cardMode ? '<button id="hfe-drop" '+(holoEd.own?'':'hidden')+' class="action-btn" onclick="holoDropOwn()" >Как у серии</button>' : '')
+    +  '</div><div id="hfe-status" role="status" style="font-size:11.5px;color:var(--text-faint);margin-top:8px;min-height:1.4em"></div>'
     +  '</div></div>';
   document.getElementById('holo-editor-body').innerHTML = h;
 
@@ -18711,7 +18953,7 @@ function renderHoloEditor(){
   });
   var card = document.getElementById('hfe-card');
   // Перелив — в окне под арт, рамка сверху; наклоняется вся карта
-  holoEd.fx = HoloFX.mount(document.getElementById('hfe-win'), withClubCardMotion(holoEd.S), { input: card, tiltEl: card });
+  holoEd.fx = HoloFX.mount(document.getElementById('hfe-win'), holoEd.S, { input: card, tiltEl: card });
   holoSyncJson();
 }
 
@@ -18719,9 +18961,12 @@ function holoShowArt(i){
   var img = document.getElementById('hfe-art'), nm = document.getElementById('hfe-art-name');
   if (!img) return;
   var n = holoEd.arts.length;
-  if (!n){ img.removeAttribute('src'); if (nm) nm.textContent = 'Артов пока нет'; return; }
+  nm.parentElement.querySelectorAll('button').forEach(b=>b.hidden=n<2);
+  if (!n){ img.removeAttribute('src');nm.textContent='Артов пока нет';holoFrames(null);return }
   holoEd.artIdx = ((i % n) + n) % n;
   var a = holoEd.arts[holoEd.artIdx];
+  holoFrames(a);
+  img.onerror=()=>{nm.textContent='Изображение не загрузилось';img.removeAttribute('src')};
   img.src = a.url;
   if (nm) nm.textContent = (n > 1 ? (holoEd.artIdx + 1) + ' / ' + n + ' · ' : '') + a.title;
 }
@@ -18731,6 +18976,7 @@ function holoShowFrame(i){
   var fr = document.getElementById('hfe-frame'), card = document.getElementById('hfe-card'), nm = document.getElementById('hfe-frame-name');
   if (!fr || !card) return;
   var n = holoEd.frames.length;
+  nm.parentElement.querySelectorAll('button').forEach(b=>b.hidden=!n);
   if (!n){ holoEd.frameIdx = -1; }
   else { var m = n + 1; holoEd.frameIdx = ((((i + 1) % m) + m) % m) - 1; }
   if (holoEd.frameIdx < 0){
@@ -18738,6 +18984,7 @@ function holoShowFrame(i){
     if (nm) nm.textContent = n ? 'Без рамки' : 'Рамок под эту карту нет';
   } else {
     var f = holoEd.frames[holoEd.frameIdx];
+    fr.onerror=()=>{fr.hidden=true;card.classList.add('is-bare');nm.textContent='Рамка не загрузилась'};
     fr.src = f.url; fr.hidden = false; card.classList.remove('is-bare');
     if (nm) nm.textContent = 'Рамка ' + (holoEd.frameIdx + 1) + ' / ' + n;
   }
@@ -18746,12 +18993,12 @@ function holoShowFrame(i){
 function holoSlide(k, kind, v){
   holoEd.S[k] = +v;
   var o = document.getElementById('hfe-' + k + '-out'); if (o) o.textContent = holoFmt(kind, v);
-  if (holoEd.fx) holoEd.fx.set(withClubCardMotion(holoEd.S));
+  if (holoEd.fx) holoEd.fx.set(holoEd.S);
   holoSyncJson();
 }
 
 function holoApply(rerenderSliders){
-  if (holoEd.fx){ holoEd.fx.set(withClubCardMotion(holoEd.S)); holoEd.S = holoEd.fx.get(); }
+  if (holoEd.fx){ holoEd.fx.set(holoEd.S); holoEd.S = holoEd.fx.get(); }
   if (rerenderSliders){
     HOLO_GROUPS.forEach(function(g){ g[1].forEach(function(f){
       var el = document.getElementById('hfe-' + f[0]); if (el) el.value = holoEd.S[f[0]];
@@ -18764,6 +19011,7 @@ function holoApply(rerenderSliders){
 }
 
 function holoSyncJson(){
+  holoPreview();
   var ta = document.getElementById('hfe-json'); if (ta) ta.value = JSON.stringify(holoEd.S, null, 2);
 }
 
@@ -18776,46 +19024,90 @@ function holoPaste(){
   var st = document.getElementById('hfe-status'), v;
   try { v = JSON.parse(document.getElementById('hfe-json').value); }
   catch(e){ st.textContent = 'Текст не похож на настройки — проверь, что скопирован целиком'; return; }
+  if(!v||typeof v!=='object'||Array.isArray(v)||!HoloFX.PATTERNS.some(p=>p.id===v.pattern)){
+    st.textContent='В тексте нет знакомого узора.';return;
+  }
   holoEd.S = HoloFX.normalize(v);
   holoApply(true);
   st.textContent = 'Применено — сохрани, чтобы участники увидели';
 }
 
 async function holoPost(holo){
-  var url = holoEd.mode === 'card' ? '/cards/admin/card-holo' : '/cards/admin/sets/holo';
-  var r = await fetch(API + url + '?x_admin_token=' + encodeURIComponent(ADMIN_TOKEN), {
-    method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ key: holoEd.key, holo: holo }) });
-  var d = await r.json().catch(function(){ return {}; });
-  if (!r.ok) throw new Error(d.detail || ('сервер ответил ' + r.status));
-  if (holoEd.mode === 'card') (cardTypes || []).forEach(function(c){ if (c.key === holoEd.key) c.holo = d.holo; });
-  else cardSetsList.forEach(function(x){ if (x.key === holoEd.key) x.holo = d.holo; });
-  return d;
+  const {key,mode}=holoEd;
+  const path=mode==='card'?'card-holo':'sets/holo';
+  let saved;
+  try{
+    const r=await fetch(seasonUrl(path),{method:'POST',headers:{'Content-Type':'application/json'},
+      signal:rewardSignal(),retryMutation:false,body:JSON.stringify({key,holo})});
+    if(r.ok){
+      const d=await r.json();
+      if(d.status==='ok'&&d.key===key)saved=d.holo;
+    }
+  }catch(e){/* Проверяем сохранённые настройки чтением. */}
+  if(saved===undefined){
+    const rows=mode==='card'?await seasonRead('catalog'):checkedSets(await seasonRead('sets')).sets;
+    saved=rows.find(x=>x.key===key)?.holo;
+  }
+  if(holo===null?saved!==null:!saved||!Object.keys(holo).every(k=>typeof holo[k]==='number'?
+    typeof saved[k]==='number'&&Math.abs(saved[k]-holo[k])<.0001:saved[k]===holo[k]))throw Error();
+  const row=mode==='card'?cardTypes.find(c=>c.key===key):cardSetByKey(key);
+  if(row)row.holo=saved;
+  if(mode==='set'){
+    renderCardSets();
+    if(holoEd.from?.isConnected)holoEd.from.textContent='Перелив серии'+(saved?.on?' · вкл':'');
+  }else if(holoEd.from?.isConnected){
+    holoEd.from.textContent='Перелив этой карты'+(saved?(saved.on?' · своя':' · выключен'):'');
+    if(holoEd.from.nextElementSibling)holoEd.from.nextElementSibling.textContent=saved?'у карты своя настройка':'берётся у серии';
+  }
 }
-
+function holoLock(busy){
+  holoEd.busy=busy;
+  for(const el of document.querySelectorAll('#holo-editor-body :is(button,input,textarea,select)'))el.disabled=busy;
+}
 async function holoSave(){
-  var st = document.getElementById('hfe-status');
-  st.textContent = 'Сохраняю…';
-  try {
-    await holoPost(Object.assign({}, holoEd.S, { on: !!holoEd.on }));
-    holoEd.own = true;
-    st.textContent = holoEd.mode === 'card'
-      ? (holoEd.on ? 'Сохранено. У этой карты свой перелив.' : 'Сохранено. У этой карты перелива нет, даже если он есть у серии.')
-      : (holoEd.on ? 'Сохранено. Участники увидят перелив на открытых картах серии.' : 'Сохранено. Перелив у серии выключен, настройки остались.');
-    if (holoEd.mode === 'set') renderCardSets();
-  } catch(e){ st.textContent = 'Не сохранилось: ' + e.message; }
+  if(holoEd.busy||!holoEd.fx)return;
+  const st=document.getElementById('hfe-status');
+  if(document.getElementById('hfe-json').value!==JSON.stringify(holoEd.S,null,2)){
+    st.textContent='Чтобы сохранить вставленные настройки, сначала нажми «Применить текст».';
+    return;
+  }
+  holoLock(true);
+  st.textContent='Сохраняю…';
+  try{
+    await holoPost({...holoEd.S,on:holoEd.on});
+    holoEd.own=true;
+    holoEd.initial=holoState();
+    if(holoEd.mode==='card'){
+      document.getElementById('hfe-drop').hidden=false;
+      document.getElementById('hfe-own').textContent='У карты своя настройка.';
+    }
+    st.textContent=holoEd.on?'Перелив сохранён.':'Перелив выключен. Настройки сохранены.';
+  }catch(e){st.textContent='Сохранение не подтверждено. Настройки оставлены в форме.'}
+  finally{holoLock(false);st.scrollIntoView({block:'nearest'})}
 }
-
 async function holoDropOwn(){
-  var st = document.getElementById('hfe-status');
-  try {
+  if(holoEd.busy||holoEd.mode!=='card'||!holoEd.own)return;
+  const st=document.getElementById('hfe-status');
+  holoLock(true);
+  try{
     await holoPost(null);
-    holoEd.own = false;
-    st.textContent = 'Своя настройка убрана — карта снова берёт перелив у серии.';
-  } catch(e){ st.textContent = 'Не получилось: ' + e.message; }
+    const c=cardTypes.find(x=>x.key===holoEd.key);
+    const base=cardSetByKey(c?.set_key)?.holo;
+    holoEd.own=false;
+    holoEd.on=!!base?.on;
+    holoEd.S=HoloFX.normalize(base||HoloFX.defaults('lines'));
+    document.getElementById('hfe-on').checked=holoEd.on;
+    document.getElementById('hfe-drop').hidden=true;
+    document.getElementById('hfe-own').textContent='Карта использует настройки серии.';
+    holoApply(true);
+    holoEd.initial=holoState();
+    st.textContent='Своя настройка убрана.';
+  }catch(e){st.textContent='Сброс не подтверждён. Настройки оставлены в форме.'}
+  finally{holoLock(false);st.scrollIntoView({block:'nearest'})}
 }
 
 function openShelf(key){
-  if(!seasonVisible()||seasonView.busy||!cancelSeason())return;
+  if(!seasonVisible()||seasonView.busy||setForm.busy||!cancelSeason())return;
   currentSeries=key||'';
   seasonView.chosen=true;
   seasonView.open=null;
@@ -18843,7 +19135,7 @@ function seasonGrid(slots,key,main){
   for(const slot of slots){
     const {god,cards}=slot;
     const tile=seasonTile(god,cards.length?cards.length+' '+cardWord(cards.length):'Добавить арт',cards[0]?.image_url,()=>{
-      if(!main&&!cancelSeason())return;
+      if(!main&&(!closeCardSet()||!cancelSeason()))return;
       if(cards.length){
         if(main)openGodCardsFromMain(god,key,slot,tile);
         else openGodCards(god,{slot,key,main:false,tile});
@@ -18878,7 +19170,7 @@ async function loadShelf(key){
     const grid=rewardNode('div','','season-grid');
     for(const c of d.outside){
       const tile=seasonTile(c.title||c.key,c.god||'',c.image_url,()=>{
-        if(cancelSeason())seasonCardAction({key,card:c.key,tile});
+        if(closeCardSet()&&cancelSeason())seasonCardAction({key,card:c.key,tile});
       });
       tile.dataset.key=c.key;
       grid.append(tile);
@@ -28278,6 +28570,69 @@ html:not([data-admin-design]) #cards-popup-overlay #series-list .popup-save{colo
 #season-widget .season-tile{padding:6px;min-height:64px;font-size:12px;line-height:1.35}
 #season-widget .season-tile img{max-width:66px}
 #season-widget .season-note{font-size:12px;line-height:1.35}
+#cs-status:not(:empty){display:grid;gap:16px;overflow-wrap:anywhere;scroll-margin-block:18px}
+#cs-status:focus{outline:none}
+#holo-popup-overlay{bottom:var(--bulk-bar-height,0px)}
+#holo-popup-overlay .popup{display:flex;flex-direction:column;max-height:min(88dvh,100%);overflow:visible;padding:0}
+#holo-popup-overlay .popup-close-x{position:absolute!important;right:16px;top:12px;margin:0}
+#holo-editor-body{overflow:auto;overscroll-behavior:contain;margin-top:64px;scroll-padding-block:16px}
+#holo-popup-overlay :focus-visible{outline:2px solid var(--lav-deep);outline-offset:3px}
+#holo-editor-body [hidden]{display:none!important}
+#holo-editor-body .hfe-wrap{padding:10px 16px 18px;gap:22px;overflow-wrap:anywhere;font-size:14px;line-height:1.45}
+#holo-editor-body .hfe-prev{position:static;gap:16px;min-width:0;background:transparent;padding:0}
+#hfe-title{font:700 16px/1.45 var(--disp);text-align:center}
+#holo-editor-body .hfe-scene{width:min(180px,68%,23dvh);margin-block:10px}
+@media(min-width:761px) and (min-height:780px){
+  #holo-editor-body .hfe-prev{position:sticky;top:12px}
+}
+#holo-editor-body .hfe-nav{font-size:14px;color:var(--text-dim);gap:16px;text-align:center;max-width:100%}
+#holo-editor-body .hfe-nav span{min-width:0}
+#holo-editor-body .hfe-nav>button{flex:none;padding:0!important;display:grid;place-items:center;width:44px;height:44px}
+#holo-editor-body .hfe-prev>div:last-child,#holo-editor-body .hfe-wrap>div:last-child>div[style*="font-size:11"],#hfe-own{font-size:14px!important;color:var(--text-dim)!important;margin:0!important}
+#holo-editor-body .hfe-wrap>div:last-child{display:flex;flex-direction:column;gap:16px}
+#holo-editor-body .hfe-on{gap:16px;min-height:44px;font-size:14px}
+#holo-editor-body .hfe-on input{flex:none;width:22px;height:22px;margin:0}
+#holo-editor-body .hfe-h{margin:4px 0 0;letter-spacing:normal;text-transform:none;font:700 15px/1.45 var(--body);color:var(--text)}
+#holo-editor-body .hfe-pats{gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,94px),1fr))}
+#holo-editor-body .hfe-pat{min-width:0;gap:10px;padding:10px 4px;font:600 14px/1.4 var(--body);white-space:normal;overflow-wrap:anywhere}
+#holo-editor-body .hfe-row{margin:0;gap:16px;grid-template-columns:minmax(0,1fr) fit-content(45%)}
+#holo-editor-body .hfe-row :is(label,output){font-size:14px;line-height:1.45}
+#holo-editor-body .hfe-row output{text-align:right}
+#holo-editor-body input[type=range]{height:28px;display:block;padding:0;cursor:pointer}
+#holo-editor-body :is(select,textarea){min-width:0;max-width:100%;font-size:16px!important}
+#holo-editor-body .hfe-wrap>div:last-child>div[style*="display:flex"]{gap:16px!important}
+#holo-editor-body :is(.action-btn,.popup-save){margin:0!important;min-height:46px;font:600 14px/1.45 var(--body);padding:10px 12px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+#holo-editor-body .popup-save{width:auto;font-weight:700}
+html:not([data-admin-design]) #holo-editor-body .popup-save{color:#291f1a!important}
+#hfe-status:empty{display:none}
+#hfe-art:not([src]){display:none}
+#pack-up-overlay .popup-body>div:has(#pu-set){gap:18px!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))!important;margin:0!important}
+#pack-up-overlay :is(label:has(.popup-input),.toggle-switch){gap:16px;margin:16px 0!important;font-size:14px!important;color:var(--text)!important;line-height:1.45}
+#pack-up-overlay label:has(.popup-input){display:grid;min-width:0}
+#pack-up-overlay label:has(#pu-kind),#pack-up-overlay label:has(#pu-set),#pack-up-overlay label:has(#pu-series),#pack-up-overlay label:has(#pu-rarity){margin:0!important}
+#pack-up-overlay .popup-input{min-width:0;margin:0;font-size:16px}
+#pack-up-overlay #pu-go[hidden]{display:none!important}
+#pack-up-overlay #pu-choose,#pack-up-overlay #pu-go,#pack-up-overlay button:has(+#pu-size){min-height:46px;max-width:100%;margin:0;white-space:normal;font-size:14px;line-height:1.45}
+html:not([data-admin-design]) #pack-up-overlay :is(#pu-choose.popup-save,#pu-go){background:linear-gradient(135deg,#ff9b5f,#ff7132)!important;color:#291f1a!important}
+#pack-up-overlay #pu-note{font-size:14px!important;color:var(--text-dim)!important}
+#pack-up-overlay details{margin:18px 0!important;overflow-wrap:anywhere}
+#pack-up-overlay div:has(>#pu-go[hidden]):has(>#pu-prog[style*="display:none"]),#pack-up-overlay div:has(>#pu-go[hidden]):has(>#pu-prog[style*="display: none"]){display:none}
+#pack-up-overlay label:has(#pu-compression){display:grid!important;gap:12px}
+#pack-up-overlay .toggle-label-text{color:var(--text-dim)!important;font-size:14px}
+#pack-up-overlay .popup-body>div:has(#pu-set) label{gap:12px}
+#pack-up-overlay{bottom:var(--bulk-bar-height,0px)}
+#pack-up-overlay .popup{display:flex;flex-direction:column;max-height:min(88dvh,100%);overflow:visible;padding:0}
+#pack-up-overlay .popup-close-x{position:absolute!important;right:16px;top:12px;margin:0}
+#pack-up-overlay .popup-section-title{display:flex;align-items:center;margin:10px 68px 12px 18px!important;min-height:44px;font:700 16px/1.45 var(--disp);text-transform:none;letter-spacing:normal;color:var(--text)}
+#pack-up-overlay .popup-body{overflow:auto;overscroll-behavior:contain;scroll-padding-block:16px;padding:0 16px 16px}
+#pu-footer{flex:none;padding:16px 16px max(16px,env(safe-area-inset-bottom))}
+#pu-footer #pu-prog{margin:0 0 16px!important}
+#pu-footer #pu-prog>div:first-child{margin-bottom:10px!important;gap:12px;flex-wrap:wrap}
+#pu-rows>div{gap:16px!important;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr))!important}
+#pu-rows>div>div>div:nth-child(2){gap:16px!important;padding:12px!important;font:400 14px/1.45 var(--body)}
+#pu-rows>div>div>div:nth-child(2)>div{margin:0!important;white-space:normal!important;overflow-wrap:anywhere;color:var(--text-dim)!important}
+#pu-rows [title="Убрать"]{width:38px!important;height:38px!important;display:grid;place-items:center;top:10px!important;right:10px!important}
+
 #godcards-popup-overlay{bottom:var(--bulk-bar-height,0px)}
 #godcards-popup-overlay .popup{position:relative;display:flex;flex-direction:column;overflow:visible;max-height:min(88dvh,100%);padding:0}
 #godcards-popup-overlay .popup-close-x{position:absolute!important;top:14px;right:16px;margin:0}
