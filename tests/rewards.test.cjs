@@ -72,3 +72,60 @@ test('A write needs the explicit server receipt before showing success',async()=
   ctx.admJson=async()=>({status:'ok'});
   await ctx.rewardWrite('/levels/3');
 });
+
+const groupSearch=['bulkTarget','bulkMatches','memberDisplayName','memberContact',
+  'memberLookupRows','memberLookupKey','admTgNick'];
+const first={id:1,name:'Ирина',username:'irina_one',telegram_id:5234,phone:'+7 (999) 000-00-01'};
+const second={id:2,name:'Ирина',vk_id:7001,telegram_id:-1008};
+const alias={id:3,name:'Ирина',username:'also_irina',telegram_id:1234,linked_accounts:{owner_user_id:1}};
+
+test('Bulk grants distinguish namesakes, VK cards and formatted contacts',()=>{
+  const {bulkMatches}=setup(groupSearch);
+  const people=[first,second,alias];
+  const rows=bulkMatches(people,'ирина',[]);
+  assert.equal(rows.length,2);
+  assert.match(rows[0].detail,/@irina_one · №1/);
+  assert.match(rows[1].detail,/№2/);
+  assert.equal(rows[1].telegram_id,-1008);
+  for(const key of ['@irina_one','№1','9990000001','tg://user?id=5234']){
+    assert.equal(bulkMatches(people,key,[])[0].user_id,1);
+  }
+});
+test('A linked account resolves to the same visible recipient or is excluded',()=>{
+  const {bulkMatches}=setup(groupSearch);
+  const r=bulkMatches([first,alias],'@also_irina',[]);
+  assert.equal(r[0].telegram_id,first.telegram_id);
+  assert.match(r[0].detail,/№1 .*№3/);
+  assert.equal(bulkMatches([first,alias],'@also_irina',r).length,0);
+  assert.equal(bulkMatches([alias],'@also_irina',[]).length,0);
+});
+test('A duplicate or unusable delivery identifier cannot add a recipient',()=>{
+  const {bulkMatches}=setup(groupSearch);
+  const people=[first,...[0,null,'',1.2,Number.MAX_SAFE_INTEGER+1,5234].map((t,i)=>({...first,id:20+i,telegram_id:t}))];
+  assert.equal(bulkMatches(people,'Ирина',[]).length,1);
+});
+test('Bulk grant rejects missing, relinked and reassigned cards',()=>{
+  const {bulkStillCurrent,bulkTarget}=setup(['bulkStillCurrent',...groupSearch]);
+  const selected=[bulkTarget(first)];
+  assert.equal(bulkStillCurrent([first],selected),true);
+  for(const rows of [[],[second],[{...first,telegram_id:4234}],[{...first,linked_accounts:{owner_user_id:5}}]]){
+    assert.equal(bulkStillCurrent(rows,selected),false);
+  }
+});
+const body={telegram_ids:[5234,-1008,1234],amount:500,notify:true};
+const receipt={status:'ok',granted_to:[5234],repeat:[-1008],not_found:[1234],messages:{5234:{sent:false}}};
+test('Grant, delivery, repeat and missing card are independent outcomes',()=>{
+  const {bulkResult}=setup(['bulkResult']);
+  const result=bulkResult(receipt,body);
+  assert.match(result.get(5234),/Начислено 500.*не отправлено/);
+  assert.match(result.get(-1008),/ранее/);
+  assert.match(result.get(1234),/Не начислено/);
+  assert.doesNotMatch(bulkResult(receipt,{...body,notify:false}).get(5234),/сообщение/);
+  assert.match(bulkResult({...receipt,messages:{}},body).get(5234),/не подтверждена/);
+});
+test('A partial, duplicate or unrelated receipt cannot prove a successful grant',()=>{
+  const {bulkResult}=setup(['bulkResult']);
+  for(const patch of [{status:'error'},{not_found:[]},{granted_to:[5234,5234]},{repeat:[5234]},{repeat:[999]},{repeat:null}]){
+    assert.equal(bulkResult({...receipt,...patch},body),null);
+  }
+});
