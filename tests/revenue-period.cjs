@@ -7,7 +7,7 @@ const scope={};
 vm.runInNewContext([
  html.slice(html.indexOf(parts[0]),html.indexOf('/* v113:',html.indexOf(parts[0]))),
  html.slice(html.indexOf(parts[1]),html.indexOf('/* ── Load ── */',html.indexOf(parts[1]))),
- html.slice(html.indexOf(parts[2]),html.indexOf('function drawChart()'))
+ html.slice(html.indexOf(parts[2]),html.indexOf("document.getElementById('revenue-product').addEventListener",html.indexOf(parts[2])))
 ].join('\n'),scope);
 const at=new Date('2026-12-16T20:59:00+03:00');
 const pay=(payment_date,actual_amount,status='success')=>({payment_date,actual_amount,status});
