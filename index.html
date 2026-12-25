@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v324 -->
+<!-- FILE_VERSION: admin-v325 -->
 <html lang="ru" data-theme="light">
 <head><script src="admin-theme.js?v=2" data-designs="default layers flow terra mono cassette" data-key="theme" data-attribute="theme"></script>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
@@ -2797,25 +2797,20 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
 
       <!-- Симулятор -->
       <div id="cards-tab-sim" style="display:none">
-        <div style="font-size:12px;color:var(--text-faint);line-height:1.45;margin-bottom:12px">
-          Прогоняет раздачу на текущей колоде тем же кодом, что настоящая выдача на сервере. Ничего не записывает — только считает.
-          Показывает распределение, а не средние: среднее скрывает и обделённых, и тех, кто выбил всё сразу.
-        </div>
-        <div style="display:flex;gap:8px;margin-bottom:8px">
-          <label style="flex:1;display:flex;flex-direction:column;gap:4px">
-            <span style="font-size:11px;color:var(--text-faint)">Участников</span>
-            <input type="number" id="sim-members" value="200" min="1" step="10" class="popup-input" style="margin:0">
-          </label>
-          <label style="flex:1;display:flex;flex-direction:column;gap:4px">
-            <span style="font-size:11px;color:var(--text-faint)">Месяцев</span>
-            <input type="number" id="sim-months" value="12" min="1" max="60" class="popup-input" style="margin:0">
-          </label>
-        </div>
-        <label style="display:flex;align-items:center;gap:8px;font-size:13px;padding:6px 0;cursor:pointer">
-          <input type="checkbox" id="sim-use-pity" checked> Учитывать счётчик невезения и лимиты
-        </label>
-        <button class="popup-save" onclick="runCardsSimulation()">Прогнать</button>
-        <div id="sim-result" style="margin-top:14px"></div>
+        <form id="sim-form" novalidate>
+          <p>По одному паку в месяц на участника. Расчёт по текущей колоде без выдачи карточек.</p>
+          <div id="sim-fields">
+            <label><span>Участников</span>
+              <input type="number" id="sim-members" value="200" min="1" max="5000" step="1" inputmode="numeric" class="popup-input" required>
+            </label>
+            <label><span>Месяцев</span>
+              <input type="number" id="sim-months" value="12" min="1" max="60" step="1" inputmode="numeric" class="popup-input" required>
+            </label>
+          </div>
+          <label id="sim-rules"><input type="checkbox" id="sim-use-pity" checked><span>Учитывать лимиты и счётчик невезения</span></label>
+          <button type="submit" class="popup-save">Рассчитать</button>
+        </form>
+        <div id="sim-result" role="status"></div>
       </div>
 
       <!-- Очередь личного участия -->
@@ -4385,7 +4380,7 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v324';
+const BUILD_VERSION = 'admin-v325';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -12899,10 +12894,10 @@ function closeCardsPopup(){
     giftField(manualGift,'status').focus();
     return;
   }
-  const fromTodo=cardsSection==='todo';
+  const restoreFocus=cardsSection==='todo'||cardsSection==='sim';
   grantNavigation(false);
   document.getElementById('cards-popup-overlay').classList.remove('open');
-  if(fromTodo&&cardQueue.from?.isConnected)cardQueue.from.focus({preventScroll:true});
+  if(restoreFocus&&cardQueue.from?.isConnected)cardQueue.from.focus({preventScroll:true});
   resetGrantTab();
 }
 
@@ -13858,7 +13853,7 @@ function cardsOpenGroup(group){
   else switchCardsSection(route);
 }
 function cardsSyncNavigation(route){
-  grantNavigation(route==='grant',route==='todo');
+  grantNavigation(route==='grant',route==='todo',route==='sim');
   var group = ['frames','sigils','screens','packs'].includes(route) ? 'design' : ['settings','sim','todo','grant'].includes(route) ? 'issuance' : 'collection';
   cardsGroupLast[group] = route;
   ['collection','design','issuance'].forEach(function(g){
@@ -14612,9 +14607,14 @@ async function refreshGrantCounts(){
     }
   }catch(e){}
 }
-function grantNavigation(grant,todo=false){
-  const open=grant||todo;
+function grantNavigation(grant,todo=false,sim=false){
+  const open=grant||todo||sim;
   const v=manualGift,body=v.root.querySelector('.popup-body');
+  if(sim!==v.root.hasAttribute('data-sim')){
+    resetCardsSimulation();
+    body.scrollTop=0;
+    v.root.toggleAttribute('data-sim',sim);
+  }
   if(todo!==v.root.hasAttribute('data-todo')){
     ++cardQueue.visit;
     body.scrollTop=0;
@@ -16459,70 +16459,138 @@ async function storageCleanRun(){
   } catch(e){ alert('Не вышло: ' + (e.message || e)); }
 }
 
-async function runCardsSimulation(){
-  const members = Math.max(1, parseInt(document.getElementById('sim-members').value,10) || 1);
-  const months  = Math.max(1, parseInt(document.getElementById('sim-months').value,10) || 1);
-  const usePity = document.getElementById('sim-use-pity').checked;
-  const out = document.getElementById('sim-result');
-  out.innerHTML = '<div class="loading">Считаю…</div>';
-  let d;
-  try {
-    const r = await fetch(API + '/cards/admin/simulate?x_admin_token=' + ADMIN_TOKEN, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ members: members, months: months, use_rules: usePity }) });
-    d = await r.json();
-    if (!r.ok) throw new Error(d.detail || ('HTTP ' + r.status));
-  } catch(e){ out.innerHTML = '<div class="empty">Не посчиталось: ' + escapeHtmlAdm(e.message || String(e)) + '</div>'; return; }
-  if (!d.ok){ out.innerHTML = '<div class="empty">' + escapeHtmlAdm(d.reason || 'Нечего считать') + '</div>'; return; }
+const simForm=document.getElementById('sim-form');
+const simResult=document.getElementById('sim-result');
+const simSubmit=simForm.querySelector('button');
+let simRequest=null;
 
-  const row = function(label, value, hint){
-    return '<div style="display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--border)">'
-      + '<span style="font-size:13px;color:var(--text-faint)">' + label + '</span>'
-      + '<span style="font-size:14px;font-weight:600;color:var(--text)">' + value
-      + (hint ? '<span style="font-size:11px;color:var(--text-faint);font-weight:400"> ' + hint + '</span>' : '')
-      + '</span></div>';
-  };
-  const m = d.months, n = d.members, pts = d.points || {}, rare = d.rare || {};
-  const monthsWord = m === 1 ? 'месяц' : (m < 5 ? 'месяца' : 'месяцев');
-
-  let html = '<div style="font-size:12px;color:var(--text-faint);margin-bottom:8px">'
-    + n + ' участников · ' + m + ' ' + monthsWord + ' · ' + d.packs + ' паков'
-    + (d.rules ? ' · редкая гарантирована на ' + d.pity_threshold + '-м паке без редкой'
-               + (d.rare_cooldown ? ', легендарная не чаще раза в ' + d.rare_cooldown + ' мес.' : '') : ' · без лимитов и счётчика')
-    + '</div>';
-
-  html += '<div class="popup-section-title" style="margin-top:10px;font-size:12px">Твоя нагрузка</div>';
-  html += row('Личное участие выпало', d.personal + ' раз', d.personal ? '≈ ' + (d.personal/m).toFixed(1) + ' в месяц' : '');
-
-  html += '<div class="popup-section-title" style="margin-top:14px;font-size:12px">Баллы на человека за период</div>';
-  html += row('Худшие 5%', pts.p05);
-  html += row('Медиана', pts.median);
-  html += row('В среднем', pts.avg);
-  html += row('Лучшие 5%', pts.p95);
-  html += row('Максимум', pts.max);
-
-  const spread = pts.p05 > 0 ? (pts.max / pts.p05) : 0;
-  if (spread > 5){
-    html += '<div style="font-size:12px;color:#f59e0b;line-height:1.45;padding:8px 0">'
-      + 'Разброс большой: у везучего в ' + spread.toFixed(0) + ' раз больше, чем у невезучего. '
-      + 'Стоит поднять номиналы частых карточек или снизить вес крупных.</div>';
+function resetCardsSimulation(){
+  const pending=simRequest;
+  simRequest=null;
+  if(pending){
+    clearTimeout(pending.timer);
+    pending.controller.abort();
   }
-
-  html += '<div class="popup-section-title" style="margin-top:14px;font-size:12px">Редкие карточки</div>';
-  html += row('Не получили ни одной', rare.none + ' чел', '(' + (rare.none/n*100).toFixed(0) + '%)');
-  html += row('Получили 3 и больше', rare.three_plus + ' чел', '(' + (rare.three_plus/n*100).toFixed(0) + '%)');
-  html += row('Всего редких выпало', rare.total);
-
-  html += '<div class="popup-section-title" style="margin-top:14px;font-size:12px">Что выпадало</div>';
-  html += (d.cards || []).map(function(c){
-    return '<div style="display:flex;justify-content:space-between;padding:4px 0;font-size:12px">'
-      + '<span style="color:var(--text-faint)">' + escapeHtmlAdm(c.title || c.key) + '</span>'
-      + '<span style="color:var(--text)">' + c.count + ' · ' + c.share + '%</span></div>';
-  }).join('');
-
-  out.innerHTML = html;
+  simSubmit.disabled=false;
+  simSubmit.textContent='Рассчитать';
+  simResult.replaceChildren();
+  for(const field of simForm.querySelectorAll('[aria-invalid]')){
+    field.removeAttribute('aria-invalid');
+    field.removeAttribute('aria-describedby');
+  }
 }
-
+function simProblem(members,months){
+  // The endpoint silently clamps each bound and then shortens the period.
+  if(!Number.isInteger(members)||members<1||members>5000)
+    return ['members','Укажи целое число участников от 1 до 5 000.'];
+  if(!Number.isInteger(months)||months<1||months>60)
+    return ['months','Укажи целое число месяцев от 1 до 60.'];
+  if(members*months>60000)
+    return ['months','Для этой группы можно рассчитать до '+Math.floor(60000/members)+' мес. Сократи период или уменьши число участников.'];
+}
+function simMatches(d,input){
+  const count=v=>Number.isSafeInteger(v)&&v>=0;
+  if(d?.ok!==true||d.members!==input.members||d.months!==input.months||d.rules!==input.use_rules)return false;
+  const {packs,rare,points,cards}=d;
+  return [packs,d.pity_threshold,d.rare_cooldown,d.personal,rare?.none,rare?.three_plus,rare?.total].every(count)
+    &&packs<=d.members*d.months&&rare.total<=packs&&rare.none+rare.three_plus<=d.members
+    &&[points?.p05,points?.median,points?.avg,points?.p95,points?.max].every(Number.isFinite)
+    &&Array.isArray(cards)&&(packs===0||cards.length>0)&&cards.every(c=>count(c?.count)&&Number.isFinite(c.share)&&c.share>=0&&c.share<=100
+      &&typeof (c.title||c.key)==='string');
+}
+function simQuantity(n,one,few,many){
+  const tens=n%100,last=n%10;
+  return n.toLocaleString('ru-RU')+' '+(tens>=11&&tens<=14?many:last===1?one:last>=2&&last<=4?few:many);
+}
+function renderCardsSimulation(d){
+  const {members:n,months:m,points:pts,rare}=d;
+  const result=document.createDocumentFragment();
+  const heading=text=>result.append(rewardNode('div',text,'popup-section-title'));
+  const line=(name,value)=>{
+    const row=rewardNode('div','','sim-line');
+    row.append(rewardNode('span',name),rewardNode('span',value));
+    result.append(row);
+  };
+  const number=v=>v.toLocaleString('ru-RU',{maximumFractionDigits:1});
+  const people=v=>number(v)+' чел. ('+number(v/n*100)+'%)';
+  const summary=[simQuantity(n,'участник','участника','участников'),simQuantity(m,'месяц','месяца','месяцев'),simQuantity(d.packs,'пак','пака','паков')];
+  result.append(rewardNode('div',summary.join(' · ')));
+  if(d.rules){
+    const rules=['Лимиты включены',d.pity_threshold?'порог невезения — '+simQuantity(d.pity_threshold,'пак','пака','паков'):'счётчик невезения отключён'];
+    if(d.rare_cooldown)rules.push('перерыв между легендарными — '+d.rare_cooldown+' мес.');
+    result.append(rewardNode('p',rules.join(' · ')));
+  }else result.append(rewardNode('p','Без счётчика невезения и лимитов по периодам.'));
+  heading('Твоя нагрузка');
+  line('Карточки с личным участием',number(d.personal)+(d.personal?' (в среднем '+number(d.personal/m)+' в месяц)':''));
+  heading('Баллы на человека за период');
+  line('Граница нижних 5%',number(pts.p05));
+  line('Медиана',number(pts.median));
+  line('В среднем',number(pts.avg));
+  line('Граница верхних 5%',number(pts.p95));
+  line('Максимум',number(pts.max));
+  if(pts.p05>0&&pts.max>5*pts.p05)
+    result.append(rewardNode('p','Большой разброс баллов. Проверь номиналы частых карточек и вес крупных.'));
+  // The simulator counts each pack with at least one rare or legendary card once.
+  heading('Паки с редкой или легендарной карточкой');
+  line('Не получили таких паков',people(rare.none));
+  line('Получили три таких пака или больше',people(rare.three_plus));
+  line('Всего таких паков',number(rare.total));
+  heading('Что выпадало');
+  for(const c of d.cards)line(c.title||c.key,number(c.count)+' · '+number(c.share)+'%');
+  if(!d.cards.length)result.append(rewardNode('p','Карточки не выпали.'));
+  simResult.replaceChildren(result);
+}
+async function runCardsSimulation(){
+  if(simRequest||cardsSection!=='sim'||!cardsPopupOpen())return;
+  resetCardsSimulation();
+  const members=document.getElementById('sim-members').valueAsNumber;
+  const months=document.getElementById('sim-months').valueAsNumber;
+  const issue=simProblem(members,months);
+  if(issue){
+    const field=document.getElementById('sim-'+issue[0]);
+    simResult.textContent=issue[1];
+    field.setAttribute('aria-invalid','true');
+    field.setAttribute('aria-describedby','sim-result');
+    field.focus();
+    simResult.scrollIntoView({block:'nearest'});
+    return;
+  }
+  const input={members,months,use_rules:document.getElementById('sim-use-pity').checked};
+  const run={controller:new AbortController()};
+  simRequest=run;
+  simSubmit.disabled=true;
+  simSubmit.textContent='Считаю…';
+  run.timer=setTimeout(()=>{
+    if(simRequest!==run)return;
+    resetCardsSimulation();
+    simResult.textContent='Расчёт занял слишком много времени. Попробуй ещё раз или сократи период.';
+  },120000);
+  try{
+    const d=await admJson(API+'/cards/admin/simulate?x_admin_token='+ADMIN_TOKEN,{
+      method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input),signal:run.controller.signal
+    });
+    if(simRequest!==run)return;
+    if(d?.ok===false&&typeof d.reason==='string'&&d.reason.trim())simResult.textContent=d.reason;
+    else if(!simMatches(d,input))simResult.textContent='Не удалось проверить результат. Повтори расчёт.';
+    else renderCardsSimulation(d);
+  }catch(e){
+    if(simRequest===run)simResult.textContent='Не удалось получить расчёт. Проверь соединение и попробуй ещё раз.';
+  }finally{
+    clearTimeout(run.timer);
+    if(simRequest===run){
+      simRequest=null;
+      simSubmit.disabled=false;
+      simSubmit.textContent='Рассчитать';
+      const first=simResult.firstElementChild||simResult;
+      first.scrollIntoView({block:'nearest'});
+    }
+  }
+}
+simForm.addEventListener('input',resetCardsSimulation);
+simForm.addEventListener('submit',event=>{
+  event.preventDefault();
+  runCardsSimulation();
+});
 
 
 /* Закрытие попапа по клику мимо. Раньше закрывалось, если ОТПУСКАНИЕ кнопки
@@ -27687,6 +27755,25 @@ html[data-theme=light] #manual-section .danger{color:#982221!important}
 #cards-queue-list .pay-item:first-child{padding-top:0}
 #cards-popup-overlay[data-issuance] #cards-todo-count:not(:empty){display:inline-block;white-space:nowrap}
 #cards-queue-list .action-btn{min-width:110px}
+</style>
+<style>
+#cards-tab-sim{font-size:14px;line-height:1.45;color:var(--text);overflow-wrap:anywhere}
+#sim-form,#sim-fields,#sim-fields label,#sim-rules,#sim-result:not(:empty){display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0;margin:0}
+#sim-form p,#sim-result p{margin:0;color:var(--text-dim)}
+#sim-fields{gap:18px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#sim-fields label{color:var(--text-dim);align-content:space-between}
+#sim-fields input{box-sizing:border-box;font:inherit;padding:10px 12px}
+#cards-tab-sim #sim-rules{grid-template-columns:auto minmax(0,1fr);align-items:center;cursor:pointer;min-height:44px}
+#sim-use-pity{margin:0;width:20px;height:20px}
+#sim-form .popup-save{font-weight:700!important}
+#cards-popup-overlay #sim-fields input{min-height:46px;font-size:16px}
+html:not([data-admin-design]) #sim-form .popup-save{color:#291f1a!important}
+#sim-form .popup-save:disabled{cursor:wait}
+#sim-result:not(:empty){margin-top:16px}
+#sim-result .popup-section-title{margin:0;color:var(--text-dim);font-size:12px;padding:0;line-height:1.45}
+#sim-result .sim-line{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:12px 16px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+#sim-result .sim-line>span:first-child{flex:1 1 124px;color:var(--text-dim);min-width:0}
+#sim-result .sim-line>span:last-child{font-weight:600;min-width:0}
 </style>
 <style id="answer-admin-style">
 #questions-list .pa-admin-row{display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;padding:16px}
