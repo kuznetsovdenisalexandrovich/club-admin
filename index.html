@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v313 -->
+<!-- FILE_VERSION: admin-v314 -->
 <html lang="ru" data-theme="light">
 <head><script src="admin-theme.js?v=2" data-designs="default layers flow terra mono cassette" data-key="theme" data-attribute="theme"></script>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
@@ -1567,6 +1567,28 @@ button.ui-close-control:focus-visible{outline:2px solid var(--lav-deep,#9c77bb);
 #popup-rows .popup-row-val:has(.id-copy){display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:14px;margin-left:auto;max-width:100%}
 #popup-rows .popup-row:has(.id-copy){flex-wrap:wrap}
 #popup-rows :is(.id-link,.id-copy){overflow-wrap:anywhere;min-width:0;max-width:100%;line-height:1.6}
+#client-restriction-dialog{box-sizing:border-box;width:min(650px,100vw - 32px);max-width:100%;max-height:calc(100dvh - 32px);overflow:auto;margin:auto;padding:clamp(16px,4vw,24px);background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:20px;overflow-wrap:anywhere;overscroll-behavior:contain}
+#client-restriction-dialog::backdrop{background:rgba(15,13,16,.47)}
+#client-restriction-dialog .ui-dialog-heading{align-items:center}
+#client-restriction-dialog h2{font-size:clamp(16px,5vw,18px);line-height:1.35}
+#gift-popup-error,#popup #action-result{line-height:1.5;overflow-wrap:anywhere}
+html #gift-popup-error.err,html #popup #action-result.err{color:#ffaaa6!important}
+html #popup #action-result.ok{color:#84e9b3!important}
+html[data-theme="light"] #gift-popup-error.err,html[data-theme="light"] #popup #action-result.err{color:#982221!important}
+html[data-theme="light"] #popup #action-result.ok{color:#155e39!important}
+#client-restriction-dialog .restriction-info{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;line-height:1.5;font-size:14px}
+#client-restriction-dialog p{margin:0}
+#client-restriction-dialog .restriction-actions{display:flex;flex-wrap:wrap;gap:16px;margin-top:16px}
+#client-restriction-dialog .action-btn{min-height:44px;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.4}
+#client-restriction-dialog .action-btn:focus-visible,#popup :is(#client-restriction-controls,#client-subscription-actions) button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+#popup :is(#client-restriction-controls,#client-subscription-actions .actions-grid){gap:16px}
+#popup #client-restriction-controls{margin-bottom:16px}
+#popup #client-subscription-actions .popup-section-title{margin-bottom:16px}
+#popup :is(#sub-action-result,#action-result){font-size:14px;line-height:1.5;overflow-wrap:anywhere;margin:16px 0}
+html :is(#client-restriction-dialog,#client-restriction-controls,#client-subscription-actions) .action-btn.danger,html #popup #sub-action-result.err{color:#ffaaa6!important}
+html #popup #client-subscription-actions .action-btn.success,html #popup #sub-action-result.ok{color:#84e9b3!important}
+html[data-theme="light"] :is(#client-restriction-dialog,#client-restriction-controls,#client-subscription-actions) .action-btn.danger,html[data-theme="light"] #popup #sub-action-result.err{color:#982221!important}
+html[data-theme="light"] #popup #client-subscription-actions .action-btn.success,html[data-theme="light"] #popup #sub-action-result.ok{color:#155e39!important}
 #popup .actions-grid{gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
 #popup .actions-grid button,#popup .popup-save,#popup .popup-input,#popup .send-payload-btn,#linked-tg-add{min-height:44px;min-width:0;line-height:1.4;overflow-wrap:anywhere;white-space:normal}
 #popup .manual-caption{padding:0 0 6px;line-height:1.55}
@@ -3833,7 +3855,7 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
 
       <!-- Действия -->
       <div class="popup-section-title">Действия</div>
-      <div id="action-result" class="action-result"></div>
+      <div id="action-result" class="action-result" role="status"></div>
 
       <div class="popup-section-title">Регистрация</div><div id="registration-card-status" class="registration-card-status"></div><div class="registration-card-actions"><button class="action-btn" onclick="prepareRegistrationReminder('channel')">Напомнить о канале / группе</button><button class="action-btn" onclick="prepareRegistrationReminder('chat')">Напомнить о чате</button><button class="action-btn" onclick="prepareRegistrationReminder('reserve')">Предложить резерв</button></div>
       <div class="actions-grid">
@@ -3858,7 +3880,7 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
       <!-- Подписка напрямую через Продамус -->
       <div id="client-subscription-actions">
       <div class="popup-section-title">Автосписания Prodamus</div>
-      <div id="sub-action-result" class="action-result"></div>
+      <div id="sub-action-result" class="action-result" role="status"></div>
       <div class="actions-grid">
         <button class="action-btn primary" onclick="adminDiscount()">Скидка ₽</button>
         <button class="action-btn"         onclick="adminShift()">Сдвинуть дату</button>
@@ -3903,7 +3925,7 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
       <textarea class="popup-input gift-msg-text" aria-label="Текст уведомления участнику" id="pts-gift-text" rows="5" oninput="giftMsgEdited('pts')"></textarea>
       <div class="gift-msg-note" id="pts-gift-note"></div>
     </div>
-    <button class="popup-save" onclick="submitPoints()">Начислить</button>
+    <button class="popup-save" id="member-points-submit" onclick="submitPoints()">Начислить</button>
     <button class="member-cancel" type="button" onclick="closePointsPopup()">Отмена</button>
     </div>
   </div>
@@ -3975,7 +3997,7 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
       <textarea class="popup-input gift-msg-text" aria-label="Текст уведомления участнику" id="gft-gift-text" rows="5" oninput="giftMsgEdited('gft')"></textarea>
       <div class="gift-msg-note" id="gft-gift-note"></div>
     </div>
-    <div class="action-result err" id="gift-popup-error"></div>
+    <div class="action-result err" id="gift-popup-error" role="status"></div>
     <button class="popup-save" id="gift-popup-submit" onclick="submitGiftPopup()">Применить</button>
     <button class="member-cancel" type="button" onclick="closeGiftPopup()">Отмена</button>
     </div>
@@ -4272,7 +4294,7 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v313';
+const BUILD_VERSION = 'admin-v314';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -6052,33 +6074,8 @@ document.getElementById('users-list').addEventListener('keydown',event=>{
   event.preventDefault();
   event.target.click();
 });
-function openPopup(uid){
-  let u=allUsers.find(u=>u.id===uid);
-  if(!u)return;
-  if(u.linked_accounts)u=allUsers.find(x=>x.id===u.linked_accounts.owner_user_id)||u;
-  popupSeq++;
-  const overlay=document.getElementById('popup-overlay');
-  if(!overlay.classList.contains('open')){
-    memberReturnTarget=document.activeElement;
-  }
-  currentUser=u;
-  if(window.loadMemberProfileAdmin)loadMemberProfileAdmin(u.id);
-  loadLinkedTelegram(u.id);
-  document.getElementById('client-close-access').disabled=!u.is_member||manualPaymentsBusy.has(u.id);
-  document.getElementById('client-subscription-actions').hidden=!u.profile_id||!u.sub_id||['manual','оплата переводом'].includes(String(u.sub_status||'').toLowerCase());
-
-  const registration=registrationLine(u.registration);
-  document.getElementById('registration-card-status').textContent=(registration?registration+' · ':'')+(u.registration?.places?'По площадкам: '+Object.entries({tg_channel:'TG-канал',tg_chat:'TG-чат',vk_group:'Группа ВК',vk_chat:'Беседа ВК'}).map(([k,n])=>n+': '+(u.registration.places[k]?.label||'Нет подтверждения')+(u.registration.places[k]?.at?' ('+new Date(u.registration.places[k].at.replace(/Z$/,'')+'Z').toLocaleString('ru-RU')+')':'')).join(' · ')+' · ':'')+(u.registration?.note||'Данные регистрации ещё не загружены');
-  const name=memberDisplayName(u);
-  document.getElementById('popup-avatar').textContent=initials(name);
-  document.getElementById('popup-name').textContent=name;
-  /* admin-v210: в username лежит фраза Salebot «ТГ: Имя, ник: @nick, id: …» —
-     в шапке и строке Telegram показываем только сам ник, по нему можно нажать */
+function renderMemberDetails(u){
   const tgNick=admTgNick(u.username);
-  const contact=tgNick?'@'+tgNick:u.email;
-  const handle=document.getElementById('popup-handle');
-  handle.textContent=contact&&contact!==name?contact:'';
-  handle.hidden=!handle.textContent;
   let months='—';
   if(u.autopayments_num) months=u.autopayments_num+'м';
   else if(u.first_payment_date){
@@ -6116,6 +6113,62 @@ function openPopup(uid){
                        + '<span style="font-size:11px;color:var(--text-faint)">'+escapeHtmlAdm(appUsageLine(u))+'</span>']]:[]),
     ['Заметки',escapeHtmlAdm(u.notes||'—')],
   ].map(([l,v])=>`<div class="popup-row"><span class="popup-row-label">${l}</span><span class="popup-row-val">${v}</span></div>`).join('');
+}
+
+const subscriptionRequests=new Set();
+function updateSubscriptionButtons(){
+  const busy=subscriptionRequests.has(currentUser?.id);
+  for(const button of document.querySelectorAll('#client-subscription-actions button')){
+    button.disabled=busy&&!['adminDiscount()','adminShift()'].includes(button.getAttribute('onclick'));
+  }
+  document.getElementById('gift-popup-submit').disabled=busy||giftPopupBusy;
+}
+
+async function refreshMemberPanel(card,id,reload=loadUsers){
+  await reload();
+  if(card!==popupSeq||currentUser?.id!==id)return;
+  const fresh=allUsers.find(u=>u.id===id);
+  if(!fresh||usersLoadRequest?.failed)return;
+  // Never silently replace the saved baseline for unsaved notes or adjustments.
+  const {notes,manual_revenue}=currentUser;
+  currentUser={...fresh,notes,manual_revenue};
+  renderMemberDetails(fresh);
+  updateMemberAccess(fresh);
+  loadActivity(fresh.telegram_id);
+}
+
+function updateMemberAccess(u){
+  document.getElementById('client-close-access').disabled=!u.is_member||manualPaymentsBusy.has(u.id);
+  document.getElementById('client-subscription-actions').hidden=!u.profile_id||!u.sub_id||['manual','оплата переводом'].includes(String(u.sub_status||'').toLowerCase());
+  updateSubscriptionButtons();
+}
+
+function openPopup(uid){
+  let u=allUsers.find(u=>u.id===uid);
+  if(!u)return;
+  if(u.linked_accounts)u=allUsers.find(x=>x.id===u.linked_accounts.owner_user_id)||u;
+  popupSeq++;
+  const overlay=document.getElementById('popup-overlay');
+  if(!overlay.classList.contains('open')){
+    memberReturnTarget=document.activeElement;
+  }
+  currentUser=u;
+  if(window.loadMemberProfileAdmin)loadMemberProfileAdmin(u.id);
+  loadLinkedTelegram(u.id);
+  updateMemberAccess(u);
+  const registration=registrationLine(u.registration);
+  document.getElementById('registration-card-status').textContent=(registration?registration+' · ':'')+(u.registration?.places?'По площадкам: '+Object.entries({tg_channel:'TG-канал',tg_chat:'TG-чат',vk_group:'Группа ВК',vk_chat:'Беседа ВК'}).map(([k,n])=>n+': '+(u.registration.places[k]?.label||'Нет подтверждения')+(u.registration.places[k]?.at?' ('+new Date(u.registration.places[k].at.replace(/Z$/,'')+'Z').toLocaleString('ru-RU')+')':'')).join(' · ')+' · ':'')+(u.registration?.note||'Данные регистрации ещё не загружены');
+  const name=memberDisplayName(u);
+  document.getElementById('popup-avatar').textContent=initials(name);
+  document.getElementById('popup-name').textContent=name;
+  /* admin-v210: в username лежит фраза Salebot «ТГ: Имя, ник: @nick, id: …» —
+     в шапке и строке Telegram показываем только сам ник, по нему можно нажать */
+  const tgNick=admTgNick(u.username);
+  const contact=tgNick?'@'+tgNick:u.email;
+  const handle=document.getElementById('popup-handle');
+  handle.textContent=contact&&contact!==name?contact:'';
+  handle.hidden=!handle.textContent;
+  renderMemberDetails(u);
   document.getElementById('popup-input-revenue').value=u.manual_revenue||'';
   document.getElementById('popup-input-notes').value=u.notes||'';
   loadActivity(u.telegram_id);
@@ -6260,27 +6313,30 @@ function sendRefLink(){
    Раньше это делалось вызовом блоков Salebot, теперь бэкенд ходит в Продамус сам. */
 
 function subResult(text, ok){
-  const el = document.getElementById('sub-action-result');
-  el.textContent = text;
-  el.style.display = 'block';
-  el.style.color = ok ? 'var(--green,#2e9e6b)' : 'var(--red)';
+  const el=document.getElementById('sub-action-result');
+  el.textContent=text;
+  el.className='action-result '+(ok==null?'':ok?'ok':'err');
+  el.style.display='block';
 }
 
 async function subAction(url, body, okText){
-  if(!currentUser || !currentUser.telegram_id){ subResult('У карточки нет telegram_id', false); return; }
-  subResult('Отправляю...', true);
+  if(!currentUser?.telegram_id){subResult('У карточки нет telegram_id',false);return}
+  const card=popupSeq,{id,telegram_id}=currentUser;
+  if(subscriptionRequests.has(id))return;
+  subscriptionRequests.add(id);updateSubscriptionButtons();
+  subResult('Отправляю…',null);
   try{
-    const r = await fetch(API + url + '?x_admin_token=' + ADMIN_TOKEN, {
-      method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify(Object.assign({telegram_id: currentUser.telegram_id}, body))
+    const d=await admJson(API+url+'?x_admin_token='+ADMIN_TOKEN,{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({telegram_id,...body})
     });
-    const d = await r.json().catch(()=>({}));
-    if(!r.ok) throw new Error(d.detail || ('сервер ответил ' + r.status));
-    subResult(okText(d), true);
-    await loadUsers();
-    loadActivity(currentUser.telegram_id);
+    if(d.status!=='ok')throw Error('Результат не подтверждён. Проверь подписку.');
+    if(card===popupSeq)subResult(okText(d),true);
+    await refreshMemberPanel(card,id);
   }catch(e){
-    subResult(e.message || 'Не получилось', false);
+    if(card===popupSeq)subResult(e.message||'Результат не подтверждён. Проверь подписку.',false);
+  }finally{
+    subscriptionRequests.delete(id);updateSubscriptionButtons();
   }
 }
 
@@ -6464,25 +6520,35 @@ function closeGiftPopup(){
 
 /* Разобранное значение окна: {ok, body, calc} */
 function giftPopupValue(){
-  const raw = document.getElementById('gift-popup-value').value;
-  const v = parseFloat(String(raw).replace(',', '.'));
-  if (!isFinite(v) || v <= 0) return {ok: false};
-  if (giftPopupKind === 'discount'){
-    const cost = giftCost();
-    const amount = Math.round(v * 100) / 100;
-    return {ok: true, preview: {discount: amount}, body: {amount: amount},
-            calc: cost ? 'Спишется ' + Math.max(cost - amount, 0) + ' ₽ вместо ' + cost + ' ₽' : ''};
+  const raw=document.getElementById('gift-popup-value').value.trim().replace(',','.');
+  const v=Number(raw);
+  if(!raw)return {ok:false};
+  if(giftPopupKind==='discount'){
+    const cost=giftCost(),cents=Math.round(v*100);
+    if(!/^(?:\d+(?:\.\d{0,2})?|\.\d{1,2})$/.test(raw)||!Number.isSafeInteger(cents)||cents<1)
+      return {ok:false,error:'Укажи положительную сумму в рублях, максимум две цифры после запятой.'};
+    const left=Math.round(cost*100)-cents;
+    if(cost&&left<100)return {ok:false,error:'После скидки должно остаться не меньше 1 ₽.'};
+    const money=n=>n.toLocaleString('ru-RU',{maximumFractionDigits:2});
+    const amount=cents/100;
+    return {ok:true,preview:{discount:amount},body:{amount},
+            calc:cost?'Спишется '+money(left/100)+' ₽ вместо '+money(cost)+' ₽':''};
   }
-  const days = Math.round(v);
-  const parts = currentUser.next_payment_date.split('.');
-  const target = new Date(parts[2], parts[1]-1, parts[0]);
-  target.setDate(target.getDate() + days);
-  return {ok: true, preview: {date: giftIsoDate(target)}, body: {date: giftIsoDate(target)},
-          calc: 'Новая дата списания: ' + giftRuDate(target)};
+  if(!Number.isInteger(v)||v<1||v>30)return {ok:false,error:'Укажи целое число дней от 1 до 30.'};
+  const [day,month,year]=currentUser.next_payment_date.split('.').map(Number);
+  const target=new Date(year,month-1,day,12);
+  if(target.getFullYear()!==year||target.getMonth()!==month-1||target.getDate()!==day)
+    return {ok:false,error:'Проверь дату следующего платежа.'};
+  target.setDate(target.getDate()+v);
+  const date=giftIsoDate(target);
+  return {ok:true,preview:{date},body:{date},calc:'Новая дата списания: '+giftRuDate(target)};
 }
 
 function giftPopupInput(){
   const r = giftPopupValue();
+  const error=document.getElementById('gift-popup-error');
+  error.textContent=r.error||'';
+  error.style.display=r.error?'block':'none';
   document.getElementById('gift-popup-calc').textContent = r.ok ? r.calc : '';
   if(r.ok){giftMsgRefresh('gft',r.preview);return}
   const st=giftMsgState.gft;
@@ -6495,7 +6561,11 @@ async function submitGiftPopup(){
   if (giftPopupBusy) return;
   const r = giftPopupValue();
   const err = document.getElementById('gift-popup-error');
-  if (!r.ok){ err.textContent = 'Укажи ' + (giftPopupKind === 'discount' ? 'сумму скидки' : 'число дней'); err.style.display = 'block'; return; }
+  if (!r.ok){ err.textContent = r.error||'Укажи ' + (giftPopupKind === 'discount' ? 'сумму скидки' : 'число дней'); err.style.display = 'block'; return; }
+  const card=popupSeq,{id,telegram_id}=currentUser,kind=giftPopupKind,session=giftMsgState.gft;
+  if(subscriptionRequests.has(id))return;
+  subscriptionRequests.add(id);updateSubscriptionButtons();
+  const active=()=>card===popupSeq&&giftMsgState.gft===session&&document.getElementById('gift-popup-overlay').classList.contains('open');
   giftPopupBusy = true;
   const btn = document.getElementById('gift-popup-submit'); btn.disabled = true;
   err.style.display = 'none';
@@ -6503,36 +6573,38 @@ async function submitGiftPopup(){
   try{
     const d = await admJson(API + url + '?x_admin_token=' + ADMIN_TOKEN, {
       method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify(Object.assign({telegram_id: currentUser.telegram_id}, r.body, giftMsgPayload('gft')))
+      body: JSON.stringify(Object.assign({telegram_id}, r.body, giftMsgPayload('gft')))
     });
-    closeGiftPopup();
-    const head = giftPopupKind === 'discount'
+    if(d.status!=='ok')throw Error('Результат не подтверждён. Проверь подписку.');
+    if(active())closeGiftPopup();
+    const head = kind === 'discount'
       ? 'Скидка применена' + (d.new_price != null ? ', платёж составит ' + d.new_price + ' ₽' : '')
       : 'Платёж перенесён на ' + d.next_payment;
-    subResult(head + giftMsgResultText(d.message), !(d.message && !d.message.sent));
-    await loadUsers();
-    loadActivity(currentUser.telegram_id);
+    if(card===popupSeq)subResult(head + giftMsgResultText(d.message), !(d.message && !d.message.sent));
+    await refreshMemberPanel(card,id);
   }catch(e){
     /* Окно не закрываем и ключ не меняем: повтор того же нажатия сервер узнает */
-    err.textContent = e.message || 'Не получилось'; err.style.display = 'block';
+    if(active()){err.textContent=e.message||'Не получилось';err.style.display='block'}
+    else if(card===popupSeq)subResult(e.message||'Не получилось',false);
   }finally{
-    giftPopupBusy = false; btn.disabled = false;
+    giftPopupBusy=false;subscriptionRequests.delete(id);updateSubscriptionButtons();
   }
 }
 
 function adminFreeze(){
   const v = prompt('На сколько месяцев поставить паузу? (1-6)');
-  if(!v) return;
-  subAction('/subscription/freeze', {months: parseInt(v,10)}, d => `Пауза до ${d.frozen_until}`);
+  if(v===null)return;
+  if(!/^[1-6]$/.test(v.trim()))return subResult('Укажи целое число месяцев от 1 до 6.',false);
+  subAction('/subscription/freeze', {months:Number(v)}, d => `Пауза до ${d.frozen_until}`);
 }
 
 function adminReactivate(){
-  subAction('/subscription/reactivate', {}, () => 'Подписка восстановлена');
+  subAction('/subscription/reactivate', {}, d => d.already_active?'Подписка уже активна':'Подписка восстановлена');
 }
 
 function adminCancel(){
-  if(!confirm('Остановить подписку? Автосписаний не будет, доступ сохранится до конца оплаченного периода.')) return;
-  subAction('/subscription/cancel', {confirm: true, reason: 'Остановлено из дашборда'}, () => 'Подписка остановлена');
+  if(!confirm('Остановить автосписания для карточки №'+currentUser.id+'? При подтверждённом первом тест-драйве доступ закроется сразу. В остальных случаях он сохранится до конца оплаченного периода.')) return;
+  subAction('/subscription/cancel', {confirm: true, reason: 'Остановлено из дашборда'}, d => d.access==='closed_now'?'Подписка остановлена. Доступ закрыт сразу.':d.access==='kept_until'?'Подписка остановлена. Доступ сохранён до конца оплаченного периода.':'Подписка остановлена');
 }
 
 /* ── Баллы ── */
@@ -6971,23 +7043,27 @@ let pointsBusy = false;   // v113: два быстрых тапа = два на�
 async function submitPoints(){
   if(!currentUser || !currentUser.telegram_id){ alert('У карточки нет telegram_id'); return; }
   if (pointsBusy) return;
+  const card=popupSeq,{id,telegram_id}=currentUser,session=giftMsgState.pts;
+  const btn=document.getElementById('member-points-submit');
+  btn.disabled=true;
   pointsBusy = true;
   const delta = parseInt(document.getElementById('points-slider').value, 10);
   const reason = document.getElementById('points-reason').value.trim();
   try{
-    const r = await fetch(API + '/users/' + currentUser.telegram_id + '/points?x_admin_token=' + ADMIN_TOKEN, {
+    const r = await fetch(API + '/users/' + telegram_id + '/points?x_admin_token=' + ADMIN_TOKEN, {
       method:'POST', headers:{'Content-Type':'application/json'},
       body: JSON.stringify(Object.assign({delta, reason}, giftMsgPayload('pts')))
     });
     const d = await r.json().catch(()=>({}));
     if(!r.ok) throw new Error(d.detail || 'Не получилось');
-    closePointsPopup();
-    subResult(`Начислено ${delta} баллов, баланс ${d.points}` + giftMsgResultText(d.message),
-              !(d.message && !d.message.sent));
-    await loadUsers();
-    loadActivity(currentUser.telegram_id);
-  }catch(e){ alert(e.message || 'Не получилось'); }
-  finally { pointsBusy = false; }
+    if(d.status!=='ok'||d.points==null)throw Error('Начисление не подтверждено. Проверь баланс.');
+    if(card===popupSeq){
+      if(giftMsgState.pts===session&&document.getElementById('points-popup-overlay').classList.contains('open'))closePointsPopup();
+      showActionResult((d.repeat?'Уже начислено, баланс ':'Начислено '+delta+' баллов, баланс ')+d.points+giftMsgResultText(d.message),d.message&&!d.message.sent?'err':'ok');
+    }
+    await refreshMemberPanel(card,id);
+  }catch(e){if(card===popupSeq&&giftMsgState.pts===session)alert(e.message||'Не получилось')}
+  finally{pointsBusy=false;btn.disabled=false}
 }
 
 /* ── Удаление карточки ── */
@@ -11637,21 +11713,31 @@ function getRichText(fieldId){
 }
 
 /* ── Actions ── */
+const manualEntryRequests=new Set();
+function manualEntryValue(raw){
+  const value=raw.trim().replace(/^(\d{1,3}(?:[ \u00a0\u202f]\d{3})+)(?=[.,]|$)/,s=>s.replace(/\s/g,'')).replace(',','.');
+  if(!/^\d+(?:\.\d{1,2})?$/.test(value)||Number(value)<=0||!Number.isSafeInteger(Math.round(Number(value)*100)))return null;
+  return value;
+}
 async function recordManualPayment(){
-  if(!currentUser || !currentUser.id){ alert('Нет данных клиента'); return; }
-  const suggested=currentUser.cost || '';
-  const amount=prompt('Записать сумму в историю оплат без продления доступа. Для продления после перевода используй «Получен перевод». Сумма ₽:', suggested);
-  if(amount===null) return;
+  if(!currentUser?.id){alert('Нет данных клиента');return}
+  const {id,cost}=currentUser,card=popupSeq;
+  if(manualEntryRequests.has(id))return;
+  const raw=prompt('Записать сумму в историю оплат карточки №'+id+' без продления доступа. Для продления после перевода используй «Получен перевод». Сумма ₽:',cost||'');
+  if(raw===null)return;
+  const amount=manualEntryValue(raw);
+  if(!amount){alert('Укажи сумму больше нуля в рублях и копейках. Платёж не записан.');return}
+  manualEntryRequests.add(id);
   try{
-    const r=await fetch(API+'/users/'+currentUser.id+'/manual-payment?x_admin_token='+ADMIN_TOKEN,{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({amount: amount.trim() || null})
+    const r=await fetch(API+'/users/'+id+'/manual-payment?x_admin_token='+ADMIN_TOKEN,{
+      method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({amount})
     });
-    if(!r.ok){ alert('Ошибка записи платежа'); return; }
-    alert('Платёж записан!');
-    await loadAll();
-  }catch(e){ alert('Ошибка соединения'); }
+    const data=await r.json();
+    if(!r.ok||data.status!=='ok')throw Error();
+    alert('Платёж зафиксирован в карточке №'+id+' на сумму '+amount+' ₽.');
+    await refreshMemberPanel(card,id,loadAll);
+  }catch(e){alert('Не удалось подтвердить запись в карточке №'+id+'. Проверь историю оплат перед повтором.')}
+  finally{manualEntryRequests.delete(id)}
 }
 
 async function doAction(action, payload=null){
@@ -13716,14 +13802,93 @@ function openNurtureServiceSettings(){
 async function restrictionApi(body,uid){
  const r=await fetch(API+'/admin/restrictions'+(uid?'?user_id='+encodeURIComponent(uid):''),{method:body?'POST':'GET',headers:{'Content-Type':'application/json','X-Admin-Token':ADMIN_TOKEN},...(body?{body:JSON.stringify(body)}:{})});const d=await r.json();if(!r.ok)throw new Error(typeof d.detail==='string'?d.detail:'Не удалось изменить ограничения');return d;
 }
+const restrictionWrites=new Set();
 async function openClientRestrictions(uid){
- let dialog=document.getElementById('client-restriction-dialog');if(!dialog){dialog=document.createElement('dialog');dialog.id='client-restriction-dialog';dialog.style.cssText='max-width:650px;width:calc(100vw - 32px);border:1px solid var(--border);border-radius:20px;padding:24px;background:var(--bg);color:var(--text);margin:auto;box-sizing:border-box;max-height:calc(100dvh - 32px);overflow:auto';document.body.append(dialog)}
- try{const d=await restrictionApi(null,uid);dialog.innerHTML='<h2>Ограничения · '+escapeHtmlText(d.name||d.username||'#'+uid)+'</h2><p>'+ (d.banned?'Бан включён':'Бана нет')+' · '+(d.nurture_stopped?'Дожимы отключены':'Дожимы разрешены')+'</p><p>Бан закрывает приложение, ботов и площадки, останавливает подписку. Для участника создаётся задача вернуть деньги. Снятие бана предлагает оформить подписку заново.</p>'+(d.refund_task?'<p>Задача возврата: '+escapeHtmlText(d.refund_task)+'</p>':'')+d.jobs.map(j=>'<p>'+escapeHtmlText(({billing:'Остановка подписки',platform:'Площадка '+(j.title||''),return_offer:'Предложение вернуться',owner_notice:'Уведомление владельцу'})[j.kind]||j.title||j.kind)+' · '+escapeHtmlText(({confirmed:j.kind==='return_offer'?'В очереди сообщений':'Подтверждено',pending:'В очереди',retry:'Ожидает проверки / повтора',unconfirmed:'Доставка не подтверждена'})[j.status]||j.status)+(j.error?' · '+escapeHtmlText(j.error):'')+'</p>').join('');
- const actions=document.createElement('div');actions.style.cssText='display:flex;gap:10px;flex-wrap:wrap';
- for(const [action,label] of [[d.nurture_stopped?'resume_nurture':'stop_nurture',d.nurture_stopped?'Включить дожимные':'Отключить дожимные'],[d.banned?'unban':'ban',d.banned?'Снять бан':'Забанить']]){const b=document.createElement('button');b.className='action-btn';b.textContent=label;b.onclick=async()=>{if(!confirm(label+' для этого пользователя?'+(action==='ban'?' Подписка остановится, доступы закроются.':action==='unban'?' Бывшему участнику придёт предложение новой подписки.':'')))return;b.disabled=true;try{await restrictionApi({user_id:Number(uid),action,request_id:crypto.randomUUID()});await openClientRestrictions(uid)}catch(e){alert(e.message)}finally{b.disabled=false}};actions.append(b)}
- const refresh=document.createElement('button');refresh.className='action-btn';refresh.textContent='Обновить состояние';refresh.onclick=()=>openClientRestrictions(uid);actions.append(refresh);
- const close=document.createElement('button');close.className='ui-close-control';close.setAttribute('aria-label','Закрыть');close.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';close.onclick=()=>dialog.close();const heading=dialog.querySelector('h2'),head=document.createElement('div');head.className='ui-dialog-heading';heading.before(head);head.append(heading,close);dialog.append(actions);if(!dialog.open)dialog.showModal();
- }catch(e){alert(e.message)}
+  const card=popupSeq;
+  let dialog=document.getElementById('client-restriction-dialog');
+  if(!dialog){
+    dialog=document.createElement('dialog');
+    dialog.id='client-restriction-dialog';
+    dialog.setAttribute('aria-labelledby','restriction-title');
+    dialog.innerHTML='<div class="ui-dialog-heading"><h2 id="restriction-title"></h2></div><div class="restriction-info" role="status"></div><div class="restriction-actions"></div>';
+    const close=document.querySelector('#popup .popup-close').cloneNode(true);
+    close.removeAttribute('onclick');close.className='ui-close-control';close.onclick=()=>dialog.close();
+    dialog.firstElementChild.append(close);
+    const outside=e=>{
+      const r=dialog.getBoundingClientRect();
+      return e.target===dialog&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom);
+    };
+    let backdrop=false;
+    dialog.onpointerdown=e=>{backdrop=outside(e)};
+    dialog.onclick=e=>{if(backdrop&&outside(e))dialog.close();backdrop=false};
+    document.body.append(dialog);
+  }
+  const heading=dialog.querySelector('h2'),info=dialog.querySelector('.restriction-info'),actions=dialog.querySelector('.restriction-actions');
+  const fresh=()=>dialog.open&&dialog.session===session&&card===popupSeq&&currentUser?.id===uid;
+  const session=dialog.session={};
+  if(!dialog.open){
+    heading.textContent='Ограничения · №'+uid;
+    info.textContent='Загружаю ограничения…';
+    actions.replaceChildren();
+    dialog.showModal();
+  }else{
+    info.textContent='Обновляю ограничения…';
+    actions.replaceChildren();
+  }
+  dialog.scrollTop=0;
+  dialog.querySelector('.ui-close-control').focus({preventScroll:true});
+  function button(label,fn,kind=''){
+    const b=document.createElement('button');
+    b.type='button';b.className=('action-btn '+kind).trim();b.textContent=label;b.onclick=fn;
+    actions.append(b);
+  }
+  const refresh=()=>openClientRestrictions(uid);
+  const line=text=>{const p=document.createElement('p');p.textContent=text;info.append(p)};
+  try{
+    const d=await restrictionApi(null,uid);
+    if(!fresh())return;
+    if(d.user_id!==uid||typeof d.banned!=='boolean'||typeof d.nurture_stopped!=='boolean'||!Array.isArray(d.jobs))throw Error();
+    heading.textContent='Ограничения · '+(d.name||d.username||'№'+uid);
+    info.replaceChildren();
+    line((d.banned?'Бан включён':'Бана нет')+' · '+(d.nurture_stopped?'Дожимы отключены':'Дожимы разрешены'));
+    line('Бан закрывает приложение, ботов и площадки, останавливает подписку. Для участника создаётся задача вернуть деньги. Снятие бана предлагает оформить подписку заново.');
+    if(d.refund_task)line('Задача возврата: '+d.refund_task);
+    for(const j of d.jobs){
+      const title=({billing:'Остановка подписки',platform:'Площадка '+(j.title||''),return_offer:'Предложение вернуться',owner_notice:'Уведомление владельцу'})[j.kind]||j.title||j.kind;
+      const status=({confirmed:j.kind==='return_offer'?'В очереди сообщений':'Подтверждено',pending:'В очереди',retry:'Ожидает проверки / повтора',unconfirmed:'Доставка не подтверждена'})[j.status]||j.status;
+      line(title+' · '+status+(j.error?' · '+j.error:''));
+    }
+    if(restrictionWrites.has(uid)){
+      info.textContent='Сохраняю ограничения…';
+      button('Обновить состояние',refresh);return;
+    }
+    for(const [action,label] of [[d.nurture_stopped?'resume_nurture':'stop_nurture',d.nurture_stopped?'Включить дожимные':'Отключить дожимные'],[d.banned?'unban':'ban',d.banned?'Снять бан':'Забанить']]){
+      button(label,async()=>{
+        if(!fresh()||restrictionWrites.has(uid))return;
+        const warning=action==='ban'?' Подписка остановится, доступы закроются.':action==='unban'?' Бывшему участнику придёт предложение новой подписки.':'';
+        if(!confirm(label+' для карточки №'+uid+' ('+memberDisplayName(currentUser)+')?'+warning))return;
+        restrictionWrites.add(uid);
+        for(const b of actions.children)b.disabled=true;
+        info.textContent='Сохраняю ограничения…';
+        try{
+          await restrictionApi({user_id:uid,action,request_id:crypto.randomUUID()});
+        }catch(e){
+          if(fresh()){
+            info.textContent='Изменение не подтверждено. Обнови состояние перед повтором. '+e.message;
+            actions.replaceChildren();button('Обновить состояние',refresh);
+          }
+          return;
+        }finally{restrictionWrites.delete(uid)}
+        if(fresh())refresh();
+        refreshMemberPanel(card,uid);
+      },action==='ban'?'danger':'');
+    }
+    button('Обновить состояние',refresh);
+  }catch(e){
+    if(!fresh())return;
+    info.textContent='Не удалось загрузить ограничения.';
+    actions.replaceChildren();button('Повторить',refresh);
+  }
 }
 
 function closeNudgesPopup(){
@@ -19717,13 +19882,23 @@ let manualListError = '';
 const manualPaymentRequests = new Map();
 const manualPaymentsBusy = new Set();
 
+let manualListSeq=0;
 async function loadManualList(){
+  const seq=++manualListSeq;
   try {
     const r=await fetch(API+'/access/manual/list?x_admin_token='+encodeURIComponent(ADMIN_TOKEN));
     if(!r.ok)throw new Error('HTTP '+r.status);
-    const d=await r.json();manualItems=d.items||[];manualStats=d.stats||{};manualListError='';
-  } catch(e){manualListError='Не удалось обновить список оплат. Попробуй обновить страницу.';}
+    const d=await r.json();
+    if(seq!==manualListSeq)return false;
+    if(!Array.isArray(d.items))throw Error();
+    manualItems=d.items;manualStats=d.stats||{};manualListError='';
+  } catch(e){
+    if(seq!==manualListSeq)return false;
+    manualItems=[];manualListError='Не удалось обновить список оплат. Попробуй обновить страницу.';
+  }
   renderManualList();
+  return !manualListError;
+
 }
 function renderManualList(){
   const box=document.getElementById('manual-list'), sec=document.getElementById('manual-section');
@@ -19770,17 +19945,20 @@ async function manualInvite(){
   } catch(e){ alert('Сеть не ответила: ' + e.message); }
 }
 
-function closeCurrentAccess(){if(currentUser)closeMemberAccess(currentUser.id);}
+function closeCurrentAccess(){if(currentUser)closeMemberAccess(currentUser.id,popupSeq);}
 function openCurrentRestrictions(){if(currentUser)openClientRestrictions(currentUser.id);}
 async function recordCurrentTransfer(){
   if(!currentUser)return;
-  const uid=currentUser.id;await loadManualList();
+  const uid=currentUser.id,card=popupSeq;
+  const loaded=await loadManualList();
+  if(card!==popupSeq)return;
+  if(!loaded){alert('Не удалось обновить список оплат. Попробуй ещё раз.');return}
   const it=manualItems.find(x=>x.user_id===uid);
   if(!it){alert('Нет открытого периода оплаты переводом. Для нового участника используй ссылку регистрации за перевод.');return;}
   await manualPaid(it.telegram_id,uid);
 }
 const memberAccessRequests=new Map();
-async function closeMemberAccess(userId){
+async function closeMemberAccess(userId,cardSeq=null){
   userId=Number(userId);
   if(!userId||manualPaymentsBusy.has(userId))return;
   manualPaymentsBusy.add(userId);renderManualList();
@@ -19789,10 +19967,13 @@ async function closeMemberAccess(userId){
     const url=API+'/admin/bot-members/card/u:'+userId;
     const headers={'X-Admin-Token':ADMIN_TOKEN,'Content-Type':'application/json'};
     let body=memberAccessRequests.get(userId);
+    if(body&&!confirm('Повторить неподтверждённое закрытие доступа для карточки №'+userId+' с той же причиной «'+body.reason+'»?'))return;
     if(!body){
       const r=await fetch(url,{headers});const card=await r.json();
+      if(cardSeq!==null&&cardSeq!==popupSeq)return;
       if(!r.ok)throw new Error(card.detail||'Не удалось обновить карточку');
       const u=card.user;
+      if(Number(u?.id)!==userId)throw new Error('Не удалось подтвердить номер карточки. Обнови список.');
       if(!u?.is_member)throw new Error('Доступ уже закрыт. Обнови список.');
       if(['1','active'].includes(String(u.sub_status||'').toLowerCase()))throw new Error('Сначала останови автопродление подписки, затем закрой доступ.');
       const reason=prompt('Закрыть доступ: '+memberDisplayName(u)+' (карточка #'+userId+')? Доступ в приложение закроется сразу, снятие с площадок будет поставлено в очередь. Напоминания об оплате переводом остановятся. Баллы, уровень и темы PDF сбросятся по правилам окончания участия. История оплат сохранится. Укажи причину:', 'Не продлил участие');
@@ -19805,10 +19986,9 @@ async function closeMemberAccess(userId){
     const d=await r.json();
     if(!r.ok){if(r.status<500)memberAccessRequests.delete(userId);throw new Error(typeof d.detail==='string'?d.detail:'Не удалось закрыть доступ');}
     memberAccessRequests.delete(userId);
-    await Promise.all([loadUsers(),loadManualList()]);
-    if(currentUser?.id===userId&&document.getElementById('popup-overlay').classList.contains('open'))openPopup(userId);
-    alert(d.message||'Доступ закрыт');
-  }catch(e){alert('Закрытие доступа: '+e.message);}
+    await Promise.all([refreshMemberPanel(cardSeq,userId),loadManualList()]);
+    alert('Карточка №'+userId+'. '+(d.message||'Доступ закрыт'));
+  }catch(e){if(cardSeq===null||cardSeq===popupSeq||memberAccessRequests.has(userId))alert('Закрытие доступа №'+userId+'. '+e.message);}
   finally{
     manualPaymentsBusy.delete(userId);renderManualList();
     if(currentUser?.id===userId)document.getElementById('client-close-access').disabled=!currentUser.is_member;
@@ -19819,9 +19999,9 @@ async function manualPaid(telegramId,userId){
   telegramId=Number(telegramId);userId=Number(userId);
   const it=manualItems.find(x=>userId?x.user_id===userId:x.telegram_id===telegramId);
   if(!it||manualPaymentsBusy.has(it.user_id))return;
-  const days=it.days||30,amount=it.amount||990;
+  const card=popupSeq,days=it.days||30,amount=it.amount||990;
   const previous=it.paid_at ? 'Последний перевод уже учтён '+new Date(it.paid_at+'Z').toLocaleDateString('ru-RU')+'. Доступ оплачен до '+it.until+'. Это новый, отдельный перевод?\n\n' : '';
-  if(!confirm(previous+'Перевод '+amount+' ₽ получен? Записать оплату, продлить доступ на '+days+' дней и выдать один пак, если выдача включена?'))return;
+  if(!confirm('Карточка №'+it.user_id+' · '+(it.name||'Участник')+'\n'+previous+'Перевод '+amount+' ₽ получен? Записать оплату, продлить доступ на '+days+' дней и выдать один пак, если выдача включена?'))return;
   const key=String(it.user_id)+':'+it.cycle;
   if(!manualPaymentRequests.has(key))manualPaymentRequests.set(key,crypto.randomUUID());
   manualPaymentsBusy.add(it.user_id);renderManualList();
@@ -19833,7 +20013,7 @@ async function manualPaid(telegramId,userId){
     const d=await r.json();
     if(!r.ok)throw new Error(d.detail||r.status);
     manualPaymentRequests.delete(key);
-    await Promise.all([loadManualList(),loadUsers()]);
+    await Promise.all([loadManualList(),refreshMemberPanel(card,it.user_id)]);
   }catch(e){alert('Не получилось подтвердить оплату: '+e.message);}
   finally{manualPaymentsBusy.delete(it.user_id);renderManualList();}
 }

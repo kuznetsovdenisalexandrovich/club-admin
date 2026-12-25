@@ -95,3 +95,77 @@ test('A previous preview failure cannot replace a reopened dialog status',async(
  ctx.reject(Error('offline'));await pending;
  assert.equal(elements['pts-gift-where'].textContent,'new preview');
 });
+
+test('An erased amount cannot fall back to the tariff and a double click starts only one payment',async()=>{
+ const {ctx,calls}=setup('recordManualPayment','manualEntryValue');
+ ctx.manualEntryRequests=new Set();ctx.currentUser.cost='990';
+ for(const value of [null,'',' ','-100','не сумма','0,00','12,999','1 2']){
+  ctx.prompt=()=>value;
+  await ctx.recordManualPayment();
+ }
+ assert.deepEqual(calls,[]);
+ ctx.prompt=()=>'10 000,55';
+ const first=ctx.recordManualPayment();
+ await ctx.recordManualPayment();
+ assert.equal(calls.length,1);assert.equal(ctx.manualEntryValue('10 000,55'),'10000.55');
+ ctx.answer(201,{status:'ok'});await first;
+ assert.equal(ctx.manualEntryRequests.size,0);
+});
+test('Transfer confirmation requires a fresh list and the same open member',async()=>{
+ for(const changed of [false,true]){
+  const {ctx,calls}=setup('recordCurrentTransfer');
+  ctx.manualItems=[{user_id:5,telegram_id:51}];
+  ctx.manualPaid=()=>calls.push('paid');
+  ctx.loadManualList=async()=>{if(changed)ctx.popupSeq++;return changed};
+  await ctx.recordCurrentTransfer();
+  assert.deepEqual(calls,[]);
+ }
+});
+test('A failed or late manual list never re-enables payments from its previous cycle',async()=>{
+ const {ctx}=setup('loadManualList');
+ Object.assign(ctx,{manualListSeq:0,manualItems:[{user_id:1}],renderManualList(){}});
+ const first=ctx.loadManualList(),late=ctx.answer;
+ const second=ctx.loadManualList();ctx.answer(503,{});
+ assert.equal(await second,false);assert.equal(ctx.manualItems.length,0);
+ late(200,{items:[{user_id:2}]});assert.equal(await first,false);assert.equal(ctx.manualItems.length,0);
+});
+test('Changing the open member invalidates an outstanding access prompt',async()=>{
+ const {ctx,calls,prompts}=setup('closeMemberAccess');
+ Object.assign(ctx,{manualPaymentsBusy:new Set(),renderManualList(){},memberAccessRequests:new Map(),prompt:()=>prompts.push('prompt')});
+ const action=ctx.closeMemberAccess(5,1);
+ ctx.popupSeq++;ctx.currentUser={id:6};
+ ctx.answer(200,{user:{id:5,is_member:true,sub_status:'manual'},version:'v1'});
+ await action;
+ assert.deepEqual(prompts,[]);assert.equal(calls.length,1);assert.equal(ctx.manualPaymentsBusy.size,0);
+});
+test('A slow subscription request runs once and never shows its result in a new card',async()=>{
+ const {ctx,calls}=setup('subAction');
+ ctx.currentUser.telegram_id=51;
+ Object.assign(ctx,{subscriptionRequests:new Set(),updateSubscriptionButtons(){},refreshMemberPanel(){},
+  subResult:s=>calls.push(s),admJson:()=>new Promise(resolve=>ctx.reply=resolve)});
+ const first=ctx.subAction('/subscription/freeze',{},()=> 'saved');
+ await ctx.subAction('/subscription/cancel',{},()=> 'cancelled');
+ ctx.popupSeq++;ctx.currentUser={id:6};ctx.reply({status:'ok'});
+ await first;assert.equal(calls.length,1);assert.equal(ctx.subscriptionRequests.size,0);
+});
+test('Cancellation describes both trial and paid outcomes, pause requires entire months',()=>{
+ const {ctx,calls,prompts}=setup('adminCancel','adminFreeze');
+ ctx.subResult=()=>{};ctx.subAction=(url,data,format)=>calls.push({url,data,format});
+ for(const value of ['2.5','2 дня','7','0','-1',' ']){ctx.prompt=()=>value;ctx.adminFreeze()}
+ assert.equal(calls.length,0);
+ ctx.prompt=()=>' 6 ';ctx.adminFreeze();assert.equal(calls[0].data.months,6);
+ ctx.adminCancel();
+ assert.match(prompts[0],/тест-драйве/);assert.match(calls[1].format({access:'closed_now'}),/сразу/);
+ assert.match(calls[1].format({access:'kept_until'}),/конца оплаченного/);
+});
+test('Only feasible discounts and whole shifts have a preview or a request body',()=>{
+ const {ctx,elements}=setup('giftPopupValue','giftCost','giftIsoDate','giftRuDate');
+ const input=elements['gift-popup-value']={value:''};
+ ctx.giftPopupKind='discount';ctx.currentUser.cost='990,20 ₽';
+ for(const value of ['990','989.21','-1','0','0.001']){input.value=value;assert.equal(ctx.giftPopupValue().ok,false)}
+ input.value='989.20';assert.equal(ctx.giftPopupValue().body.amount,989.2);
+ ctx.giftPopupKind='shift';ctx.currentUser.next_payment_date='31.12.2026';
+ for(const value of ['0','31','1.5','-1']){input.value=value;assert.equal(ctx.giftPopupValue().ok,false)}
+ input.value='30';assert.equal(ctx.giftPopupValue().body.date,'2027-01-30');
+ ctx.currentUser.next_payment_date='31.02.2027';assert.equal(ctx.giftPopupValue().ok,false);
+});
