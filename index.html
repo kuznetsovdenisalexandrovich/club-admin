@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v322 -->
+<!-- FILE_VERSION: admin-v323 -->
 <html lang="ru" data-theme="light">
 <head><script src="admin-theme.js?v=2" data-designs="default layers flow terra mono cassette" data-key="theme" data-attribute="theme"></script>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
@@ -2676,10 +2676,18 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
 
 <!-- admin-v218: отправка карты всплывающим окном. Поверх окна карточек
      (у него z-index 140) и конструктора перелива (160) — иначе открылось бы под ними -->
-<div class="popup-overlay popup-centered" id="card-send-overlay" style="z-index:170" onclick="if(overlayShouldClose(event,this)) closeCardSend()">
+<div class="popup-overlay popup-centered" id="card-send-overlay" role="dialog" aria-modal="true" aria-labelledby="card-send-title" style="z-index:170" onclick="if(overlayShouldClose(event,this)) closeCardSend()">
   <div class="popup" style="max-width:460px">
     <button class="ui-close-control popup-close-x" onclick="closeCardSend()" title="Закрыть" aria-label="Закрыть" type="button"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
-    <div class="popup-body" style="padding-top:20px" id="card-send-body"></div>
+    <h2 id="card-send-title">Отправить карту</h2>
+    <div class="popup-body" id="card-send-body">
+      <div id="card-send-preview" class="gift-heading"></div>
+      <input type="search" class="popup-input" id="card-send-search" aria-label="Получатель" placeholder="Имя, @ник, телефон или №" oninput="cardSendSearch()">
+      <div id="card-send-results" class="gift-results"></div>
+      <div id="card-send-chosen" class="gift-person" tabindex="-1"></div>
+      <button class="popup-save" type="button" id="card-send-submit" onclick="cardSendGo()" hidden>Отправить</button>
+      <div id="card-send-status" role="status" tabindex="-1"></div>
+    </div>
   </div>
 </div>
 
@@ -2820,25 +2828,19 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
 
       <!-- Подарить -->
       <div id="cards-tab-grant" style="display:none">
-        <div style="font-size:12px;color:var(--text-faint);line-height:1.45;margin-bottom:12px">
-          Выдать карточку или пак конкретному участнику — для тестов и для подарков.
-          Приходит закрытой, как обычная: ритуал вскрытия сохраняется.
-        </div>
-        <input id="grant-search" placeholder="Найти участника по имени, телефону или юзернейму"
-               oninput="searchGrantCandidates()"
-               style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--input-bg);color:var(--text);font-size:13px">
-        <div id="grant-search-results" style="margin-top:6px"></div>
-        <div id="grant-chosen" style="margin-top:10px"></div>
-        <div id="grant-what" style="display:none;margin-top:12px">
-          <label style="display:flex;flex-direction:column;gap:4px">
-            <span style="font-size:11px;color:var(--text-faint)">Что выдать</span>
-            <select id="grant-card" style="padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--input-bg);color:var(--text);font-size:13px"></select>
+        <p>Выбери получателя. Он откроет подарок в коллекции.</p>
+        <input type="search" id="grant-search" placeholder="Имя, @ник, телефон или №" aria-label="Получатель" oninput="searchGrantCandidates()">
+        <div id="grant-results" class="gift-results"></div>
+        <div id="grant-chosen" class="gift-person" tabindex="-1"></div>
+        <div id="grant-what" hidden>
+          <label>Что выдать
+            <select id="grant-card" onchange="changeGrantCard()"></select>
           </label>
-          <button class="popup-save" style="margin-top:10px" onclick="grantCards()">Выдать</button>
-          <div id="grant-status" style="font-size:12px;color:var(--text-faint);margin-top:8px;min-height:16px"></div>
+          <div id="grant-note" hidden></div>
+          <button type="button" class="popup-save" id="grant-submit" onclick="grantCards()">Выдать</button>
         </div>
+        <div id="grant-status" role="status" tabindex="-1"></div>
       </div>
-
 
       <!-- Сезон: полка пантеона. Шестнадцать слотов НЕ хранятся в базе — они
            собираются из справочника богов, поэтому пустая ячейка это и есть
@@ -4385,7 +4387,7 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v322';
+const BUILD_VERSION = 'admin-v323';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -5579,6 +5581,7 @@ async function loadMemberCount(request){
 async function loadUsers(){
   const request=usersLoadRequest={complete:false};
   if(bulkEditable())searchBulkPointsCandidates();
+  refreshGrantViews();
   if(!allUsers.length||document.getElementById('users-list').querySelector('[data-retry-members]'))renderMemberListState(false);
   void loadMemberCount(request);
   try{
@@ -5609,6 +5612,7 @@ async function loadUsers(){
     renderMemberListState(true);
   }finally{
     if(usersLoadRequest===request&&bulkEditable())searchBulkPointsCandidates();
+    if(usersLoadRequest===request)refreshGrantViews();
   }
 }
 function renderMemberListState(failed){
@@ -12823,7 +12827,8 @@ document.addEventListener('keydown', function(e){
   ok = !!ADMIN_TOKEN;
   if (ok) {
     document.getElementById('pin-screen').classList.add('hidden');
-    loadAll();
+    // Restore only after this script has initialized all list and gift state.
+    queueMicrotask(()=>{if(ADMIN_TOKEN)loadAll()});
     if(location.hash==='#finish-meeting')setTimeout(evOpenFinishLink,0);
   }
 })();
@@ -12889,7 +12894,15 @@ async function openCardsPopup(after){
   if (typeof after === 'function') after();
 }
 function closeCardsPopup(){
+  if(giftOpen(directGift)){closeCardSend();return}
+  if(manualGift.busy){
+    switchCardsSection('grant');
+    giftField(manualGift,'status').focus();
+    return;
+  }
+  grantNavigation(false);
   document.getElementById('cards-popup-overlay').classList.remove('open');
+  resetGrantTab();
 }
 
 /* Рабочее место карточек: коллекция / оформление / выдача.
@@ -13844,6 +13857,7 @@ function cardsOpenGroup(group){
   else switchCardsSection(route);
 }
 function cardsSyncNavigation(route){
+  grantNavigation(route==='grant');
   var group = ['frames','sigils','screens','packs'].includes(route) ? 'design' : ['settings','sim','todo','grant'].includes(route) ? 'issuance' : 'collection';
   cardsGroupLast[group] = route;
   ['collection','design','issuance'].forEach(function(g){
@@ -13870,7 +13884,7 @@ function switchCardsSection(name){
   if (name === 'packs') pstLoadList();
   if (name === 'gods') { godExpanded = null; loadGods(); }
   if (name === 'todo') loadCardsQueue();
-  if (name === 'grant' && !grantTarget) resetGrantTab();
+  if (name === 'grant') renderGrant(manualGift);
   if (name === 'settings') loadCardsMasterSwitch();
 }
 function switchDeckView(view){
@@ -13929,6 +13943,9 @@ async function toggleCardsEnabled(on){
 }
 
 async function loadCardTypes(){
+  const seq=++grantCatalogSeq;
+  grantCatalogState='loading';
+  refreshGrantViews();
   const el = document.getElementById('cards-shelf');
   if (el) el.innerHTML = '<div class="loading">Загрузка...</div>';
   // Каталог наград нужен для выпадающего списка в редакторе
@@ -13936,10 +13953,20 @@ async function loadCardTypes(){
     try { await loadRewardCatalog(); } catch(e){}
   }
   try {
-    cardTypes = await fetch(API+'/cards/admin/catalog?x_admin_token='+ADMIN_TOKEN).then(r=>r.json());
-    if (!Array.isArray(cardTypes)) cardTypes = [];
+    const rows=await admJson(API+'/cards/admin/catalog?x_admin_token='+encodeURIComponent(ADMIN_TOKEN),{cache:'no-store',signal:rewardSignal()});
+    if(seq!==grantCatalogSeq)return;
+    if(!Array.isArray(rows)||!rows.every(c=>typeof c?.key==='string'&&c.key.trim()&&c.key===c.key.trim())||
+      new Set(rows.map(c=>c.key)).size!==rows.length)throw Error();
+    cardTypes=rows;
+    grantCatalogState='ready';
     renderCardTypes();
-  } catch(e){ if (el) el.innerHTML = '<div class="empty">Не удалось загрузить колоду</div>'; }
+  }catch(e){
+    if(seq!==grantCatalogSeq)return;
+    grantCatalogState='error';
+    if(el)rewardRetry(el,'Не удалось загрузить колоду.',()=>loadCardTypes());
+  }finally{
+    if(seq===grantCatalogSeq)refreshGrantViews();
+  }
 }
 
 const CARDS_PER_PAGE = 24;
@@ -14263,101 +14290,357 @@ function editCardType(){ cardEditMode = true; renderCardShelf(); }
    приходилось искать в выпадающем списке по названию. Здесь карта уже
    известна, выбирается только получатель; прошлый получатель предложен сразу.
    Вкладка «Подарить» осталась — для случайных паков. */
-let cardSendKey = '';
-let cardSendTo = null;
-
-function sendCardFromDetail(key){ openCardSend(key); }
-
-function cardSendLast(){
-  try { return JSON.parse(localStorage.getItem('adm_card_send_last') || 'null'); } catch(e){ return null; }
+const directGift=rewardPanel('card-send');
+const manualGift={get root(){return document.getElementById('cards-popup-overlay')}};
+let grantCatalogSeq=0,grantCatalogState='loading',activeGrant=null;
+// A grant receipt has no transaction ID. Remember uncertain writes in this tab,
+// including navigation away or reload while the response is pending.
+const unconfirmedGrants=new Set();
+function grantUncertain(fingerprint,value){
+  const key='admin.grant.pending.'+fingerprint;
+  if(value===undefined){
+    if(unconfirmedGrants.has(key))return true;
+    try{return sessionStorage.getItem(key)==='1'}catch(e){return false}
+  }
+  if(value)unconfirmedGrants.add(key);
+  else unconfirmedGrants.delete(key);
+  try{
+    if(value)sessionStorage.setItem(key,'1');
+    else sessionStorage.removeItem(key);
+  }catch(e){}
 }
-
+function giftField(view,name){
+  return document.getElementById((view===directGift?'card-send-':'grant-')+name);
+}
+function giftOpen(view){
+  return view.root.classList.contains('open')&&(view===directGift||cardsSection==='grant');
+}
+function grantRecipient(users,target){
+  if(!target||!bulkStillCurrent(users,[target]))return null;
+  const matches=users.filter(u=>Number(u.telegram_id)===target.telegram_id);
+  return matches.length===1?bulkTarget(matches[0]):null;
+}
+function grantCard(key){
+  return cardTypes.find(c=>c.key===key&&!c._unsaved);
+}
+function grantCardName(c){
+  return [c.title||c.key,c.god,RARITY_LABELS[c.rarity]||c.rarity,c.active===false?'выключена':''].filter(Boolean).join(' · ');
+}
+function sendCardFromDetail(key){openCardSend(key)}
+function cardSendLast(){
+  try{
+    const last=JSON.parse(localStorage.getItem('adm_card_send_last'));
+    if(!bulkUsersReady()||!last)return null;
+    if(last.user_id)return grantRecipient(allUsers,last);
+    // Migrate old suggestions only when both the address and name still agree.
+    const u=allUsers.find(u=>u.telegram_id===last.telegram_id);
+    if(!u||last.name!==(u.full_name||u.name||String(u.telegram_id)))return null;
+    return grantRecipient(allUsers,bulkTarget(u));
+  }catch(e){return null}
+}
 function openCardSend(key){
-  cardSendKey = key;
-  cardSendTo = cardSendLast();
-  renderCardSend('');
-  document.getElementById('card-send-overlay').classList.add('open');
-  setTimeout(function(){ const i = document.getElementById('card-send-search'); if (i && !cardSendTo) i.focus(); }, 50);
+  const v=directGift;
+  if(!rewardOpen(v,closeCardSend))return;
+  watchBulkPointsBar(v);
+  v.key=key;
+  v.error='';
+  v.target=cardSendLast();
+  v.result=null;
+  renderCardSend();
+  if(!v.target)giftField(v,'search').focus({preventScroll:true});
 }
 function closeCardSend(){
-  document.getElementById('card-send-overlay').classList.remove('open');
+  const v=directGift;
+  if(v.busy){rewardStatus(v,'Идёт выдача. Дождись ответа.');return}
+  rewardClose(v,false);
+  v.stopWatching?.();
 }
-
-function renderCardSend(status){
-  const c = (cardTypes || []).find(function(x){ return x.key === cardSendKey; }) || { key: cardSendKey };
-  const art = c.image_url
-    ? '<img src="' + escapeHtmlAdm(c.image_url) + '" alt="" style="width:64px;aspect-ratio:3/4;object-fit:cover;border-radius:8px;display:block;flex-shrink:0" onerror="this.style.display=\'none\'">'
-    : '';
-  const who = cardSendTo
-    ? '<div class="pay-item"><div class="pay-info" style="min-width:0">'
-        + '<div class="pay-name">' + escapeHtmlAdm(cardSendTo.name) + '</div>'
-        + '<div class="pay-meta">Telegram ID ' + escapeHtmlAdm(cardSendTo.telegram_id) + '</div></div>'
-        + '<button class="action-btn" style="flex-shrink:0" onclick="cardSendChange()">Другой получатель</button></div>'
-    : '<input id="card-send-search" class="popup-input" placeholder="Кому — имя, телефон, юзернейм или номер" oninput="cardSendSearch()" style="margin:0">'
-      + '<div id="card-send-results" style="margin-top:6px"></div>';
-  document.getElementById('card-send-body').innerHTML =
-      '<div class="popup-section-title" style="margin-top:0">Отправить карту</div>'
-    + '<div style="display:flex;gap:12px;align-items:center;margin-bottom:14px">' + art
-      + '<div style="min-width:0"><div style="font-size:15px;font-weight:600;color:var(--text)">' + escapeHtmlAdm(c.title || c.key) + '</div>'
-      + '<div style="font-size:12px;color:var(--text-faint);margin-top:3px">' + escapeHtmlAdm([c.god, RARITY_LABELS[c.rarity] || c.rarity].filter(Boolean).join(' · '))
-      + (c.active === false ? ' · выключена' : '') + '</div>'
-      + '<div style="font-size:11.5px;color:var(--text-faint);margin-top:4px;line-height:1.4">Придёт закрытой, как обычная — со вскрытием.</div></div></div>'
-    + '<div class="pay-meta" style="margin-bottom:6px">Получатель</div>' + who
-    + '<button class="popup-save" style="margin-top:14px" onclick="cardSendGo()"' + (cardSendTo ? '' : ' disabled') + '>Отправить</button>'
-    + '<div id="card-send-status" style="font-size:12.5px;color:var(--text-faint);margin-top:8px;min-height:16px">' + (status || '') + '</div>';
+function renderCardSend(){
+  const v=directGift,c=grantCard(v.key);
+  const title=giftField(v,'preview');
+  title.replaceChildren();
+  if(c){
+    if(c.image_url){
+      const art=rewardNode('img');
+      art.alt='';art.onerror=()=>art.remove();art.src=c.image_url;
+      title.append(art);
+    }
+    const info=rewardNode('div','','gift-info');
+    info.append(rewardNode('strong',c.title||c.key),rewardNode('span',[c.god,RARITY_LABELS[c.rarity]||c.rarity,c.active===false?'выключена':''].filter(Boolean).join(' · ')));
+    title.append(info);
+  }
+  renderGrant(v);
 }
+function cardSendChange(){changeGrantRecipient(directGift)}
+function cardSendSearch(){grantSearch(directGift)}
+function cardSendPick(userId,tg){pickGrant(directGift,userId,tg)}
+async function cardSendGo(){await submitGrant(directGift)}
 
-function cardSendChange(){
-  cardSendTo = null;
-  renderCardSend('');
-  const i = document.getElementById('card-send-search'); if (i) i.focus();
+function resetGrantTab(){
+  const v=manualGift;
+  if(v.busy)return;
+  v.error='';v.target=null;v.result=null;v.key='';
+  giftField(v,'search').value='';
+  renderGrant(v);
 }
-
-function cardSendSearch(){
-  const q = document.getElementById('card-send-search').value.trim().toLowerCase();
-  const el = document.getElementById('card-send-results');
-  if (!q){ el.innerHTML = ''; return; }
-  const matches = (allUsers || []).filter(function(u){
-    return u.telegram_id && (
-      (u.full_name||'').toLowerCase().includes(q) ||
-      (u.name||'').toLowerCase().includes(q) ||
-      (u.phone||'').includes(q) ||
-      (u.username||'').toLowerCase().includes(q) ||
-      String(u.telegram_id).includes(q)
-    );
-  }).slice(0, 8);
-  el.innerHTML = matches.map(function(u){
-    return '<div class="pay-item" style="cursor:pointer" onclick="cardSendPick(' + jsArg(u.id) + ')">'
-      + '<div class="pay-info" style="min-width:0"><div class="pay-name">' + escapeHtmlAdm(u.full_name||u.name||'—') + '</div>'
-      + '<div class="pay-meta">' + escapeHtmlAdm(u.phone||u.username||u.telegram_id) + '</div></div></div>';
-  }).join('') || '<div class="empty" style="padding:10px">Никого не нашлось</div>';
+function fillGrantCardSelect(){
+  const sel=giftField(manualGift,'card');
+  const groups=new Map();
+  for(const c of cardTypes){
+    if(c._unsaved)continue;
+    const god=c.god||'Без бога';
+    if(!groups.has(god))groups.set(god,[]);
+    groups.get(god).push(c);
+  }
+  sel.replaceChildren(new Option('Случайный пак',''));
+  for(const name of [...groups.keys()].sort((a,b)=>a.localeCompare(b,'ru'))){
+    const group=rewardNode('optgroup');
+    group.label=name;
+    const rows=groups.get(name),labels=new Set(),duplicates=new Set();
+    for(const c of rows){
+      const label=grantCardName(c);
+      if(labels.has(label))duplicates.add(label);
+      labels.add(label);
+    }
+    for(const c of rows){
+      const label=grantCardName(c);
+      group.append(new Option(label+(duplicates.has(label)?' · '+c.key:''),c.key));
+    }
+    sel.append(group);
+  }
+  sel.value=manualGift.key;
 }
-
-function cardSendPick(userId){
-  // jsArg отдаёт номер строкой — сравниваем строками, иначе клик молча не срабатывает
-  const u = (allUsers || []).find(function(x){ return String(x.id) === String(userId); });
-  if (!u) return;
-  cardSendTo = { telegram_id: u.telegram_id, name: u.full_name || u.name || String(u.telegram_id) };
-  try { localStorage.setItem('adm_card_send_last', JSON.stringify(cardSendTo)); } catch(e){}
-  renderCardSend('');
+function searchGrantCandidates(){grantSearch(manualGift)}
+function chooseGrantTarget(userId,tg){pickGrant(manualGift,userId,tg)}
+async function grantCards(){await submitGrant(manualGift)}
+function grantSearch(view){
+  const list=giftField(view,'results'),query=giftField(view,'search').value.trim();
+  list.replaceChildren();
+  if(view.target||view.busy||!query||!bulkUsersReady())return;
+  const matches=bulkMatches(allUsers,query,[]);
+  for(const row of matches){
+    const b=rewardNode('button','','pay-item');
+    b.type='button';
+    b.append(bulkRecipientInfo(row));
+    const pick=view===directGift?cardSendPick:chooseGrantTarget;
+    b.onclick=()=>pick(row.user_id,row.telegram_id);
+    list.append(b);
+  }
+  if(!matches.length)list.append(rewardNode('div','Никого не нашлось','empty'));
 }
-
-async function cardSendGo(){
-  if (!cardSendTo || !cardSendKey) return;
-  const btn = document.querySelector('#card-send-body .popup-save');
-  if (btn) btn.disabled = true;
-  document.getElementById('card-send-status').textContent = 'Отправляю...';
-  try {
-    const r = await fetch(API+'/cards/admin/grant?x_admin_token='+encodeURIComponent(ADMIN_TOKEN), {
-      method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ telegram_id: cardSendTo.telegram_id, card_key: cardSendKey, reason: 'manual' })
+function pickGrant(view,userId,tg){
+  if(!giftOpen(view)||view.target||view.busy||!bulkUsersReady())return;
+  const search=giftField(view,'search');
+  if(!search.value.trim())return;
+  const row=bulkMatches(allUsers,search.value,[]).find(r=>r.user_id===userId&&r.telegram_id===tg);
+  if(!row)return;
+  view.target=row;
+  search.value='';
+  renderGrant(view);
+  giftField(view,'chosen').focus();
+}
+function changeGrantRecipient(view){
+  if(view.busy)return;
+  if(view.result&&view===manualGift)view.key='';
+  view.error='';view.target=null;view.result=null;
+  renderGrant(view);
+  giftField(view,'search').focus();
+}
+function changeGrantCard(){
+  const v=manualGift;
+  if(v.busy||v.result)return;
+  v.error='';
+  v.key=giftField(v,'card').value;
+  if(!grantPayload(v)){renderGrant(v);return}
+  giftField(v,'submit').hidden=false;
+  giftField(v,'submit').disabled=false;
+  giftField(v,'status').textContent='';
+  describeGrantCard();
+}
+function describeGrantCard(){
+  const v=manualGift,c=grantCard(v.key),note=giftField(v,'note');
+  const select=giftField(v,'card'),text=select.selectedOptions[0]?.text||'';
+  note.textContent=c?text:'';
+  const ctx=document.createElement('canvas').getContext('2d');
+  ctx.font=getComputedStyle(select).font;
+  note.hidden=!c||ctx.measureText(text).width<=select.clientWidth-48;
+}
+function grantMessage(view,message,again){
+  const el=giftField(view,'status');
+  el.textContent=message;
+  if(again)el.append(rewardButton('Повторить загрузку',again));
+}
+function renderGrant(view){
+  const direct=view===directGift,field=name=>giftField(view,name);
+  const chosen=field('chosen'),search=field('search'),submit=field('submit');
+  const target=view.target,locked=!!activeGrant;
+  chosen.replaceChildren();
+  search.hidden=!!target;
+  submit.hidden=true;
+  submit.disabled=true;
+  if(!direct){
+    field('what').hidden=true;
+    document.querySelector('#cards-tab-grant p').hidden=!!target;
+  }
+  grantMessage(view,'');
+  grantSearch(view);
+  if(target){
+    chosen.append(bulkRecipientInfo(target));
+    const change=rewardButton(view.result?'Новая выдача':'Сменить',direct?cardSendChange:()=>changeGrantRecipient(view));
+    change.disabled=locked;
+    chosen.append(change);
+  }
+  if(view.result){
+    grantMessage(view,view.result);
+    return;
+  }
+  if(locked){
+    grantMessage(view,view.busy?'Идёт выдача…':'Дождись завершения предыдущей выдачи.');
+    return;
+  }
+  if(grantCatalogState==='error'){
+    grantMessage(view,'Не удалось загрузить колоду.',()=>loadCardTypes());
+    return;
+  }
+  if(grantCatalogState==='loading'){grantMessage(view,'Загружаю колоду…');return}
+  if(!cardTypes.some(c=>!c._unsaved)){
+    grantMessage(view,'В колоде пока нет сохранённых карточек.',()=>loadCardTypes());
+    return;
+  }
+  if(direct&&(!view.key||!grantCard(view.key))){
+    grantMessage(view,'Этой карты нет в сохранённой колоде. Открой её заново.');
+    return;
+  }
+  if(usersLoadRequest?.failed){grantMessage(view,'Не удалось загрузить участников.',()=>loadUsers());return}
+  if(!bulkUsersReady()){grantMessage(view,'Загружаю участников…');return}
+  if(!target)return;
+  if(!grantRecipient(allUsers,target)){
+    grantMessage(view,'Данные получателя изменились. Выбери его заново.');
+    return;
+  }
+  if(!direct){
+    field('what').hidden=false;
+    fillGrantCardSelect();
+    describeGrantCard();
+    if(view.key&&!grantCard(view.key)){
+      grantMessage(view,'Выбранной карты больше нет в колоде. Выбери другую.');
+      return;
+    }
+  }
+  submit.hidden=false;submit.disabled=false;
+  if(view.error)grantMessage(view,view.error);
+}
+function refreshGrantViews(){
+  if(giftOpen(manualGift))renderGrant(manualGift);
+  if(giftOpen(directGift))renderCardSend();
+}
+function grantReceipt(data,key){
+  if(data?.status!=='ok'||!Array.isArray(data.cards)||!data.cards.length||
+    !data.cards.every(k=>typeof k==='string'&&k.trim()))return false;
+  return key?data.single===true&&data.cards.length===1&&data.cards[0]===key:data.single===false;
+}
+function grantPayload(view){
+  if(grantCatalogState!=='ready'||!bulkUsersReady()||!view.target||view.result||!giftOpen(view))return null;
+  const target=grantRecipient(allUsers,view.target),key=view.key;
+  if(!target||!cardTypes.some(c=>!c._unsaved))return null;
+  if(view===manualGift){
+    const sel=giftField(view,'card');
+    if(sel.selectedIndex<0||sel.value!==key)return null;
+  }else if(!key)return null;
+  if(key&&!grantCard(key))return null;
+  return {telegram_id:target.telegram_id,reason:'manual',...(key?{card_key:key}:{})};
+}
+async function submitGrant(view){
+  if(activeGrant||view.busy||!giftOpen(view)||view.result)return;
+  const body=grantPayload(view);
+  if(!body){renderGrant(view);return}
+  const target=view.target,key=body.card_key||'',fingerprint=JSON.stringify([target.user_id,body.telegram_id,key]);
+  const previous=grantUncertain(fingerprint);
+  if(previous&&!confirm('Предыдущая выдача не подтверждена. Участник '+target.name+' (№'+target.user_id+') может получить дубль. Выдать ещё раз?'))return;
+  activeGrant=view;
+  view.busy=true;
+  grantUncertain(fingerprint,true);
+  refreshGrantViews();
+  const status=giftField(view,'status');
+  status.focus();
+  view.error='';
+  try{
+    const response=await fetch(API+'/cards/admin/grant?x_admin_token='+encodeURIComponent(ADMIN_TOKEN),{
+      method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:rewardSignal(),retryMutation:false
     });
-    const d = await r.json().catch(function(){ return {}; });
-    if (!r.ok) throw new Error(d.detail || ('сервер ответил ' + r.status));
-    renderCardSend('Отправлена: ' + escapeHtmlAdm(cardSendTo.name) + '. Можно отправить ещё раз или закрыть окно.');
-    loadCardTypes();   // расход лимитов мог измениться — как после выдачи на вкладке
-  } catch(e){
-    renderCardSend('Не получилось: ' + escapeHtmlAdm(e && e.message ? e.message : e));
+    const data=await response.json();
+    if([400,404,422].includes(response.status)&&typeof data?.detail==='string'&&data.detail){
+      grantUncertain(fingerprint,previous);
+      view.error=data.detail;
+      return;
+    }
+    if(!response.ok||!grantReceipt(data,key))throw Error();
+    grantUncertain(fingerprint,false);
+    const names=data.cards.map(k=>grantCard(k)?.title||k);
+    view.result=(key?'Выдана карта «'+names[0]+'».':'Выдан пак. Карты — '+names.join(', ')+'.');
+    if(view===directGift){
+      try{localStorage.setItem('adm_card_send_last',JSON.stringify({user_id:target.user_id,telegram_id:target.telegram_id}))}catch(e){}
+    }
+    refreshGrantCounts();
+  }catch(e){
+    view.result='Выдача не подтверждена. Проверь коллекцию участника перед повтором.';
+  }finally{
+    view.busy=false;
+    activeGrant=null;
+    refreshGrantViews();
+    if(giftOpen(view)){
+      status.focus();
+      status.scrollIntoView({block:'nearest'});
+    }
+  }
+}
+async function refreshGrantCounts(){
+  // Refresh counters without rebuilding the shelf underneath an open editor.
+  const snapshot=cardTypes,seq=grantCatalogSeq;
+  try{
+    const rows=await admJson(API+'/cards/admin/catalog?x_admin_token='+encodeURIComponent(ADMIN_TOKEN),{cache:'no-store',signal:rewardSignal()});
+    if(seq!==grantCatalogSeq||snapshot!==cardTypes||!Array.isArray(rows))return;
+    const counts=new Map(rows.map(c=>[c.key,c.issued_this_month]));
+    for(const c of snapshot)if(Number.isSafeInteger(counts.get(c.key)))c.issued_this_month=counts.get(c.key);
+    if(!cardEditMode&&cardExpanded&&cardsPopupOpen()){
+      const slot=document.getElementById('cards-editor-slot');
+      if(slot.contains(directGift.from)&&giftOpen(directGift)){
+        renderCardDetailSlot();
+        directGift.from=slot.querySelector('[onclick^="sendCardFromDetail"]');
+      }
+    }
+  }catch(e){}
+}
+function grantNavigation(open){
+  const v=manualGift,body=v.root.querySelector('.popup-body');
+  if(open===v.root.hasAttribute('data-grant'))return;
+  v.root.toggleAttribute('data-grant',open);
+  const title=v.root.querySelector('.cards-heading');
+  if(open){
+    if(v.key===undefined)v.key='';
+    body.before(title);
+    watchBulkPointsBar(v);
+    if(typeof ResizeObserver==='function'){
+      v.resize=new ResizeObserver(()=>{if(giftOpen(v)&&!giftField(v,'what').hidden)describeGrantCard()});
+      v.resize.observe(giftField(v,'card'));
+    }
+    body.scrollTop=0;
+    v.root.querySelector('.popup').scrollTop=0;
+    v.keys=e=>{
+      if(!giftOpen(v)||giftOpen(directGift)||e.isComposing||e.defaultPrevented)return;
+      if(e.key==='Escape'){e.preventDefault();closeCardsPopup();return}
+      if(e.key!=='Tab')return;
+      const controls=[...v.root.querySelectorAll('input:enabled,select:enabled,button:enabled')].filter(el=>el.getClientRects().length);
+      if(!v.root.contains(e.target)||e.target===(e.shiftKey?controls[0]:controls.at(-1))){
+        e.preventDefault();(e.shiftKey?controls.at(-1):controls[0]).focus();
+      }
+    };
+    document.addEventListener('keydown',v.keys,true);
+  }else{
+    document.removeEventListener('keydown',v.keys,true);
+    v.stopWatching?.();
+    v.resize?.disconnect();
+    body.prepend(title);
   }
 }
 
@@ -17258,104 +17541,6 @@ function addCardFromWidget(){
   openCardsPopup(function(){ addCardType(); });
 }
 
-
-/* ── Подарить карточку или пак конкретному участнику ────────────────────── */
-
-let grantTarget = null;
-
-function resetGrantTab(){
-  grantTarget = null;
-  const q = document.getElementById('grant-search');
-  if (q) q.value = '';
-  document.getElementById('grant-search-results').innerHTML = '';
-  document.getElementById('grant-chosen').innerHTML = '';
-  document.getElementById('grant-status').textContent = '';
-  document.getElementById('grant-what').style.display = 'none';
-  fillGrantCardSelect();
-}
-
-function fillGrantCardSelect(){
-  const sel = document.getElementById('grant-card');
-  if (!sel) return;
-  // Случайный пак первым: это основной сценарий проверки
-  let opts = '<option value="">Случайный пак из трёх карточек</option>';
-  const byGod = {};
-  (cardTypes || []).forEach(function(c){
-    (byGod[c.god || 'Без бога'] = byGod[c.god || 'Без бога'] || []).push(c);
-  });
-  Object.keys(byGod).sort(function(a,b){ return a.localeCompare(b,'ru'); }).forEach(function(g){
-    opts += '<optgroup label="' + g + '">';
-    byGod[g].forEach(function(c){
-      const mark = c.active ? '' : ' (выключена)';
-      opts += '<option value="' + c.key + '">' + (c.title || c.key)
-            + ' — ' + (RARITY_LABELS[c.rarity] || c.rarity) + mark + '</option>';
-    });
-    opts += '</optgroup>';
-  });
-  sel.innerHTML = opts;
-}
-
-function searchGrantCandidates(){
-  const q = document.getElementById('grant-search').value.trim().toLowerCase();
-  const el = document.getElementById('grant-search-results');
-  if (!q){ el.innerHTML = ''; return; }
-  const matches = (allUsers || []).filter(function(u){
-    return u.telegram_id && (
-      (u.full_name||'').toLowerCase().includes(q) ||
-      (u.name||'').toLowerCase().includes(q) ||
-      (u.phone||'').includes(q) ||
-      (u.username||'').toLowerCase().includes(q) ||
-      String(u.telegram_id).includes(q)
-    );
-  }).slice(0, 8);
-
-  el.innerHTML = matches.map(function(u){
-    return '<div class="pay-item" style="cursor:pointer" onclick="chooseGrantTarget(' + u.id + ')">'
-      + '<div class="pay-info"><div class="pay-name">' + escapeHtmlAdm(u.full_name||u.name||'—') + '</div>'
-      + '<div class="pay-meta">' + (u.phone||u.username||u.telegram_id) + '</div></div></div>';
-  }).join('') || '<div class="empty" style="padding:10px">Никого не нашлось</div>';
-}
-
-function chooseGrantTarget(userId){
-  const u = (allUsers || []).find(function(x){ return x.id === userId; });
-  if (!u) return;
-  grantTarget = { telegram_id: u.telegram_id, name: u.full_name || u.name || String(u.telegram_id) };
-  document.getElementById('grant-search-results').innerHTML = '';
-  document.getElementById('grant-search').value = '';
-  document.getElementById('grant-chosen').innerHTML =
-    '<div class="pay-item"><div class="pay-info">'
-    + '<div class="pay-name">' + grantTarget.name + '</div>'
-    + '<div class="pay-meta">Telegram ID ' + grantTarget.telegram_id + '</div></div>'
-    + '<button class="action-btn" onclick="resetGrantTab()">Сменить</button></div>';
-  document.getElementById('grant-what').style.display = 'block';
-  document.getElementById('grant-status').textContent = '';
-}
-
-async function grantCards(){
-  if (!grantTarget){ return; }
-  const status = document.getElementById('grant-status');
-  const cardKey = document.getElementById('grant-card').value;
-  status.textContent = 'Выдаю...';
-  try {
-    const body = { telegram_id: grantTarget.telegram_id, reason: 'manual' };
-    if (cardKey) body.card_key = cardKey;
-    const r = await fetch(API+'/cards/admin/grant?x_admin_token='+encodeURIComponent(ADMIN_TOKEN), {
-      method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)
-    });
-    const d = await r.json().catch(function(){ return {}; });
-    if (!r.ok) throw new Error(d.detail || ('сервер ответил ' + r.status));
-
-    const titles = (d.cards || []).map(function(k){
-      const c = (cardTypes || []).find(function(x){ return x.key === k; });
-      return c ? (c.title || k) : k;
-    });
-    status.textContent = (d.single ? 'Выдана карточка: ' : 'Выдан пак: ') + titles.join(', ');
-    // Расход лимитов мог измениться — обновляем полку и виджет
-    loadCardTypes();
-  } catch(e){
-    status.textContent = 'Не получилось: ' + (e && e.message ? e.message : e);
-  }
-}
 
 /* ── Боги пантеона: описания для аппа ───────────────────────────────────── */
 
@@ -27315,6 +27500,67 @@ html #raffle-popup-overlay:has(.rf-actions) .popup-body .popup-save{background:t
 #raffle-popup-overlay .rf-note[hidden]{display:none}
 #raffle-popup-overlay .rf-editor :is(input,textarea,select):focus-visible{outline:2px solid var(--lav-deep)!important;outline-offset:3px}
 #raffle-popup-overlay .rf-editor .action-btn{margin:0}
+</style>
+<style>
+:is(#card-send-overlay,#cards-popup-overlay[data-grant]){bottom:var(--bulk-bar-height,0px)}
+:is(#card-send-overlay,#cards-popup-overlay[data-grant]) .popup{display:flex;flex-direction:column;position:relative;max-height:min(88dvh,100%);overflow:visible;padding:0;min-width:0}
+:is(#card-send-overlay,#cards-popup-overlay[data-grant]) .popup>.popup-close-x{position:absolute!important;float:none;top:14px;right:16px;margin:0}
+:is(#card-send-overlay,#cards-popup-overlay[data-grant]) h2{margin:12px 0 0;padding:0 70px 0 20px;min-height:44px;display:flex;align-items:center;font:700 16px/1.45 var(--disp);overflow-wrap:anywhere;flex:none}
+:is(#card-send-overlay,#cards-popup-overlay[data-grant]) .popup-body{margin-top:10px;overflow:auto;scroll-padding-block:16px;overscroll-behavior:contain;padding:12px 16px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px;line-height:1.55;font-size:14px;overflow-wrap:anywhere}
+:is(#card-send-overlay,#cards-popup-overlay[data-grant]) .popup-body>*{flex:none;margin:0;min-width:0}
+:is(#card-send-overlay,#cards-popup-overlay[data-grant]) .popup-body :is(input:not([type=checkbox]),select,.popup-save){min-height:46px;border-radius:12px;width:100%;min-width:0;box-sizing:border-box;font:inherit;line-height:1.45;margin:0}
+:is(#card-send-overlay,#cards-popup-overlay[data-grant]) .popup-body :is(input[type=search],select){padding:10px 12px;color:var(--text);background:var(--input-bg);border:1px solid var(--border)}
+:is(#card-send-overlay,#cards-popup-overlay[data-grant]) .popup-body .popup-save{white-space:normal}
+:is(#card-send-overlay,#cards-popup-overlay[data-grant]) :focus-visible{outline:2px solid var(--lav-deep);outline-offset:3px}
+:is(#card-send-body,#cards-tab-grant) .empty{padding:0;display:grid;gap:16px;justify-items:center;text-align:center;font-size:14px;color:var(--text-dim)}
+:is(#card-send-body,#cards-tab-grant) .pay-item{display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:0;min-width:0;width:100%;border:0;background:none;color:var(--text);text-align:left;cursor:default;font:inherit}
+:is(#card-send-body,#cards-tab-grant) button.pay-item{cursor:pointer;padding:12px;box-sizing:border-box;border:1px solid var(--border);background:var(--input-bg);border-radius:12px}
+:is(#card-send-body,#cards-tab-grant) .pay-info{flex:1 1 155px;display:grid;gap:10px;grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere;min-width:0}
+:is(#card-send-body,#cards-tab-grant) .pay-name{font:inherit;font-weight:650;line-height:1.45;white-space:normal;overflow:visible}
+:is(#card-send-body,#cards-tab-grant) .pay-meta{color:var(--text-dim);margin:0;font:inherit;font-size:13px;white-space:normal}
+:is(#card-send-body,#cards-tab-grant) .action-btn{min-height:46px;padding:10px 14px;line-height:1.45;font-size:14px;max-width:100%;white-space:normal}
+#cards-popup-overlay[data-grant] .cards-heading{padding:0;flex:none}
+#cards-popup-overlay[data-grant] .cards-eyebrow{display:none}
+#cards-popup-overlay[data-grant] .popup-body{padding-top:12px!important}
+#cards-popup-overlay[data-grant] .cards-primary-nav{margin:0;gap:16px;grid-template-columns:1fr 1.17fr .9fr}
+#cards-popup-overlay[data-grant] .cards-secondary-nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:16px;padding-bottom:16px;margin:0}
+#cards-popup-overlay[data-grant] nav .action-btn{min-width:0;padding:8px 2px;margin:0;line-height:1.35;white-space:normal;overflow-wrap:anywhere;min-height:46px}
+@media(max-width:480px){
+ #cards-popup-overlay[data-grant] .cards-primary-nav .action-btn{font-size:12px;letter-spacing:0;padding-inline:0}
+ #cards-popup-overlay[data-grant] .cards-secondary-nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #cards-popup-overlay[data-grant] .cards-secondary-nav .action-btn{font-size:12px}
+}
+:is(#card-send-body,#cards-tab-grant){font-size:14px;line-height:1.5;overflow-wrap:anywhere;min-width:0}
+#cards-popup-overlay[data-grant] #cards-tab-grant{display:grid!important;grid-template-columns:minmax(0,1fr);gap:16px}
+#cards-tab-grant p{margin:0;font:inherit;color:var(--text-dim)}
+:is(#card-send-body,#cards-tab-grant) :is(.gift-results,.gift-info,[role=status],#grant-what,label){display:grid;gap:16px;grid-template-columns:minmax(0,1fr);min-width:0;margin:0}
+:is(#card-send-body,#cards-tab-grant) :is(.gift-heading,.gift-person){display:flex;flex-wrap:wrap;gap:16px;align-items:center;min-width:0}
+#card-send-body .gift-heading img{width:64px;aspect-ratio:3/4;border-radius:8px;object-fit:cover}
+#card-send-body .gift-info{flex:1 1 144px;gap:10px}
+#card-send-body .gift-info span,#grant-note{color:var(--text-dim);font-size:13px}
+:is(#card-send-body,#cards-tab-grant) :is(.gift-person,[role=status]){scroll-margin:16px;border-radius:10px}
+:is(#card-send-body,#cards-tab-grant) :is(.gift-results,.gift-person,.gift-heading,[role=status]):empty,#card-send-body [hidden]{display:none!important}
+:is(#card-send-body,#cards-tab-grant) .gift-person .action-btn{margin-left:auto}
+html:not([data-admin-design]) :is(#card-send-body,#cards-tab-grant) .popup-save{color:#291f1a!important;font-weight:700}
+:is(#cards-tab-grant,#card-send-body) .popup-save{font-weight:700!important}
+#cards-popup-overlay[data-grant] #grant-card{min-height:46px}
+#manual-section .workflow-guide{margin-bottom:0}
+#manual-section :is(.workflow-guide p,.manual-caption,.manual-detail:not(.manual-late)){color:var(--text-dim);font-size:13px;line-height:1.55}
+#manual-section .manual-info{flex:1 1 190px}
+#manual-section .manual-row{gap:16px;flex-wrap:wrap}
+#manual-section .manual-buttons{gap:16px;align-items:stretch}
+#manual-section .manual-buttons button{font:600 13px/1.45 var(--body);min-height:46px;height:auto;margin:0;padding:10px 12px;white-space:normal;overflow-wrap:anywhere;box-sizing:border-box}
+#manual-section .manual-caption:last-child{padding-bottom:14px}
+#manual-section summary.manual-caption{padding-block:14px;cursor:pointer}
+#manual-section :is(button,summary):focus-visible{outline:2px solid var(--lav-deep)!important;outline-offset:3px}
+#manual-section summary:focus-visible{outline-offset:-3px}
+html:not([data-admin-design]) #manual-section .popup-save{color:#291f1a!important}
+html #manual-section .danger{color:#ffaaa6!important}
+html[data-theme=light] #manual-section .danger{color:#982221!important}
+@media(max-width:600px){
+ #manual-section .manual-buttons{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr)}
+ #manual-section .manual-buttons button{min-width:0;width:100%;padding-inline:6px}
+}
 </style>
 <style id="answer-admin-style">
 #questions-list .pa-admin-row{display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;padding:16px}
