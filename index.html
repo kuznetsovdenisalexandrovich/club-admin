@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v327 -->
+<!-- FILE_VERSION: admin-v328 -->
 <html lang="ru" data-theme="light">
 <head><script src="admin-theme.js?v=2" data-designs="default layers flow terra mono cassette" data-key="theme" data-attribute="theme"></script>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
@@ -4392,7 +4392,7 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v327';
+const BUILD_VERSION = 'admin-v328';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -12908,7 +12908,8 @@ function closeCardsPopup(){
     giftField(manualGift,'status').focus();
     return;
   }
-  const restoreFocus=['todo','sim','settings'].includes(cardsSection)||(cardsSection==='deck'&&deckView==='deck');
+  const restoreFocus=['todo','sim','settings'].includes(cardsSection)||(cardsSection==='deck'&&['deck','unique'].includes(deckView));
+  ++uniqueVisit;
   grantNavigation(false);
   document.getElementById('cards-popup-overlay').classList.remove('open');
   if(restoreFocus&&cardQueue.from?.isConnected)cardQueue.from.focus({preventScroll:true});
@@ -14013,6 +14014,7 @@ async function toggleCardsEnabled(on){
 async function loadCardTypes(){
   const seq=++grantCatalogSeq;
   grantCatalogState='loading';
+  if(uniqueVisible())renderUniqueCards();
   refreshGrantViews();
   renderCardShelf();
   // Каталог наград нужен для выпадающего списка в редакторе
@@ -14033,6 +14035,7 @@ async function loadCardTypes(){
     renderCardShelf();
   }finally{
     if(seq===grantCatalogSeq){
+      if(uniqueVisible())renderUniqueCards();
       refreshGrantViews();
       if(widgetWaitingForDeck){widgetWaitingForDeck=false;renderCardsWidget()}
     }
@@ -14276,7 +14279,7 @@ function renderCardDetailSlot(){
   slot.innerHTML = '<div style="border:1.5px solid ' + rc + ';border-radius:12px;overflow:hidden">'
     + '<div class="shelf-heading">'
       + '<div style="flex:1;font-size:13px;font-weight:600">' + escapeHtmlText(c.title || c.key) + ' ' + unsavedNote + '</div>'
-      + '<button class="action-btn" onclick="closeCardEditor()">К колоде</button>'
+      + '<button class="action-btn" onclick="closeCardEditor()">' + (cardsEditorOrigin?.view==='unique'&&cardsEditorOrigin.section==='deck'?'К уникальным':'К колоде') + '</button>'
     + '</div>'
     + (cardEditMode ? cardEditorHtml(c, idx) : cardDetailHtml(c, idx))
     + '</div>';
@@ -14693,8 +14696,13 @@ async function refreshGrantCounts(){
 function grantNavigation(route){
   const grant=route==='grant',todo=route==='todo',sim=route==='sim',settings=route==='settings';
   const shelf=route==='deck'&&!cardEditMode;
-  const open=grant||todo||sim||settings||shelf;
+  const unique=route==='unique';
+  const open=grant||todo||sim||settings||shelf||unique;
   const v=manualGift,body=v.root.querySelector('.popup-body');
+  if(unique!==v.root.hasAttribute('data-unique')){
+    v.root.toggleAttribute('data-unique',unique);
+    body.scrollTop=0;
+  }
   if(shelf!==v.root.hasAttribute('data-shelf')){
     v.root.toggleAttribute('data-shelf',shelf);
     body.scrollTop=0;
@@ -14791,14 +14799,19 @@ function closeCardEditor(){
   hideAllCardTabs(); cardsSyncNavigation(route);
   var tab = document.getElementById('cards-tab-'+(route === 'todo' ? 'queue' : route));
   if (tab) tab.style.display = 'block';
+  if(route==='unique'&&uniqueCatalog!==grantCatalogSeq)renderUniqueCards();
   if (origin.god) openGodCards(origin.god);
+  const focusAtClose=document.activeElement;
   requestAnimationFrame(function(){
+    // За этот кадр администратор уже мог перейти к поиску или другой кнопке.
+    if((route==='deck'||route==='unique')&&document.activeElement!==focusAtClose)return;
     if(!cardsPopupOpen()||cardExpanded||cardsSection!==origin.section||deckView!==origin.view)return;
     const popup=document.querySelector('#cards-popup-overlay .popup');
     popup.scrollTop=origin.scroll;
     popup.querySelector('.popup-body').scrollTop=origin.inner;
-    if(route==='deck'){
-      const tile=[...popup.querySelectorAll('.shelf-tile')].find(el=>el.dataset.key===origin.key);
+    if(route==='unique'||route==='deck'){
+      const tile=[...popup.querySelectorAll(route==='unique'?'#unique-list button[data-key]':'.shelf-tile')].find(el=>el.dataset.key===origin.key);
+      if(route==='unique'&&tile)restoreUniquePosition(tile,origin.uniqueTop);
       tile?.focus({preventScroll:true});
     }
   });
@@ -18675,13 +18688,46 @@ function composeForCard(key){
 
 /* ── Уникальные и персональные ────────────────────────────────────────────── */
 
-/* v149 (d88): у кого какие уникальные — грузим один раз на открытие вида */
-var uniqueOwners = null;
-async function loadUniqueOwners(){
-  try {
-    const r = await fetch(API + '/cards/admin/unique-owners?x_admin_token=' + encodeURIComponent(ADMIN_TOKEN));
-    if (r.ok) { uniqueOwners = (await r.json()).owners || {}; renderUniqueCards(true); }
-  } catch(e){}
+let uniqueVisit=0,uniqueCatalog=-1;
+function uniqueVisible(){
+  return cardsPopupOpen()&&cardsSection==='deck'&&deckView==='unique';
+}
+function uniqueOwnerMap(data){
+  const map=data?.owners;
+  if(!map||typeof map!=='object'||Array.isArray(map))throw Error('Нет списка получателей');
+  for(const rows of Object.values(map)){
+    if(!Array.isArray(rows)||!rows.every(o=>
+      typeof o?.opened==='boolean'&&typeof o.claimed==='boolean'&&typeof o.fulfilled==='boolean'&&
+      (o.name==null||typeof o.name==='string')&&(o.telegram_id==null||Number.isSafeInteger(o.telegram_id))&&
+      (o.at==null||typeof o.at==='string'&&admUtcDate(o.at))))throw Error('Неполные данные получателя');
+  }
+  return map;
+}
+function restoreUniquePosition(button,top){
+  if(!Number.isFinite(top)||!button.getClientRects().length)return;
+  const body=button.closest('.popup-body');
+  const bounds=body.getBoundingClientRect(),rect=button.getBoundingClientRect();
+  const target=Math.max(bounds.top+10,Math.min(top,bounds.bottom-rect.height-10));
+  body.scrollTop+=rect.top-target;
+}
+async function loadUniqueOwners(status,entries){
+  const visit=++uniqueVisit,catalog=grantCatalogSeq;
+  const current=()=>visit===uniqueVisit&&catalog===grantCatalogSeq&&status.isConnected;
+  status.textContent='Загружаю получателей…';
+  let owners;
+  try{
+    owners=uniqueOwnerMap(await admJson(API+'/cards/admin/unique-owners?x_admin_token='+encodeURIComponent(ADMIN_TOKEN),
+      {cache:'no-store',signal:rewardSignal()}));
+  }catch(e){
+    if(current())rewardRetry(status,'Не удалось загрузить получателей.',()=>loadUniqueOwners(status,entries));
+    return;
+  }
+  if(!current())return;
+  const focused=document.querySelector('#unique-list button[data-key]:focus');
+  const top=focused?.getBoundingClientRect().top;
+  status.replaceChildren();
+  for(const [key,el] of entries)el.innerHTML=uniqueOwnersHtml(key,owners);
+  if(focused)restoreUniquePosition(focused,top);
 }
 async function loadPantheonReady(){
   const box = document.getElementById('pantheon-ready-body');
@@ -18710,40 +18756,67 @@ async function loadPantheonReady(){
   } catch(e){ box.innerHTML = '<div class="empty">Не загрузилось: ' + godEsc(e.message) + '</div>'; }
 }
 
-function renderUniqueCards(fromOwners){
-  if (!fromOwners) loadUniqueOwners();
-  var box = document.getElementById('unique-list');
-  var rows = (cardTypes || []).filter(function(c){ return c.personal || c.secret; });
-  if (!rows.length){
-    box.innerHTML = '<div style="font-size:12px;color:var(--text-faint);line-height:1.6">'
-      + 'Пока пусто. Сюда попадают карточки с флагом «личное участие» или «секретная» — '
-      + 'те, что рисуются под конкретного человека и не участвуют в случайной выдаче.</div>';
+function renderUniqueCards(){
+  ++uniqueVisit;
+  uniqueCatalog=grantCatalogSeq;
+  const box=document.getElementById('unique-list');
+  if(grantCatalogState==='error'){
+    rewardRetry(box,'Не удалось загрузить колоду.',()=>loadCardTypes());
     return;
   }
-  var h = '<div style="display:flex;flex-direction:column;gap:8px">';
-  rows.forEach(function(c){
-    h += '<div style="display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px">'
-      + (c.image_url ? '<img src="' + elEsc(c.image_url) + '" style="width:44px;height:58px;object-fit:cover;border-radius:6px">' : '')
-      + '<div style="flex:1;min-width:0">'
-        + '<div style="font-size:13px">' + elEsc(c.title || c.key) + '</div>'
-        + '<div style="font-size:11px;color:var(--text-faint)">' + elEsc(c.god || '—')
-          + (c.personal ? ' · личная' : '') + (c.secret ? ' · секретная' : '') + '</div>'
-        + uniqueOwnersHtml(c.key)
-      + '</div>'
-      + '<button class="action-btn" onclick="openCardEditor(' + jsArg(c.key) + ')">Открыть</button></div>';
+  if(grantCatalogState!=='ready'){
+    box.replaceChildren(rewardNode('div','Загружаю колоду…','loading'));
+    return;
+  }
+  // Это те же два признака, что в /unique-owners. unique_card отвечает за слот пантеона.
+  const rows=cardTypes.filter(c=>c.personal||c.secret);
+  if(!rows.length){
+    box.replaceChildren(rewardNode('div','Личных и секретных карточек пока нет.','empty'));
+    return;
+  }
+  const status=rewardNode('div','','unique-status');
+  status.setAttribute('role','status');
+  const entries=new Map();
+  const items=rows.map(c=>{
+    const row=rewardNode('div','','unique-entry');
+    if(c.image_url){
+      const img=document.createElement('img');
+      img.alt='';
+      img.onerror=()=>img.remove();
+      img.src=c.image_url;
+      row.append(img);
+    }
+    const copy=rewardNode('div','','unique-copy');
+    const title=c.title||c.key;
+    const meta=[c.god,c.personal&&'личная',c.secret&&'секретная'].filter(Boolean).join(' · ');
+    const owners=rewardNode('div','','unique-owners');
+    entries.set(c.key,owners);
+    copy.append(rewardNode('div',title,'pay-name'),rewardNode('div',meta,'pay-meta'),owners);
+    const open=rewardButton('Открыть',()=>{
+      if(!uniqueVisible()||grantCatalogState!=='ready'||uniqueCatalog!==grantCatalogSeq)return;
+      cardExpanded=null;
+      const top=open.getBoundingClientRect().top;
+      openCardEditor(c.key);
+      cardsEditorOrigin.uniqueTop=top;
+    });
+    open.dataset.key=c.key;
+    open.setAttribute('aria-label','Открыть — '+title);
+    row.append(copy,open);
+    return row;
   });
-  box.innerHTML = h + '</div>';
+  box.replaceChildren(status,...items);
+  loadUniqueOwners(status,entries);
 }
 
-function uniqueOwnersHtml(key){
-  if (uniqueOwners === null) return '<div style="font-size:11px;color:var(--text-faint)">кто получил — загружаю…</div>';
-  var list = uniqueOwners[key] || [];
-  if (!list.length) return '<div style="font-size:11px;color:var(--text-faint)">ещё ни у кого</div>';
-  return '<div style="font-size:11.5px;margin-top:3px">' + list.map(function(o){
-    var st = o.fulfilled ? 'выполнено' : (o.claimed ? 'ждёт тебя' : (o.opened ? 'открыта' : 'не открыта'));
-    var when = o.at ? new Date(o.at).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }) : '';
-    return elEsc(o.name || ('tg ' + (o.telegram_id || '—'))) + ' <span style="color:var(--text-faint)">(' + elEsc(when + ', ' + st) + ')</span>';
-  }).join(' · ') + '</div>';
+function uniqueOwnersHtml(key,owners){
+  const list=Object.prototype.hasOwnProperty.call(owners,key)?owners[key]:[];
+  if(!list.length)return '<div>Ещё ни у кого</div>';
+  return list.map(o=>{
+    const state=o.fulfilled?'выполнено':o.claimed?'ждёт тебя':o.opened?'открыта':'не открыта';
+    const date=admUtcDate(o.at)?.toLocaleDateString('ru-RU',{timeZone:'Europe/Moscow',day:'numeric',month:'short',year:'numeric'});
+    const name=o.name?.trim()||(o.telegram_id?queueContact(o):'Участник без имени');
+    return '<div>'+elEsc(name)+' <span>('+elEsc([date,state].filter(Boolean).join(', '))+')</span></div>';
+  }).join('');
 }
 
 /* ── Библиотека элементов ─────────────────────────────────────────────────── */
@@ -27891,6 +27964,17 @@ html[data-theme=light] #manual-section .danger{color:#982221!important}
 }
 </style>
 <style>
+#unique-list,#unique-list .unique-copy,#unique-list .unique-owners{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;overflow-wrap:anywhere;line-height:1.45;font-size:14px}
+#unique-list{gap:16px}
+#unique-list .unique-status:empty,#unique-list .unique-owners:empty{display:none}
+#unique-list .unique-entry{display:flex;align-items:center;gap:16px;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:16px}
+#unique-list img{width:44px;height:58px;object-fit:cover;border-radius:6px}
+#unique-list .unique-copy{flex:1 1 144px;min-width:0}
+#unique-list .pay-name{font:inherit;font-weight:650;line-height:1.45;white-space:normal;overflow:visible}
+#unique-list .pay-meta,#unique-list .unique-owners span{color:var(--text-dim);margin:0;font:inherit;font-size:13px;white-space:normal;overflow:visible}
+#unique-list .action-btn{min-height:46px;font-size:14px;line-height:1.45;padding:10px 14px;white-space:normal;max-width:100%;margin:0}
+#unique-list :is(.empty,.loading,.unique-status){display:grid;gap:16px;font:inherit;color:var(--text-dim);padding:0;justify-items:start;text-align:left}
+@media(max-width:480px){#unique-list .unique-entry .action-btn{width:100%}}
 #cards-tab-queue{font-size:14px;line-height:1.45;overflow-wrap:anywhere}
 #cards-queue-list .pay-item{flex-wrap:wrap;gap:16px;padding:16px 0;cursor:default}
 #cards-queue-list .pay-info{flex:1 1 136px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;min-width:0}
