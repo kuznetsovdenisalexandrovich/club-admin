@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v325 -->
+<!-- FILE_VERSION: admin-v326 -->
 <html lang="ru" data-theme="light">
 <head><script src="admin-theme.js?v=2" data-designs="default layers flow terra mono cassette" data-key="theme" data-attribute="theme"></script>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
@@ -2753,7 +2753,19 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
         <button class="action-btn" id="cards-sec-grant-btn" onclick="switchCardsSection('grant')">Выдать вручную</button>
         <button class="action-btn" id="cards-sec-todo-btn" onclick="switchCardsSection('todo')">Обязательства</button>
       </nav>
-      <div id="cards-tab-settings" style="display:none"><h3 class="cards-page-title">Выдача за продление</h3><div id="cards-master-switch"></div></div>
+      <div id="cards-tab-settings" style="display:none">
+        <div id="cards-master-switch">
+          <label hidden>
+            <input id="cards-enabled-cb" type="checkbox" disabled aria-labelledby="cards-switch-title" aria-describedby="cards-switch-detail cards-switch-scope" onchange="toggleCardsEnabled(this.checked)">
+            <span>
+              <strong id="cards-switch-title">Выдача паков</strong>
+              <span id="cards-switch-detail"></span>
+              <span id="cards-switch-scope">Также влияет на паки при оплате переводом и за приглашение друга.</span>
+            </span>
+          </label>
+          <div id="cards-switch-status" role="status"></div>
+        </div>
+      </div>
 
       <!-- Колода -->
       <div id="cards-tab-deck">
@@ -4380,7 +4392,7 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v325';
+const BUILD_VERSION = 'admin-v326';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -12877,7 +12889,6 @@ async function openCardsPopup(after){
   deckView = 'series';              // открываемся на сезоне — там идёт работа
   switchCardsSection('deck');
   loadCardsQueue();                 // молча, ради цифры долга на кнопке «Дела»
-  loadCardsMasterSwitch();
   // Ждём каталог и только потом выполняем действие. Раньше здесь был setTimeout
   // на 250 мс: если каталог грузился дольше, ответ сервера перезатирал массив и
   // только что добавленная карточка исчезала вместе с редактором
@@ -12894,7 +12905,7 @@ function closeCardsPopup(){
     giftField(manualGift,'status').focus();
     return;
   }
-  const restoreFocus=cardsSection==='todo'||cardsSection==='sim';
+  const restoreFocus=['todo','sim','settings'].includes(cardsSection);
   grantNavigation(false);
   document.getElementById('cards-popup-overlay').classList.remove('open');
   if(restoreFocus&&cardQueue.from?.isConnected)cardQueue.from.focus({preventScroll:true});
@@ -13853,7 +13864,7 @@ function cardsOpenGroup(group){
   else switchCardsSection(route);
 }
 function cardsSyncNavigation(route){
-  grantNavigation(route==='grant',route==='todo',route==='sim');
+  grantNavigation(route);
   var group = ['frames','sigils','screens','packs'].includes(route) ? 'design' : ['settings','sim','todo','grant'].includes(route) ? 'issuance' : 'collection';
   cardsGroupLast[group] = route;
   ['collection','design','issuance'].forEach(function(g){
@@ -13912,30 +13923,88 @@ function switchCardsTab(tab){
   switchCardsSection('deck');
 }
 
-/* Рубильник: пока колода не наполнена, выдача выключена и продление
-   по-прежнему даёт 500 баллов */
-async function loadCardsMasterSwitch(){
-  const el = document.getElementById('cards-master-switch');
-  try {
-    const st = await fetch(API+'/settings').then(r=>r.json());
-    /* v113: /settings отдаёт «1»/«0» уже как true/false — сравнение со строкой держало тумблер вечно выключенным */
-    const on = st.cards_enabled === true || String(st.cards_enabled) === '1';
-    el.innerHTML =
-      '<label style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;cursor:pointer">'
-      + '<input type="checkbox" id="cards-enabled-cb" ' + (on?'checked':'') + ' onchange="toggleCardsEnabled(this.checked)">'
-      + '<span style="flex:1"><span style="font-size:13px;font-weight:600">Выдавать карточки за продление</span>'
-      + '<span style="display:block;font-size:11px;color:var(--text-faint);margin-top:2px">'
-      + 'Пока выключено — за продление начисляется 500 баллов, как раньше</span></span></label>';
-  } catch(e){ el.innerHTML = ''; }
+// One server flag also controls packs for transfers and referrals.
+const cardsSwitch={version:0,value:null,saving:false};
+function cardsSwitchValue(data){
+  const value=data?.cards_enabled;
+  if(value===true||value===1||value==='1')return true;
+  if(value===false||value===0||value==='0')return false;
+  throw Error('Нет подтверждённого значения настройки');
 }
-
+async function readCardsSwitch(){
+  return cardsSwitchValue(await admJson(API+'/settings',{cache:'no-store',signal:rewardSignal()}));
+}
+function cardsSwitchVisible(){
+  return cardsPopupOpen()&&cardsSection==='settings';
+}
+function renderCardsSwitch(value,message='',retry=false){
+  const box=document.getElementById('cards-enabled-cb');
+  const status=document.getElementById('cards-switch-status');
+  const known=typeof value==='boolean';
+  cardsSwitch.value=value;
+  box.closest('label').hidden=!known;
+  box.disabled=!known||cardsSwitch.saving;
+  box.checked=value===true;
+  document.getElementById('cards-switch-detail').textContent=!known?'':value
+    ?'Включена. За обычное автопродление — пак карточек. Если пак не собрать — 500 баллов.'
+    :'Выключена. За обычное автопродление — 500 баллов.';
+  status.textContent=message;
+  if(retry)status.append(rewardButton('Проверить ещё раз',()=>loadCardsMasterSwitch(true)));
+}
+function restoreCardsSwitchFocus(){
+  if(cardsSwitchVisible()&&document.activeElement===document.body){
+    document.querySelector('#cards-enabled-cb:enabled,#cards-switch-status button')?.focus({preventScroll:true});
+  }
+}
+async function loadCardsMasterSwitch(retry=false){
+  if(!cardsSwitchVisible()||cardsSwitch.saving)return;
+  const version=++cardsSwitch.version;
+  renderCardsSwitch(null,'Проверяю автоматическую выдачу паков…');
+  try{
+    const value=await readCardsSwitch();
+    if(version===cardsSwitch.version)renderCardsSwitch(value);
+  }catch(e){
+    if(version===cardsSwitch.version)renderCardsSwitch(null,'Не удалось загрузить настройку выдачи паков.',true);
+  }
+  if(retry&&version===cardsSwitch.version)restoreCardsSwitchFocus();
+}
 async function toggleCardsEnabled(on){
-  try {
-    await fetch(API+'/settings?x_admin_token='+ADMIN_TOKEN, {
-      method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ cards_enabled: !!on })   /* v113: сервер ждёт {ключ: значение}, а не {key, value} */
-    });
-  } catch(e){ alert('Не удалось сохранить'); }
+  const box=document.getElementById('cards-enabled-cb');
+  const previous=cardsSwitch.value;
+  box.checked=previous===true;
+  if(cardsSwitch.saving||!cardsSwitchVisible()||typeof previous!=='boolean'||typeof on!=='boolean'||on===previous)return;
+  if(!confirm((on?'Включить':'Выключить')+' автоматическую выдачу паков?\nЭто повлияет на продления, оплаты переводом и награды за приглашение друга.'))return;
+  const version=++cardsSwitch.version;
+  cardsSwitch.saving=true;
+  renderCardsSwitch(previous,'Проверяю текущее значение…');
+  let sent=false;
+  try{
+    const current=await readCardsSwitch();
+    if(version!==cardsSwitch.version||!cardsSwitchVisible())return;
+    if(current===on){
+      renderCardsSwitch(current,'Настройка уже изменилась. Повторно не сохраняю.');
+      return;
+    }
+    renderCardsSwitch(previous,'Сохраняю…');
+    sent=true;
+    try{
+      await admJson(API+'/settings?x_admin_token='+encodeURIComponent(ADMIN_TOKEN),{
+        method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cards_enabled:on}),
+        signal:rewardSignal(),retryMutation:false
+      });
+    }catch(e){ /* A lost response can follow a committed write. Check the public setting below. */ }
+    renderCardsSwitch(previous,'Проверяю результат…');
+    const actual=await readCardsSwitch();
+    renderCardsSwitch(actual,actual===on?'Изменение подтверждено.':'Изменение не подтверждено. Показано текущее значение.');
+  }catch(e){
+    renderCardsSwitch(null,sent?'Не удалось проверить, включена ли выдача паков. Повторно изменение не отправляю.':'Не удалось проверить настройку. Изменение не отправлено.',true);
+  }finally{
+    cardsSwitch.saving=false;
+    box.disabled=cardsSwitch.value===null;
+    if(version!==cardsSwitch.version){
+      if(cardsSwitchVisible())loadCardsMasterSwitch();
+    }else restoreCardsSwitchFocus();
+  }
 }
 
 async function loadCardTypes(){
@@ -14607,9 +14676,15 @@ async function refreshGrantCounts(){
     }
   }catch(e){}
 }
-function grantNavigation(grant,todo=false,sim=false){
-  const open=grant||todo||sim;
+function grantNavigation(route){
+  const grant=route==='grant',todo=route==='todo',sim=route==='sim',settings=route==='settings';
+  const open=grant||todo||sim||settings;
   const v=manualGift,body=v.root.querySelector('.popup-body');
+  if(settings!==v.root.hasAttribute('data-card-settings')){
+    ++cardsSwitch.version;
+    body.scrollTop=0;
+    v.root.toggleAttribute('data-card-settings',settings);
+  }
   if(sim!==v.root.hasAttribute('data-sim')){
     resetCardsSimulation();
     body.scrollTop=0;
@@ -27774,6 +27849,17 @@ html:not([data-admin-design]) #sim-form .popup-save{color:#291f1a!important}
 #sim-result .sim-line{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:12px 16px;padding-bottom:12px;border-bottom:1px solid var(--border)}
 #sim-result .sim-line>span:first-child{flex:1 1 124px;color:var(--text-dim);min-width:0}
 #sim-result .sim-line>span:last-child{font-weight:600;min-width:0}
+</style>
+<style>
+#cards-master-switch{font:400 14px/1.45 var(--body);color:var(--text);overflow-wrap:anywhere;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+#cards-master-switch label:not([hidden]){display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:start;padding:16px;border:1px solid var(--border);border-radius:12px;cursor:pointer}
+#cards-master-switch label[hidden],#cards-switch-status:empty{display:none}
+#cards-master-switch label>span{display:grid;gap:12px;min-width:0;color:var(--text-dim)}
+#cards-switch-title{font:700 14px/1.45 var(--body);color:var(--text)}
+#cards-enabled-cb{margin:0;width:20px;height:20px}
+#cards-master-switch label:has(input:disabled){cursor:wait}
+#cards-switch-status{display:grid;gap:16px;justify-items:start}
+#cards-switch-status .action-btn{min-height:46px;font-size:14px;line-height:1.45;padding:10px 14px;white-space:normal;max-width:100%}
 </style>
 <style id="answer-admin-style">
 #questions-list .pa-admin-row{display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;padding:16px}
