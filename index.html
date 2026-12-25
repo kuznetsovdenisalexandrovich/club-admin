@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v312 -->
+<!-- FILE_VERSION: admin-v313 -->
 <html lang="ru" data-theme="light">
 <head><script src="admin-theme.js?v=2" data-designs="default layers flow terra mono cassette" data-key="theme" data-attribute="theme"></script>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
@@ -1610,6 +1610,27 @@ html:not([data-admin-design]) #popup :is(.popup-save:not(.member-delete),.send-p
 #popup .popup-stat-val.accent{font-weight:700}
 #popup-rows .id-link{text-decoration:underline;text-underline-offset:3px;text-decoration-color:currentColor}
 html:not([data-admin-design])[data-theme=light] #popup :is(.id-link,.popup-handle-link,.popup-stat-val.accent){color:#a44314!important}
+</style>
+<style id="member-gifts">
+/* Only the two child dialogs of the member card. */
+:is(#points-popup-overlay,#gift-popup-overlay) .popup{overscroll-behavior:contain}
+:is(#points-popup-overlay,#gift-popup-overlay) .popup-body{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding-top:8px}
+:is(#points-popup-overlay,#gift-popup-overlay) .popup-body>*{margin:0!important;min-width:0}
+:is(#points-popup-overlay,#gift-popup-overlay) .popup-section-title{color:var(--text);padding-right:44px;line-height:1.55}
+:is(#points-popup-overlay,#gift-popup-overlay) .popup-body>.popup-input{min-height:44px}
+:is(#points-popup-overlay,#gift-popup-overlay) .popup-body>button{width:100%;min-height:44px;font:700 13px/1.45 var(--disp);padding:11px 12px;border:1px solid transparent;border-radius:14px;cursor:pointer}
+:is(#points-popup-overlay,#gift-popup-overlay) .popup-body>.member-cancel{background:var(--surface2);color:var(--text);border-color:var(--line);box-shadow:var(--sh-sm)}
+html:not([data-admin-design]) :is(#points-popup-overlay,#gift-popup-overlay) .popup-save{color:#291f1a!important}
+:is(#points-popup-overlay,#gift-popup-overlay) .gift-msg{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);padding:14px}
+:is(#points-popup-overlay,#gift-popup-overlay) .gift-msg>*{margin:0;min-width:0;overflow-wrap:anywhere;line-height:1.5}
+:is(#points-popup-overlay,#gift-popup-overlay) .gift-msg-on{gap:12px;min-height:32px}
+:is(#points-popup-overlay,#gift-popup-overlay) .gift-msg-on input{margin:0;flex:none}
+:is(#points-popup-overlay,#gift-popup-overlay) .gift-msg-note,:is(#points-popup-overlay,#gift-popup-overlay) .gift-msg-where:not(.bad){color:var(--text-dim);font-size:12px;line-height:1.5}
+:is(#points-popup-overlay,#gift-popup-overlay) .gift-msg-text{width:100%;field-sizing:content;min-height:78px;max-height:24dvh}
+:is(#points-popup-overlay,#gift-popup-overlay) :is(button,input,textarea):focus-visible{outline:2px solid currentColor;outline-offset:-4px}
+:is(#points-popup-overlay,#gift-popup-overlay) :is(input[type=checkbox],input[type=range]):focus-visible{outline:2px solid var(--text);outline-offset:1px}
+#points-slider{min-height:32px;margin:0}
+#gift-popup-calc:empty{display:none}
 </style>
 <style id="admin-appearance-css">
 .shell>header .header-right{min-width:0;gap:12px}
@@ -3873,17 +3894,17 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
     <div class="popup-body">
     <div class="popup-section-title" style="margin-top:0">Начислить баллы</div>
     <div id="points-popup-value" style="text-align:center;font-size:32px;font-weight:800;margin:8px 0"></div>
-    <input type="range" id="points-slider" min="100" max="5000" step="100" value="500" oninput="updatePointsPopup()" style="width:100%;accent-color:var(--lav-deep)">
-    <input class="popup-input" type="text" id="points-reason" placeholder="За что (попадёт в ленту активности)">
+    <input type="range" id="points-slider" aria-label="Количество баллов" min="100" max="5000" step="100" value="500" oninput="updatePointsPopup()" style="width:100%;accent-color:var(--lav-deep)">
+    <input class="popup-input" type="text" id="points-reason" aria-label="Причина начисления для ленты активности" placeholder="Причина для ленты активности">
     <!-- v120: сообщение участнику о подарке — видно ДО нажатия -->
     <div class="gift-msg" id="pts-gift">
       <label class="gift-msg-on"><input type="checkbox" id="pts-gift-on" checked onchange="giftMsgToggle('pts')"> Сообщить участнику</label>
       <div class="gift-msg-where" id="pts-gift-where"></div>
-      <textarea class="popup-input gift-msg-text" id="pts-gift-text" rows="5" oninput="giftMsgEdited('pts')"></textarea>
+      <textarea class="popup-input gift-msg-text" aria-label="Текст уведомления участнику" id="pts-gift-text" rows="5" oninput="giftMsgEdited('pts')"></textarea>
       <div class="gift-msg-note" id="pts-gift-note"></div>
     </div>
     <button class="popup-save" onclick="submitPoints()">Начислить</button>
-    <button class="popup-save" style="background:transparent;border:1px solid var(--border);color:var(--text)" onclick="closePointsPopup()">Отмена</button>
+    <button class="member-cancel" type="button" onclick="closePointsPopup()">Отмена</button>
     </div>
   </div>
 </div>
@@ -3945,18 +3966,18 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
     <div class="popup-body">
     <div class="popup-section-title" style="margin-top:0" id="gift-popup-title"></div>
     <div class="gift-msg-note" id="gift-popup-hint" style="margin:0 0 6px"></div>
-    <input class="popup-input" type="number" id="gift-popup-value" oninput="giftPopupInput()">
+    <input class="popup-input" type="number" id="gift-popup-value" aria-labelledby="gift-popup-title" oninput="giftPopupInput()">
     <div class="gift-popup-calc" id="gift-popup-calc"></div>
     <!-- v120: сообщение участнику о подарке — видно ДО нажатия -->
     <div class="gift-msg" id="gft-gift">
       <label class="gift-msg-on"><input type="checkbox" id="gft-gift-on" checked onchange="giftMsgToggle('gft')"> Сообщить участнику</label>
       <div class="gift-msg-where" id="gft-gift-where"></div>
-      <textarea class="popup-input gift-msg-text" id="gft-gift-text" rows="5" oninput="giftMsgEdited('gft')"></textarea>
+      <textarea class="popup-input gift-msg-text" aria-label="Текст уведомления участнику" id="gft-gift-text" rows="5" oninput="giftMsgEdited('gft')"></textarea>
       <div class="gift-msg-note" id="gft-gift-note"></div>
     </div>
     <div class="action-result err" id="gift-popup-error"></div>
     <button class="popup-save" id="gift-popup-submit" onclick="submitGiftPopup()">Применить</button>
-    <button class="popup-save" style="background:transparent;border:1px solid var(--border);color:var(--text)" onclick="closeGiftPopup()">Отмена</button>
+    <button class="member-cancel" type="button" onclick="closeGiftPopup()">Отмена</button>
     </div>
   </div>
 </div>
@@ -4251,7 +4272,7 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v312';
+const BUILD_VERSION = 'admin-v313';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -6322,13 +6343,17 @@ function giftMsgEdited(p){
 function giftMsgRestore(p){
   const st = giftMsgState[p]; if (!st) return;
   st.edited = false; giftMsgNote(p);
+  if(p==='gft'&&!giftPopupValue().ok){giftPopupInput();return}
   giftMsgRefresh(p, st.params, true);
 }
 
 /* Превью с задержкой: слайдер баллов шлёт событие на каждый шаг */
 function giftMsgRefresh(p, params, now){
   const st = giftMsgState[p]; if (!st || !currentUser) return;
+  st.seq++;
   st.params = params || {};
+  if(!st.edited)document.getElementById(p+'-gift-text').value='';
+  giftMsgWhere(p,'Готовлю текст…',false);
   if (st.timer) clearTimeout(st.timer);
   st.timer = setTimeout(function(){ giftMsgFetch(p); }, now ? 0 : 250);
 }
@@ -6347,7 +6372,7 @@ async function giftMsgFetch(p){
     if (d.can_send) giftMsgWhere(p, 'Уйдёт ' + d.platform_label + (d.title ? ' · первой строкой «' + d.title + '»' : '') + ' · с кнопкой в приложение', false);
     else giftMsgWhere(p, 'Не уйдёт: ' + (d.reason || 'написать некуда') + '. Подарок применится, отказ запишется в ленту', true);
   }catch(e){
-    if (my !== st.seq) return;
+    if (my !== st.seq || giftMsgState[p] !== st) return;
     giftMsgWhere(p, 'Превью не загрузилось: ' + (e.message || e), true);
   }
 }
@@ -6385,6 +6410,33 @@ function giftCost(){
   return isFinite(n) ? n : 0;
 }
 
+function showMemberGift(kind){
+  const overlay=document.getElementById(kind+'-popup-overlay');
+  overlay.returnTo=document.activeElement;
+  overlay.classList.add('open');
+  overlay.querySelector('.popup').scrollTop=0;
+  overlay.querySelector(kind==='points'?'#points-slider':'#gift-popup-value').focus({preventScroll:true});
+  overlay.onkeydown=e=>{
+    if(e.isComposing||e.defaultPrevented)return;
+    if(e.key==='Escape'){
+      e.stopPropagation();e.preventDefault();
+      if(kind==='points')closePointsPopup();else closeGiftPopup();
+    }else if(e.key==='Tab'){
+      const items=[...overlay.querySelectorAll('button:not(:disabled),input,textarea,a[href]')].filter(el=>el.getClientRects().length);
+      if(e.target===(e.shiftKey?items[0]:items.at(-1))){
+        e.preventDefault();(e.shiftKey?items.at(-1):items[0]).focus();
+      }
+    }
+  };
+}
+function hideMemberGift(kind){
+  const overlay=document.getElementById(kind+'-popup-overlay');
+  overlay.classList.remove('open');
+  overlay.returnTo?.focus({preventScroll:true});
+  overlay.returnTo=null;
+  const st=giftMsgState[kind==='points'?'pts':'gft'];
+  if(st)st.seq++;
+}
 function openGiftPopup(kind){
   if(!currentUser || !currentUser.telegram_id){ subResult('У карточки нет telegram_id', false); return; }
   if (kind === 'shift' && (currentUser.next_payment_date || '').split('.').length !== 3){
@@ -6402,11 +6454,11 @@ function openGiftPopup(kind){
   const err = document.getElementById('gift-popup-error'); err.style.display = 'none'; err.textContent = '';
   giftMsgReset('gft', kind);
   giftMsgWhere('gft', 'Укажи ' + (kind === 'discount' ? 'сумму' : 'число дней') + ' — покажу, что уйдёт человеку', false);
-  document.getElementById('gift-popup-overlay').classList.add('open');
-  setTimeout(function(){ try{ inp.focus(); }catch(e){} }, 50);
+  showMemberGift('gift');
+
 }
 function closeGiftPopup(){
-  document.getElementById('gift-popup-overlay').classList.remove('open');
+  hideMemberGift('gift');
   const st = giftMsgState.gft; if (st && st.timer) clearTimeout(st.timer);
 }
 
@@ -6432,7 +6484,11 @@ function giftPopupValue(){
 function giftPopupInput(){
   const r = giftPopupValue();
   document.getElementById('gift-popup-calc').textContent = r.ok ? r.calc : '';
-  if (r.ok) giftMsgRefresh('gft', r.preview);
+  if(r.ok){giftMsgRefresh('gft',r.preview);return}
+  const st=giftMsgState.gft;
+  clearTimeout(st.timer);st.seq++;st.params={};
+  if(!st.edited)document.getElementById('gft-gift-text').value='';
+  giftMsgWhere('gft',giftPopupKind==='discount'?'Укажи сумму скидки для предпросмотра':'Укажи число дней для предпросмотра',false);
 }
 
 async function submitGiftPopup(){
@@ -6899,10 +6955,10 @@ function openPointsPopup(){
   document.getElementById('points-reason').value = '';
   giftMsgReset('pts', 'points');     // v120: новый ключ подарка на каждое открытие
   updatePointsPopup();
-  document.getElementById('points-popup-overlay').classList.add('open');
+  showMemberGift('points');
 }
 function closePointsPopup(){
-  document.getElementById('points-popup-overlay').classList.remove('open');
+  hideMemberGift('points');
   const st = giftMsgState.pts; if (st && st.timer) clearTimeout(st.timer);
 }
 function updatePointsPopup(){

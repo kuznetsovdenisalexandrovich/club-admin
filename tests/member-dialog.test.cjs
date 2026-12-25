@@ -69,3 +69,29 @@ test('Phone lookup tolerates formatting, explicit IDs and status scope remain ex
  }
  assert.equal(ctx.memberLookupRows([card,guest],[card],'#1112233').rows.length,0);
 });
+test('Clearing a discount invalidates delayed previews and preserves manual text',async()=>{
+ for(const edited of [true,false]){
+  const {ctx,elements}=setup('giftPopupInput','giftMsgFetch','giftMsgWhere');
+  ctx.giftMsgState={gft:{seq:0,params:{discount:321},edited,kind:'discount'}};
+  ctx.giftPopupKind='discount';ctx.giftPopupValue=()=>({ok:false});ctx.clearTimeout=clearTimeout;
+  ctx.admJson=()=>new Promise(done=>ctx.reply=done);
+  elements['gft-gift-where']={classList:{toggle(){}}};
+  elements['gft-gift-text']={value:edited?'draft':'321'};
+  const pending=ctx.giftMsgFetch('gft');
+  ctx.giftPopupInput();
+  ctx.reply({can_send:true,text:'old preview'});
+  await pending;
+  assert.equal(elements['gft-gift-text'].value,edited?'draft':'');
+  assert.match(elements['gft-gift-where'].textContent,/Укажи/);
+ }
+});
+test('A previous preview failure cannot replace a reopened dialog status',async()=>{
+ const {ctx,elements}=setup('giftMsgFetch','giftMsgWhere');
+ ctx.giftMsgState={pts:{seq:0,params:{points:500},kind:'points'}};
+ elements['pts-gift-where']={textContent:'new preview',classList:{toggle(){}}};
+ ctx.admJson=()=>new Promise((resolve,reject)=>ctx.reject=reject);
+ const pending=ctx.giftMsgFetch('pts');
+ ctx.giftMsgState.pts={seq:1};
+ ctx.reject(Error('offline'));await pending;
+ assert.equal(elements['pts-gift-where'].textContent,'new preview');
+});
