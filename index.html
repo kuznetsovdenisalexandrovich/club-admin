@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v329 -->
+<!-- FILE_VERSION: admin-v330 -->
 <html lang="ru" data-theme="light">
 <head><script src="admin-theme.js?v=2" data-designs="default layers flow terra mono cassette" data-key="theme" data-attribute="theme"></script>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
@@ -2520,11 +2520,8 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
 <div class="popup-overlay popup-centered" id="godcards-popup-overlay" style="z-index:140" onclick="if(overlayShouldClose(event,this)) closeGodCards()">
   <div class="popup" style="max-width:520px">
     <button class="ui-close-control popup-close-x" onclick="closeGodCards()" title="Закрыть" aria-label="Закрыть" type="button"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
-    <div class="popup-body" style="padding-top:20px">
-      <div class="popup-section-title" style="margin-top:0" id="godcards-title">Бог</div>
-      <div style="font-size:11.5px;color:var(--text-faint);margin-bottom:10px;line-height:1.5">
-        У бога в сезоне может быть несколько карт. Выбери, какую открыть, или нарисуй ещё одну.
-      </div>
+    <div class="popup-section-title" id="godcards-title">Бог</div>
+    <div class="popup-body">
       <div id="godcards-list"></div>
     </div>
   </div>
@@ -2850,9 +2847,10 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
            «здесь ещё не нарисовано» -->
       <div id="cards-tab-series" style="display:none">
         <div id="sets-block"></div>
-        <div class="hfe-h">Сезоны</div>
+        <h3 id="season-heading" class="cards-page-title">Сезоны</h3>
         <div id="series-list"><div class="loading">Загрузка...</div></div>
-        <div id="series-shelf" style="margin-top:14px"></div>
+        <div id="season-status" role="status"></div>
+        <div id="series-shelf"></div>
       </div>
 
       <!-- Уникальные и персональные: отдельной страницей, потому что искать их
@@ -4390,7 +4388,7 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v329';
+const BUILD_VERSION = 'admin-v330';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -12906,8 +12904,8 @@ function closeCardsPopup(){
     giftField(manualGift,'status').focus();
     return;
   }
-  if(!leaveGods())return;
-  const restoreFocus=['todo','sim','settings','gods'].includes(cardsSection)||(cardsSection==='deck'&&['deck','unique'].includes(deckView));
+  if(!leaveGods()||!leaveSeason())return;
+  const restoreFocus=['todo','sim','settings','gods'].includes(cardsSection)||(cardsSection==='deck'&&['series','deck','unique'].includes(deckView));
   ++uniqueVisit;
   grantNavigation(false);
   document.getElementById('cards-popup-overlay').classList.remove('open');
@@ -13885,7 +13883,7 @@ function switchCardsSection(name){
   if(name==='gods'&&godsActive()&&godExpanded!==null)return;
   if (!['deck','frames','sigils','screens','packs','gods','todo','grant','settings'].includes(name)) name = 'deck';
   if (name === 'deck') { switchDeckView(deckView); return; }
-  if(!leaveGods())return;
+  if(!leaveGods()||!leaveSeason())return;
   cardsSection = name;
   cardsSyncNavigation(name);
   hideAllCardTabs();
@@ -13900,7 +13898,8 @@ function switchCardsSection(name){
   if (name === 'settings') loadCardsMasterSwitch();
 }
 function switchDeckView(view){
-  if(!leaveGods())return;
+  if(view==='series'&&seasonVisible()&&seriesExpanded!==null)return;
+  if(!leaveGods()||!leaveSeason())return;
   if (!['series','deck','unique','sim'].includes(view)) view = 'series';
   if (view !== 'sim') deckView = view;
   cardsSection = view === 'sim' ? 'sim' : 'deck';
@@ -14038,6 +14037,7 @@ async function loadCardTypes(){
   }finally{
     if(seq===grantCatalogSeq){
       if(uniqueVisible())renderUniqueCards();
+      if(seasonView.open)finishSeasonAction();
       refreshGrantViews();
       if(widgetWaitingForDeck){widgetWaitingForDeck=false;renderCardsWidget()}
     }
@@ -14699,8 +14699,12 @@ function grantNavigation(route){
   const grant=route==='grant',todo=route==='todo',sim=route==='sim',settings=route==='settings';
   const shelf=route==='deck'&&!cardEditMode;
   const unique=route==='unique';
-  const open=grant||todo||sim||settings||shelf||unique||route==='gods';
+  const open=grant||todo||sim||settings||shelf||unique||route==='gods'||route==='series';
   const v=manualGift,body=v.root.querySelector('.popup-body');
+  if((route==='series')!==v.root.hasAttribute('data-season')){
+    v.root.toggleAttribute('data-season',route==='series');
+    body.scrollTop=0;
+  }
   if((route==='gods')!==v.root.hasAttribute('data-gods')){
     v.root.toggleAttribute('data-gods',route==='gods');
     body.scrollTop=0;
@@ -14745,6 +14749,15 @@ function grantNavigation(route){
     v.keys=e=>{
       if(!cardsPopupOpen()||giftOpen(directGift)||e.isComposing||e.defaultPrevented||
          !document.getElementById('pin-screen').classList.contains('hidden'))return;
+      if(seasonView.dialog)return;
+      if(seasonVisible()&&document.querySelector('.popup-overlay.open:not(#cards-popup-overlay)'))return;
+      if(seasonVisible()&&e.key==='Escape'){
+        if(cardSetExpanded!==null&&seriesExpanded===null)return;
+        e.preventDefault();
+        if(seriesExpanded!==null)cancelSeason();
+        else closeCardsPopup();
+        return;
+      }
       if(cardsSection==='gods'&&e.key==='Escape'){
         e.preventDefault();
         if(godExpanded!==null)closeGodEditor();
@@ -14813,7 +14826,10 @@ function closeCardEditor(){
   var tab = document.getElementById('cards-tab-'+(route === 'todo' ? 'queue' : route));
   if (tab) tab.style.display = 'block';
   if(route==='unique'&&uniqueCatalog!==grantCatalogSeq)renderUniqueCards();
-  if (origin.god) openGodCards(origin.god);
+  const source=origin.season;
+  if(source?.main)closeCardsPopup();
+  if(source?.dialog)openGodCards(source.god,source.dialog);
+  if(source?.main)return;
   const focusAtClose=document.activeElement;
   requestAnimationFrame(function(){
     // За этот кадр администратор уже мог перейти к поиску или другой кнопке.
@@ -14822,6 +14838,7 @@ function closeCardEditor(){
     const popup=document.querySelector('#cards-popup-overlay .popup');
     popup.scrollTop=origin.scroll;
     popup.querySelector('.popup-body').scrollTop=origin.inner;
+    if(route==='series'&&source?.tile?.isConnected&&!source.dialog)source.tile.focus({preventScroll:true});
     if(route==='unique'||route==='deck'){
       const tile=[...popup.querySelectorAll(route==='unique'?'#unique-list button[data-key]':'.shelf-tile')].find(el=>el.dataset.key===origin.key);
       if(route==='unique'&&tile)restoreUniquePosition(tile,origin.uniqueTop);
@@ -14841,50 +14858,96 @@ function closeCardEditor(){
 var shelfSlots = [];
 var godCardsGod = '';
 
-function openGodCards(god){
-  godCardsGod = god;
-  document.getElementById('godcards-popup-overlay').classList.add('open');
+function openGodCards(god,context){
+  const ctx=context||{key:currentSeries,slot:shelfSlots.find(s=>s.god===god),main:false,tile:document.activeElement};
+  if(!ctx.slot)return;
+  seasonView.dialog=ctx;
+  godCardsGod=god;
+  const popup=document.getElementById('godcards-popup-overlay');
+  popup.classList.add('open');
   renderGodCards();
+  const body=popup.querySelector('.popup-body');
+  body.scrollTop=ctx.scroll||0;
+  const focus=[...popup.querySelectorAll('[data-key]')].find(el=>el.dataset.key===ctx.selected);
+  (focus||popup.querySelector('.popup-close-x')).focus({preventScroll:true});
+  document.addEventListener('keydown',seasonDialogKey,true);
 }
-
+function seasonDialogKey(e){
+  if(!seasonView.dialog||e.isComposing||e.defaultPrevented)return;
+  if(e.key==='Escape'){e.preventDefault();closeGodCards();return}
+  if(e.key!=='Tab')return;
+  const controls=[...document.querySelectorAll('#godcards-popup-overlay button')];
+  if(e.target===(e.shiftKey?controls[0]:controls.at(-1))){
+    e.preventDefault();(e.shiftKey?controls.at(-1):controls[0]).focus();
+  }
+}
 function closeGodCards(){
+  const ctx=seasonView.dialog;
+  document.removeEventListener('keydown',seasonDialogKey,true);
   document.getElementById('godcards-popup-overlay').classList.remove('open');
+  seasonView.dialog=null;
+  if(ctx?.tile?.isConnected)ctx.tile.focus({preventScroll:true});
 }
-
 function renderGodCards(){
-  var title = document.getElementById('godcards-title');
-  var box   = document.getElementById('godcards-list');
-  if (!box) return;
-  if (title) title.textContent = godCardsGod || 'Бог';
-
-  var slot = (shelfSlots || []).filter(function(s){ return s.god === godCardsGod; })[0];
-  var cards = (slot && slot.cards) ? slot.cards : [];
-
-  var h = '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:9px">';
-  cards.forEach(function(c){
-    h += '<div onclick="openCardFromGod(' + jsArg(c.key) + ')" style="cursor:pointer;border:1px solid var(--line);'
-      + 'border-radius:10px;padding:6px;text-align:center">'
-      + (c.image_url
-          ? '<img src="' + elEsc(c.image_url) + '" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:7px;display:block">'
-          : '<div style="width:100%;aspect-ratio:3/4;border-radius:7px;background:var(--surface);display:flex;'
-            + 'align-items:center;justify-content:center;font-size:11px;color:var(--text-faint)">без картинки</div>')
-      + '<div style="font-size:11.5px;margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'
-      + elEsc(c.title || c.key) + '</div>'
-      + '<div style="font-size:10px;color:var(--text-faint);margin-top:2px">' + elEsc(c.key) + '</div>'
-    + '</div>';
+  const ctx=seasonView.dialog;
+  if(!ctx)return;
+  const box=document.getElementById('godcards-list');
+  document.getElementById('godcards-title').textContent=ctx.slot.god;
+  const tiles=ctx.slot.cards.map(c=>{
+    const button=seasonTile(c.title||c.key,c.key,c.image_url,()=>openCardFromGod(c.key));
+    button.dataset.key=c.key;
+    return button;
   });
-  // ⚠️ РАНЬШЕ ЗДЕСЬ ОТКРЫВАЛСЯ КОНСТРУКТОР. Он снят 22.08.2026: карточка теперь
-  // собирается слоями на лету, и от Denis'а нужен ровно один файл — арт.
-  // Поэтому плюс ведёт прямо в редактор новой карточки этого бога, где стоит
-  // поле файла. Остальное система делает сама: рамку подберёт по редкости и
-  // стилю, экран открытия возьмёт от стиля, сигил — по паре бог плюс стиль.
-  h += '<div onclick="addArtForGod()" style="cursor:pointer;border:1.5px dashed var(--border);border-radius:10px;'
-    + 'display:flex;flex-direction:column;align-items:center;justify-content:center;aspect-ratio:3/4.4;'
-    + 'color:var(--text-faint);gap:4px">'
-    + '<div style="font-size:20px">+</div><div style="font-size:10px;text-align:center;padding:0 6px">загрузить<br>арт</div></div>';
-  h += '</div>';
-
-  box.innerHTML = h;
+  const add=seasonTile('Добавить арт','','',()=>addArtForGod());
+  add.classList.add('season-empty');
+  add.dataset.key='';
+  box.replaceChildren(...tiles,add);
+}
+function seasonCardAction(action){
+  if(action.main&&!cardsPopupOpen()){
+    action.tile?.focus({preventScroll:true});
+    currentSeries=action.key;
+    seasonView.chosen=true;
+    openCardsPopup();
+  }
+  if(!seasonVisible()||seasonView.busy||seriesExpanded!==null||action.key!==currentSeries)return;
+  seasonView.open=action;
+  finishSeasonAction();
+}
+function finishSeasonAction(){
+  const action=seasonView.open;
+  if(!action||!seasonVisible())return;
+  const status=document.getElementById('season-status');
+  if(grantCatalogState==='loading'){
+    status.textContent='Загружаю колоду…';
+    status.scrollIntoView({block:'nearest'});
+    return;
+  }
+  if(grantCatalogState!=='ready'){
+    rewardRetry(status,'Не удалось загрузить колоду.',()=>{status.textContent='Загружаю колоду…';loadCardTypes()});
+    status.scrollIntoView({block:'nearest'});
+    return;
+  }
+  seasonView.open=null;
+  const row=action.card&&cardTypes.find(c=>c.key===action.card);
+  if(currentSeries!==action.key||(action.card&&(!row||(row.series_key||'')!==action.key||(action.dialog&&(row.god||'').trim()!==(action.god==='без бога'?'':action.god))))){
+    rewardRetry(status,'Карточки на этой полке изменились.',loadSeries);
+    status.scrollIntoView({block:'nearest'});
+    return;
+  }
+  status.replaceChildren();
+  cardExpanded=null;
+  if(action.card)openCardEditor(action.card);
+  else createSeasonArt(action.god);
+  if(cardsEditorOrigin)cardsEditorOrigin.season=action;
+}
+function chooseGodCard(key){
+  const ctx=seasonView.dialog;
+  if(!ctx)return;
+  ctx.scroll=document.querySelector('#godcards-popup-overlay .popup-body').scrollTop;
+  ctx.selected=key;
+  closeGodCards();
+  seasonCardAction({key:ctx.key,card:key,god:ctx.slot.god,main:ctx.main,tile:ctx.tile,dialog:ctx});
 }
 
 function cardsPopupOpen(){
@@ -14893,12 +14956,7 @@ function cardsPopupOpen(){
 }
 
 async function openCardFromGod(key){
-  closeGodCards();
-  // Пришли с главного экрана — колоды ещё нет, поднимаем её сейчас.
-  // openCardsPopup дожидается каталога, иначе редактор откроется на пустом массиве
-  if (!cardsPopupOpen()) await openCardsPopup();
-  openCardEditor(key);
-  if (cardsEditorOrigin) cardsEditorOrigin.god = godCardsGod;
+  chooseGodCard(key);
 }
 
 /* ⚠️ ЗАВОДИМ КАРТОЧКУ ЗАРАНЕЕ, А НЕ ПОСЛЕ ВЫБОРА ФАЙЛА. Загрузка арта
@@ -14907,11 +14965,10 @@ async function openCardFromGod(key){
    задай ключ». Ключ собираем тем же способом, что и прежний конструктор:
    сезон, слаг бога, номер — и проверяем, что такой ещё не занят. */
 async function addArtForGod(god){
-  // Бог приходит либо параметром (клик по пустой плитке пантеона), либо из
-  // окна бога (кнопка «загрузить арт» рядом с уже нарисованными)
-  god = god || godCardsGod;
-  closeGodCards();
-  if (!cardsPopupOpen()) await openCardsPopup();
+  if(seasonView.dialog)return chooseGodCard('');
+  if(god)seasonCardAction({god,key:currentSeries,main:!cardsPopupOpen(),tile:document.activeElement});
+}
+function createSeasonArt(god){
   var base = (currentSeries ? currentSeries + '-' : '') + godSlug(god);
   var n = 1, key = base + '-01';
   while ((cardTypes || []).some(function(c){ return c.key === key; })){
@@ -14932,12 +14989,7 @@ async function addArtForGod(god){
 }
 
 async function composeAnotherForGod(){
-  var god = godCardsGod;
-  closeGodCards();
-  if (!cardsPopupOpen()) await openCardsPopup();
-  // composeForSlot подбирает свободный ключ по каталогу — до его загрузки
-  // вызывать нельзя, иначе новая карта получит уже занятый ключ
-  composeForSlot(god);
+  return addArtForGod(godCardsGod);
 }
 
 
@@ -17586,71 +17638,38 @@ function toggleCardsWidgetSecret(){
    по списку серий, поэтому сначала спрашиваем список, потом полку. */
 
 async function loadSeasonWidget(){
-  var box = document.getElementById('season-widget');
-  var cnt = document.getElementById('season-widget-count');
-  if (!box) return;
-  try {
-    var d = await fetch(API + '/cards/admin/series?x_admin_token=' + encodeURIComponent(ADMIN_TOKEN))
-      .then(function(r){ return r.json(); });
-    var list = d.series || [];
-    if (!list.length){
-      box.innerHTML = '<div style="font-size:12.5px;color:var(--text-faint)">Сезонов пока нет. '
-        + 'Заведи первый в разделе «Колода → Сезон».</div>';
-      if (cnt) cnt.textContent = '';
+  const box=document.getElementById('season-widget'),count=document.getElementById('season-widget-count');
+  if(!box)return;
+  const version=++seasonView.widget;
+  count.textContent='';
+  box.replaceChildren(rewardNode('div','Загружаю полку…','loading'));
+  let key,d,listing;
+  try{
+    listing=seasonListData(await seasonRead('series'));
+    if(version!==seasonView.widget)return;
+    key=seasonChoice(listing,'',false);
+    if(!key&&!listing.unassigned){
+      box.replaceChildren(rewardNode('div','Сезонов пока нет.','season-note'));
       return;
     }
-    var act = list.filter(function(x){ return x.active; })[0] || list[0];
-    var sh = await fetch(API + '/cards/admin/shelf?series_key=' + encodeURIComponent(act.key)
-      + '&x_admin_token=' + encodeURIComponent(ADMIN_TOKEN)).then(function(r){ return r.json(); });
-    var slots = sh.slots || [];
-    shelfSlots = slots;
-    var filled = slots.filter(function(x){ return x.cards.length; }).length;
-
-    if (cnt) cnt.textContent = (act.title || act.key) + ' · ' + filled + ' из ' + slots.length;
-
-    box.innerHTML = '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:7px">'
-      + slots.map(function(slot){
-          var empty = !slot.cards.length;
-          var first = slot.cards[0];
-          var act2 = empty ? ('composeForSeasonSlot(' + jsArg(slot.god) + ',' + jsArg(act.key) + ')')
-                           : ('openGodCardsFromMain(' + jsArg(slot.god) + ',' + jsArg(act.key) + ')');
-          var art = (!empty && first.image_url)
-            ? '<img src="' + elEsc(first.image_url) + '" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:7px;display:block">'
-            : '<div style="width:100%;aspect-ratio:3/4;border-radius:7px;display:flex;align-items:center;'
-              + 'justify-content:center;font-size:10px;color:var(--text-faint);text-align:center;padding:4px;'
-              + 'background:var(--card2)">' + elEsc(slot.god) + '</div>';
-          return '<div onclick="' + act2 + '" style="cursor:pointer;border:1px solid var(--line);border-radius:9px;'
-            + 'padding:5px;' + (empty ? 'opacity:.55;border-style:dashed' : '') + '">'
-            + art
-            + '<div style="font-size:10.5px;margin-top:4px;text-align:center;overflow:hidden;'
-            + 'text-overflow:ellipsis;white-space:nowrap">' + elEsc(slot.god) + '</div></div>';
-        }).join('')
-      + '</div>';
-  } catch(e){
-    box.innerHTML = '<div style="font-size:12px;color:var(--text-faint)">Не загрузилось: ' + elEsc(e.message) + '</div>';
+    d=await readSeasonShelf(key);
+  }catch(e){
+    if(version===seasonView.widget)rewardRetry(box,'Не удалось загрузить полку.',loadSeasonWidget);
+    return;
   }
+  if(version!==seasonView.widget)return;
+  const title=listing.series.find(s=>s.key===key)?.title||key||'Без сезона';
+  count.textContent=title+' · '+d.slots.filter(s=>s.cards.length).length+' из '+d.slots.length;
+  box.replaceChildren(seasonGrid(d.slots,key,true));
 }
-
-/* Оба клика ведут в попап — там полноценный редактор. Виджет только показывает
-   состояние и служит входом, дублировать в нём формы незачем */
-async function composeForSeasonSlot(god, seriesKey){
-  await openCardsPopup();
-  currentSeries = seriesKey;
-  composeForSlot(god);
+async function composeForSeasonSlot(god,seriesKey){
+  seasonCardAction({god,key:seriesKey,main:true,tile:document.activeElement});
 }
-
 async function openCardFromSeason(key){
-  await openCardsPopup();
-  openCardEditor(key);
+  await openCardsPopup(()=>openCardEditor(key));
 }
-
-/* С главного экрана открываем ТОЛЬКО попап бога. Раньше здесь сначала
-   поднималась вся колода, и попап оказывался под ней — клик выглядел как
-   «ничего не произошло». Тяжёлое окно колоды поднимется потом, если человек
-   действительно выберет карту или решит нарисовать ещё одну */
-function openGodCardsFromMain(god, seriesKey){
-  currentSeries = seriesKey;
-  openGodCards(god);
+function openGodCardsFromMain(god,key,slot,tile){
+  openGodCards(god,{slot,key,main:true,tile});
 }
 
 let widgetWaitingForDeck=false;
@@ -18227,105 +18246,222 @@ function textToMottos(text){
 
 /* ── Сезоны ───────────────────────────────────────────────────────────────── */
 
+const seasonView={list:0,widget:0,sets:0,loose:0,chosen:false,busy:false,pending:null,initial:'',open:null,dialog:null};
+function seasonVisible(){
+  return cardsPopupOpen()&&cardsSection==='deck'&&deckView==='series';
+}
+function seasonUrl(path){
+  return API+'/cards/admin/'+path+(path.includes('?')?'&':'?')+'x_admin_token='+encodeURIComponent(ADMIN_TOKEN);
+}
+async function seasonRead(path){
+  return admJson(seasonUrl(path),{cache:'no-store',signal:rewardSignal()});
+}
+function seasonListData(d){
+  const count=n=>Number.isSafeInteger(n)&&n>=0;
+  if(!Array.isArray(d?.series)||!count(d.unassigned)||!Array.isArray(d.gods)||
+    !d.series.every(s=>typeof s?.key==='string'&&s.key.trim()&&typeof s.title==='string'&&count(s.cards_count)&&
+      ['active','visible','exportable'].every(k=>typeof s[k]==='boolean'))||
+    new Set(d.series.map(s=>s.key)).size!==d.series.length)throw Error('Нет списка сезонов');
+  return d;
+}
+function seasonChoice(d,selected,keepLoose){
+  if(selected===''&&keepLoose&&d.unassigned)return '';
+  return d.series.find(s=>s.key===selected)?.key||d.series.find(s=>s.active)?.key||d.series[0]?.key||'';
+}
+function seasonShelfData(d,key){
+  const card=c=>typeof c?.key==='string'&&c.key.trim()&&typeof c.title==='string';
+  if(d?.series_key!==key||!Array.isArray(d.slots)||!Array.isArray(d.outside)||!d.outside.every(card)||
+    !d.slots.every(s=>typeof s?.god==='string'&&s.god.trim()&&Array.isArray(s.cards)&&s.cards.every(card)))throw Error('Нет полки');
+  return d;
+}
+function readSeasonShelf(key){
+  return seasonRead('shelf?series_key='+encodeURIComponent(key)).then(d=>seasonShelfData(d,key));
+}
+function seasonSnapshot(){
+  return JSON.stringify([...document.querySelectorAll('#series-editor-slot input')].map(e=>e.type==='checkbox'?e.checked:e.value));
+}
+function cancelSeason(restore=true){
+  if(seasonView.busy)return false;
+  if(seriesExpanded===null)return true;
+  if((seasonView.pending||seasonSnapshot()!==seasonView.initial)&&!confirm(seasonView.pending?'Результат не проверен. Закрыть форму?':'Отменить несохранённые изменения сезона?'))return false;
+  const refresh=!!seasonView.pending;
+  seriesExpanded=null;
+  seasonView.pending=null;
+  document.getElementById('series-editor-slot')?.replaceChildren();
+  if(restore){
+    if(refresh){loadSeries();return false}
+    else document.getElementById('season-add')?.focus();
+  }
+  return true;
+}
+function leaveSeason(){
+  if(cardsSection!=='deck'||deckView!=='series')return true;
+  if(!cancelSeason(false))return false;
+  seasonView.open=null;
+  ++seasonView.list;
+  ++shelfSeq;
+  return true;
+}
 async function loadSeries(){
-  var box = document.getElementById('series-list');
-  try {
-    var d = await fetch(API + '/cards/admin/series?x_admin_token=' + encodeURIComponent(ADMIN_TOKEN))
-      .then(function(r){ return r.json(); });
-    seriesList = d.series || [];
-    seriesGods = d.gods || [];
-    // Полку открываем СРАЗУ: работа идёт над текущим сезоном, а список серий —
-    // это навигация, ради которой не должно требоваться лишнего нажатия.
-    // Берём активную серию, иначе первую в списке
-    if (!currentSeries && seriesList.length){
-      var act = seriesList.filter(function(x){ return x.active; })[0] || seriesList[0];
-      currentSeries = act.key;
-    }
-    renderSeriesList(d.unassigned || 0);
-    if (currentSeries) loadShelf(currentSeries);
-    loadCardSets();   // admin-v213: серии карт — над сезонами, на той же вкладке
-  } catch(e){
-    box.innerHTML = '<div style="color:var(--text-faint);font-size:12px">Не загрузилось: ' + elEsc(e.message) + '</div>';
+  if(seriesExpanded!==null)return;
+  const version=++seasonView.list;
+  ++shelfSeq;
+  seasonView.open=null;
+  shelfSlots=[];
+  const box=document.getElementById('series-list');
+  const sets=document.getElementById('sets-block');
+  document.getElementById('series-shelf').replaceChildren();
+  document.getElementById('season-status').replaceChildren();
+  box.replaceChildren(rewardNode('div','Загружаю сезоны…','loading'));
+  sets.replaceChildren();
+  ++seasonView.sets;
+  let d;
+  try{d=seasonListData(await seasonRead('series'))}
+  catch(e){
+    if(version===seasonView.list)rewardRetry(box,'Не удалось загрузить сезоны.',loadSeries);
+    return;
   }
+  if(version!==seasonView.list)return;
+  showSeasonList(d);
 }
-
-function renderSeriesList(unassigned){
-  var box = document.getElementById('series-list');
-  var h = '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">';
-  seriesList.forEach(function(s){
-    var mark = (s.active ? '● ' : '○ ');
-    h += '<button class="action-btn" onclick="openShelf(' + jsArg(s.key) + ')"'
-      + ' style="opacity:' + (currentSeries === s.key ? '1' : '.6') + '">'
-      + mark + elEsc(s.title || s.key) + ' · ' + s.cards_count + '</button>';
-  });
-  h += '<button class="action-btn" onclick="openSeriesEditor(&quot;&quot;)">+ сезон</button></div>';
-  if (unassigned) {
-    h += '<div style="font-size:11px;color:var(--text-faint);margin-bottom:8px">'
-      + 'Без серии: ' + unassigned + ' карточек. Это всё, что заведено до появления сезонов — '
-      + 'их можно оставить как есть, полка «без серии» открывается кнопкой ниже.</div>'
-      + '<button class="action-btn" style="margin-bottom:8px" onclick="openShelf(&quot;&quot;)">Полка без серии</button>';
-  }
-  h += '<div id="series-editor-slot"></div>';
-  box.innerHTML = h;
-  if (seriesExpanded !== null) document.getElementById('series-editor-slot').innerHTML = seriesEditorHtml(seriesExpanded);
+function showSeasonList(d){
+  seriesList=d.series;
+  seriesGods=d.gods;
+  seasonView.loose=d.unassigned;
+  currentSeries=seasonChoice(d,currentSeries,seasonView.chosen);
+  seasonView.chosen=currentSeries===''&&!!d.unassigned;
+  renderSeriesList();
+  if(currentSeries||d.unassigned)loadShelf(currentSeries);
+  loadCardSets();
 }
-
+function renderSeriesList(){
+  const box=document.getElementById('series-list');
+  const switches=rewardNode('div','','season-switches');
+  const choice=(key,text)=>{
+    const b=rewardButton(text,()=>openShelf(key));
+    b.dataset.season=key;
+    b.setAttribute('aria-pressed',String(key===currentSeries));
+    switches.append(b);
+  };
+  for(const s of seriesList)choice(s.key,(s.title||s.key)+' · '+s.cards_count+(s.active?' · в выдаче':''));
+  if(seasonView.loose)choice('','Без сезона · '+seasonView.loose);
+  if(!switches.childElementCount)switches.append(rewardNode('div','Сезонов пока нет.','season-note'));
+  const add=rewardButton('Новый сезон',()=>openSeriesEditor(''));
+  add.id='season-add';
+  switches.append(add);
+  const slot=rewardNode('div');
+  slot.id='series-editor-slot';
+  box.replaceChildren(switches,slot);
+}
 function openSeriesEditor(key){
-  seriesExpanded = key || '';
-  document.getElementById('series-editor-slot').innerHTML = seriesEditorHtml(seriesExpanded);
+  if(!seasonVisible()||seriesExpanded!==null||seasonView.busy)return;
+  seasonView.open=null;
+  document.getElementById('season-status').replaceChildren();
+  seriesExpanded=key||'';
+  document.getElementById('series-editor-slot').innerHTML=seriesEditorHtml(seriesExpanded);
+  seasonView.initial=seasonSnapshot();
+  document.getElementById('sf-key').focus();
 }
-
 function seriesEditorHtml(key){
-  var s = null;
-  seriesList.forEach(function(x){ if (x.key === key) s = x; });
-  s = s || { key:'', title:'', subtitle:'', active:false, exportable:true, visible:true, sort_order:100 };
-  var isNew = !key;
-  return '<div style="border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:10px">'
-    + '<label style="display:flex;flex-direction:column;gap:3px">' + elLbl('Ключ (латиница): s2, base, personal')
-      + '<input id="sf-key" value="' + elEsc(s.key) + '" ' + (isNew ? '' : 'readonly') + ' style="' + elInput() + '"></label>'
-    + '<label style="display:flex;flex-direction:column;gap:3px">' + elLbl('Название')
-      + '<input id="sf-title" value="' + elEsc(s.title) + '" placeholder="Сезон 2 — Олимп" style="' + elInput() + '"></label>'
-    + '<label style="display:flex;align-items:center;gap:8px;font-size:13px"><input type="checkbox" id="sf-active"'
-      + (s.active ? ' checked' : '') + '> Участвует в выдаче паков</label>'
-    + '<label style="display:flex;align-items:center;gap:8px;font-size:13px"><input type="checkbox" id="sf-export"'
-      + (s.exportable ? ' checked' : '') + '> Можно делиться наружу</label>'
-    + '<label style="display:flex;align-items:center;gap:8px;font-size:13px"><input type="checkbox" id="sf-visible"'
-      + (s.visible ? ' checked' : '') + '> Видна в альбоме</label>'
-    + '<div style="font-size:11px;color:var(--text-faint);line-height:1.5">'
-      + 'Выдача и экспорт разделены намеренно: закрыть выдачу — сделать сезон дефицитным для новых, '
-      + 'закрыть экспорт — отнять право хвастаться у тех, кто карточку уже получил.</div>'
-    + '<div style="display:flex;gap:8px;flex-wrap:wrap">'
-      + '<button class="action-btn" onclick="saveSeries()">Сохранить</button>'
-      + '<button class="action-btn" onclick="seriesExpanded=null;renderSeriesList(0)">Отмена</button>'
-      + (isNew ? '' : '<button class="action-btn" style="margin-left:auto" onclick="deleteSeries(' + jsArg(s.key) + ')">Удалить</button>')
-    + '</div><div id="sf-status" style="font-size:11px;color:var(--text-faint)"></div></div>';
+  const row=seriesList.find(s=>s.key===key)||{key:'',title:'',active:false,exportable:true,visible:true};
+  const flag=(id,on,text)=>'<label class="season-flag"><input type="checkbox" id="sf-'+id+'" '+(on?'checked':'')+'><span>'+text+'</span></label>';
+  return '<div class="season-form">'
+    +'<label><span>Ключ сезона, например s2</span><input id="sf-key" value="'+elEsc(row.key)+'" '+(key?'readonly':'')+'></label>'
+    +'<label><span>Название</span><input id="sf-title" value="'+elEsc(row.title)+'"></label>'
+    +flag('active',row.active,'Участвует в выдаче паков')
+    +flag('export',row.exportable,'Можно делиться карточками')
+    +flag('visible',row.visible,'Виден в альбоме')
+    +'<div class="season-actions"><button class="popup-save" onclick="saveSeries()">Сохранить</button>'
+    +'<button class="action-btn" onclick="cancelSeason()">Отмена</button>'
+    +(key?'<button class="action-btn" onclick="deleteSeries('+jsArg(key)+')">Удалить</button>':'')
+    +'</div><div id="sf-status" role="status"></div></div>';
 }
-
+function seasonStatus(text,verify=false){
+  const el=document.getElementById('sf-status');
+  el.textContent=text;
+  if(verify)el.append(rewardButton('Проверить результат',()=>verifySeason()));
+  el.scrollIntoView({block:'nearest'});
+}
+function lockSeason(busy){
+  seasonView.busy=busy;
+  for(const el of document.querySelectorAll('#series-editor-slot input,#series-editor-slot button')){
+    el.disabled=busy||!!seasonView.pending&&!el.closest('#sf-status')&&!el.matches('[onclick="cancelSeason()"]');
+  }
+}
+function seasonMatches(x,y){
+  return !!x&&!!y&&['key','title','active','visible','exportable','subtitle','cover_url','sort_order'].every(k=>x[k]===y[k]);
+}
+async function verifySeason(){
+  if(!seasonView.pending||seasonView.busy)return;
+  lockSeason(true);
+  try{
+    const {payload,key}=seasonView.pending;
+    let d;
+    try{d=seasonListData(await seasonRead('series'))}
+    catch(e){seasonStatus('Результат пока неизвестен. Проверь его без повторной отправки.',true);return}
+    const found=d.series.find(s=>s.key===key);
+    const confirmed=payload?seasonMatches(found,payload):!found;
+    if(!confirmed){
+      seasonStatus('Изменение не подтверждено. Проверь ещё раз или закрой форму.',true);
+      return;
+    }
+    seasonView.pending=null;
+    seriesExpanded=null;
+    currentSeries=payload?key:'';
+    seasonView.chosen=false;
+    ++seasonView.list;
+    ++shelfSeq;
+    seasonView.open=null;
+    document.getElementById('series-shelf').replaceChildren();
+    document.getElementById('season-status').replaceChildren();
+    showSeasonList(d);
+    loadSeasonWidget();
+    if(!payload||found?.cards_count)loadCardTypes();
+    if(seasonVisible())document.querySelector('#series-list [aria-pressed=true]')?.focus();
+  }finally{lockSeason(false)}
+}
+async function writeSeason(key,payload){
+  if(seasonView.busy||seasonView.pending||seriesExpanded===null||!seasonVisible())return;
+  lockSeason(true);
+  seasonStatus('Проверяю сезон…');
+  try{
+    let data;
+    try{data=seasonListData(await seasonRead('series'))}
+    catch(e){seasonStatus('Не удалось проверить сезон. Изменения не отправлены.');return}
+    const found=data.series.find(s=>s.key===key);
+    if(seriesExpanded===''?!!found:!seasonMatches(found,seriesList.find(s=>s.key===key))){
+      seasonStatus(seriesExpanded===''?'Этот ключ уже занят. Выбери другой.':'Сезон изменился. Открой список заново.');
+      return;
+    }
+    const options={method:payload?'POST':'DELETE',retryMutation:false,signal:rewardSignal()};
+    if(payload){options.headers={'Content-Type':'application/json'};options.body=JSON.stringify(payload)}
+    seasonView.pending={payload,key};
+    seasonStatus(payload?'Сохраняю…':'Удаляю…');
+    try{
+      const response=await fetch(seasonUrl(payload?'series':'series?key='+encodeURIComponent(key)),options);
+      if([400,401,403,404,409,422].includes(response.status)){
+        seasonView.pending=null;
+        seasonStatus('Сервер отклонил изменение. Проверь данные сезона.');
+        return;
+      }
+    }catch(e){/* Сверяем запись чтением после потери ответа. */}
+  }finally{lockSeason(false)}
+  await verifySeason();
+}
 async function saveSeries(){
-  var v = function(id){ var e = document.getElementById(id); return e ? e.value : ''; };
-  var c = function(id){ var e = document.getElementById(id); return !!(e && e.checked); };
-  var st = document.getElementById('sf-status');
-  var payload = { key: v('sf-key').trim(), title: v('sf-title').trim(),
-                  active: c('sf-active'), exportable: c('sf-export'), visible: c('sf-visible') };
-  if (!payload.key){ st.textContent = 'Нужен ключ'; return; }
-  st.textContent = 'Сохраняю…';
-  try {
-    var r = await fetch(API + '/cards/admin/series?x_admin_token=' + encodeURIComponent(ADMIN_TOKEN), {
-      method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) });
-    var d = await r.json().catch(function(){ return {}; });
-    if (!r.ok) throw new Error(d.detail || ('сервер ответил ' + r.status));
-    seriesExpanded = null;
-    await loadSeries();
-  } catch(e){ st.textContent = 'Не сохранилось: ' + e.message; }
+  if(seriesExpanded===null||seasonView.busy||seasonView.pending)return;
+  const field=id=>document.getElementById('sf-'+id);
+  const key=seriesExpanded||field('key').value.trim(),title=field('title').value.trim();
+  if(!/^[a-z0-9_-]{1,60}$/.test(key)){seasonStatus('Ключ до 60 символов. Используй a–z, цифры, дефис или подчёркивание.');return}
+  if([...title].length>200){seasonStatus('Сократи название до 200 символов.');return}
+  const row=seriesList.find(s=>s.key===key);
+  if(!seriesExpanded&&row){seasonStatus('Этот ключ уже занят. Выбери другой.');return}
+  await writeSeason(key,{key,title,active:field('active').checked,exportable:field('export').checked,visible:field('visible').checked,
+    subtitle:row?.subtitle??'',cover_url:row?.cover_url??'',sort_order:row?.sort_order??100});
 }
-
 async function deleteSeries(key){
-  if (!confirm('Удалить сезон «' + key + '»? Карточки останутся, они просто уедут в «без серии».')) return;
-  await fetch(API + '/cards/admin/series?key=' + encodeURIComponent(key)
-    + '&x_admin_token=' + encodeURIComponent(ADMIN_TOKEN), { method:'DELETE' });
-  seriesExpanded = null;
-  if (currentSeries === key) currentSeries = '';
-  loadSeries();
+  if(!key||key!==seriesExpanded||seasonView.busy||seasonView.pending)return;
+  if(confirm('Удалить сезон «'+key+'»? Карточки останутся без сезона.'))await writeSeason(key,null);
 }
 
 /* ── admin-v213 · СЕРИИ КАРТ И КОНСТРУКТОР ПЕРЕЛИВА ──────────────────────────
@@ -18339,10 +18475,19 @@ async function deleteSeries(key){
 var cardSetsList = [], cardSetsUnassigned = 0, cardSetExpanded = null;
 
 async function loadCardSets(){
-  try {
-    var d = await fetch(API + '/cards/admin/sets?x_admin_token=' + encodeURIComponent(ADMIN_TOKEN)).then(function(r){ return r.json(); });
-    cardSetsList = d.sets || []; cardSetsUnassigned = d.unassigned || 0;
-  } catch(e){}
+  const version=++seasonView.sets;
+  const box=document.getElementById('sets-block');
+  try{
+    const d=await seasonRead('sets');
+    if(version!==seasonView.sets)return;
+    if(!Array.isArray(d?.sets)||!d.sets.every(s=>typeof s?.key==='string'&&Number.isInteger(s.cards_count))||
+       !Number.isInteger(d.unassigned))throw Error();
+    cardSetsList=d.sets;
+    cardSetsUnassigned=d.unassigned;
+  }catch(e){
+    if(version===seasonView.sets&&(cardSetExpanded===null||!document.getElementById('cs-key')))rewardRetry(box,'Не удалось загрузить серии карточек.',loadCardSets);
+    return;
+  }
   renderCardSets();
 }
 function cardSetByKey(k){ return cardSetsList.filter(function(x){ return x.key === k; })[0] || null; }
@@ -18354,7 +18499,7 @@ function renderCardSets(){
     + '<p class="cards-caption">Общий стиль, редкость и перелив для группы карточек. Серии объединяются в сезоны.</p>';
   cardSetsList.forEach(function(s){
     var season = (seriesList || []).find(function(x){ return x.key === s.season_key; });
-    h += '<div class="cards-set-row"><div><b>'+elEsc(s.title || s.key)+'</b><div class="cards-set-meta">'+s.cards_count+' карточек'
+    h += '<div class="cards-set-row"><div><b>'+elEsc(s.title || s.key)+'</b><div class="cards-set-meta">'+s.cards_count+' '+cardWord(s.cards_count)
       + (s.rarity ? ' · '+elEsc(RARITY_LABELS[s.rarity] || s.rarity) : '')+'<br>'+elEsc(season ? season.title || season.key : 'Без сезона')
       + (s.holo && s.holo.on ? ' · перелив включён' : '')+'</div></div>'
       + '<button class="action-btn" onclick="openCardSetEditor('+jsArg(s.key)+')">Открыть</button></div>';
@@ -18365,7 +18510,7 @@ function renderCardSets(){
   box.innerHTML = h;
 }
 
-function openCardSetEditor(key){ cardSetExpanded = key || ''; renderCardSets(); }
+function openCardSetEditor(key){ if(!cancelSeason())return; cardSetExpanded = key || ''; renderCardSets(); }
 
 function cardSetEditorHtml(key){
   var s = cardSetByKey(key) || { key:'', title:'', season_key:'', rarity:'', cards_count:0 };
@@ -18386,7 +18531,7 @@ function cardSetEditorHtml(key){
     + '</div>'
     + (isNew ? '' : '<label style="display:flex;align-items:center;gap:8px;font-size:13px"><input type="checkbox" id="cs-apply"> Разнести редкость по всем картам серии (' + s.cards_count + ') — с весом и баллами по редкости</label>')
     + '<div style="display:flex;gap:8px;flex-wrap:wrap">'
-      + '<button class="action-btn" onclick="saveCardSet()">Сохранить</button>'
+      + '<button class="popup-save" onclick="saveCardSet()">Сохранить</button>'
       + (isNew ? '' : '<button class="action-btn" onclick="openHoloForSet(' + jsArg(s.key) + ')">Перелив серии' + (s.holo && s.holo.on ? ' · вкл' : '') + '</button>')
       + (isNew ? '' : '<button class="action-btn" style="margin-left:auto" onclick="deleteCardSet(' + jsArg(s.key) + ')">Удалить серию</button>')
     + '</div>'
@@ -18669,63 +18814,78 @@ async function holoDropOwn(){
   } catch(e){ st.textContent = 'Не получилось: ' + e.message; }
 }
 
-function openShelf(key){ currentSeries = key || ''; renderSeriesList(0); loadShelf(currentSeries); }
-
-var shelfSeq = 0;
-async function loadShelf(key){
-  var box = document.getElementById('series-shelf');
-  box.innerHTML = '<div class="loading">Загрузка...</div>';
-  var my = ++shelfSeq;   // v114
-  try {
-    var d = await fetch(API + '/cards/admin/shelf?series_key=' + encodeURIComponent(key || '')
-      + '&x_admin_token=' + encodeURIComponent(ADMIN_TOKEN)).then(function(r){ return r.json(); });
-    if (my !== shelfSeq) return;
-    var slots = d.slots || [];
-    shelfSlots = slots;            // попап бога читает отсюда, не ходя на сервер второй раз
-    var filled = slots.filter(function(s){ return s.cards.length; }).length;
-    var h = '<div style="font-size:11px;color:var(--text-faint);margin-bottom:8px">Нарисовано '
-      + filled + ' из ' + slots.length + ' богов</div>'
-      + '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px">';
-    slots.forEach(function(slot){
-      var empty = !slot.cards.length;
-      var first = slot.cards[0];
-      // Даже у заполненного слота клик ведёт НЕ прямо в карточку: у бога в сезоне
-      // может быть несколько карт, и выбирать надо из них
-      // ⚠️ ПУСТОЙ СЛОТ ВЁЛ В КОНСТРУКТОР — и после его снятия попап становился
-      // ПУСТЫМ: switchCardsTab('elements') просил раздел 'shop', которого нет.
-      // А пустых слотов сейчас все девятнадцать, то есть сломан был ровно тот
-      // путь, которым и наполняют колоду.
-      var act = empty ? ('addArtForGod(' + jsArg(slot.god) + ')')
-                      : ('openGodCards(' + jsArg(slot.god) + ')');
-      h += '<div onclick="' + act + '" style="cursor:pointer;border:1px solid var(--line);'
-        + 'border-radius:10px;padding:6px;text-align:center;'
-        + (empty ? 'opacity:.5;border-style:dashed' : '') + '">'
-        + (first && first.image_url
-            ? '<img src="' + elEsc(first.image_url) + '" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:7px">'
-            : '<div style="width:100%;aspect-ratio:3/4;border-radius:7px;background:var(--surface);display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--text-faint)">+</div>')
-        + '<div style="font-size:11px;margin-top:5px">' + elEsc(slot.god) + '</div>'
-        + '<div style="font-size:10px;color:var(--text-faint)">'
-        + (empty ? 'пусто' : slot.cards.length + ' шт.') + '</div></div>';
-    });
-    h += '</div>';
-    /* v141 (d78): герои и существа — отдельным рядом под богами. Флажок
-       «Вне пантеона» в редакторе карточки; слоты богов они не занимают */
-    var вне = d.outside || [];
-    if (вне.length){
-      h += '<div class="popup-section-title" style="margin-top:16px;font-size:12px">Вне пантеона · ' + вне.length + '</div>'
-        + '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px">'
-        + вне.map(function(c){
-            return '<div onclick="openCardEditor(' + jsArg(c.key) + ')" style="cursor:pointer;border:1px solid var(--line);border-radius:10px;padding:6px;text-align:center">'
-              + (c.image_url ? '<img src="' + elEsc(c.image_url) + '" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:7px">'
-                             : '<div style="width:100%;aspect-ratio:3/4;border-radius:7px;background:var(--surface)"></div>')
-              + '<div style="font-size:11px;margin-top:5px">' + elEsc(c.title || c.key) + '</div>'
-              + '<div style="font-size:10px;color:var(--text-faint)">' + elEsc(c.god || '') + '</div></div>';
-          }).join('') + '</div>';
-    }
-    box.innerHTML = h;
-  } catch(e){
-    box.innerHTML = '<div style="color:var(--text-faint);font-size:12px">Полка не загрузилась: ' + elEsc(e.message) + '</div>';
+function openShelf(key){
+  if(!seasonVisible()||seasonView.busy||!cancelSeason())return;
+  currentSeries=key||'';
+  seasonView.chosen=true;
+  seasonView.open=null;
+  document.getElementById('season-status').replaceChildren();
+  document.querySelectorAll('#series-list [data-season]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.season===currentSeries)));
+  loadShelf(currentSeries);
+}
+function seasonTile(label,meta,url,action){
+  const button=rewardNode('button','','season-tile');
+  button.type='button';
+  button.onclick=action;
+  if(url){
+    const img=document.createElement('img');
+    img.alt='';
+    img.onerror=()=>img.remove();
+    img.src=url;
+    button.append(img);
   }
+  button.append(rewardNode('span',label));
+  if(meta)button.append(rewardNode('span',meta,'season-note'));
+  return button;
+}
+function seasonGrid(slots,key,main){
+  const grid=rewardNode('div','','season-grid');
+  for(const slot of slots){
+    const {god,cards}=slot;
+    const tile=seasonTile(god,cards.length?cards.length+' '+cardWord(cards.length):'Добавить арт',cards[0]?.image_url,()=>{
+      if(!main&&!cancelSeason())return;
+      if(cards.length){
+        if(main)openGodCardsFromMain(god,key,slot,tile);
+        else openGodCards(god,{slot,key,main:false,tile});
+      }else if(main)composeForSeasonSlot(god,key);
+      else addArtForGod(god);
+    });
+    if(!cards.length)tile.classList.add('season-empty');
+    tile.dataset.god=god;
+    grid.append(tile);
+  }
+  return grid;
+}
+var shelfSeq=0;
+async function loadShelf(key){
+  if(key!==currentSeries)return;
+  const box=document.getElementById('series-shelf');
+  const version=++shelfSeq;
+  shelfSlots=[];
+  box.replaceChildren(rewardNode('div','Загружаю полку…','loading'));
+  let d;
+  try{d=await readSeasonShelf(key)}
+  catch(e){
+    if(version===shelfSeq&&key===currentSeries)rewardRetry(box,'Не удалось загрузить полку.',()=>loadShelf(key));
+    return;
+  }
+  if(version!==shelfSeq||key!==currentSeries)return;
+  shelfSlots=d.slots;
+  const filled=d.slots.filter(s=>s.cards.length).length;
+  const parts=[rewardNode('div',d.slots.length?'Богов с карточками · '+filled+' из '+d.slots.length:'В пантеоне пока нет богов.','season-note')];
+  if(d.slots.length)parts.push(seasonGrid(d.slots,key,false));
+  if(d.outside.length){
+    const grid=rewardNode('div','','season-grid');
+    for(const c of d.outside){
+      const tile=seasonTile(c.title||c.key,c.god||'',c.image_url,()=>{
+        if(cancelSeason())seasonCardAction({key,card:c.key,tile});
+      });
+      tile.dataset.key=c.key;
+      grid.append(tile);
+    }
+    parts.push(rewardNode('strong','Вне пантеона · '+d.outside.length),grid);
+  }
+  box.replaceChildren(...parts);
 }
 
 /* Ключ карточки должен быть латинским, а боги названы по-русски. Держим явную
@@ -28069,6 +28229,61 @@ html[data-theme=light] #manual-section .danger{color:#982221!important}
 }
 </style>
 <style>
+#cards-tab-series,#season-widget,#godcards-list{font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+#series-list,#series-shelf,#season-status,.season-form,.season-form label,#sf-status,#cards-tab-series .empty,#season-widget .empty{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+#series-shelf:not(:empty),#season-status:not(:empty){margin-top:16px}
+#series-editor-slot:empty,#season-status:empty,#sf-status:empty,#series-shelf:empty{display:none}
+#cards-tab-series :is(.empty,.loading),#season-widget :is(.empty,.loading){color:var(--text-dim);text-align:left;font:inherit;justify-items:start;padding:0}
+#cards-popup-overlay #cards-tab-series .cards-page-title{font:700 16px/1.45 var(--disp);margin:0}
+#cards-popup-overlay #cards-tab-series .cards-toolbar{gap:16px;margin:0 0 16px}
+#cards-popup-overlay #cards-tab-series .cards-set-row{gap:16px;padding:16px 0}
+#cards-popup-overlay #cards-tab-series :is(.cards-set-meta,.cards-caption),.season-note{font-size:14px;line-height:1.45;color:var(--text-dim);margin:0}
+#cards-popup-overlay #cards-tab-series .cards-set-meta,#cards-popup-overlay #cards-tab-series .cards-caption+.cards-caption{margin-top:10px}
+#cards-popup-overlay #cards-tab-series .cards-set-row+.cards-caption{margin-top:16px}
+#cards-popup-overlay #cards-tab-series #season-heading{margin:20px 0 16px}
+#cards-popup-overlay #series-list .popup-save{font-weight:700!important}
+#cards-popup-overlay #series-list .season-actions button:disabled{opacity:.55}
+#cards-popup-overlay #series-list .season-actions:has(+ #sf-status button) .popup-save{display:none}
+#cards-popup-overlay #set-editor-slot>div{gap:16px!important;margin:16px 0!important;min-width:0}
+#cards-popup-overlay #set-editor-slot :is(label,div[style*="display:flex"]){gap:16px!important;min-width:0}
+#cards-popup-overlay #set-editor-slot label>span,#cs-status{font-size:14px!important;color:var(--text-dim)!important}
+#cards-popup-overlay #set-editor-slot button:not(.ui-close-control){min-height:46px;font-size:14px;line-height:1.45;max-width:100%;margin:0!important;white-space:normal;overflow-wrap:anywhere}
+#cards-popup-overlay #set-editor-slot input[type=checkbox]{width:22px;height:22px;margin:0;flex:none}
+#cards-popup-overlay #set-editor-slot :is(input:not([type=checkbox]),select){min-width:0!important;font-size:16px!important}
+#cards-popup-overlay #set-editor-slot #cs-status:empty{display:none}
+#cards-popup-overlay #set-editor-slot label:has(#cs-apply){display:grid!important;grid-template-columns:22px minmax(0,1fr);align-items:center;font-size:14px!important}
+#cards-popup-overlay #set-editor-slot div>span[style*="font-size:11px"]{font-size:14px!important;color:var(--text-dim)!important}
+#cards-popup-overlay #set-editor-slot .popup-save{width:auto;font-weight:700}
+html:not([data-admin-design]) #cards-popup-overlay #set-editor-slot .popup-save{color:#291f1a!important}
+#series-list :is(.action-btn,.popup-save),#series-shelf .action-btn,#season-status .action-btn,#season-widget .action-btn,#sets-block>.cards-toolbar .action-btn,#sets-block>.cards-set-row .action-btn,#sets-block>.empty .action-btn{font-size:14px;line-height:1.45;white-space:normal;overflow-wrap:anywhere;min-height:46px;max-width:100%;margin:0;padding:10px 12px}
+.season-switches,.season-actions{display:flex;flex-wrap:wrap;gap:16px;align-items:stretch}
+#series-list [aria-pressed=true]{border:1px solid var(--lav-deep)!important;box-shadow:0 0 6px color-mix(in srgb,var(--lav-deep) 35%,transparent)!important}
+#series-list .season-actions .popup-save{flex:1 1 124px;width:auto;font-weight:700}
+html:not([data-admin-design]) #cards-popup-overlay #series-list .popup-save{color:#291f1a!important}
+.season-form{padding:16px;border:1px solid var(--border);border-radius:12px}
+.season-form .season-flag{display:flex;align-items:center;min-height:44px;cursor:pointer}
+.season-flag input{flex:none;width:22px;height:22px;margin:0}
+#cards-popup-overlay .season-form input:not([type=checkbox]){background:var(--input-bg);color:var(--text);border:1px solid var(--border);font:400 16px/1.45 var(--body);padding:10px 12px}
+#sf-status{padding:6px;scroll-margin:16px}
+#season-widget-count{overflow-wrap:anywhere;min-width:0;font-size:14px!important;color:var(--text-dim)!important}
+#season-widget+button{margin-top:16px!important;min-height:46px}
+.season-grid,#godcards-list{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,108px),1fr))}
+#godcards-list{grid-template-columns:repeat(auto-fill,minmax(min(100%,120px),1fr))}
+.season-tile{min-width:0;min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10px;border:1px solid var(--border);border-radius:12px;cursor:pointer;color:var(--text);background:var(--input-bg);font:600 14px/1.45 var(--body);text-align:center;white-space:normal;overflow-wrap:anywhere}
+.season-tile span{max-width:100%}
+.season-tile .season-note{font-weight:400;font-size:13px}
+.season-tile img{width:100%;display:block;aspect-ratio:3/4;object-fit:cover;border-radius:8px}
+.season-tile.season-empty{border-style:dashed}
+#season-widget .season-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,74px),1fr))}
+#season-widget .season-tile{padding:6px;min-height:64px;font-size:12px;line-height:1.35}
+#season-widget .season-tile img{max-width:66px}
+#season-widget .season-note{font-size:12px;line-height:1.35}
+#godcards-popup-overlay{bottom:var(--bulk-bar-height,0px)}
+#godcards-popup-overlay .popup{position:relative;display:flex;flex-direction:column;overflow:visible;max-height:min(88dvh,100%);padding:0}
+#godcards-popup-overlay .popup-close-x{position:absolute!important;top:14px;right:16px;margin:0}
+#godcards-title{min-height:44px;margin:12px 0 0;padding:0 72px 0 18px;font:700 16px/1.45 var(--disp);color:var(--text);overflow-wrap:anywhere;display:flex;align-items:center;text-transform:none;letter-spacing:normal}
+#godcards-popup-overlay .popup-body{overflow:auto;overscroll-behavior:contain;margin-top:10px;padding:16px;scroll-padding-block:16px}
+#godcards-popup-overlay :focus-visible,#season-widget :focus-visible{outline:2px solid var(--lav-deep);outline-offset:3px}
 #cards-tab-gods{font-size:14px;line-height:1.45;overflow-wrap:anywhere}
 #god-list-intro[hidden],#gf-status:empty{display:none}
 #god-list-intro{margin-bottom:16px}
