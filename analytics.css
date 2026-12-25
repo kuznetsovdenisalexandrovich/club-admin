@@ -20,15 +20,15 @@
 .an-range{display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .an-range p{margin:8px 0 0;line-height:1.7;font-size:13px;color:var(--text-dim)}
 .an-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.an-kpi{padding:22px;border-radius:23px;border:1px solid var(--border);background:var(--surface);min-width:0;display:grid;gap:9px;align-content:start}
+.an-kpi{container-type:inline-size;padding:22px;border-radius:23px;border:1px solid var(--border);background:var(--surface);min-width:0;display:grid;gap:10px;align-content:start}
 .an-kpi:first-child{background:linear-gradient(140deg,#a78bd324,var(--surface))}
 .an-kpi:nth-child(3){background:linear-gradient(140deg,#36b99a1c,var(--surface))}
 .an-kpi small{font-size:13px;color:var(--text-dim)}
-.an-kpi strong{font-family:var(--disp);font-size:clamp(22px,2.2vw,34px);line-height:1.15;overflow-wrap:anywhere;letter-spacing:-.03em}
+.an-kpi strong{font-family:var(--disp);font-size:22px;font-size:clamp(16px,var(--amount-size,15cqi),min(34px,2.6vw + 10px));line-height:1.2;overflow-wrap:anywhere;letter-spacing:-.03em}
 .an-delta{font-size:12px;line-height:1.5;color:var(--text-dim)}
 .an-delta.positive{color:var(--an-green)}.an-delta.negative{color:var(--an-red)}
 .an-chart-top{display:flex;gap:18px;justify-content:space-between;align-items:start;flex-wrap:wrap;margin-bottom:22px}
-.an-chart-controls{display:flex;gap:12px;flex-wrap:wrap}.an-chart-controls label{min-width:135px}
+.an-chart-controls{display:flex;gap:16px;flex-wrap:wrap;max-width:100%}.an-chart-controls label{min-width:135px;gap:16px}
 .an-chart{color:var(--text-dim);width:100%;min-width:0}.an-chart svg{display:block;width:100%;height:auto;overflow:visible}
 .an-chart text{font:12px system-ui;fill:currentColor}.an-chart .an-current{stroke:var(--an-purple)}.an-chart .an-previous{stroke:var(--an-green)}
 .an-legend{display:flex;gap:20px;flex-wrap:wrap;font-size:12px;margin:12px 0;line-height:1.6}
@@ -41,7 +41,7 @@
 .an-forecast{background:linear-gradient(130deg,#d8944d18,var(--surface))}.an-forecast strong{display:block;font:700 30px var(--disp);margin:18px 0 10px}.an-empty{padding:24px 0;color:var(--text-dim);font-size:14px;line-height:1.6}
 .analytics-view summary{cursor:pointer;line-height:1.5;font-size:14px}.analytics-view details p{font-size:13px;line-height:1.7;color:var(--text-dim)}
 @media(max-width:850px){.an-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.an-grid{grid-template-columns:1fr}.an-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:480px){.an-panel{padding:18px;border-radius:22px}.an-filters{grid-template-columns:1fr;gap:14px}.an-dates{grid-column:auto;grid-template-columns:1fr}.an-kpis{gap:12px}.an-kpi{padding:17px 14px}.an-kpi strong{font-size:24px}.an-chart-controls{width:100%}.an-chart-controls label{flex:1;min-width:110px}.an-legend{gap:8px}.an-chart svg{min-height:180px}.an-range{gap:12px}}
+@media(max-width:480px){.an-panel{padding:18px;border-radius:22px}.an-filters{grid-template-columns:1fr;gap:14px}.an-dates{grid-column:auto;grid-template-columns:1fr}.an-kpis{gap:12px}.an-kpi{padding:17px 14px}.an-chart-controls{width:100%}.an-chart-controls label{flex:1 1 124px;min-width:0}.an-chart-controls label:first-child{flex-basis:205px}.an-legend{gap:8px}.an-chart svg{min-height:180px}.an-range{gap:12px}}
 .analytics-view td:not(:first-child){white-space:nowrap}
 
 body[data-dashboard-panel="analytics"] #asst-fab{display:none}
@@ -51,7 +51,7 @@ body[data-dashboard-panel="analytics"] #dashboard-build-mark{position:static!imp
 .an-line{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;border-bottom:1px solid var(--line);padding:8px 6px}
 .an-caption,.an-ops-head{font-size:13px;font-weight:600;color:var(--text-dim)}
 .an-pair,.an-op{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;overflow-wrap:anywhere}
-.analytics-view .an-date,.analytics-view .an-date-retry{background:none;border:none;box-shadow:none;padding:0;min-height:44px;color:var(--an-purple);text-decoration:underline;text-underline-offset:4px;font-weight:700;border-radius:4px}
+.analytics-view .an-date,.analytics-view .an-date-retry,.analytics-view .an-detail-back{background:none;border:none;box-shadow:none;padding:0;min-height:44px;color:var(--an-purple);text-decoration:underline;text-underline-offset:4px;font-weight:700;border-radius:4px}
 .analytics-view .an-date[aria-expanded=true]{color:var(--text);text-decoration-thickness:3px}
 .an-operations{padding:16px;border-radius:16px;background:var(--surface2);margin:8px 0}
 .an-ops-head{margin-bottom:4px;line-height:1.55}
@@ -116,7 +116,7 @@ body[data-dashboard-panel="analytics"] #dashboard-build-mark{position:static!imp
  .an-ledger thead{display:none}
  .an-ledger tbody{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(224px,100%),1fr));gap:16px}
  .an-ledger tbody tr{padding:14px;border:1px solid var(--border);border-radius:18px}
- .an-ledger tr :is(td,th){display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;min-height:44px;border:0;padding:0;overflow-wrap:anywhere}
+ .an-ledger tr :is(td,th){display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;border:0;padding:0;overflow-wrap:anywhere}
  .an-ledger tr td:not(:first-child){white-space:normal}
  .an-ledger tr th{font-size:15px}
  .an-ledger tr td:before{content:attr(data-label);color:var(--text-dim);font-weight:500}
@@ -124,18 +124,15 @@ body[data-dashboard-panel="analytics"] #dashboard-build-mark{position:static!imp
 @container (max-width:790px){
  .an-ledger tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-content:start}
  .an-ledger tr th{grid-column:1/-1;min-height:auto}
- .an-ledger tr td{flex-direction:column;justify-content:flex-start;align-items:flex-start;gap:4px;line-height:1.45;min-width:0}
+ .an-ledger tr td{display:grid;grid-template-rows:auto minmax(44px,auto);grid-template-columns:minmax(0,1fr);align-content:start;justify-items:start;text-align:left;gap:10px;line-height:1.45;min-width:0}
  .an-ledger tr td:before{font-size:12px}
  .analytics-view .an-ledger .an-drill{max-width:100%;text-align:left;overflow-wrap:anywhere}
- .an-ledger tr td:not(:has(button)){justify-content:space-between;padding-bottom:12px}
 }
 .analytics-view [data-an=form] label{gap:16px}
 .analytics-view .an-ledger .an-drill:focus-visible{outline-offset:0}
 .an-products .an-ops-head{overflow-wrap:anywhere}
 @container (max-width:790px){
- .an-ledger tr td{gap:12px}
- .an-ledger tr td:not(:has(button)){padding-bottom:12px;text-align:left}
- .analytics-view .an-ledger .an-drill:focus-visible{outline-offset:-2px}
+ .analytics-view .an-ledger .an-drill:focus-visible{outline-offset:1px}
 }
 .an-consult{border-top:1px solid var(--border);padding-top:16px;margin-top:18px}
 .an-consult summary{display:list-item;line-height:1.55;min-height:44px;padding-block:10px;overflow-wrap:anywhere}
@@ -149,5 +146,15 @@ body[data-dashboard-panel="analytics"] #dashboard-build-mark{position:static!imp
 [data-theme="dark"] .an-consult input[type=datetime-local]{color-scheme:dark}
 @container(max-width:790px){
  .an-ledger .an-single td:nth-child(4),.an-ledger .an-single td:nth-child(5),.an-ledger .an-single td:nth-child(7){display:none}
- .an-ledger .an-single td:nth-child(6){grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between;padding:0}
+ .an-ledger .an-single td:nth-child(6){grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:0}
 }
+
+.an-products [data-an=drill]:focus-visible{outline:2px solid var(--an-purple);outline-offset:1px}
+.an-products [data-an=drill]:not([hidden]){display:flex;flex-direction:column;align-items:stretch}
+.an-products [data-an=drill]>:is(.an-date-retry,.an-detail-back){align-self:flex-start;margin-top:14px;max-width:100%;text-align:left;line-height:1.6}
+.an-products [data-an=drill]>:is(.an-date-retry,.an-detail-back):focus-visible{outline-offset:1px}
+.an-chart-controls select:focus-visible{outline-offset:1px}
+/* Cassette already uses green for the current series. Keep positive deltas green. */
+html[data-admin-design="cassette"] :is(.an-chart,.an-legend,.an-film){--an-green:#6833a9}
+html[data-admin-design="cassette"][data-theme="dark"] :is(.an-chart,.an-legend,.an-film){--an-green:#d9b5ff}
+html[data-admin-design="cassette"] .an-film path.series-1{stroke-dasharray:6 4}

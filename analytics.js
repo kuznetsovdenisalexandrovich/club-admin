@@ -2,6 +2,7 @@
 (()=>{'use strict';
 let root=null,data=null,busy=false,loaded=false;
 const money=v=>v==null?'—':Number(v).toLocaleString('ru-RU',{maximumFractionDigits:2})+' ₽';
+const displayMoney=v=>money(v).replace(/\u00a0/g,' ').replace(' ₽','\u00a0₽');
 const number=v=>v==null?'—':Number(v).toLocaleString('ru-RU',{maximumFractionDigits:1});
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const el=id=>root.querySelector('[data-an="'+id+'"]');
@@ -83,7 +84,7 @@ async function load(){
  }catch(error){el('status').textContent=(error.name==='AbortError'?'Расчёт не ответил вовремя. Попробуй ещё раз.':error.message)+(data?' Ниже остаётся предыдущий отчёт с его датами.':'');}
  finally{clearTimeout(timer);busy=false;el('apply').disabled=false;}
 }
-function delta(key){const v=data.delta[key];if(v.amount===null)return 'Нет базы для сравнения';const unit=key==='payments'?'': ' ₽';const value=Number(v.amount),good=key==='refunds'?value<0:value>0;return `<span class="an-delta ${value===0?'':good?'positive':'negative'}">${value>0?'+':''}${number(value)}${unit}${v.percent===null?' · % не определён':' · '+(v.percent>0?'+':'')+number(v.percent)+'%'}</span>`}
+function delta(key){const v=data.delta[key];if(v.amount===null)return '<span class="an-delta">Нет базы для сравнения</span>';const unit=key==='payments'?'': ' ₽';const value=Number(v.amount),good=key==='refunds'?value<0:value>0;return `<span class="an-delta ${value===0?'':good?'positive':'negative'}">${value>0?'+':''}${number(value)}${unit}${v.percent===null?' · % не определён':' · '+(v.percent>0?'+':'')+number(v.percent)+'%'}</span>`}
 function table(headers,rows){return '<table><thead><tr>'+headers.map(x=>'<th scope="col">'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
 let filmData,filmRequest;
 const stamp=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
@@ -189,7 +190,7 @@ const shortDate=v=>v?v.slice(0,10).split('-').reverse().join('.'):'дата не
 function operations(result,mode,weekly){
  if(mode==='shifts')return result.shifts.map(x=>`<div class="an-op"><div><b>${esc(x.name)} · №${Number(x.user_id)}</b><div>${esc(shortDate(x.at))} · ${x.previous?'с '+esc(shortDate(x.previous))+' ':''}на ${esc(shortDate(x.target))}${x.restored?' · по истории':''}</div></div><strong>${x.days?'на '+number(x.days)+' дн.':'срок неизвестен'}</strong></div>`).join('');
  const rows=result.items.filter(x=>mode==='discounted'?Number(x.discount)>0:mode==='primary'?x.primary===true:mode==='repeat'?x.primary===false:true);
- return rows.map(x=>`<div class="an-op"><div><b>${esc(x.name)} · №${Number(x.user_id)}</b><div>${weekly?esc(shortDate(x.at))+' · ':''}${esc(x.at.slice(11,16))} · ${esc(x.purpose)}${x.refund||x.primary==null?'':x.primary?' · первичный':' · повторный'}${x.trial?' · пробный':''}</div>${Number(x.discount)>0?`<div>Скидка ${money(x.discount)} (${pct(x.discount_percent)}) от ${money(Number(x.amount)+Number(x.discount))}</div>`:''}</div><strong>${x.refund?'−':''}${money(x.amount)}</strong></div>`).join('');
+ return rows.map(x=>`<div class="an-op"><div><b>${esc(x.name)} · №${Number(x.user_id)}</b><div>${weekly?esc(shortDate(x.at))+' · ':''}${esc(x.at.slice(11,16))} · ${esc(x.purpose)}${x.refund||x.primary==null?'':x.primary?' · первичный':' · повторный'}${x.trial?' · пробный':''}</div>${Number(x.discount)>0?`<div>Скидка ${displayMoney(x.discount)} (${pct(x.discount_percent)}) от ${displayMoney(Number(x.amount)+Number(x.discount))}</div>`:''}</div><strong>${x.refund?'−':''}${displayMoney(x.amount)}</strong></div>`).join('');
 }
 let productRequest;
 function consultationForm(){
@@ -247,13 +248,38 @@ function breakdown(){
  if(applied.product==='all')rows.push({...r,title:'Всего',product:'all'});
  const labels=['Продукт','Поступило','Оплат','Первичные','Повторные','Со скидкой','Сдвиги'];
  const link=(x,k,label=number(x[k]))=>['primary','repeat','shifts'].includes(k)&&!['subscription','all'].includes(x.product)?'—':x[k]?`<button type="button" class="an-drill" data-kind="${k}" aria-label="${esc(x.title)} · ${labels[['','','payments','primary','repeat','discounted','shifts'].indexOf(k)]} · ${label}" aria-expanded="false">${label}</button>`:label;
- box.innerHTML=`<h3>Оплаты по продуктам</h3><div class="an-ledger"><table><thead><tr>${labels.map(x=>'<th scope="col">'+x+'</th>').join('')}</tr></thead><tbody>${rows.map((x,i)=>`<tr data-idx="${i}" class="${['all','subscription'].includes(x.product)?'':'an-single'}"><th scope="row">${esc(x.title)}</th>${[money(x.gross),link(x,'payments'),link(x,'primary'),link(x,'repeat'),link(x,'discounted',x.payments?number(x.discounted)+' · '+pct(x.discount_percent):'—'),link(x,'shifts')].map((v,j)=>`<td data-label="${labels[j+1]}">${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+ box.innerHTML=`<h3>Оплаты по продуктам</h3><div class="an-ledger"><table><thead><tr>${labels.map(x=>'<th scope="col">'+x+'</th>').join('')}</tr></thead><tbody>${rows.map((x,i)=>`<tr data-idx="${i}" class="${['all','subscription'].includes(x.product)?'':'an-single'}"><th scope="row">${esc(x.title)}</th>${[displayMoney(x.gross),link(x,'payments'),link(x,'primary'),link(x,'repeat'),link(x,'discounted',x.payments?number(x.discounted)+' · '+pct(x.discount_percent):'—'),link(x,'shifts')].map((v,j)=>`<td data-label="${labels[j+1]}">${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
  <p class="an-note">Первичные и повторные — только по подписке, с начала учёта. Доля скидок — от всех оплат в строке. ${r.discounted?'Сумма скидок '+money(r.discount_total)+'. ':''}${r.discount_unknown?'Нет данных о скидке для '+number(r.discount_unknown)+' из '+number(r.payments)+'. ':''}Сдвиги — по дате переноса, без заморозок. Источник — по последней оплате подписки.</p><div data-an="drill" class="an-operations" role="status" hidden></div>`;
  const panel=el('drill');
+ function closeDetail(){
+  const target=box.querySelector('.an-drill[aria-expanded=true]');
+  if(!target)return;
+  productRequest?.abort();productRequest=null;
+  target.setAttribute('aria-expanded','false');
+  panel.hidden=true;
+  target.focus({preventScroll:true});
+  target.scrollIntoView({block:'center'});
+ }
+ box.onkeydown=ev=>{
+  if(ev.key!=='Escape'||panel.hidden||(!panel.contains(ev.target)&&!ev.target.matches('.an-drill[aria-expanded=true]')))return;
+  ev.preventDefault();ev.stopPropagation();closeDetail();
+ };
+ function showDetail(){
+  const close=document.createElement('button');
+  close.type='button';close.className='an-detail-back';close.textContent='Вернуться к показателю';
+  close.onclick=closeDetail;
+  panel.append(close);
+  const target=box.querySelector('.an-drill[aria-expanded=true]');
+  if(document.activeElement===target&&target.matches(':focus-visible')){
+   panel.tabIndex=-1;
+   panel.focus({preventScroll:true});
+  }
+  if(panel.getBoundingClientRect().top>innerHeight-150&&(document.activeElement===target||document.activeElement===panel||document.activeElement===document.body))panel.scrollIntoView({block:'start'});
+ }
  box.onclick=async ev=>{
   const btn=ev.target.closest('.an-drill');if(!btn)return;
   const open=btn.getAttribute('aria-expanded')==='true';
-  productRequest?.abort();
+  productRequest?.abort();productRequest=null;
   box.querySelector('[aria-expanded=true]')?.setAttribute('aria-expanded','false');
   if(open){panel.hidden=true;return}
   btn.setAttribute('aria-expanded','true');
@@ -266,13 +292,14 @@ function breakdown(){
    if(!res.ok)throw Error();
    const result=await res.json();
    if(productRequest!==controller||!panel.isConnected)return;
-   if(!sameTotals(result.totals,x)){panel.textContent='Данные изменились. Обнови отчёт кнопкой «Показать».';return}
+   if(!sameTotals(result.totals,x)){panel.textContent='Данные изменились. Обнови отчёт кнопкой «Показать».';showDetail();return}
    panel.innerHTML=`<div class="an-ops-head">${esc(btn.getAttribute('aria-label'))}${kind==='discounted'?' · Сумма скидок '+money(x.discount_total):''}</div>`+operations(result,kind,true);
-   if(panel.getBoundingClientRect().top>innerHeight-150)panel.scrollIntoView({block:'start'});
+   showDetail();
   }catch{
    if(productRequest!==controller||!panel.isConnected)return;
    panel.innerHTML='Не удалось загрузить детализацию. <button class="an-date-retry" type="button">Повторить</button>';
    panel.querySelector('button').onclick=()=>{btn.setAttribute('aria-expanded','false');btn.click()};
+   showDetail();
   }finally{clearTimeout(timer)}
  };
 }
@@ -283,7 +310,11 @@ function render(){
  breakdown();
  filmRequest?.abort();filmRequest=null;filmData=null;if(el('film').open)loadFilm(true);
  el('report').hidden=false;el('ranges').innerHTML=esc(data.current_range.label)+'<br>Сравнение: '+esc(data.previous_range.label)+(data.equal_duration?'':'<br>Длительность периодов различается.');
- el('kpis').innerHTML=[['gross','Поступления'],['refunds','Возвраты'],['net','После возвратов'],['average_check','Средний чек']].map(([key,title])=>`<div class="an-kpi"><small>${title}</small><strong>${money(data.current[key])}</strong>${delta(key)}<small>Ранее ${money(data.previous[key])}</small></div>`).join('');
+ const metrics=[['gross','Поступления'],['refunds','Возвраты'],['net','После возвратов'],['average_check','Средний чек']];
+ // Keep all four amounts the same size, with a fallback break only between thousands.
+ const digits=Math.max(7,...metrics.map(([key])=>money(data.current[key]).length));
+ el('kpis').style.setProperty('--amount-size',(115/digits)+'cqi');
+ el('kpis').innerHTML=metrics.map(([key,title])=>`<div class="an-kpi"><small>${title}</small><strong>${displayMoney(data.current[key])}</strong>${delta(key)}<small>Ранее ${money(data.previous[key])}</small></div>`).join('');
  const selected=el('source').value;el('source').innerHTML='<option value="all">Все источники</option>'+data.source_options.map(s=>`<option value="${esc(s.value)}">${esc(s.label)}</option>`).join('');el('source').value=selected;
  const sources=[...data.sources].sort((a,b)=>Number(b.gross)-Number(a.gross));const total=Number(data.current.gross);
  el('sources').innerHTML=sources.length?sources.map(s=>`<div class="an-source"><div class="an-source-head"><span class="an-source-name">${esc(s.origin)}</span><strong>${money(s.gross)}</strong></div><div class="an-bar"><i style="width:${total>0?Math.max(0,Math.min(100,Number(s.gross)/total*100)):0}%"></i></div></div>`).join(''):'<p class="an-empty">За эти даты оплат нет.</p>';
@@ -298,10 +329,17 @@ function render(){
  el('quality').innerHTML=`<p>Поступления и средний чек — до комиссий. «После возвратов» не означает прибыль. Даты оплат взяты из учёта клуба, возвратов — из даты записи возврата. Это не банковская выписка.</p><p>Оплат: ${data.current.payments}; возвратных операций: ${data.current.refund_operations}. Повторные уведомления одного заказа исключены до выбора периода. Частичные возвраты считаются по приращениям. Переводы с подтверждением не прибавляются повторно.</p><p>Во всей истории без надёжной даты: оплаты ${money(q.undated.payments)}, возвраты ${money(q.undated.refunds)}. Они не включены в выбранные периоды.</p><p>Неопознанных платежей: ${q.unresolved}; непривязанных финансовых документов: ${q.unresolved_docs}; конфликтных строк: ${q.conflicting}; конфликтов переводов: ${q.manual_conflicts.length}; возвратов: ${q.refund_conflicts.length}. При наличии таких записей полнота итога не подтверждена.</p><p>Источник денег — сохранённая метка на оплате, источник лида — первое известное касание. Telegram как способ входа не считается источником рекламы. Связанные учётные карточки с общим плательщиком объединены. Историческая база не доказывает абсолютную первую покупку до начала учёта.</p>`;
  chart();
 }
-function chart(){if(!data)return;const key=el('metric').value,cur=data.series,prev=data.previous_series,n=Math.max(cur.length,prev.length,1);const values=[...cur,...prev].map(s=>s[key]).filter(x=>x!=null).map(Number),max=Math.max(1,...values),min=Math.min(0,...values),W=Math.max(250,el('chart').clientWidth),H=290,L=50,R=12,T=18,B=40;
+function chart(){if(!data)return;const key=el('metric').value,cur=data.series,prev=data.previous_series,n=Math.max(cur.length,prev.length,1);const values=[...cur,...prev].map(s=>s[key]).filter(x=>x!=null).map(Number),max=Math.max(1,...values),min=Math.min(0,...values),W=Math.max(250,el('chart').clientWidth),H=290,R=12,T=18,B=40;
+ const compact=Intl.NumberFormat('ru',{notation:'compact',maximumFractionDigits:1});
+ const ticks=Array.from({length:5},(_,i)=>min+(max-min)*i/4);
+ const labels=ticks.map(value=>compact.format(value));
+ const context=document.createElement('canvas').getContext('2d');
+ if(context)context.font='12px system-ui';
+ const widths=labels.map(text=>context?context.measureText(text).width:text.length*8);
+ const L=Math.max(50,Math.ceil(Math.max(...widths))+12);
  const X=i=>L+(i+.5)*(W-L-R)/n,Y=v=>T+(max-v)/(max-min)*(H-T-B),zero=Y(0),bar=(W-L-R)/n*.3;
  let svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(el('metric').selectedOptions[0].textContent)}: выбранный период и сравнение. Точные значения в таблице ниже.">`;
- for(let k=0;k<=4;k++){const v=min+(max-min)*k/4,y=Y(v);svg+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="currentColor" opacity=".14"/><text x="${L-10}" y="${y+4}" text-anchor="end">${esc(Intl.NumberFormat('ru',{notation:'compact',maximumFractionDigits:1}).format(v))}</text>`;}
+ for(let k=0;k<ticks.length;k++){const y=Y(ticks[k]);svg+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="currentColor" opacity=".14"/><text x="${L-10}" y="${y+4}" text-anchor="end">${esc(labels[k])}</text>`;}
  for(const [rows,cls,index]of[[cur,'an-current',0],[prev,'an-previous',1]]){
  if(el('style').value==='bars'){rows.forEach((s,i)=>{if(s[key]==null)return;const v=Number(s[key]),x=X(i)+(index?1:-1)*bar*.55;svg+=`<rect x="${x-bar/2}" y="${Math.min(zero,Y(v))}" width="${bar}" height="${Math.max(1,Math.abs(zero-Y(v)))}" fill="${index?'var(--an-green)':'var(--an-purple)'}" opacity=".8" rx="2"><title>${esc(s.date)} · ${esc(fmtMetric(key,v))}</title></rect>`})}
  else{let segment=[];const flush=()=>{if(segment.length)svg+=`<polyline class="${cls}" points="${segment.join(' ')}" fill="none" stroke-width="3" stroke-linejoin="round" ${index?'stroke-dasharray="6 5"':''}/>`;segment=[]};rows.forEach((s,i)=>{if(s[key]==null){flush();return}const v=Number(s[key]);segment.push(X(i)+','+Y(v));svg+=`<circle class="${cls}" cx="${X(i)}" cy="${Y(v)}" r="3" fill="var(--bg)"><title>${esc(s.date)} · ${esc(fmtMetric(key,v))}</title></circle>`});flush();}}
@@ -369,7 +407,12 @@ function dailyRows(key){
  };
 }
 function csv(){if(!data)return;const rows=[['Период','Дата','Поступления','Возвраты','После возвратов','Оплат','Средний чек','Первичные','Повторные','Со скидкой','Доля, %','Сумма скидок','Сдвиги','Нет данных о скидке']];for(const [name,series]of[[data.current_range.label,data.series],[data.previous_range.label,data.previous_series]])for(const x of series)rows.push([name,x.date,x.gross,x.refunds,x.net,x.payments,x.average_check??'',x.primary,x.repeat,x.discounted,x.discount_percent??'',x.discount_total,x.shifts,x.discount_unknown]);const text='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\r\n'),url=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='club-analytics.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-function ensure(){mount();if(root&&!root.closest('.dashboard-panel').hidden&&!loaded&&!busy&&ADMIN_TOKEN)load()}
+function ensure(){
+ mount();
+ if(!root||root.closest('.dashboard-panel').hidden)return;
+ if(!loaded&&!busy&&ADMIN_TOKEN)load();
+ else if(data&&el('chart').querySelector('svg')?.viewBox.baseVal.width!==Math.max(250,el('chart').clientWidth))chart();
+}
 window.ClubAnalytics={ensure};
 let frame;window.addEventListener('resize',()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{if(root&&!root.closest('.dashboard-panel').hidden)chart()})});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ensure);else ensure();

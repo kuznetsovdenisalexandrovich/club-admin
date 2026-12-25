@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v310 -->
+<!-- FILE_VERSION: admin-v311 -->
 <html lang="ru" data-theme="light">
 <head><script src="admin-theme.js?v=2" data-designs="default layers flow terra mono cassette" data-key="theme" data-attribute="theme"></script>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
@@ -1298,13 +1298,13 @@ select:disabled{opacity:.55;cursor:not-allowed}
 .dashboard-panel h1{font-family:var(--disp);font-size:26px;letter-spacing:-.025em;margin:8px 0}
 .dashboard-intro{font-size:14px;line-height:1.6;color:var(--text-faint);max-width:760px;margin:0 0 22px}
 #dashboard-nav{margin-bottom:22px;position:relative;background:var(--bg);padding:16px;box-sizing:border-box;min-width:0;border-radius:14px}
-.dashboard-tabs{display:flex;gap:6px;overflow:auto;padding:5px 5px 10px;scroll-padding-inline:5px;scrollbar-width:thin}
+.dashboard-tabs{display:flex;gap:10px;overflow:auto;padding:5px 5px 10px;scroll-padding-inline:5px;scrollbar-width:thin}
 .dashboard-tab{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--input-bg);color:var(--text);border-radius:12px;padding:12px 16px;white-space:nowrap;cursor:pointer;min-height:44px}
 .dashboard-tab[aria-selected=true]{background:var(--warm);color:white;border-color:var(--warm)}
 .dashboard-search{position:relative;margin-bottom:12px}
 .dashboard-search label{display:block;font-size:12px;color:var(--text-faint);margin-bottom:7px}
 .dashboard-search input{box-sizing:border-box;width:100%;min-height:44px;border:1px solid var(--line);background:var(--input-bg);border-radius:12px;padding:10px 12px;color:var(--text);font:inherit;font-size:14px}
-#dashboard-search-results:not([hidden]){position:absolute;left:0;top:100%;z-index:20;width:min(360px,85vw);background:var(--popup-bg);box-shadow:0 8px 32px #0002;border-radius:12px;padding:8px;max-height:65vh;overflow:auto;box-sizing:border-box;font-size:13px}
+#dashboard-search-results:not([hidden]){position:absolute;left:0;top:calc(100% + 14px);z-index:20;width:min(360px,calc(100vw - 56px));background:linear-gradient(var(--popup-bg),var(--popup-bg)),var(--bg);box-shadow:0 8px 32px #0002;border-radius:12px;padding:8px;max-height:65vh;overflow:auto;box-sizing:border-box;font-size:13px}
 .dashboard-search-result{display:block;text-align:left;width:100%;padding:12px;border:0;border-bottom:1px solid var(--line);font:inherit;background:transparent;color:var(--text);cursor:pointer}
 .dashboard-search-result:hover{background:var(--input-bg)}
 .dashboard-tool-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:24px}
@@ -1327,7 +1327,7 @@ select:disabled{opacity:.55;cursor:not-allowed}
  .shell{max-width:1440px!important;display:grid;grid-template-columns:232px minmax(0,1fr);column-gap:36px;padding:0 32px 40px!important}
  .shell>header,.shell>.last-update{grid-column:1/-1}
  #dashboard-nav{grid-column:1;grid-row:3;align-self:start;overflow:visible}
- .dashboard-tabs{flex-direction:column;overflow:visible;gap:7px}
+ .dashboard-tabs{flex-direction:column;overflow:visible}
  .dashboard-tab{text-align:left;white-space:normal}
  #dashboard-workspace{grid-column:2;grid-row:3;min-width:0}
  .shell>.build-mark{grid-column:1/-1}
@@ -1365,7 +1365,7 @@ select:disabled{opacity:.55;cursor:not-allowed}
  .mark{width:38px;height:38px;border-radius:13px}
  .brand-name{font-size:13px}.brand-sub{font-size:10px}
  #dashboard-nav{padding:16px}
- .dashboard-tabs{padding:5px;gap:6px;overflow:visible}
+ .dashboard-tabs{padding:5px;overflow:visible}
  .dashboard-tab{padding:9px 12px;min-height:40px;font-size:12px;border-radius:10px}
  .dashboard-search{margin-bottom:10px}.dashboard-search label{font-size:11px}
  .dashboard-search input{font-size:12px;padding:9px 10px}
@@ -1526,8 +1526,8 @@ button.ui-close-control:focus-visible{outline:2px solid var(--lav-deep,#9c77bb);
 .popup-header>.ui-close-control{margin-left:auto}
 .ie-toolbar:has(>h2):has(>.ui-close-control){flex-wrap:nowrap;align-items:flex-start;justify-content:space-between;gap:16px}
 .ie-toolbar:has(>.ui-close-control)>h2{min-width:0;flex:1;margin:0}
-</style><style>.theme-choice{box-sizing:border-box;appearance:none;-webkit-appearance:none;width:138px;min-width:138px;max-width:100%;height:46px;padding:0 28px 0 14px;border:1px solid var(--border,rgba(150,140,165,.3));border-radius:14px;background-color:var(--card,var(--surface,#f3efe9));color:var(--text);font-family:inherit;font-weight:500;line-height:1.2;font-size:14px;background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%2712%27 viewBox=%270 0 12 12%27%3E%3Cpath d=%27m3 4 3 3 3-3%27 fill=%27none%27 stroke=%27%23978da2%27 stroke-width=%271.5%27/%3E%3C/svg%3E");background-position:right 10px center;background-repeat:no-repeat;flex-shrink:0}.theme-choice:focus-visible{outline:2px solid #aa91d2;outline-offset:3px}[data-theme=dark] .theme-choice{background-color:var(--surface,#24202e);color:var(--text,#eee8f5)}</style><link rel="stylesheet" href="analytics.css?v=309">
-<script src="analytics.js?v=309" defer></script>
+</style><style>.theme-choice{box-sizing:border-box;appearance:none;-webkit-appearance:none;width:138px;min-width:138px;max-width:100%;height:46px;padding:0 28px 0 14px;border:1px solid var(--border,rgba(150,140,165,.3));border-radius:14px;background-color:var(--card,var(--surface,#f3efe9));color:var(--text);font-family:inherit;font-weight:500;line-height:1.2;font-size:14px;background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%2712%27 viewBox=%270 0 12 12%27%3E%3Cpath d=%27m3 4 3 3 3-3%27 fill=%27none%27 stroke=%27%23978da2%27 stroke-width=%271.5%27/%3E%3C/svg%3E");background-position:right 10px center;background-repeat:no-repeat;flex-shrink:0}.theme-choice:focus-visible{outline:2px solid #aa91d2;outline-offset:3px}[data-theme=dark] .theme-choice{background-color:var(--surface,#24202e);color:var(--text,#eee8f5)}</style><link rel="stylesheet" href="analytics.css?v=311">
+<script src="analytics.js?v=311" defer></script>
 <style id="admin-appearance-css">
 .shell>header .header-right{min-width:0;gap:12px}
 #admin-appearance{position:relative;width:186px;max-width:100%;font-size:14px}
@@ -1641,7 +1641,34 @@ html[data-admin-design=mono] :is(.brand-name,.pin-title,.dashboard-panel h1,.sec
 html[data-admin-design=mono] .brand-name{font-size:18px}
 html[data-admin-design=cassette] :is(.kpi-label,.last-update,.brand-sub){font-family:Menlo,Consolas,monospace}
 html[data-admin-design] #dashboard-nav{background:var(--card-bg);box-shadow:var(--sh-r);border:1px solid var(--border)}
-html[data-admin-design] .dashboard-tabs{gap:10px}
+#dashboard-nav .dashboard-search label{margin-bottom:14px;color:var(--text-dim)}
+#dashboard-nav .dashboard-search{margin-bottom:12px}
+#dashboard-search::placeholder{color:var(--text-dim);opacity:1}
+#dashboard-search-results:not([hidden]){display:grid;gap:10px;padding:12px}
+#dashboard-search-results .dashboard-search-result{min-height:44px;padding:10px;line-height:1.45;overflow-wrap:anywhere;border-radius:8px}
+#dashboard-nav :is(.dashboard-tab,.dashboard-search-result):focus-visible,
+#admin-appearance :is(summary,button):focus-visible,.shell>header .theme-choice:focus-visible,
+.shell>header .refresh-btn:focus-visible,#dashboard-overview .dashboard-quick .action-btn:focus-visible{
+ outline:2px solid currentColor;outline-offset:-4px
+}
+#dashboard-nav .dashboard-tab{min-height:44px}
+#dashboard-nav .dashboard-tabs{scroll-padding-inline:12px}
+#dashboard-nav .dashboard-search input:focus-visible{outline:2px solid var(--text-dim);outline-offset:2px}
+html:not([data-admin-design]) #dashboard-nav .dashboard-tab[aria-selected=true],
+html:not([data-admin-design]) #dashboard-overview .ptab.active{color:#291f1a}
+html:not([data-admin-design]) :is(.dashboard-intro,.dashboard-tool p,.dashboard-status .last-update,.dashboard-status #dashboard-build-mark,#dashboard-overview .kpi-label,#dashboard-overview .kpi-sub){color:var(--text-dim)}
+@media(max-width:375px){
+ #dashboard-overview .dashboard-quick .action-btn{flex:1 1 100%;white-space:normal;min-width:0}
+}
+#dashboard-overview .kpi-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+#dashboard-overview .kpi-wide{grid-column:1/-1}
+#dashboard-overview .kpi{min-width:0;overflow-wrap:anywhere}
+@media(max-width:599px){
+ #dashboard-overview .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #dashboard-overview .kpi:not(.kpi-wide):nth-child(3){grid-column:1/-1}
+}
+#dashboard-overview #revenue-tabs button{min-height:44px}
+#dashboard-overview #revenue-tabs button:focus-visible{outline-color:currentColor;outline-offset:-4px}
 html[data-admin-design] .dashboard-tab{background:transparent}
 html[data-admin-design] .dashboard-tab:not([aria-selected=true]):hover{background:var(--lav-dim)}
 html[data-admin-design] :is(.dashboard-tab[aria-selected=true],.ptab.active,.action-btn.primary,.btn.primary,.popup-save,.send-payload-btn,.tools-grid .action-btn--lav,.scroll-btn.on,.lg-chip.on,.analytics-view .an-primary):not(.live-now):not(.danger):not(.success){
@@ -1652,8 +1679,6 @@ html[data-admin-design] :is(.kpi,.card,.popup-stat)::before{background:linear-gr
 html[data-admin-design] .kpi-wide::after{display:none}
 html[data-admin-design] .dashboard-panel>h1{display:flex;align-items:center;justify-content:space-between;gap:14px;overflow-wrap:anywhere}
 html[data-admin-design] .dashboard-panel>h1::after{content:"";flex:none;width:clamp(54px,13vw,106px);height:30px;background:var(--stripe);border-radius:8px;box-shadow:var(--sh-sm)}
-html[data-admin-design] .dashboard-panel .kpi-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-html[data-admin-design] .dashboard-panel .kpi-wide{grid-column:1/-1}
 html[data-admin-design] :is(.kpi,.kpi-wide>div>div){min-width:0;overflow-wrap:anywhere}
 html[data-admin-design] .kpi-val{line-height:1.16;font-variant-numeric:tabular-nums}
 html[data-admin-design] .kpi-wide>div>div{max-width:100%}
@@ -1676,8 +1701,6 @@ html[data-admin-design=cassette] :is(.card,.kpi,.popup-stat)::before{
 }
 @media(max-width:599px){
  html[data-admin-design] #dashboard-workspace .dashboard-panel>h1::after{width:72px;height:24px}
- html[data-admin-design] .dashboard-panel .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
- html[data-admin-design] .dashboard-panel .kpi:not(.kpi-wide):nth-child(3){grid-column:1/-1}
  html[data-admin-design] .kpi-val.big{font-size:clamp(20px,5.9vw,29px)}
 }
 html[data-admin-design] .asst-msg.me{color:var(--on-selected);background:var(--selected)}
@@ -4145,7 +4168,7 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v310';
+const BUILD_VERSION = 'admin-v311';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -24946,8 +24969,29 @@ function initDashboardNavigation(){
  const shell=document.querySelector('.shell');if(!shell||document.getElementById('dashboard-nav'))return;
  const nav=document.createElement('nav');nav.id='dashboard-nav';nav.setAttribute('aria-label','Разделы дашборда');
  const search=document.createElement('div');search.className='dashboard-search';
- search.innerHTML='<label for="dashboard-search">Найти инструмент или участника по ID</label><input id="dashboard-search" type="search" placeholder="Эфир, новости, # карточки, Telegram ID…" autocomplete="off" aria-controls="dashboard-search-results"><div id="dashboard-search-results" hidden></div>';
- search.querySelector('input').addEventListener('input',dashboardSearch);nav.append(search);
+ search.innerHTML='<label for="dashboard-search">Найти инструмент или участника по ID</label><input id="dashboard-search" type="search" placeholder="Эфир, #123, Telegram ID" autocomplete="off" aria-controls="dashboard-search-results"><div id="dashboard-search-results" hidden></div>';
+ const input=search.querySelector('input'),results=search.querySelector('#dashboard-search-results');
+ input.addEventListener('input',dashboardSearch);
+ input.addEventListener('click',()=>{if(results.hidden&&input.value.trim())dashboardSearch()});
+ search.addEventListener('keydown',e=>{
+  if(e.isComposing)return;
+  if(e.key==='Escape'&&!results.hidden){
+   e.preventDefault();e.stopPropagation();results.hidden=true;input.focus({preventScroll:true});return;
+  }
+  if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;
+  if(results.hidden)dashboardSearch();
+  const items=Array.from(results.querySelectorAll('button'));
+  if(!items.length)return;
+  e.preventDefault();
+  const i=items.indexOf(e.target);
+  if(i===0&&e.key==='ArrowUp'){input.focus();return}
+  const next=e.key==='ArrowDown'?Math.min(i+1,items.length-1):i<0?items.length-1:i-1;
+  items[next].focus();
+ });
+ const dismissSearch=e=>{if(!results.hidden&&!search.contains(e.target))results.hidden=true};
+ document.addEventListener('focusin',dismissSearch);
+ document.addEventListener('click',dismissSearch);
+ nav.append(search);
  const tabs=document.createElement('div');tabs.className='dashboard-tabs';tabs.setAttribute('role','tablist');nav.append(tabs);
  const workspace=document.createElement('main');workspace.id='dashboard-workspace';
  for(const [key,title,description] of dashboardSections){
