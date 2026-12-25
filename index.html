@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v316 -->
+<!-- FILE_VERSION: admin-v317 -->
 <html lang="ru" data-theme="light">
 <head><script src="admin-theme.js?v=2" data-designs="default layers flow terra mono cassette" data-key="theme" data-attribute="theme"></script>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
@@ -265,13 +265,40 @@ header{padding:calc(max(env(safe-area-inset-top), 8px) + 20px) 0 16px;display:fl
 .pay-item > div[style*="flex:1"]{min-width:0}
 .pay-item .action-btn{flex-shrink:0}
 .pay-meta{font-size:11px;color:var(--text-faint);margin-top:1px}
-.support-item .pay-info{flex:1;min-width:0}
-.support-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:6px 0 10px;font-size:12px;line-height:1.6;color:var(--text-dim)}
-.support-contact{display:inline-flex;align-items:center;min-height:32px;padding:0;border:0;background:none;color:var(--text);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.support-item .pay-meta{overflow-wrap:anywhere;font-size:13px;line-height:1.55;color:var(--text-dim)}
-.support-actions{display:flex;gap:8px;flex-shrink:0}
-.support-actions .action-btn{min-height:46px}
-@media(max-width:600px){.support-item{align-items:stretch;flex-direction:column}.support-actions{align-self:flex-end}.support-contact{min-height:44px}}
+.support-item{flex-wrap:wrap;gap:16px;padding:16px;cursor:default}
+.support-item .pay-info{flex:1 1 270px;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;overflow-wrap:anywhere}
+.support-item .pay-name{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;font-size:14px;line-height:1.5;white-space:normal;overflow:visible}
+.support-meta:has(.support-contact){margin-block:3px}
+.support-meta{display:flex;flex-wrap:wrap;align-items:center;gap:15px 16px;font-size:12px;line-height:1.55;color:var(--text-dim)}
+.support-contact{display:inline-flex;align-items:center;min-height:44px;min-width:0;max-width:100%;padding:0;border:0;background:none;color:var(--lav-deep);font:inherit;text-decoration:underline currentColor;text-underline-offset:3px;cursor:pointer;overflow-wrap:anywhere;text-align:left}
+html:not([data-admin-design])[data-theme=light] .support-contact{color:#a44314}
+html:not([data-admin-design])[data-theme=dark] .support-contact{color:#ffab76}
+.support-item .pay-meta,.support-item [role=status]{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.55;color:var(--text);margin:0}
+.support-item [role=status]:empty{display:none}
+.support-actions{display:flex;gap:16px;flex-wrap:wrap;margin-left:auto}
+.support-actions .action-btn,#support-list .empty button{min-height:46px;padding:10px 14px}
+#support-list .empty{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:16px}
+html:not([data-admin-design]) :is(.support-actions .primary,#sr-submit){color:#291f1a!important}
+#sr-overlay .popup{overscroll-behavior:contain;scroll-padding-block:16px;max-height:88dvh;overflow-wrap:anywhere;padding-bottom:env(safe-area-inset-bottom,0px)}
+#sr-overlay .popup-header{gap:16px}
+#sr-overlay .popup-header>div{min-width:0}
+#sr-overlay .popup-name{line-height:1.4}
+#sr-submit[hidden]{display:none!important}
+#sr-who{margin-top:10px;line-height:1.55;color:var(--text-dim)!important}
+#sr-overlay .popup-body{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding-bottom:20px}
+#sr-overlay .popup-body>*{margin:0;min-width:0}
+#sr-text-orig{word-break:normal;overflow-wrap:anywhere;line-height:1.55;font-size:13px}
+#sr-input{font-size:14px;line-height:1.5}
+#sr-links{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#sr-links button,#sr-submit{min-height:46px;min-width:0;white-space:normal;line-height:1.4;overflow-wrap:anywhere}
+#sr-overlay label:not(.popup-section-title){display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:16px;min-height:44px;font-size:13px;line-height:1.5;cursor:pointer}
+#sr-overlay label input{margin:0}
+#sr-lite-state{display:block;color:var(--text-dim);margin-top:4px}
+#sr-overlay .action-result{line-height:1.5;font-size:13px;color:var(--text)}
+#sr-overlay :disabled,#support-list :disabled{opacity:.65;cursor:wait}
+#sr-overlay :focus-visible,#support-list :focus-visible{outline:2px solid var(--lav-deep);outline-offset:3px}
+@media(max-width:600px){.support-item{align-items:stretch;flex-direction:column}.support-item .pay-info{flex:auto}}
+@media(max-width:390px){#sr-overlay .popup-avatar{display:none}#sr-overlay :is(.popup-header,.popup-body){padding-inline:16px}}
 .pay-amount{font-size:13px;font-weight:700;flex-shrink:0}
 .filter-row{display:flex;gap:14px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line)}
 #payment-filters input{flex:1 1 118px;min-width:118px;padding-inline:6px}
@@ -2187,7 +2214,7 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
   <div class="section">
     <div class="section-head"><div class="section-title">Обращения в поддержку</div></div>
     <div class="card">
-      <div id="support-list"><div class="loading">Загрузка...</div></div>
+      <div id="support-list" tabindex="-1"><div class="loading">Загрузка...</div></div>
     </div>
   </div>
 
@@ -4366,7 +4393,7 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v316';
+const BUILD_VERSION = 'admin-v317';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -4847,33 +4874,73 @@ async function openSupportUser(id,button){
   try{
     let user=allUsers.find(u=>String(u.telegram_id)===String(row.telegram_id));
     if(!user){await loadUsers();user=allUsers.find(u=>String(u.telegram_id)===String(row.telegram_id));}
-    if(user)openPopup(user.id);
+    if(supportSession||button&&(!button.isConnected||!button.getClientRects().length)||document.querySelector('.popup-overlay.open,dialog[open]'))return;
+    if(user){
+      if(button){button.disabled=false;button.focus({preventScroll:true})}
+      openPopup(user.id);
+    }else if(usersLoadRequest?.failed)alert('Не удалось загрузить список участников. Попробуйте ещё раз.');
     else alert('Карточка этого участника не найдена. Обращение сохранено.');
   }finally{if(button)button.disabled=false;}
 }
+function supportSignal(ms){
+  return typeof AbortSignal!=='undefined'&&AbortSignal.timeout?AbortSignal.timeout(ms):undefined;
+}
+let supportLoadSeq = 0;
+const supportPending = new Set();
+const supportFailures = new Map();
+let supportSession = null;
+
+function supportBusy(id,busy,message=''){
+  if(busy)supportPending.add(id);else supportPending.delete(id);
+  const el=document.getElementById('support-row-'+id);
+  if(!el)return;
+  for(const b of el.querySelectorAll('.support-actions button'))b.disabled=busy;
+  el.querySelector('[role=status]').textContent=message;
+}
+function supportFocus(id,resolve=false){
+  const list=document.getElementById('support-list');
+  const row=document.getElementById('support-row-'+id);
+  const target=row?.querySelector(resolve?'.support-actions button:last-child:not(:disabled)':'.primary:enabled')
+    ||row||list;
+  target.focus({preventScroll:true});
+  const rect=target.getBoundingClientRect();
+  if(rect.bottom<0||rect.top>=innerHeight)target.scrollIntoView({block:'nearest'});
+}
 async function loadSupport(){
-  const el = document.getElementById('support-list');
+  const el=document.getElementById('support-list'),seq=++supportLoadSeq;
+  const from=document.activeElement;
+  const returnId=from?.closest('.support-item')?.id;
   try{
-    const rows = await admJson(API+'/support?x_admin_token='+ADMIN_TOKEN);
-    if(!rows.length){ el.innerHTML='<div class="empty">Пока тихо</div>'; return; }
-    supportRows = rows;
-    el.innerHTML = rows.map(q=>`
-      <div class="pay-item support-item">
+    const rows=await admJson(API+'/support?x_admin_token='+ADMIN_TOKEN,{signal:supportSignal(20000)});
+    if(seq!==supportLoadSeq)return;
+    if(!Array.isArray(rows)||!rows.every(r=>Number.isSafeInteger(r?.id)&&r.id>0))throw new Error();
+    supportRows=rows;
+    for(const id of supportFailures.keys())if(!rows.some(q=>q.id===id))supportFailures.delete(id);
+    el.innerHTML=rows.length?rows.map(q=>`
+      <div class="pay-item support-item" id="support-row-${q.id}" tabindex="-1">
         <div class="pay-info">
           <div class="pay-name">${escapeHtmlAdm(q.name||'—')}
-            ${q.lite?'<span class="badge badge-act">щадящий</span>':''}
-            ${q.replied_at?'<span class="badge">отвечено</span>':''}</div>
-          <div class="support-meta"><span>Обращение №${Number(q.id)} · ${escapeHtmlAdm(supportDate(q.created_at))}</span>${supportContacts(q)}</div>
-          ${q.replied_at?`<div class="support-meta">Ответ: ${escapeHtmlAdm(supportDate(q.replied_at))}</div>`:''}
-          <div class="pay-meta" style="white-space:pre-wrap">${escapeHtmlAdm(q.text)}</div>
-          ${q.reply?`<div class="pay-meta" style="white-space:pre-wrap;opacity:.7;margin-top:6px">→ ${escapeHtmlAdm(q.reply)}</div>`:''}
+            ${q.lite?'<span class="badge badge-act">щадящий</span>':''}</div>
+          <div class="support-meta"><span>Обращение №${q.id} · ${escapeHtmlAdm(supportDate(q.created_at))}</span>${supportContacts(q)}</div>
+          <div class="pay-meta">${escapeHtmlAdm(q.text)}</div>
+          ${q.reply||q.replied_at?`<div class="pay-meta"><strong>Ваш ответ</strong>${q.replied_at?' · '+escapeHtmlAdm(supportDate(q.replied_at)):''}\n${escapeHtmlAdm(q.reply||'')}</div>`:''}
+          <div role="status"></div>
         </div>
         <div class="support-actions">
-          <button class="action-btn primary" onclick="openSupportReply(${q.id})">Ответить</button>
-          <button class="action-btn success" onclick="resolveSupport(${q.id})">Готово</button>
+          <button class="action-btn primary" onclick="openSupportReply(Number(${jsArg(q.id)}))">Ответить</button>
+          <button class="action-btn" onclick="resolveSupport(Number(${jsArg(q.id)}))">Закрыть</button>
         </div>
-      </div>`).join('');
-  }catch(e){ el.innerHTML='<div class="empty">Не удалось загрузить</div>'; }
+      </div>`).join(''):'<div class="empty">Пока тихо</div>';
+    for(const q of rows){
+      if(supportPending.has(q.id))supportBusy(q.id,true,'Ждём ответ сервера…');
+      else if(supportFailures.has(q.id))supportBusy(q.id,false,supportFailures.get(q.id).error);
+    }
+  }catch(e){
+    if(seq!==supportLoadSeq)return;
+    supportRows=[];
+    el.innerHTML='<div class="empty" role="status">Не удалось загрузить обращения <button class="action-btn" onclick="loadSupport()">Повторить</button></div>';
+  }
+  if(document.activeElement===document.body&&returnId)supportFocus(Number(returnId.slice(12)));
 }
 
 /* ══ ОТВЕТ НА ОБРАЩЕНИЕ ═══════════════════════════════════
@@ -4881,12 +4948,12 @@ async function loadSupport(){
    приложения — «рекомендуем включить щадящий режим» — и тут же
    управлять настройками человека. */
 let supportRows = [];
-let supportReplyId = null;
+
 
 /* Готовые ссылки внутрь приложения. ⚠️ ТЕЛЕГРАМНЫЕ: ответ уходит в бота
    в Telegram, и ссылка должна открываться там же, а не в браузере */
 const SUPPORT_LINKS = [
-  ['Щадящий режим', 'lite'],
+  ['Включить щадящий режим', 'lite'],
   ['Игры',            'games'],
   ['Библиотека',      'library'],
   ['О клубе',        'club'],
@@ -4896,31 +4963,66 @@ const SUPPORT_LINKS = [
 ];
 const SUPPORT_BOT = 'https://t.me/youselllikeagod_bot/app?startapp=';
 
+function srEl(key){return document.getElementById('sr-'+key)}
+function srLock(value){
+  for(const el of srEl('overlay').querySelectorAll('textarea,input,button:not(.popup-close)'))el.disabled=value;
+}
+function srLabel(){
+  const onlySetting=srEl('lite').checked&&!srEl('input').value.trim();
+  srEl('submit').textContent=onlySetting?'Применить настройку':'Отправить';
+  srEl('close-label').textContent=onlySetting?'Закрыть обращение после изменения':'Закрыть обращение после ответа';
+}
 function openSupportReply(id){
-  const row = supportRows.find(r => r.id === id);
-  if(!row) return;
-  supportReplyId = id;
-  document.getElementById('sr-who').textContent =
-    (row.name || '—') + (admTgNick(row.username) ? ' · @'+admTgNick(row.username) : row.telegram_id ? ' · '+row.telegram_id : '') + ' · '+supportDate(row.created_at);
-  document.getElementById('sr-avatar').textContent = initials(row.name || '');
-  document.getElementById('sr-text-orig').textContent = row.text || '';
-  document.getElementById('sr-input').value = '';
-  document.getElementById('sr-result').style.display = 'none';
-  /* Галочка НЕ предвыбрана: менять чужие настройки можно только нарочно */
-  document.getElementById('sr-lite').checked = false;
-  document.getElementById('sr-lite-state').textContent =
-    row.lite ? 'сейчас ВКЛЮЧЁН' : 'сейчас выключен';
-  document.getElementById('sr-lite-label').textContent =
-    row.lite ? 'Выключить щадящий режим' : 'Включить щадящий режим';
-  document.getElementById('sr-links').innerHTML = SUPPORT_LINKS.map(function(p){
-    return '<button class="action-btn" onclick="srInsertLink(' + JSON.stringify(p[1]).replace(/"/g,'&quot;') + ')">'
-         + p[0] + '</button>';
-  }).join('');
-  document.getElementById('sr-overlay').classList.add('open');
+  const row=supportRows.find(r=>r.id===id);
+  if(!row||supportPending.has(id)||supportSession)return;
+  const failed=supportFailures.get(id);
+  supportSession={row};
+  srEl('submit').hidden=false;
+  srLock(false);
+  srEl('who').textContent=(row.name||'—')+(admTgNick(row.username)?' · @'+admTgNick(row.username):row.telegram_id?' · '+row.telegram_id:'')+' · '+supportDate(row.created_at);
+  srEl('avatar').textContent=initials(row.name||'');
+  srEl('text-orig').textContent=row.text||'';
+  srEl('input').value=failed?.body?.text||'';
+  srEl('result').style.display='none';
+  srEl('close').checked=failed?.body?.close??true;
+  srEl('lite').checked=false;
+  srEl('lite-state').textContent=row.lite?'Сейчас включён':'Сейчас выключен';
+  srEl('lite-label').textContent=row.lite?'Выключить щадящий режим':'Включить щадящий режим';
+  srEl('links').innerHTML=SUPPORT_LINKS.map(([label,route])=>
+    '<button type="button" class="action-btn" onclick="srInsertLink('+jsArg(route)+')">'+escapeHtmlAdm(label)+'</button>').join('');
+  srLabel();
+  const overlay=srEl('overlay');
+  document.addEventListener('keydown',srKeys,true);
+  overlay.classList.add('open');
+  overlay.querySelector('.popup').scrollTop=0;
+  overlay.querySelector('.popup-close').focus({preventScroll:true});
+  if(failed?.body){
+    if(failed.body.lite!==undefined)srEl('lite-state').textContent='Текущее состояние неизвестно';
+    srResult(failed.error,false);
+  }
+}
+function srKeys(e){
+  if(e.defaultPrevented||e.isComposing)return;
+  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeSupportReply()}
+  if(e.key!=='Tab')return;
+  const overlay=srEl('overlay');
+  const items=overlay.querySelectorAll('button:enabled,input:enabled,textarea:enabled');
+  if(!overlay.contains(e.target)||e.target===(e.shiftKey?items[0]:items[items.length-1])){
+    e.preventDefault();(e.shiftKey?items[items.length-1]:items[0]).focus();
+  }
 }
 function closeSupportReply(){
-  document.getElementById('sr-overlay').classList.remove('open');
-  supportReplyId = null;
+  const s=supportSession;
+  if(!s)return;
+  if(!s.busy&&!s.done&&(srEl('input').value.trim()||srEl('lite').checked)){
+    if(!confirm('Выйти без отправки и удалить черновик?'))return;
+  }
+  if(!s.busy&&supportFailures.has(s.row.id))delete supportFailures.get(s.row.id).body;
+  clearTimeout(s.timer);
+  document.removeEventListener('keydown',srKeys,true);
+  srEl('overlay').classList.remove('open');
+  supportSession=null;
+  supportFocus(s.row.id);
 }
 /* Вставляем в место курсора, а не в конец: иначе ссылка всегда падает
    хвостом и фразу вокруг неё приходится переписывать */
@@ -4931,42 +5033,95 @@ function srInsertLink(route){
   ta.value = ta.value.slice(0, a) + url + ta.value.slice(b);
   ta.focus();
   ta.selectionStart = ta.selectionEnd = a + url.length;
+  srLabel();
 }
 function srResult(text, ok){
   const el = document.getElementById('sr-result');
   el.textContent = text;
   el.style.display = 'block';
-  el.style.color = ok ? 'var(--green,#2e9e6b)' : 'var(--red)';
+  el.setAttribute('role',ok?'status':'alert');
+  el.scrollIntoView({block:'nearest'});
+}
+function supportReceipt(d,body){
+  if(d?.status!=='ok')return '';
+  const setting=typeof body.lite==='boolean';
+  if(setting&&d.lite!==body.lite)return '';
+  if(!body.text)return setting?'Настройка применена':'';
+  const channel={telegram:'Telegram',max:'MAX',salebot:'Salebot'}[d.how];
+  const result=d.queued===true?'Ответ в очереди на отправку':
+    d.sent===true?'Ответ отправлен'+(channel?' через '+channel:''):'';
+  return result&&setting?result+'. Настройка применена':result;
 }
 async function sendSupportReply(){
-  if(!supportReplyId) return;
-  const row = supportRows.find(r => r.id === supportReplyId);
-  const text = document.getElementById('sr-input').value.trim();
-  const flip = document.getElementById('sr-lite').checked;
-  if(!text && !flip){ srResult('Нечего отправлять', false); return; }
-  srResult('Отправляю…', true);
+  const s=supportSession;
+  if(!s||s.busy||s.done)return;
+  const {id,lite}=s.row;
+  const body={text:srEl('input').value.trim(),close:srEl('close').checked};
+  if(srEl('lite').checked)body.lite=!lite;
+  if(!body.text&&body.lite===undefined){srResult('Напишите ответ или выберите настройку',false);return}
+  if(!supportRows.some(r=>r.id===id&&r.telegram_id===s.row.telegram_id)){
+    srResult('Обращение недоступно. Проверьте список перед отправкой.',false);return;
+  }
+  s.busy=true;
+  srLock(true);
+  srEl('overlay').querySelector('.popup-close').focus({preventScroll:true});
+  srResult(body.text?'Отправляю…':'Сохраняю…',true);
+  supportBusy(id,true,'Ждём ответ сервера…');
+  const unknown=body.text?'Отправка не подтверждена. Проверьте обращение перед повтором.':'Сохранение не подтверждено. Проверьте настройку.';
+  let error=unknown;
   try{
-    const body = { text: text, close: document.getElementById('sr-close').checked };
-    /* Посылаем ПРОТИВОПОЛОЖНОЕ текущему состоянию, и только если
-       галочка поставлена. Без галочки поле вообще не едет — сервер
-       отличает «не трогать» от «выключить» */
-    if (flip) body.lite = !(row && row.lite);
-    const r = await fetch(API + '/support/' + supportReplyId + '/reply?x_admin_token=' + ADMIN_TOKEN, {
-      method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)
+    const r=await fetch(API+'/support/'+id+'/reply?x_admin_token='+ADMIN_TOKEN,{
+      method:'POST',signal:supportSignal(75000),headers:{'Content-Type':'application/json'},body:JSON.stringify(body)
     });
-    const d = await r.json().catch(()=>({}));
-    if(!r.ok) throw new Error(d.detail || ('сервер ответил ' + r.status));
-    srResult(d.sent ? ('Отправлено (' + (d.how === 'telegram' ? 'бот' : 'Salebot') + ')')
-                    : 'Настройка применена', true);
-    setTimeout(function(){ closeSupportReply(); loadSupport(); }, 900);
+    const data=await r.json();
+    if(!r.ok&&typeof data?.detail==='string')error=data.detail;
+    const result=r.ok&&supportReceipt(data,body);
+    if(!result)throw new Error();
+    s.done=true;
+    supportFailures.delete(id);
+    if(supportSession===s){
+      if(body.lite!==undefined)srEl('lite-state').textContent=body.lite?'Сейчас включён':'Сейчас выключен';
+      srEl('submit').hidden=true;
+      srResult(result,true);
+      s.timer=setTimeout(()=>{if(supportSession===s)closeSupportReply()},2100);
+    }
+    await loadSupport();
   }catch(e){
-    srResult(e.message || 'Не получилось', false);
+    if(body.text&&body.lite!==undefined){
+      if(!/[.!?]$/.test(error))error+='.';
+      error+=' Настройка могла измениться. Проверьте её перед повтором.';
+    }
+    supportFailures.set(id,{error,body});
+    if(supportSession===s){
+      srLock(false);
+      srEl('submit').focus({preventScroll:true});
+      srEl('lite').checked=false;
+      if(body.lite!==undefined)srEl('lite-state').textContent='Текущее состояние неизвестно';
+      srLabel();
+      srResult(error,false);
+    }
+  }finally{
+    s.busy=false;
+    supportBusy(id,false,supportFailures.get(id)?.error);
   }
 }
-
 async function resolveSupport(id){
-  await fetch(API+'/support/'+id+'?x_admin_token='+ADMIN_TOKEN,{method:'DELETE'});
-  loadSupport();
+  const row=supportRows.find(q=>q.id===id);
+  if(!row||supportPending.has(id)||supportSession)return;
+  if(!confirm('Закрыть обращение №'+id+' ('+(row.name||'без имени')+') без отправки ответа?'))return;
+  supportBusy(id,true,'Закрываю…');
+  try{
+    const data=await admJson(API+'/support/'+id+'?x_admin_token='+ADMIN_TOKEN,{method:'DELETE',signal:supportSignal(20000)});
+    if(data?.status!=='ok')throw new Error();
+    supportFailures.delete(id);
+    await loadSupport();
+  }catch(e){
+    const error='Закрытие обращения не подтверждено. Обновите список перед повтором.';
+    supportFailures.set(id,{...supportFailures.get(id),error});
+  }finally{
+    supportBusy(id,false,supportFailures.get(id)?.error);
+    if(document.activeElement===document.body)supportFocus(id,true);
+  }
 }
 
 async function loadRewardRequests(){
@@ -12019,13 +12174,13 @@ async function saveUserPatch(){
      `popup-handle` — это ПОЛОСКА-РУЧКА 40×4 с `margin:auto`, а не подпись
      (имя сжалось в сорок пикселей и наехало на текст), а без `popup-body`
      у содержимого нет боковых полей. Подпись под именем — `popup-handle-link`. -->
-<div class="popup-overlay" id="sr-overlay" onclick="if(event.target===this)closeSupportReply()">
+<div class="popup-overlay" id="sr-overlay" role="dialog" aria-modal="true" aria-labelledby="sr-title" aria-describedby="sr-who" onclick="if(event.target===this)closeSupportReply()">
   <div class="popup">
     <div class="popup-handle"></div>
     <div class="popup-header">
       <div class="popup-avatar" id="sr-avatar">?</div>
       <div>
-        <div class="popup-name">Ответ на обращение</div>
+        <div class="popup-name" id="sr-title">Ответ на обращение</div>
         <div class="popup-handle-link" id="sr-who">—</div>
       </div>
       <button class="ui-close-control popup-close" onclick="closeSupportReply()" aria-label="Закрыть" type="button"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
@@ -12035,8 +12190,8 @@ async function saveUserPatch(){
     <div class="popup-section-title">Что написали</div>
     <div class="ref-link-box" id="sr-text-orig" style="white-space:pre-wrap">—</div>
 
-    <div class="popup-section-title">Ответ</div>
-    <textarea class="popup-input" id="sr-input" rows="4"
+    <label class="popup-section-title" for="sr-input">Ответ</label>
+    <textarea class="popup-input" id="sr-input" oninput="srLabel()" rows="4"
               style="min-height:96px;resize:vertical"
               placeholder="Например: Рекомендуем включить щадящий режим и попробовать снова"></textarea>
 
@@ -12045,18 +12200,17 @@ async function saveUserPatch(){
     <div class="actions-grid" id="sr-links"></div>
 
     <div class="popup-section-title">Настройки человека</div>
-    <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer">
-      <input type="checkbox" id="sr-lite">
-      <span id="sr-lite-label">Включить щадящий режим</span>
-      <span class="popup-row-label" id="sr-lite-state">—</span>
+    <label>
+      <input type="checkbox" id="sr-lite" onchange="srLabel()">
+      <span><span id="sr-lite-label">Включить щадящий режим</span>
+      <span class="popup-row-label" id="sr-lite-state">—</span></span>
     </label>
-    <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;margin-top:8px">
+    <label>
       <input type="checkbox" id="sr-close" checked>
-      <span>Закрыть обращение после ответа</span>
+      <span id="sr-close-label">Закрыть обращение после ответа</span>
     </label>
-
-    <div id="sr-result" class="action-result"></div>
-    <button class="popup-save" onclick="sendSupportReply()">Отправить</button>
+    <div id="sr-result" role="status" aria-live="polite" class="action-result"></div>
+    <button class="popup-save" id="sr-submit" type="button" onclick="sendSupportReply()">Отправить</button>
     </div><!-- /popup-body -->
   </div>
 </div>
