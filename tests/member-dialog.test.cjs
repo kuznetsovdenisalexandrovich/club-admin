@@ -169,3 +169,26 @@ test('Only feasible discounts and whole shifts have a preview or a request body'
  input.value='30';assert.equal(ctx.giftPopupValue().body.date,'2027-01-30');
  ctx.currentUser.next_payment_date='31.02.2027';assert.equal(ctx.giftPopupValue().ok,false);
 });
+
+test('Profile changes require consent before leaving, including a removed photo',()=>{
+ const {ctx,prompts}=setup('profileDraft','mayLeaveProfile','dismissProfiles');
+ const fields=[{type:'text',value:'Ирина'},{type:'checkbox',checked:false}];
+ let closed=0,back=0;
+ const detail={hidden:false,querySelectorAll:()=>fields,querySelector:()=>true};
+ Object.assign(ctx,{el:key=>key==='detail'?detail:null,selection:{id:5},writing:false,returnList:()=>back++,panel:{close:()=>closed++}});
+ ctx.originalProfile=ctx.profileDraft();
+ ctx.confirm=question=>{prompts.push(question);return false};
+ fields[0].value='Новое имя';ctx.dismissProfiles(true);
+ fields[0].value='Ирина';fields[1].checked=true;ctx.dismissProfiles(false);
+ assert.equal(closed+back,0);assert.equal(prompts.length,2);
+ fields[1].checked=false;ctx.dismissProfiles(true);assert.equal(back,1);
+ fields[0].value='Правка';ctx.confirm=()=>true;ctx.dismissProfiles(false);assert.equal(closed,1);
+ ctx.writing=true;ctx.dismissProfiles(false);assert.equal(closed,1);
+});
+test('Leaving the profile deletion confirmation cancels only the upper step',()=>{
+ const {ctx}=setup('dismissProfiles');
+ let cancelled=0;
+ Object.assign(ctx,{writing:false,el:key=>key==='confirm'?{hidden:false,querySelector:()=>({click(){cancelled++}})}:{hidden:false}});
+ ctx.dismissProfiles(true);ctx.dismissProfiles(false);
+ assert.equal(cancelled,2);
+});

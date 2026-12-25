@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v314 -->
+<!-- FILE_VERSION: admin-v315 -->
 <html lang="ru" data-theme="light">
 <head><script src="admin-theme.js?v=2" data-designs="default layers flow terra mono cassette" data-key="theme" data-attribute="theme"></script>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
@@ -1425,7 +1425,16 @@ select:disabled{opacity:.55;cursor:not-allowed}
 #pm-dialog{width:min(540px,100% - 28px);margin:auto;box-sizing:border-box;max-height:calc(100dvh - 44px);color:var(--text);background:var(--popup-bg);border-radius:24px;padding:22px;border:1px solid var(--border);overscroll-behavior:contain}
 #pm-dialog::backdrop{background:#12101b99;backdrop-filter:blur(6px)}
 #pm-dialog [hidden]{display:none}
-#pm-dialog header{justify-content:space-between;margin-bottom:18px}
+#pm-dialog header{justify-content:space-between;margin-bottom:16px;padding:0}
+#pm-dialog .pm-actions .action-btn{min-width:0;line-height:1.4}
+#pm-dialog #pm-detail .pm-actions .action-btn{flex:1 1 max-content}
+html:not([data-admin-design]) #pm-dialog .action-btn.primary{color:#291f1a!important}
+html #pm-dialog .action-btn.danger{color:#ffaaa6!important}
+html[data-theme="light"] #pm-dialog .action-btn.danger{color:#982221!important}
+#pm-dialog #pm-find :is(input,select){min-height:44px}
+#pm-dialog #pm-detail :is(input,textarea){line-height:1.45}
+#pm-dialog #pm-detail label{min-width:0}
+#pm-dialog{scroll-padding-block:16px}
 #pm-dialog h2{font-size:21px;margin:0}
 #pm-dialog .action-btn,.pm-actions .action-btn{min-height:44px;width:auto;padding:10px 14px;font-size:14px;white-space:normal;overflow-wrap:anywhere}
 #pm-dialog :is(input:not([type=checkbox]),textarea,select){min-width:0;width:100%;box-sizing:border-box;font:inherit;color:var(--text);background:var(--input-bg);border:1px solid var(--border);border-radius:12px;padding:12px}
@@ -1433,7 +1442,7 @@ select:disabled{opacity:.55;cursor:not-allowed}
 #pm-dialog :is(label,#pm-detail,#pm-list,#pm-confirm):not([hidden]){display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 #pm-dialog #pm-list:not([hidden]){margin-top:16px}
 #pm-dialog #pm-find input{flex:1 1 150px}
-#pm-dialog #pm-find select{flex:1 1 140px}
+#pm-dialog #pm-find select{flex:1 1 178px}
 #pm-dialog #pm-list [data-pm-id]{display:grid;gap:10px;text-align:left;width:100%;padding:14px;line-height:1.4}
 #pm-dialog small,#pm-dialog p{color:var(--text-dim);font-weight:400;font-size:14px;line-height:1.45;margin:0}
 #pm-dialog #pm-note:not(:empty){margin-top:16px}
@@ -4294,7 +4303,7 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v314';
+const BUILD_VERSION = 'admin-v315';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -25656,10 +25665,30 @@ function watchProfileLinks(bio,site,note){
 let panel,runId=0,selection=null,writing=false,offset=0,origin=null;
 const el=id=>panel.querySelector('#pm-'+id);
 function boxButton(key,text){
- return '<button type="button" class="action-btn" data-pm="'+key+'">'+esc(text)+'</button>';
+ const role=['save','restore'].includes(key)?' primary':['delete','confirm'].includes(key)?' danger':'';
+ return '<button type="button" class="action-btn'+role+'" data-pm="'+key+'">'+esc(text)+'</button>';
 }
 function setNote(text){el('note').textContent=text}
 function listFocus(){el('list').querySelector('[data-pm-id="'+origin+'"]')?.focus({preventScroll:true})}
+let originalProfile='';
+function profileDraft(){
+ return JSON.stringify([...el('detail').querySelectorAll('input,textarea')].map(field=>field.type==='checkbox'?field.checked:field.value));
+}
+function mayLeaveProfile(){
+ if(writing)return false;
+ return !selection||!originalProfile||el('detail').hidden||originalProfile===profileDraft()||
+   confirm('В профиле №'+selection.id+' остались несохранённые изменения. Сбросить их?');
+}
+function dismissProfiles(back){
+ if(writing)return;
+ if(!el('detail').hidden&&el('confirm')&&!el('confirm').hidden){
+  el('confirm').querySelector('[data-pm=cancel]').click();
+  return;
+ }
+ if(!mayLeaveProfile())return;
+ if(back&&!el('detail').hidden&&el('detail').querySelector('[data-pm=back]'))return returnList();
+ panel.close();
+}
 function openProfiles(id){
  if(!panel){
   panel=document.createElement('dialog');
@@ -25671,12 +25700,22 @@ function openProfiles(id){
   panel.onclick=pmClick;
   el('find').onsubmit=e=>{e.preventDefault();profiles()};
   el('group').onchange=()=>profiles();
-  panel.oncancel=e=>{if(writing)e.preventDefault();else if(!el('detail').hidden){
-   if(el('confirm')&&!el('confirm').hidden){e.preventDefault();el('confirm').querySelector('[data-pm=cancel]').click()}
-   else if(el('detail').querySelector('[data-pm=back]')){e.preventDefault();returnList()}
-  }};
-  panel.onclose=()=>{runId++;selection=null};
+  panel.onkeydown=e=>{
+   if(e.key!=='Escape'||e.isComposing||e.defaultPrevented)return;
+   e.preventDefault();e.stopPropagation();
+   if(!e.repeat)dismissProfiles(true);
+  };
+  panel.oncancel=e=>{e.preventDefault();dismissProfiles(true)};
+  const outside=e=>{
+   const r=panel.getBoundingClientRect();
+   return e.target===panel&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom);
+  };
+  let backdrop=false;
+  panel.onpointerdown=e=>{backdrop=outside(e)};
+  panel.addEventListener('click',e=>{if(backdrop&&outside(e))dismissProfiles(false);backdrop=false});
+  panel.onclose=()=>{if(!panel.open){runId++;selection=null;originalProfile=''}};
  }
+ selection=null;originalProfile='';
  panel.showModal();el('query').value='';el('group').value='active';
  el('detail').hidden=true;el('index').hidden=false;setNote('');
  if(id)openProfile(id,true);else profiles();
@@ -25710,7 +25749,8 @@ function pmField(text,key,max,value){
 }
 async function openProfile(id,direct=false){
  const n=++runId;
- if(!direct)el('index')._y=panel.scrollTop;
+ selection=null;originalProfile='';
+ if(!direct&&el('detail').hidden)el('index')._y=panel.scrollTop;
  origin=id;el('index').hidden=true;el('detail').hidden=false;
  el('detail').innerHTML=direct?'':boxButton('back','К списку');
  setNote('Загружаю профиль…');panel.scrollTop=0;
@@ -25731,6 +25771,7 @@ async function openProfile(id,direct=false){
     '<div class="pm-actions">'+boxButton('save','Сохранить')+boxButton('delete','Удалить профиль')+'</div>'+
     '<div id="pm-confirm" hidden><p>Удалить профиль из приложения? Подписка и оплаты сохранятся. Профиль можно будет восстановить.</p><div class="pm-actions">'+boxButton('cancel','Отмена')+boxButton('confirm','Да, удалить')+'</div></div>');
   if(!removed)watchProfileLinks(el('bio'),el('site'),el('link'));
+  originalProfile=profileDraft();
   setNote('');panel.scrollTop=0;
  }catch(e){if(runId===n){el('detail').insertAdjacentHTML('beforeend',boxButton('reload','Повторить'));setNote(e.message)}}
 }
@@ -25739,17 +25780,20 @@ async function pmClick(event){
  if(!btn||writing)return;
  if(btn.dataset.pmId)return openProfile(Number(btn.dataset.pmId));
  const action=btn.dataset.pm;
- if(action==='close')return panel.close();
- if(action==='back')return returnList();
+ if(action==='close')return dismissProfiles(false);
+ if(action==='back')return dismissProfiles(true);
  if(action==='find')return profiles();
  if(action==='prev'||action==='next'||action==='retry')return profiles(offset+(action==='next'?25:action==='prev'?-25:0));
- if(action==='reload')return openProfile(origin,!el('detail').querySelector('[data-pm=back]'));
+ if(action==='reload'){if(mayLeaveProfile())return openProfile(origin,!el('detail').querySelector('[data-pm=back]'));return}
  if(!selection)return;
  if(action==='delete'||action==='cancel'){
   const confirm=action==='delete';
+  if(confirm)el('confirm').querySelector('p').textContent='Удалить профиль №'+selection.id+' из приложения? Подписка и оплаты сохранятся. Профиль можно будет восстановить.'+(originalProfile!==profileDraft()?' Несохранённые изменения будут потеряны.':'');
   el('confirm').hidden=!confirm;
   el('confirm').previousElementSibling.hidden=confirm;
-  el('detail').querySelector(confirm?'[data-pm=cancel]':'[data-pm=delete]').focus();
+  const target=el('detail').querySelector(confirm?'[data-pm=cancel]':'[data-pm=delete]');
+  target.focus({preventScroll:true});
+  target.parentElement.scrollIntoView({block:'nearest',behavior:'instant'});
   return;
  }
  if(!['save','confirm','restore'].includes(action))return;
@@ -25767,16 +25811,25 @@ async function pmClick(event){
  controls.forEach(c=>c.disabled=true);
  try{
   const saved=await api('/admin/'+id+(edit?'/profile':'/visibility'),'PUT',body);
-  if(uid===id&&currentBox?.isConnected){seq++;state=saved;busy=false;render()}
-  if(direct)panel.close();
+  if(uid===id&&currentBox?.isConnected){
+   const note=currentBox.querySelector('#mp-admin-note')?.value;
+   seq++;state=saved;busy=false;render();
+   const field=currentBox.querySelector('#mp-admin-note');
+   if(field&&note!==undefined)field.value=note;
+  }
+  if(direct){
+   panel.close();
+   if(uid===id&&currentBox?.isConnected)currentBox.querySelector('[data-mpa=moderate]')?.focus({preventScroll:true});
+  }
   else{
    await profiles(offset);
    if(offset&&!el('list').querySelector('[data-pm-id]')&&!el('list').querySelector('[data-pm=retry]'))await profiles(offset-25);
    if(!el('list').querySelector('[data-pm=retry]'))setNote(edit?'Профиль сохранён.':body.deleted?'Профиль удалён.':saved.member_active?'Профиль восстановлен.':'Профиль восстановлен в архиве.');
    panel.scrollTop=el('index')._y||0;listFocus();
   }
- }catch(e){setNote(e.message);el('note').scrollIntoView({block:'nearest'});
+ }catch(e){setNote(e.message);
   if(e.status===409&&!el('detail').querySelector('[data-pm=reload]'))el('detail').insertAdjacentHTML('beforeend',boxButton('reload','Обновить профиль'));
+  el('note').scrollIntoView({block:'nearest',behavior:'instant'});
  }finally{writing=false;controls.forEach(c=>c.disabled=false)}
 }
 window.mpProfiles=openProfiles;
