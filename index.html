@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v315 -->
+<!-- FILE_VERSION: admin-v316 -->
 <html lang="ru" data-theme="light">
 <head><script src="admin-theme.js?v=2" data-designs="default layers flow terra mono cassette" data-key="theme" data-attribute="theme"></script>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
@@ -1641,6 +1641,69 @@ html:not([data-admin-design]) #popup :is(.popup-save:not(.member-delete),.send-p
 #popup .popup-stat-val.accent{font-weight:700}
 #popup-rows .id-link{text-decoration:underline;text-underline-offset:3px;text-decoration-color:currentColor}
 html:not([data-admin-design])[data-theme=light] #popup :is(.id-link,.popup-handle-link,.popup-stat-val.accent){color:#a44314!important}
+</style>
+<style id="member-tools">
+/* Member account linking and project review, both in the queue and inside a card. */
+#popup #linked-tg-editor{padding:16px 0;border-top:1px solid var(--line);gap:16px}
+#linked-tg-id{box-sizing:border-box;width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--input-bg);color:var(--text);font:inherit}
+#linked-tg-state:empty,[data-mpa-status]:empty,#premium-admin-status:empty{display:none}
+:is(#linked-tg-editor,#mp-admin-card,#mp-admin-inline,#mp-admin-pending,#premium-admin) :is(h3,p){margin:0;overflow-wrap:anywhere}
+:is(#mp-admin-card,#mp-admin-inline),#mp-admin-pending:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr);gap:16px;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+:is(#mp-admin-card,#mp-admin-inline) .mp-admin-field,:is(#mp-admin-card,#mp-admin-inline) .mp-admin-actions{margin:0;gap:16px}
+:is(#mp-admin-card,#mp-admin-inline) .mp-admin-copy:empty{display:none}
+:is(#mp-admin-card,#mp-admin-pending,#premium-admin) .pay-meta{font-size:13px;color:var(--text-dim);line-height:1.5}
+:is(#mp-admin-card,#mp-admin-pending,#premium-admin,#linked-tg-editor) .action-btn{min-height:44px;min-width:0;line-height:1.4;white-space:normal;overflow-wrap:anywhere}
+:is(#mp-admin-card,#mp-admin-pending) .mp-admin-actions .action-btn{flex:1 1 max-content}
+:is(#mp-admin-card,#mp-admin-pending)>.action-btn{justify-self:start}
+#mp-admin-pending .mp-admin-pending-row{padding:0 0 16px}
+#mp-admin-pending .mp-admin-pending-row>div{display:grid;gap:10px}
+:is(#mp-admin-card,#mp-admin-inline) a[href]{color:var(--lav-deep);text-decoration:underline currentColor;text-underline-offset:3px;justify-self:start;min-width:0;line-height:1.6}
+html:not([data-admin-design])[data-theme="light"] :is(#mp-admin-card,#mp-admin-inline) a[href]{color:#a44314}
+html:not([data-admin-design])[data-theme="dark"] :is(#mp-admin-card,#mp-admin-inline) a[href]{color:#ffab76}
+html:not([data-admin-design]) :is(#mp-admin-pending,#premium-admin) .action-btn.primary{color:#291f1a!important}
+html :is(#mp-admin-card,#mp-admin-pending) .action-btn.danger{color:#ffaaa6!important}
+html[data-theme=light] :is(#mp-admin-card,#mp-admin-pending) .action-btn.danger{color:#982221!important}
+:is(#mp-admin-card,#mp-admin-pending,#premium-admin,#linked-tg-editor) :is(a,button,input,textarea,summary):focus-visible{outline:2px solid currentColor;outline-offset:3px}
+#premium-admin .popup{box-sizing:border-box;max-width:800px;width:100%;max-height:90dvh;overflow:auto;overscroll-behavior:contain;scroll-padding-block:16px;padding:clamp(16px,3vw,24px);overflow-wrap:anywhere}
+#premium-admin .ie-toolbar{justify-content:space-between;margin-bottom:16px}
+#premium-admin-form,#premium-admin .ie-step,#premium-consultations,#premium-admin-body{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+#premium-admin .ie-grid{gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#premium-admin .ie-field{margin:0;line-height:1.45;align-content:space-between}
+#premium-admin .ie-check{gap:16px;min-height:44px;line-height:1.5}
+#premium-admin .ie-step{padding:16px;margin:0;font-size:14px;line-height:1.5}
+#premium-consultations p{white-space:pre-wrap}
+#premium-admin summary{cursor:pointer;line-height:1.5;padding:11px 0;font-weight:600}
+#premium-consultations:not(:empty),#premium-admin-status:not(:empty){margin-top:16px}
+#premium-admin-status{line-height:1.5;font-size:14px}
+#premium-admin .action-btn{justify-self:start;padding:10px 18px;font-size:14px}
+@media(max-width:600px){#premium-admin .ie-grid{grid-template-columns:minmax(0,1fr)}#premium-admin .action-btn{width:100%}}
+#dupes-overlay .popup{display:flex;flex-direction:column;overflow:visible;max-height:88dvh;min-width:0}
+#dupes-overlay .popup>.popup-close-x{position:absolute!important;float:none;margin:0;top:12px;right:14px}
+#dupes-overlay .popup>.popup-handle{flex:none}
+#dupes-overlay .popup>.popup-body{overflow:auto;overscroll-behavior:contain;scroll-padding-block:16px;min-height:0;margin-top:36px;padding-top:8px}
+#dupes-body{font-size:14px;line-height:1.55;overflow-wrap:anywhere;min-width:0}
+#dupes-body .pay-item{display:block;padding:16px 0;cursor:default}
+#dupes-body .pay-meta{color:var(--text-dim);font-size:13px;overflow-wrap:anywhere;line-height:1.55;white-space:normal}
+#dupes-body .dupe-open{display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;gap:12px;min-width:0;width:100%;text-align:left;background:none;border:0;padding:0;cursor:pointer;font:inherit;color:var(--text)}
+#dupes-body .dupe-open>span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+#dupes-body :is(.dupe-badges,.dupe-actions){display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+#dupes-body .dupe-badges:empty{display:none}
+#dupes-body .dupe-actions{margin-top:16px}
+#dupes-body .badge{white-space:normal;max-width:100%;line-height:1.45}
+#dupes-body .action-btn{min-height:44px;min-width:0;white-space:normal;font-size:13px;line-height:1.4;padding:10px 12px}
+#dupes-body .popup-section-title{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0 0;line-height:1.5;color:var(--text)}
+#dupes-body .popup-section-title+.pay-meta,#dupes-body>.pay-meta+button{margin-top:16px}
+#dupes-body .danger,#dupes-body .badge-danger,#dupes-body .pay-meta.danger{color:#ffaaa6!important}
+html[data-theme=light] #dupes-body :is(.danger,.badge-danger,.pay-meta.danger){color:#982221!important}
+#dupes-body button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+#dupes-overlay .popup-body>.popup-section-title{color:var(--text);line-height:1.55;margin-bottom:16px}
+#dupes-body .dupe-badges .badge,#dupes-body .popup-section-title .badge{font-size:12px}
+#dupes-body .badge.badge-warn{color:#ffcb77}
+#dupes-body .badge.badge-act{color:#ffad7b}
+#dupes-body .badge.badge-ok{color:#84e9b3}
+html[data-theme=light] #dupes-body .badge.badge-warn{color:#79520b}
+html[data-theme=light] #dupes-body .badge.badge-act{color:#993d13}
+html[data-theme=light] #dupes-body .badge.badge-ok{color:#155e39}
 </style>
 <style id="member-gifts">
 /* Only the two child dialogs of the member card. */
@@ -4110,7 +4173,7 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
     <button class="ui-close-control popup-close-x" onclick="closeDupes()" title="Закрыть" aria-label="Закрыть" type="button"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
     <div class="popup-handle"></div>
     <div class="popup-body">
-    <div class="popup-section-title" style="margin-top:0">Сцепленные карточки</div>
+    <div class="popup-section-title" style="margin-top:0">Совпадения карточек</div>
     <div id="dupes-body"><div class="loading">Загрузка...</div></div>
 
     </div>
@@ -4303,7 +4366,7 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v315';
+const BUILD_VERSION = 'admin-v316';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -4473,13 +4536,47 @@ async function loadQuestions(){
 // и в базе появляется вторая карточка того же человека. Сильные совпадения —
 // телефон, email, profile_id, vk_id, client_id. Слабые — имя и username: они
 // шумнее, но только они ловят чехарду, где совпасть больше нечему.
-// Склейку отсюда СОЗНАТЕЛЬНО не делаем — часть пар окажется разными людьми
-// (муж и жена на одном телефоне), а /users/merge необратим.
+let dupeRun=0,dupeWriting=false,dupeReturn=null;
 function openDupes(){
-  document.getElementById('dupes-overlay').classList.add('open');
-  loadDupes();
+ const o=document.getElementById('dupes-overlay');
+ o.returnTo=document.activeElement;
+ o.classList.add('open');o.querySelector('.popup-body').scrollTop=0;
+ o.querySelector('.ui-close-control').focus({preventScroll:true});
+ o.onkeydown=e=>{
+  if(e.isComposing||e.defaultPrevented)return;
+  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeDupes()}
+  if(e.key!=='Tab')return;
+  const items=o.querySelectorAll('button:enabled');
+  if(e.target===(e.shiftKey?items[0]:items[items.length-1])){
+   e.preventDefault();items[e.shiftKey?items.length-1:0]?.focus();
+  }
+ };
+ loadDupes();
 }
-function closeDupes(){ document.getElementById('dupes-overlay').classList.remove('open'); }
+function closeDupes(){
+ const o=document.getElementById('dupes-overlay');
+ ++dupeRun;ORPHAN_KEEP=0;DUPES_LAST=null;DUPES_INDEX={};
+ o.classList.remove('open');
+ o.returnTo?.focus({preventScroll:true});o.returnTo=null;
+}
+function inspectDupe(id){
+  id=Number(id);
+ const o=document.getElementById('dupes-overlay');
+ if(dupeWriting||!DUPES_INDEX[id])return;
+ if(!allUsers.some(u=>u.id===id)){alert('Карточка №'+id+' не найдена в списке. Обнови данные.');return}
+ dupeReturn={target:document.activeElement,top:o.querySelector('.popup-body').scrollTop};
+ o.classList.remove('open');
+ openPopup(id);
+}
+function lockDupes(value){
+ dupeWriting=value;
+ document.querySelectorAll('#dupes-body button').forEach(b=>b.disabled=value);
+ if(value)document.querySelector('#dupes-overlay .ui-close-control').focus({preventScroll:true});
+}
+async function refreshAfterDupe(){
+ if(document.getElementById('dupes-overlay').classList.contains('open'))await loadDupes();
+ await loadUsers();
+}
 
 function dupeRow(r, keepId, group){
   const isKeep = r.user_id === keepId;
@@ -4507,35 +4604,33 @@ function dupeRow(r, keepId, group){
      главную, вторым — какую в неё присоединить. */
   if(!group){
     if(ORPHAN_KEEP === r.user_id){
-      actions = '<div style="display:flex;gap:8px;margin-top:8px;align-items:center">'
+      actions = '<div class="dupe-actions">'
         + '<span class="badge badge-act">главная — выбери вторую</span>'
-        + '<button class="action-btn" style="padding:4px 10px;font-size:11px" '
+        + '<button class="action-btn" type="button" '
         + 'onclick="event.stopPropagation();orphanPick(0)">Отменить</button></div>';
     } else if(ORPHAN_KEEP){
-      actions = '<div style="display:flex;gap:8px;margin-top:8px">'
-        + '<button class="action-btn" style="padding:4px 10px;font-size:11px" '
-        + 'onclick="event.stopPropagation();mergeDupe(' + ORPHAN_KEEP + ',' + r.user_id + ',' + jsArg('manual') + ')">Присоединить к главной</button></div>';
+      actions = '<div class="dupe-actions">'
+        + '<button class="action-btn" type="button" '
+        + 'onclick="event.stopPropagation();mergeDupe(' + jsArg(ORPHAN_KEEP) + ',' + jsArg(r.user_id) + ',' + jsArg('manual') + ')">Присоединить к главной</button></div>';
     } else {
-      actions = '<div style="display:flex;gap:8px;margin-top:8px">'
-        + '<button class="action-btn" style="padding:4px 10px;font-size:11px" '
-        + 'onclick="event.stopPropagation();orphanPick(' + r.user_id + ')">Сцепить эту</button></div>';
+      actions = '<div class="dupe-actions">'
+        + '<button class="action-btn" type="button" '
+        + 'onclick="event.stopPropagation();orphanPick(' + jsArg(r.user_id) + ')">Сцепить эту</button></div>';
     }
   }
   if(group && !isKeep){
-    actions = '<div style="display:flex;gap:8px;margin-top:8px">'
-      + '<button class="action-btn" style="padding:4px 10px;font-size:11px" '
-      + 'onclick="event.stopPropagation();mergeDupe(' + group.keep_user_id + ',' + r.user_id + ',' + jsArg(group.weight) + ')">Склеить в главную</button>'
+    actions = '<div class="dupe-actions">'
+      + '<button class="action-btn" type="button" '
+      + 'onclick="event.stopPropagation();mergeDupe(' + jsArg(group.keep_user_id) + ',' + jsArg(r.user_id) + ',' + jsArg(group.weight) + ')">Склеить в главную</button>'
       + (r.payments ? ''
-         : '<button class="action-btn" style="padding:4px 10px;font-size:11px" '
-           + 'onclick="event.stopPropagation();dropDupe(' + r.user_id + ')">Удалить</button>')
+         : '<button class="action-btn danger" type="button" '
+           + 'onclick="event.stopPropagation();dropDupe(' + jsArg(r.user_id) + ')">Удалить</button>')
       + '</div>';
   }
-  return '<div class="pay-item" style="cursor:pointer" onclick="closeDupes();openPopup(' + r.user_id + ')">'
-    + '<div class="pay-info">'
-    + '<div class="pay-name">' + (r.name || '—') + ' ' + marks.join(' ') + '</div>'
-    + '<div class="pay-meta">' + bits + '</div>'
-    + actions
-    + '</div></div>';
+  return '<div class="pay-item"><button type="button" class="dupe-open" onclick="inspectDupe('+jsArg(r.user_id)+')">'+
+    '<span><b>'+escapeHtmlAdm(r.name||'Участник')+' · №'+r.user_id+'</b></span>'+
+    '<span class="dupe-badges">'+marks.join('')+'</span>'+
+    (bits?'<span class="pay-meta">'+escapeHtmlAdm(bits)+'</span>':'')+'</button>'+actions+'</div>';
 }
 
 // Склейка НЕОБРАТИМА, поэтому показываем словами, что именно останется. Правило
@@ -4543,7 +4638,9 @@ function dupeRow(r, keepId, group){
 // у главной нет. Исключение — если profile_id есть только у второй: тогда данные
 // подписки берутся оттуда, иначе в карточке остаётся мусор вроде "Ручная оплата".
 async function mergeDupe(keepId, dropId, weight){
-  ORPHAN_KEEP = 0;
+  keepId=Number(keepId);dropId=Number(dropId);
+  if(dupeWriting||!DUPES_INDEX[keepId]||!DUPES_INDEX[dropId]||keepId===dropId)return;
+  if(weight==='manual'&&ORPHAN_KEEP!==keepId)return;
   const keep = DUPES_INDEX[keepId] || {}, drop = DUPES_INDEX[dropId] || {};
   const gained = [];
   ['phone','profile_id','email','telegram_id','vk_id','salebot_client_id'].forEach(f => {
@@ -4555,6 +4652,7 @@ async function mergeDupe(keepId, dropId, weight){
     + '\n\nДействие необратимо.';
   if(weight === 'weak') text = 'ВНИМАНИЕ: совпало только имя или username. Убедись, что это один человек.\n\n' + text;
   if(!confirm(text)) return;
+  lockDupes(true);
   try{
     const r = await fetch(API+'/users/merge?x_admin_token='+ADMIN_TOKEN, {
       method:'POST', headers:{'Content-Type':'application/json'},
@@ -4562,22 +4660,25 @@ async function mergeDupe(keepId, dropId, weight){
     });
     const d = await r.json();
     if(!r.ok) throw new Error(d.detail || 'сервер отказал');
-    loadDupes();
-  }catch(e){ alert('Не склеилось: ' + e.message); }
+    await refreshAfterDupe();
+  }catch(e){ alert('Не склеилось: ' + e.message); }finally{lockDupes(false)}
 }
 
 // Удаление предлагается только там, где за карточкой нет успешных платежей.
 // Сервер проверяет это ещё раз сам — на случай, если данные на экране устарели.
 async function dropDupe(userId){
-  const u = DUPES_INDEX[userId] || {};
+  userId=Number(userId);
+  const u=DUPES_INDEX[userId];
+  if(dupeWriting||!u||u.payments)return;
   if(!confirm('Удалить карточку «' + (u.name || userId) + '» (id ' + userId + ') насовсем?\n'
     + 'За ней не числится успешных платежей. Действие необратимо.')) return;
+  lockDupes(true);
   try{
     const r = await fetch(API+'/users/'+userId+'?x_admin_token='+ADMIN_TOKEN, {method:'DELETE'});
     const d = await r.json();
     if(!r.ok) throw new Error(d.detail || 'сервер отказал');
-    loadDupes();
-  }catch(e){ alert('Не удалилось: ' + e.message); }
+    await refreshAfterDupe();
+  }catch(e){ alert('Не удалилось: ' + e.message); }finally{lockDupes(false)}
 }
 
 let DUPES_INDEX = {};   // user_id → строка, нужен для предпросмотра склейки
@@ -4587,20 +4688,38 @@ let ORPHAN_KEEP = 0;
 let DUPES_LAST = null;
 
 function orphanPick(userId){
-  ORPHAN_KEEP = userId;
-  if(DUPES_LAST) renderDupes(DUPES_LAST);
+  userId=Number(userId);
+  if(dupeWriting||!DUPES_LAST||userId&&!DUPES_LAST.orphans.some(r=>r.user_id===userId))return;
+  const prior=ORPHAN_KEEP;
+  ORPHAN_KEEP=userId;
+  renderDupes(DUPES_LAST);
+  const i=DUPES_LAST.orphans.findIndex(r=>r.user_id===(userId||prior));
+  const rows=document.querySelectorAll('#dupes-body .pay-item');
+  rows[rows.length-DUPES_LAST.orphans.length+i]?.querySelector('.dupe-actions button')?.focus({preventScroll:true});
 }
 
+function dupeError(){
+ const el=document.getElementById('dupes-body');
+ DUPES_LAST=null;DUPES_INDEX={};ORPHAN_KEEP=0;
+ el.innerHTML='<p class="pay-meta">Не удалось проверить совпадения карточек.</p><button class="action-btn" type="button">Повторить</button>';
+ el.querySelector('button').onclick=loadDupes;
+}
+function validDupes(d){
+ const validRow=r=>Number.isSafeInteger(r?.user_id)&&r.user_id>0&&Number.isInteger(r.payments)&&r.payments>=0;
+ return Array.isArray(d?.groups)&&Array.isArray(d.orphans)&&[d.strong,d.weak,d.double_active].every(Number.isInteger)&&d.count===d.groups.length&&d.orphans_count===d.orphans.length&&
+  d.orphans.every(validRow)&&d.groups.every(g=>Array.isArray(g.rows)&&g.rows.length>1&&g.rows.every(validRow)&&g.rows.some(r=>r.user_id===g.keep_user_id));
+}
 async function loadDupes(){
-  const el = document.getElementById('dupes-body');
-  el.innerHTML = '<div class="loading">Загрузка...</div>';
-  try{
-    const d = await fetch(API+'/users/duplicates?x_admin_token='+ADMIN_TOKEN).then(r=>r.json());
-    DUPES_LAST = d;
-    renderDupes(d);
-  }catch(e){
-    el.innerHTML = '<div class="pay-meta">Не удалось загрузить: ' + e + '</div>';
-  }
+ const n=++dupeRun,el=document.getElementById('dupes-body');
+ ORPHAN_KEEP=0;DUPES_LAST=null;DUPES_INDEX={};
+ el.innerHTML='<div class="loading">Загружаю совпадения…</div>';
+ try{
+  const d=await admJson(API+'/users/duplicates?x_admin_token='+encodeURIComponent(ADMIN_TOKEN),{cache:'no-store'});
+  if(n!==dupeRun)return;
+  if(!validDupes(d))throw Error();
+  DUPES_LAST=d;renderDupes(d);
+  if(dupeWriting)lockDupes(true);
+ }catch(e){if(n===dupeRun)dupeError()}
 }
 
 function renderDupes(d){
@@ -4609,42 +4728,40 @@ function renderDupes(d){
     DUPES_INDEX = {};
     (d.groups||[]).forEach(g => g.rows.forEach(r => { DUPES_INDEX[r.user_id] = r; }));
     (d.orphans||[]).forEach(r => { DUPES_INDEX[r.user_id] = r; });
-    let h = '<div class="pay-meta" style="margin-bottom:12px">'
+    let h = !d.count&&!d.orphans_count?'':'<div class="pay-meta" style="margin-bottom:12px">'
       + 'Групп: ' + d.count + ' · надёжных: ' + d.strong + ' · по имени: ' + d.weak
       + ' · без мессенджера: ' + d.orphans_count + '</div>';
 
     if(d.double_active){
-      h += '<div class="pay-meta" style="margin-bottom:12px;color:#dc3545">'
-        + 'У ' + d.double_active + ' — две живые подписки сразу. Это про деньги, смотреть первым.</div>';
+      h += '<div class="pay-meta danger" style="margin-bottom:12px">'
+        + 'Групп с несколькими активными подписками — ' + d.double_active + '. Сначала проверь их.</div>';
     }
 
     if(!d.count && !d.orphans_count){
-      h += '<div class="pay-meta">Ничего не сцеплено — база чистая.</div>';
+      h += '<div class="pay-meta">Совпадений и платёжных профилей без мессенджера не найдено.</div>';
     }
 
     (d.groups||[]).forEach(g => {
       const flag = g.both_active ? ' <span class="badge badge-danger">две подписки</span>' : '';
       const weak = g.weight === 'weak' ? ' <span class="badge badge-warn">слабый признак</span>' : '';
       h += '<div style="margin-bottom:16px">'
-        + '<div class="popup-section-title" style="margin-bottom:6px">'
-        + 'Совпал ' + g.label + ': ' + g.value + flag + weak + '</div>'
+        + '<div class="popup-section-title" >'
+        + 'Совпал ' + escapeHtmlAdm(g.label) + ': ' + escapeHtmlAdm(g.value) + flag + weak + '</div>'
         + g.rows.map(r => dupeRow(r, g.keep_user_id, g)).join('')
         + '</div>';
     });
 
     if(d.orphans_count){
       h += '<div style="margin-bottom:16px">'
-        + '<div class="popup-section-title" style="margin-bottom:6px">'
-        + 'Оплата есть, мессенджера нет</div>'
+        + '<div class="popup-section-title" >'
+        + 'Платёжные профили без мессенджера</div>'
         + '<div class="pay-meta" style="margin-bottom:8px">'
-        + 'На эти карточки легла оплата, но открыть приложение с них некому.</div>'
+        + 'У карточек нет Telegram и ВК. Перед объединением проверь данные и историю оплат.</div>'
         + d.orphans.map(r => dupeRow(r, 0, null)).join('')
         + '</div>';
     }
     el.innerHTML = h;
-  }catch(e){
-    el.innerHTML = '<div class="pay-meta">Не удалось загрузить: ' + e + '</div>';
-  }
+  }catch(e){dupeError()}
 }
 
 function openRegistrationReport(){
@@ -7077,17 +7194,72 @@ async function submitPoints(){
 
 /* ── Удаление карточки ── */
 
+function linkedTelegramNumber(text){
+ const raw=text.trim();
+ return /^[1-9]\d{4,15}$/.test(raw)&&Number.isSafeInteger(Number(raw))?Number(raw):null;
+}
 async function loadLinkedTelegram(uid){
  const my=popupSeq;
  if(currentUser?.id!==uid)return;
  let box=document.getElementById('linked-tg-editor');
- if(!box){box=document.createElement('section');box.id='linked-tg-editor';box.style.cssText='padding:16px 0;border-top:1px solid var(--line)';document.getElementById('client-subscription-actions').after(box)}
+ if(!box){
+  box=document.createElement('section');box.id='linked-tg-editor';
+  document.getElementById('client-subscription-actions').after(box);
+ }
+ const url=API+'/admin/users/'+uid+'/telegram-accounts?x_admin_token='+encodeURIComponent(ADMIN_TOKEN);
+ const session=box.session={};
+ const current=()=>my===popupSeq&&currentUser?.id===uid&&box.session===session;
+ function check(d){
+  if(d?.owner_user_id!==uid||!Array.isArray(d.accounts))throw Error('Проверь основную карточку и обнови список.');
+ }
+ function draw(d,result=''){
+  box.innerHTML='<h3>Telegram-аккаунты одной карточки</h3>'+
+   d.accounts.map(a=>'<p>'+escapeHtmlText([a.username?'@'+a.username.replace(/^@/,''):'',a.telegram_id||'Telegram ID не указан',a.primary?'основной':''].filter(Boolean).join(' · '))+'</p>').join('')+
+   '<p>Подписка общая. История, баллы и прогресс каждого аккаунта сохраняются.</p>'+
+   '<label for="linked-tg-id">Telegram ID для привязки</label><input id="linked-tg-id" inputmode="numeric" autocomplete="off" placeholder="Например, 123456789">'+
+   '<button class="action-btn" id="linked-tg-add" type="button">Добавить аккаунт</button><p id="linked-tg-state" role="status"></p>';
+  const input=box.querySelector('input'),status=box.querySelector('[role=status]'),add=box.querySelector('button');
+  status.textContent=result;
+  add.onclick=async()=>{
+   if(!current()||add.disabled)return;
+   const telegram_id=linkedTelegramNumber(input.value);
+   if(!telegram_id){status.textContent='Проверь Telegram ID. Нужен точный номер без пробелов.';input.focus();return}
+   if(d.accounts.some(a=>Number(a.telegram_id)===telegram_id)){status.textContent='Этот аккаунт уже в карточке.';return}
+   if(!confirm('Добавить Telegram ID '+telegram_id+' к карточке №'+uid+' ('+memberDisplayName(currentUser)+')? У аккаунтов будет общая подписка.'))return;
+   add.disabled=input.disabled=true;
+   status.textContent='Добавляю аккаунт…';
+   try{
+    const updated=await admJson(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({telegram_id})});
+    check(updated);
+    if(!updated.accounts.some(a=>Number(a.telegram_id)===telegram_id))throw Error('Привязка не подтверждена. Проверь список аккаунтов.');
+    for(const a of updated.accounts){
+     const u=allUsers.find(x=>x.id===a.user_id);
+     if(u)u.linked_accounts=updated;
+    }
+    renderUsersList();
+    if(current()){
+     currentUser.linked_accounts=updated;
+     draw(updated,'Аккаунт добавлен.');
+     box.querySelector('button').focus({preventScroll:true});
+    }
+   }catch(e){
+    if(current()){status.textContent=e.message;add.disabled=input.disabled=false}
+   }
+  };
+ }
  box.textContent='Загружаю Telegram-аккаунты…';
- try{const r=await fetch(API+'/admin/users/'+uid+'/telegram-accounts?x_admin_token='+encodeURIComponent(ADMIN_TOKEN));const d=await r.json();if(!r.ok)throw Error(d.detail||'Ошибка');if(my!==popupSeq||currentUser?.id!==uid)return;
- box.innerHTML='<h3>Telegram-аккаунты одной карточки</h3>'+d.accounts.map(a=>'<p>'+escapeHtmlText((a.username?'@'+a.username+' · ':'')+a.telegram_id+(a.primary?' · основной':''))+'</p>').join('')+'<p>Подписка общая. История, баллы и прогресс каждого аккаунта сохраняются.</p><label for="linked-tg-id" style="display:block;margin-bottom:12px">Telegram ID второго аккаунта</label><input id="linked-tg-id" inputmode="numeric" placeholder="Например, 123456789" style="width:100%;min-height:46px;padding:10px 12px;margin-bottom:12px"><button class="action-btn" id="linked-tg-add" type="button">Добавить аккаунт</button><p id="linked-tg-state" role="status"></p>';
- document.getElementById('linked-tg-add').onclick=async function(){const raw=document.getElementById('linked-tg-id').value.trim(),status=document.getElementById('linked-tg-state');if(!/^[1-9]\d{4,15}$/.test(raw)){status.textContent='Укажи Telegram ID числом';return}this.disabled=true;try{const r=await fetch(API+'/admin/users/'+uid+'/telegram-accounts?x_admin_token='+encodeURIComponent(ADMIN_TOKEN),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({telegram_id:Number(raw)})});const d=await r.json();if(!r.ok)throw Error(d.detail||'Не удалось добавить');for(const a of d.accounts){const u=allUsers.find(x=>x.id===a.user_id);if(u)u.linked_accounts=d}renderUsersList();if(my===popupSeq)await loadLinkedTelegram(uid)}catch(e){status.textContent=e.message;this.disabled=false}};
- }catch(e){if(my===popupSeq&&currentUser?.id===uid)box.textContent=e.message}
+ try{
+  const d=await admJson(url,{cache:'no-store'});
+  if(!current())return;
+  check(d);draw(d);
+ }catch(e){
+  if(!current())return;
+  box.textContent='Не удалось загрузить Telegram-аккаунты.';
+  const retry=document.createElement('button');retry.type='button';retry.className='action-btn';
+  retry.textContent='Повторить';retry.onclick=()=>loadLinkedTelegram(uid);box.append(retry);
+ }
 }
+
 async function deleteCurrentUser(){
   if(!currentUser)return;
   const id=currentUser.id,my=popupSeq;
@@ -8306,13 +8478,23 @@ function closePopup(e,completed=false){
     const changed=document.getElementById('popup-input-notes').value!==String(currentUser.notes||'').replace(/\r\n?/g,'\n')||
       document.getElementById('popup-input-revenue').value!==String(currentUser.manual_revenue||'');
     const draft=document.getElementById('payload-input').value.trim();
-    if((changed||draft)&&!confirm('В карточке есть несохранённые изменения или черновик. Закрыть и сбросить их?'))return;
+    const review=document.querySelector('#mp-admin-card [data-mpa-note]');
+    const unsavedReview=review&&review.value!==review.defaultValue;
+    if((changed||draft||unsavedReview)&&!confirm('В карточке есть несохранённые изменения или черновик. Закрыть и сбросить их?'))return;
   }
   popupSeq++;
   overlay.classList.remove('open');
   let target=memberReturnTarget;
   if(target?.dataset?.memberId&&!target.isConnected)target=document.querySelector('#users-list [data-member-id="'+Number(target.dataset.memberId)+'"]');
   memberReturnTarget=null;
+  if(dupeReturn){
+    const from=dupeReturn,o=document.getElementById('dupes-overlay');
+    dupeReturn=null;o.classList.add('open');
+    if(completed)loadDupes();
+    else o.querySelector('.popup-body').scrollTop=from.top;
+    (from.target?.isConnected?from.target:o.querySelector('.ui-close-control')).focus({preventScroll:true});
+    return;
+  }
   if(target?.isConnected)target.focus({preventScroll:true});
 }
 document.getElementById('popup').addEventListener('keydown',e=>{
@@ -11817,7 +11999,13 @@ async function saveUserPatch(){
       body:JSON.stringify({manual_revenue:revenue,notes})
     });
     if (!rN.ok){ const dN = await rN.json().catch(()=>({})); throw new Error(dN.detail || ('сервер ответил ' + rN.status)); }
-    if(my===popupSeq)closePopup(null,true);
+    if(my===popupSeq){
+      const review=document.querySelector('#mp-admin-card [data-mpa-note]');
+      if(review&&review.value!==review.defaultValue){
+        currentUser={...currentUser,notes,manual_revenue:revenue};
+        showActionResult('Карточка сохранена. Комментарий к проекту остался в черновике.','ok');
+      }else closePopup(null,true);
+    }
     await loadUsers();
   }catch(e){alert('Не удалось сохранить изменения карточки №'+cardId+'.');}
 }
@@ -25617,16 +25805,132 @@ async function savePromoBonusPolicy(){try{const r=await fetch(API+'/sales-offers
 /* Add-on entitlement and project review; never changes billing or sends messages. */
 (function(){
 'use strict';
-let seq=0,state=null,uid=null,busy=false,currentBox=null;
+
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function api(path,method='GET',data,query=''){const r=await fetch(API+'/member-profiles'+path+'?x_admin_token='+encodeURIComponent(ADMIN_TOKEN)+query,{method,cache:'no-store',headers:{'Content-Type':'application/json'},...(data===undefined?{}:{body:JSON.stringify(data)})});const d=await r.json();if(!r.ok)throw Object.assign(Error(typeof d.detail==='string'?d.detail:'Проверь поля профиля и ссылку на сайт.'),{status:r.status});return d;}
-function message(text){const e=currentBox?.querySelector('#mp-admin-status');if(e)e.textContent=text;}
 function anchor(url){try{const u=new URL(url);if(!['http:','https:'].includes(u.protocol)||u.username||u.password)return '';return '<a href="'+esc(u.href)+'" target="_blank" rel="noopener noreferrer">Открыть ссылку проекта</a>';}catch(e){return '';}}
-function render(){const box=currentBox;if(!box||!state)return;const p=state.project;box.innerHTML=(state.has_profile?'<div class="mp-admin-actions"><button type="button" class="action-btn" data-mpa="moderate">'+(state.profile_deleted?'Удалённый профиль':state.member_active?'Изменить профиль':'Профиль в архиве')+'</button></div>':'')+'<h3>Премиальный профиль</h3><p class="pay-meta">Отдельное право участника. Назначение здесь не меняет подписку, не списывает деньги или баллы.</p><p>'+(state.premium_granted?'Право выдано'+(state.premium_active?'':' · сейчас неактивно'):'Право не выдано')+'</p><div class="mp-admin-actions"><button class="action-btn" data-mpa="grant">'+(state.premium_granted?'Снять премиум':'Выдать премиум')+'</button></div>'+(p?'<h3>Проект участника</h3><p class="mp-admin-copy"><b>'+esc(p.title)+'</b></p><p class="mp-admin-copy">'+esc(p.description)+'</p>'+anchor(p.url)+'<p>Статус: '+esc(({pending:'на рассмотрении',approved:'одобрено',rejected:'нужны изменения',hidden:'скрыто',draft:'черновик'})[state.project_status]||state.project_status)+'</p><label class="mp-admin-field">Комментарий участнику<textarea id="mp-admin-note" maxlength="500">'+esc(state.review_note)+'</textarea></label><div class="mp-admin-actions">'+(state.project_status==='pending'?'<button class="action-btn" data-mpa="approve">Одобрить публикацию</button><button class="action-btn" data-mpa="reject">Вернуть на доработку</button>':'')+(state.published?'<button class="action-btn" data-mpa="hide">Скрыть из каталога</button>':'')+'</div>':'<p class="pay-meta">Заявки на публикацию проекта пока нет.</p>')+'<p id="mp-admin-status" role="status" class="mp-admin-copy"></p>';}
-async function load(id,target=null){const n=++seq;uid=Number(id);state=null;busy=false;const box=target||document.getElementById('mp-admin-card');if(!box)return;if(currentBox&&currentBox!==box)currentBox.innerHTML='';currentBox=box;box.textContent='Загружаю профиль…';try{const data=await api('/admin/'+uid);if(n!==seq)return;state=data;render();}catch(e){if(n===seq)box.textContent=e.message;}}
-async function act(kind){if(busy||!state)return;if(kind==='moderate')return openProfiles(uid);const n=seq,target=uid;busy=true;document.querySelectorAll('[data-mpa]').forEach(e=>e.disabled=true);try{const data=kind==='grant'?await api('/admin/'+target+'/premium','PUT',{revision:state.revision,enabled:!state.premium_granted}):await api('/admin/'+target+'/review','POST',{revision:state.revision,decision:kind,note:document.getElementById('mp-admin-note')?.value||''});if(n!==seq)return;state={...state,...data};render();message('Сохранено.');}catch(e){if(n===seq)message(e.message+' При изменении другим администратором открой карточку заново.');}finally{if(n===seq){busy=false;document.querySelectorAll('[data-mpa]').forEach(e=>e.disabled=false);}}}
-async function pending(){const box=document.getElementById('mp-admin-pending');box.hidden=false;box.textContent='Загружаю заявки…';try{const data=await api('/admin-projects/pending');box.innerHTML='<h3>Проекты на одобрение</h3>'+(data.items.length?data.items.map(p=>'<div class="mp-admin-pending-row"><div><b>'+esc(p.project?.title)+'</b><p class="pay-meta">'+esc(p.name||p.display_name)+'</p></div><button class="action-btn" data-mpa-user="'+Number(p.user_id)+'">Рассмотреть</button></div>').join(''):'<p>Новых заявок нет.</p>')+'<button class="action-btn" id="mp-pending-close">Закрыть список</button>';document.getElementById('mp-pending-close').onclick=()=>box.hidden=true;}catch(e){box.textContent=e.message;}}
-document.addEventListener('click',e=>{const button=e.target.closest('[data-mpa]');if(button&&currentBox?.contains(button))act(button.dataset.mpa);const person=e.target.closest('[data-mpa-user]');if(person){const id=Number(person.dataset.mpaUser);const box=document.getElementById('mp-admin-pending');box.innerHTML='<button class="action-btn" id="mp-back-pending">Назад к заявкам</button><div id="mp-admin-inline"></div>';document.getElementById('mp-back-pending').onclick=pending;load(id,document.getElementById('mp-admin-inline'));}});
+const boxes=new WeakMap();
+let profileSource=null,pendingRun=0;
+function message(ctx,text){
+ const e=ctx.box.querySelector('[data-mpa-status]');
+ if(e)e.textContent=text;
+}
+function current(ctx){return ctx.box.isConnected&&boxes.get(ctx.box)===ctx}
+function projectNote(box){return box.querySelector('textarea[data-mpa-note]')}
+function noteDirty(box){
+ const field=projectNote(box);
+ return !!field&&field.value!==field.defaultValue;
+}
+function render(ctx){
+ const {box,state:s,uid:id}=ctx;
+ const p=s.profile_deleted?null:s.project;
+ const action=(key,title,role='')=>'<button type="button" class="action-btn'+role+'" data-mpa="'+key+'">'+title+'</button>';
+ const actions=html=>html?'<div class="mp-admin-actions">'+html+'</div>':'';
+ let right=s.premium_granted?(s.premium_active?'Действует без срока':'Право выдано · сейчас неактивно'):'Право не выдано';
+ if(s.premium_granted&&s.premium_active&&s.premium_until){
+  const until=new Date(s.premium_until.replace(/Z?$/,'Z'));
+  if(Number.isFinite(until.getTime()))right='До '+until.toLocaleString('ru-RU',{timeZone:'Europe/Moscow',dateStyle:'short',timeStyle:'short'})+' МСК';
+ }
+ let html=(box.id==='mp-admin-inline'?'<b>'+esc(s.display_name)+' · №'+id+'</b>':'')+
+  (s.has_profile?actions(action('moderate',s.profile_deleted?'Удалённый профиль':s.member_active?'Изменить профиль':'Профиль в архиве')):'')+
+  '<h3>Премиальный профиль</h3><p>'+esc(right)+'</p>'+
+  (!s.premium_granted&&s.member_active?'<p class="pay-meta">Подписка не меняется, оплата не записывается.</p>':'')+
+  (s.premium_granted?actions(action('grant','Снять премиум',' danger')):s.member_active?actions(action('grant','Выдать без срока')):'<p>Для выдачи нужно действующее участие в клубе.</p>');
+ if(p){
+  const status=({pending:'на рассмотрении',approved:'одобрено',rejected:'нужны изменения',hidden:'скрыто',draft:'черновик'})[s.project_status]||s.project_status;
+  const decision=s.project_status==='pending'?((s.premium_active?action('approve','Одобрить публикацию',' primary'):'')+action('reject','Вернуть на доработку')):'';
+  const buttons=decision+(s.published?action('hide','Скрыть из каталога',' danger'):'');
+  html+='<h3>Проект участника</h3><p class="mp-admin-copy"><b>'+esc(p.title)+'</b></p>'+
+   (p.description?'<p class="mp-admin-copy">'+esc(p.description)+'</p>':'')+anchor(p.url)+
+   '<p>Статус: '+esc(status)+'</p>'+
+   (decision&&!s.premium_active?'<p>Для публикации нужен активный премиум.</p>':'')+
+   (buttons?'<label class="mp-admin-field">Комментарий участнику<textarea data-mpa-note maxlength="500">'+esc(s.review_note)+'</textarea></label>'+actions(buttons):
+    s.review_note?'<p class="mp-admin-copy">'+esc(s.review_note)+'</p>':'');
+ }else if(!s.profile_deleted)html+='<p class="pay-meta">Заявки на публикацию проекта пока нет.</p>';
+ box.innerHTML=html+'<p data-mpa-status role="status" class="mp-admin-copy"></p>';
+}
+async function load(id,target=null){
+ const box=target||document.getElementById('mp-admin-card');
+ if(!box)return;
+ const ctx={uid:Number(id),box,busy:false,state:null};boxes.set(box,ctx);
+ box.textContent='Загружаю профиль…';
+ try{
+  const data=await api('/admin/'+ctx.uid);
+  if(!current(ctx))return;
+  if(data.id!==ctx.uid||data.revision==null||typeof data.member_active!=='boolean')throw Error();
+  ctx.state=data;render(ctx);
+ }catch(e){
+  if(!current(ctx))return;
+  box.innerHTML='<p>Не удалось загрузить профиль.</p><button class="action-btn" type="button">Повторить</button>';
+  box.querySelector('button').onclick=()=>load(id,box);
+ }
+}
+async function act(ctx,kind){
+ if(!ctx||!current(ctx)||!ctx.state||ctx.busy)return;
+ const {box,uid:id,state:s}=ctx;
+ if(kind==='moderate'){profileSource=ctx;return openProfiles(id)}
+ const grant=kind==='grant',note=projectNote(box),text=note?.value||'';
+ if(kind==='reject'&&!text.trim()){message(ctx,'Напиши, что нужно изменить.');note?.focus();return}
+ if(grant){
+  const who=(s.display_name||'Участник')+' · №'+id;
+  if(!confirm(s.premium_granted?'Снять премиум у участника '+who+'? Оставшийся срок премиума будет сброшен.':'Выдать премиум без срока участнику '+who+'? Оплата не будет записана.'))return;
+ }
+ ctx.busy=true;
+ const buttons=box.querySelectorAll('[data-mpa],textarea');
+ buttons.forEach(el=>el.disabled=true);
+ message(ctx,'Сохраняю…');
+ try{
+  const data=grant?await api('/admin/'+id+'/premium','PUT',{revision:s.revision,enabled:!s.premium_granted}):await api('/admin/'+id+'/review','POST',{revision:s.revision,decision:kind,note:text});
+  if(!current(ctx))return;
+  if(data.id!==id||data.revision==null)throw Error('Сохранение не подтверждено.');
+  ctx.state={...s,...data};render(ctx);
+  if(grant&&projectNote(box))projectNote(box).value=text;
+  if(grant)box.querySelector('[data-mpa=grant]')?.parentElement.after(box.querySelector('[data-mpa-status]'));
+  if(grant){
+   const u=allUsers.find(u=>u.id===id);
+   if(u){u.premium_active=data.premium_active;u.premium_entitled=data.premium_granted;u.premium_until=data.premium_until;renderUsersList()}
+  }
+  message(ctx,grant?(data.premium_granted?'Премиум выдан без срока.':'Премиум снят.'):'Решение сохранено.');
+  box.querySelector('[data-mpa="'+kind+'"]')?.focus({preventScroll:true});
+ }catch(e){
+  if(!current(ctx))return;
+  message(ctx,e.status===409?e.message+' Проверь актуальную карточку перед повтором.':e.message||'Сохранение не подтверждено.');
+  box.querySelector('[data-mpa-status]')?.scrollIntoView({block:'nearest'});
+ }finally{ctx.busy=false;buttons.forEach(el=>el.disabled=false)}
+}
+async function pending(){
+ const box=document.getElementById('mp-admin-pending');
+ const inline=document.getElementById('mp-admin-inline');
+ if(inline&&(boxes.get(inline)?.busy||(noteDirty(inline)&&!confirm('Вернуться к заявкам и сбросить несохранённый комментарий?'))))return;
+ const n=++pendingRun;
+ box.hidden=false;
+ const close='<button type="button" class="action-btn" id="mp-pending-close">Закрыть список</button>';
+ function show(html){
+  box.innerHTML=html+close;
+  box.querySelector('#mp-pending-close').onclick=()=>{pendingRun++;box.hidden=true;document.querySelector('[onclick^="mpAdminPending"]')?.focus({preventScroll:true})};
+ }
+ show('<p>Загружаю заявки…</p>');
+ try{
+  const data=await api('/admin-projects/pending');
+  if(n!==pendingRun)return;
+  show(data.items.length?data.items.map(p=>'<div class="mp-admin-pending-row"><div><b>'+esc(p.project?.title)+'</b><p class="pay-meta">'+esc(p.name||p.display_name)+' · №'+Number(p.user_id)+'</p></div><button class="action-btn" type="button" data-mpa-user="'+Number(p.user_id)+'">Рассмотреть</button></div>').join(''):'<p>Новых заявок нет.</p>');
+ }catch(e){
+  if(n!==pendingRun)return;
+  show('<p>Не удалось загрузить заявки.</p><button type="button" class="action-btn" data-mpa-retry>Повторить</button>');
+  box.querySelector('[data-mpa-retry]').onclick=pending;
+ }
+}
+document.addEventListener('click',e=>{
+ const button=e.target.closest('[data-mpa]');
+ if(button)act(boxes.get(button.closest('#mp-admin-card,#mp-admin-inline')),button.dataset.mpa);
+ const person=e.target.closest('[data-mpa-user]');
+ if(!person)return;
+ const box=document.getElementById('mp-admin-pending');
+ pendingRun++;
+ box.innerHTML='<button class="action-btn" type="button" id="mp-back-pending">Назад к заявкам</button><div id="mp-admin-inline"></div>';
+ const back=box.querySelector('#mp-back-pending');back.onclick=pending;back.focus({preventScroll:true});
+ load(Number(person.dataset.mpaUser),box.querySelector('#mp-admin-inline'));
+});
 // Keep these rules in sync with BioFields in member_profiles.py.
 function moveProfileLink(bio,site,note){
  const match=/(?:https?:\/\/|www\.)[^\s<>"«»]+|(?:[\p{L}\p{N}_-]+\.)+(?:[a-z]{2,63}|рф|рус|москва|онлайн|сайт|xn--[a-z0-9-]+)(?![\p{L}\p{N}_-])(?:[:/?#][^\s<>"«»]*)?/giu;
@@ -25690,6 +25994,7 @@ function dismissProfiles(back){
  panel.close();
 }
 function openProfiles(id){
+ if(!id)profileSource=null;
  if(!panel){
   panel=document.createElement('dialog');
   panel.id='pm-dialog';panel.setAttribute('aria-labelledby','pm-title');
@@ -25811,15 +26116,16 @@ async function pmClick(event){
  controls.forEach(c=>c.disabled=true);
  try{
   const saved=await api('/admin/'+id+(edit?'/profile':'/visibility'),'PUT',body);
-  if(uid===id&&currentBox?.isConnected){
-   const note=currentBox.querySelector('#mp-admin-note')?.value;
-   seq++;state=saved;busy=false;render();
-   const field=currentBox.querySelector('#mp-admin-note');
-   if(field&&note!==undefined)field.value=note;
+  const source=profileSource;
+  if(source&&source.uid===id&&current(source)){
+   const value=projectNote(source.box)?.value;
+   source.state=saved;render(source);
+   const field=projectNote(source.box);
+   if(field&&value!==undefined)field.value=value;
   }
   if(direct){
    panel.close();
-   if(uid===id&&currentBox?.isConnected)currentBox.querySelector('[data-mpa=moderate]')?.focus({preventScroll:true});
+   if(source&&current(source))source.box.querySelector('[data-mpa=moderate]')?.focus({preventScroll:true});
   }
   else{
    await profiles(offset);
@@ -25997,19 +26303,130 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ge]');if(!
 /* Premium settings use the existing admin editor controls. */
 let vipAdminConfig=null;
 async function vipAdminApi(path,method='GET',body){const r=await fetch(API+'/premium/admin/'+path+'?x_admin_token='+encodeURIComponent(ADMIN_TOKEN),{method,headers:{'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});const d=await r.json();if(!r.ok)throw Error(typeof d.detail==='string'?d.detail:'Проверь настройки');return d;}
+let premiumRun=0,consultationRun=0;
+function premiumChanged(form){
+ return [...form.querySelectorAll('input')].some(i=>i.type==='checkbox'?i.checked!==i.defaultChecked:i.value!==i.defaultValue);
+}
+function closePremiumAdmin(){
+ const o=document.getElementById('premium-admin'),form=o.querySelector('form');
+ if(form?.saving&&!confirm('Запрос уже отправлен. Закрыть окно без ожидания результата?'))return;
+ if(form&&!form.saving&&premiumChanged(form)&&!confirm('Закрыть и сбросить несохранённые настройки премиума?'))return;
+ premiumRun++;consultationRun++;
+ document.removeEventListener('keydown',o.handleKeys);
+ o.classList.remove('open');o.returnTo?.focus({preventScroll:true});
+ vipAdminConfig=null;
+}
 async function openPremiumAdmin(){
- let o=document.getElementById('premium-admin');if(!o){o=document.createElement('div');o.id='premium-admin';o.className='popup-overlay popup-centered';o.innerHTML='<div class="popup" style="max-width:800px;width:100%;max-height:90dvh;overflow:auto;padding:28px"><div class="ie-toolbar"><h2>Премиум</h2><button class="ui-close-control scroll-btn" onclick="document.getElementById(\'premium-admin\').classList.remove(\'open\')" aria-label="Закрыть" type="button"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div><div id="premium-admin-body"></div><p id="premium-admin-status" role="status"></p></div>';document.body.append(o);}o.classList.add('open');
- try{vipAdminConfig=await vipAdminApi('config');renderPremiumAdmin();}catch(e){document.getElementById('premium-admin-status').textContent=e.message;}
+ const run=++premiumRun;
+ let o=document.getElementById('premium-admin');if(!o){o=document.createElement('div');o.id='premium-admin';o.className='popup-overlay popup-centered';o.innerHTML='<div class="popup" role="dialog" aria-modal="true" aria-label="Премиум"><div class="ie-toolbar"><h2>Премиум</h2><button class="ui-close-control scroll-btn" onclick="closePremiumAdmin()" aria-label="Закрыть" type="button"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div><div id="premium-admin-body"></div></div>';document.body.append(o);}
+ const body=o.querySelector('#premium-admin-body');
+ vipAdminConfig=null;consultationRun++;
+ body.textContent='Загружаю настройки…';
+ if(!o.classList.contains('open'))o.returnTo=document.activeElement;
+ o.classList.add('open');o.querySelector('.popup').scrollTop=0;
+ o.querySelector('.ui-close-control').focus({preventScroll:true});
+ o.onclick=e=>{if(overlayShouldClose(e,o))closePremiumAdmin()};
+ if(o.handleKeys)document.removeEventListener('keydown',o.handleKeys);
+ o.handleKeys=e=>{
+  if(e.isComposing||e.defaultPrevented)return;
+  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(!e.repeat)closePremiumAdmin()}
+  if(e.key!=='Tab')return;
+  const items=[...o.querySelectorAll('button:enabled,input:enabled,summary')].filter(el=>el.getClientRects().length);
+  if(!o.contains(e.target)||e.target===(e.shiftKey?items[0]:items.at(-1))){
+   e.preventDefault();(e.shiftKey?items.at(-1):items[0]).focus();
+  }
+ };
+ document.addEventListener('keydown',o.handleKeys);
+ try{
+  const c=await vipAdminApi('config');
+  if(run!==premiumRun)return;
+  if(!Number.isInteger(c.revision)||typeof c.enabled!=='boolean')throw Error();
+  vipAdminConfig=c;renderPremiumAdmin();
+ }catch(e){
+  if(run!==premiumRun)return;
+  vipAdminConfig=null;
+  body.innerHTML='<p>Не удалось загрузить настройки премиума.</p><button class="action-btn" type="button">Повторить</button>';
+  body.querySelector('button').onclick=openPremiumAdmin;
+ }
+}
+function premiumLocal(v){
+ if(!v)return '';
+ return new Date(Date.parse(v.replace(/Z?$/,'Z'))+3*3600000).toISOString().slice(0,16);
+}
+function premiumInstant(value,original){
+ if(original&&value===premiumLocal(original))return original;
+ return new Date(value+':00+03:00').toISOString().slice(0,-1);
+}
+function premiumCampaign(values,prev){
+ const start=values.get('starts_at'),end=values.get('ends_at'),enabled=values.has('campaign_enabled');
+ if(!start&&!end&&!enabled)return null;
+ if(!start||!end)throw Error('Укажи обе даты акции или очисти обе даты для отключённой акции.');
+ const starts_at=premiumInstant(start,prev?.starts_at),ends_at=premiumInstant(end,prev?.ends_at);
+ if(Date.parse(starts_at+'Z')>=Date.parse(ends_at+'Z'))throw Error('Окончание акции должно быть позже начала.');
+ return {...prev,enabled,starts_at,ends_at,gift_points:Number(values.get('campaign_gift'))};
 }
 function renderPremiumAdmin(){
  const c=vipAdminConfig,esc=escapeHtmlAdm,fields=[['year_rubles','Год · ₽'],['forever_rubles','Навсегда · ₽'],['year_points','Год · баллы'],['forever_points','Навсегда · баллы'],['gift_points','Подарок за денежную покупку'],['cards','Карт за продление'],['legendary_weight','Вес легендарных карт'],['activity_multiplier','Множитель баллов за занятия, маршрут и продление']];
- const local=v=>v?new Date(Date.parse(v+'Z')+3*3600000).toISOString().slice(0,16):'';
- document.getElementById('premium-admin-body').innerHTML='<form id="premium-admin-form"><label class="ie-check" style="margin-top:20px"><input type="checkbox" name="enabled" '+(c.enabled?'checked':'')+'> Продажи включены</label><div class="ie-grid">'+fields.map(([key,label])=>'<label class="ie-field">'+label+'<input name="'+key+'" type="number" min="'+(['gift_points'].includes(key)?0:1)+'" step="'+(key.includes('weight')||key.includes('multiplier')?'.1':'1')+'" value="'+Number(c[key])+'" required></label>').join('')+'</div><label class="ie-field">Закрытая группа мастер-майндов<input name="group_url" value="'+esc(c.group_url)+'" placeholder="https://t.me/…"></label><section class="ie-step"><h3>Акция</h3><label class="ie-check" style="margin-top:16px"><input type="checkbox" name="campaign_enabled" '+(c.campaign?.enabled?'checked':'')+'> Включить по расписанию</label><div class="ie-grid"><label class="ie-field">Начало · МСК<input name="starts_at" type="datetime-local" value="'+local(c.campaign?.starts_at)+'"></label><label class="ie-field">Окончание · МСК<input name="ends_at" type="datetime-local" value="'+local(c.campaign?.ends_at)+'"></label></div><label class="ie-field">Подарок вместо обычного · баллы<input name="campaign_gift" type="number" min="0" value="'+Number(c.campaign?.gift_points??10000)+'"></label><p class="pay-meta">Только за рубли. Уже созданные заказы сохраняют свои условия. Само сохранение не запускает рассылку.</p></section><button class="action-btn" type="submit">Сохранить</button></form><details style="margin-top:24px"><summary onclick="loadPremiumConsultations()">Заявки на консультации</summary><div id="premium-consultations"></div></details>';
- document.getElementById('premium-admin-form').onsubmit=savePremiumAdmin;
+ const local=premiumLocal;
+ document.getElementById('premium-admin-body').innerHTML='<form id="premium-admin-form"><label class="ie-check"><input type="checkbox" name="enabled" '+(c.enabled?'checked':'')+'> Продажи включены</label><div class="ie-grid">'+fields.map(([key,label])=>'<label class="ie-field">'+label+'<input name="'+key+'" type="number" min="'+(['gift_points'].includes(key)?0:1)+'" max="'+(key==='cards'?10:key.includes('weight')||key.includes('multiplier')?5:key==='year_points'||key==='forever_points'?10000000:1000000)+'" step="'+(key.includes('weight')||key.includes('multiplier')?'any':'1')+'" value="'+Number(c[key])+'" required></label>').join('')+'</div><label class="ie-field">Закрытая группа мастер-майндов<input name="group_url" value="'+esc(c.group_url).replace(/"/g,"&quot;")+'" placeholder="https://t.me/…"></label><section class="ie-step"><h3>Акция с подарочными баллами</h3><label class="ie-check"><input type="checkbox" name="campaign_enabled" '+(c.campaign?.enabled?'checked':'')+'> Включить по расписанию</label><div class="ie-grid"><label class="ie-field">Начало · МСК<input name="starts_at" type="datetime-local" value="'+local(c.campaign?.starts_at)+'"></label><label class="ie-field">Окончание · МСК<input name="ends_at" type="datetime-local" value="'+local(c.campaign?.ends_at)+'"></label></div><label class="ie-field">Подарок вместо обычного · баллы<input name="campaign_gift" type="number" min="0" max="1000000" required value="'+Number(c.campaign?.gift_points??10000)+'"></label><p class="pay-meta">Только за рубли. Уже созданные заказы сохраняют свои условия. Само сохранение не запускает рассылку.</p></section><button class="action-btn primary" type="submit">Сохранить</button></form><p id="premium-admin-status" role="status"></p><details><summary onclick="loadPremiumConsultations()">Заявки на консультации</summary><div id="premium-consultations"></div></details>';
+ const f=document.getElementById('premium-admin-form');
+ f.onsubmit=savePremiumAdmin;
+ f.oninput=()=>{document.getElementById('premium-admin-status').textContent=''};
 }
-async function savePremiumAdmin(e){e.preventDefault();const f=e.target,values=new FormData(f),c={...vipAdminConfig};for(const key of ['year_rubles','forever_rubles','year_points','forever_points','gift_points','cards','legendary_weight','activity_multiplier'])c[key]=Number(values.get(key));c.enabled=values.has('enabled');c.group_url=values.get('group_url').trim();const start=values.get('starts_at'),end=values.get('ends_at');
- try{if(values.has('campaign_enabled')&&(!start||!end))throw Error('Укажи обе даты акции');c.campaign=start&&end?{enabled:values.has('campaign_enabled'),starts_at:new Date(start+':00+03:00').toISOString().slice(0,-1),ends_at:new Date(end+':00+03:00').toISOString().slice(0,-1),gift_points:Number(values.get('campaign_gift'))}:null;f.querySelector('button[type=submit]').disabled=true;vipAdminConfig=await vipAdminApi('config','PUT',c);renderPremiumAdmin();document.getElementById('premium-admin-status').textContent='Настройки сохранены. Версия '+vipAdminConfig.revision;}catch(x){document.getElementById('premium-admin-status').textContent=x.message;}finally{if(f.isConnected)f.querySelector('button[type=submit]').disabled=false;}}
-async function loadPremiumConsultations(){try{const d=await vipAdminApi('consultations');document.getElementById('premium-consultations').innerHTML=d.items.map(x=>'<section class="ie-step"><strong>'+escapeHtmlAdm(x.name)+' · '+Number(x.telegram_id)+'</strong><p>'+escapeHtmlAdm(x.status==='requested'?'Ждёт согласования':'Ещё не записался')+'</p><p>'+escapeHtmlAdm(x.business||'')+'</p><p>'+escapeHtmlAdm(x.question||'')+'</p><p>'+escapeHtmlAdm(x.availability||'')+'</p></section>').join('')||'<p>Пока нет заявок</p>';}catch(e){document.getElementById('premium-admin-status').textContent=e.message;}}
+async function savePremiumAdmin(e){
+ e.preventDefault();
+ const f=e.target,run=premiumRun,status=document.getElementById('premium-admin-status');
+ if(f.saving||!vipAdminConfig||!f.isConnected)return;
+ const values=new FormData(f),c={...vipAdminConfig};
+ for(const key of ['year_rubles','forever_rubles','year_points','forever_points','gift_points','cards','legendary_weight','activity_multiplier'])c[key]=Number(values.get(key));
+ c.enabled=values.has('enabled');c.group_url=values.get('group_url').trim();
+ const controls=f.querySelectorAll('button,input');
+ try{
+  c.campaign=premiumCampaign(values,c.campaign);
+  if(!c.campaign&&vipAdminConfig.campaign&&!confirm('Удалить расписание акции с подарочными баллами?'))return;
+  f.saving=true;controls.forEach(i=>i.disabled=true);
+  status.textContent='Сохраняю…';
+  const saved=await vipAdminApi('config','PUT',c);
+  if(run!==premiumRun)return;
+  if(!Number.isInteger(saved.revision)||saved.revision<=c.revision)throw Error('Сохранение не подтверждено. Проверь настройки перед повтором.');
+  vipAdminConfig=saved;
+  for(const field of f.querySelectorAll('input')){
+   if(field.type==='checkbox')field.defaultChecked=field.checked;
+   else field.defaultValue=field.value;
+  }
+  status.textContent='Настройки сохранены. Версия '+saved.revision;
+ }catch(x){
+  if(run!==premiumRun)return;
+  status.textContent=x.message||'Сохранение не подтверждено.';
+ }finally{
+  f.saving=false;controls.forEach(i=>i.disabled=false);
+  if(run===premiumRun&&status.textContent){
+   if(document.activeElement===document.body)f.querySelector('[type=submit]').focus({preventScroll:true});
+   status.scrollIntoView({block:'nearest'});
+  }
+ }
+}
+async function loadPremiumConsultations(retry=false){
+ const box=document.getElementById('premium-consultations');
+ const run=++consultationRun;
+ if(box.parentElement.open&&!retry)return;
+ if(retry)box.parentElement.querySelector('summary').focus({preventScroll:true});
+ box.textContent='Загружаю заявки…';
+ try{
+  const d=await vipAdminApi('consultations');
+  if(run!==consultationRun||!box.isConnected)return;
+  box.innerHTML=d.items.map(x=>{
+   const name=x.name||'Участник',id=x.telegram_id?'Telegram ID '+x.telegram_id:x.user_id?'Карточка №'+x.user_id:'Telegram ID не указан';
+   const status=({requested:'Ждёт согласования',available:'Ещё не записался'})[x.status]||'Уточни статус заявки';
+   return '<section class="ie-step"><strong>'+escapeHtmlAdm(name+' · '+id)+'</strong>'+
+    [status,x.business,x.question,x.availability].filter(Boolean).map(s=>'<p>'+escapeHtmlAdm(s)+'</p>').join('')+'</section>';
+  }).join('')||'<p>Пока нет заявок</p>';
+ }catch(e){
+  if(run!==consultationRun||!box.isConnected)return;
+  box.innerHTML='<p>Не удалось загрузить заявки.</p><button type="button" class="action-btn">Повторить</button>';
+  box.querySelector('button').onclick=()=>loadPremiumConsultations(true);
+ }
+}
 
 </script>
 <style id="answer-admin-style">

@@ -192,3 +192,72 @@ test('Leaving the profile deletion confirmation cancels only the upper step',()=
  ctx.dismissProfiles(true);ctx.dismissProfiles(false);
  assert.equal(cancelled,2);
 });
+
+test('Linked Telegram ID is never rounded or parsed as an expression',()=>{
+ const {ctx}=setup('linkedTelegramNumber');
+ assert.equal(ctx.linkedTelegramNumber(' 90000000001 '),90000000001);
+ for(const id of ['9007199254740993','9e10','900 002','000001','-50001','90000.1']){
+  assert.equal(ctx.linkedTelegramNumber(id),null);
+ }
+});
+test('Duplicate lookup distinguishes a real empty result from a failed or partial one',()=>{
+ const {ctx}=setup('validDupes');
+ const empty={count:0,strong:0,weak:0,double_active:0,orphans_count:0,groups:[],orphans:[]};
+ assert.equal(ctx.validDupes(empty),true);
+ for(const reply of [null,{}, {detail:'error'}, {...empty,count:1},{...empty,orphans:[{user_id:2}],orphans_count:1}]){
+  assert.equal(ctx.validDupes(reply),false);
+ }
+});
+test('Late duplicate data cannot replace a newer result',async()=>{
+ const {ctx,calls}=setup('loadDupes');
+ const complete=[];
+ Object.assign(ctx,{dupeRun:0,dupeWriting:false,ORPHAN_KEEP:7,validDupes:()=>true,
+  admJson:()=>new Promise(r=>complete.push(r)),renderDupes:d=>calls.push(d),dupeError:()=>calls.push('failed')});
+ const old=ctx.loadDupes(),newer=ctx.loadDupes();
+ assert.equal(ctx.ORPHAN_KEEP,0);
+ complete[1]('updated');await newer;
+ complete[0]('stale');await old;
+ assert.deepEqual(calls,['updated']);
+});
+test('Merge confirmation is scoped to the current choice, cancellation sends nothing',async()=>{
+ const {ctx,calls,prompts}=setup('mergeDupe');
+ Object.assign(ctx,{dupeWriting:false,ORPHAN_KEEP:7,DUPES_INDEX:{7:{name:'Первый'},8:{name:'Второй'}},
+  confirm:s=>{prompts.push(s);return false}});
+ await ctx.mergeDupe('8','7','manual');await ctx.mergeDupe('7','7','manual');
+ assert.deepEqual(prompts,[]);
+ await ctx.mergeDupe('7','8','manual');assert.equal(prompts.length,1);
+ assert.match(prompts[0],/Первый.*7/);assert.match(prompts[0],/Второй.*8/);assert.deepEqual(calls,[]);
+});
+test('Premium gift timestamps keep their precision on unrelated edits',()=>{
+ const {ctx}=setup('premiumLocal','premiumInstant','premiumCampaign');
+ const prev={enabled:true,starts_at:'2026-12-01T21:00:41.123456',ends_at:'2026-12-31T21:00:00',gift_points:10000};
+ const form=new Map([['campaign_enabled','on'],['starts_at','2026-12-02T00:00'],['ends_at','2027-01-01T00:00'],['campaign_gift','10000']]);
+ const value=ctx.premiumCampaign(form,prev);
+ assert.deepEqual({...value},prev);
+ form.set('ends_at','2027-01-03T02:25');
+ assert.equal(ctx.premiumCampaign(form,prev).ends_at,'2027-01-02T23:25:00.000');
+});
+test('Incomplete or reversed premium schedules cannot silently remove a campaign',()=>{
+ const {ctx}=setup('premiumLocal','premiumInstant','premiumCampaign');
+ const form=new Map([['starts_at','2026-12-02T00:00']]);
+ assert.throws(()=>ctx.premiumCampaign(form,null),/обе даты/);
+ form.set('ends_at','2026-12-01T12:00');
+ assert.throws(()=>ctx.premiumCampaign(form,null),/позже/);
+ assert.equal(ctx.premiumCampaign(new Map(),null),null);
+});
+test('Campaign toggles and text changes are both protected on exit',()=>{
+ const {ctx}=setup('premiumChanged');
+ const fields=[{type:'checkbox',checked:true,defaultChecked:true},{type:'number',value:'990',defaultValue:'990'}];
+ const form={querySelectorAll:()=>fields};
+ assert.equal(ctx.premiumChanged(form),false);
+ fields[0].checked=false;assert.equal(ctx.premiumChanged(form),true);
+ fields[0].checked=true;fields[1].value='';assert.equal(ctx.premiumChanged(form),true);
+});
+test('Saving a member note does not close an unfinished project review',async()=>{
+ const {ctx,calls,elements}=setup('saveUserPatch');
+ ctx.document.querySelector=()=>({value:'draft',defaultValue:''});
+ elements['popup-input-notes']={value:'Заметка'};elements['popup-input-revenue']={value:'0'};
+ ctx.showActionResult=()=>calls.push('saved');
+ const request=ctx.saveUserPatch();ctx.answer(200,{});await request;
+ assert.equal(ctx.currentUser.notes,'Заметка');assert.equal(calls.at(-1),'saved');assert(!calls.includes('closed'));
+});
