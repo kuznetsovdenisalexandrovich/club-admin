@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v317 -->
+<!-- FILE_VERSION: admin-v318 -->
 <html lang="ru" data-theme="light">
 <head><script src="admin-theme.js?v=2" data-designs="default layers flow terra mono cassette" data-key="theme" data-attribute="theme"></script>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
@@ -4393,7 +4393,7 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v317';
+const BUILD_VERSION = 'admin-v318';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -4525,31 +4525,43 @@ async function loadAll(){
 }
 
 let questionFetch=0;
+const questionClosing=new Set();
+function questionSignal(){
+  return typeof AbortSignal!=='undefined'&&AbortSignal.timeout?AbortSignal.timeout(30000):undefined;
+}
+function questionLock(id,value){
+  const row=document.querySelector('#questions-list [data-pa-id="'+id+'"]');
+  if(row)row.querySelectorAll('button').forEach(b=>b.disabled=value);
+}
 async function loadQuestions(){
   const request=++questionFetch;
   const el=document.getElementById('questions-list');
   try{
-    const rows=await admJson(API+'/questions?x_admin_token='+ADMIN_TOKEN,{cache:'no-store'});
+    const rows=await admJson(API+'/questions?x_admin_token='+ADMIN_TOKEN,{cache:'no-store',signal:questionSignal()});
     if(request!==questionFetch)return;
+    if(!Array.isArray(rows)||!rows.every(r=>Number.isSafeInteger(r?.id)&&r.id>0&&typeof r.text==='string'))throw Error();
     if(!rows.length){ el.innerHTML='<div class="empty">Пока нет вопросов</div>'; return; }
     el.innerHTML=rows.map(q=>{
-      const d=admUtcDate(q.created_at)||new Date(NaN);
-      const date=isNaN(d)?'—':(d.toLocaleDateString('ru',{day:'2-digit',month:'short'})+' '+d.toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'}));
-      const who=escapeHtmlAdm(q.name||('id '+q.telegram_id));
+      const date=escapeHtmlAdm(supportDate(q.created_at));
+      const who=escapeHtmlAdm(q.name||'Участник');
       /* v113: имя и текст — от участника, вставлялись сырыми (XSS) */
       return `<div class="pay-item pa-admin-row" data-pa-id="${Number(q.id)}">
         <div class="pay-info">
           <div class="pay-name">${who}</div>
-          <div class="pay-meta">${date}</div>
+          <div class="pay-meta">№ ${q.id} · ${date}</div>
           <div class="pa-admin-text">${escapeHtmlAdm(q.text)}</div>
         </div>
         <div class="pa-actions">
-          <button type="button" class="action-btn pa-main" data-pa-answer="${Number(q.id)}">${q.private_status==='draft'?'Продолжить черновик':'Ответить'}</button>
-          <button type="button" class="action-btn" onclick="resolveQuestion(${Number(q.id)})">Готово</button>
+          <button type="button" class="action-btn primary pa-main" data-pa-answer="${Number(q.id)}">${q.private_status==='draft'?'Продолжить черновик':'Ответить'}</button>
+          <button type="button" class="action-btn" onclick="resolveQuestion(Number(${jsArg(q.id)}))">В архив</button>
         </div>
       </div>`;
     }).join('');
-  }catch(e){ if(request===questionFetch)el.innerHTML='<div class="empty">Не удалось загрузить вопросы</div>'; }
+    for(const id of questionClosing)questionLock(id,true);
+  }catch(e){
+    if(request!==questionFetch)return;
+    el.innerHTML='<div class="empty" role="status">Не удалось загрузить вопросы <button class="action-btn" type="button" onclick="loadQuestions()">Повторить</button></div>';
+  }
 }
 
 /* ── Обращения в поддержку и заявки на награды ── */
@@ -5459,11 +5471,26 @@ async function saveSetting(key, value){
 }
 
 async function resolveQuestion(id){
+  const row=document.querySelector('#questions-list [data-pa-id="'+id+'"]');
+  if(!row||questionClosing.has(id))return;
+  const name=row.querySelector('.pay-name').textContent;
+  if(!confirm('Убрать вопрос № '+id+' ('+name+') из входящих без отправки ответа? Вопрос останется в библиотеке на вкладке «Все».'))return;
+  questionClosing.add(id);
+  questionLock(id,true);
   try{
-    const r=await fetch(API+'/questions/'+id+'?x_admin_token='+ADMIN_TOKEN,{method:'DELETE'});
-    if(!r.ok){ alert('Ошибка'); return; }
-    loadQuestions();
-  }catch(e){ alert('Ошибка соединения'); }
+    const result=await admJson(API+'/questions/'+id+'?x_admin_token='+ADMIN_TOKEN,{method:'DELETE',signal:questionSignal()});
+    if(result?.status!=='ok')throw Error();
+    await loadQuestions();
+  }catch(e){
+    alert('Перенос в архив не подтверждён. Обновите список перед повтором.');
+  }finally{
+    questionClosing.delete(id);
+    questionLock(id,false);
+    if(document.activeElement===document.body){
+      const target=document.querySelector('#questions-list [data-pa-id="'+id+'"] button:last-child')||document.getElementById('pa-library');
+      target.focus({preventScroll:true});
+    }
+  }
 }
 
 async function loadStats(){
@@ -26586,7 +26613,13 @@ async function loadPremiumConsultations(retry=false){
 <style id="answer-admin-style">
 #questions-list .pa-admin-row{display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;padding:16px}
 #questions-list .pa-admin-row .pay-info{flex:1 1 270px;min-width:0;overflow-wrap:anywhere}
-#questions-list .pa-admin-row .pay-name{white-space:normal;overflow-wrap:anywhere}
+#questions-list .pa-admin-row .pay-name{white-space:normal;overflow-wrap:anywhere;overflow:visible;font-size:14px;line-height:1.5}
+#questions-list .pa-admin-row .pay-meta{margin-top:10px;font-size:12px;color:var(--text-dim);line-height:1.5}
+#questions-list .empty{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:16px}
+#questions-list .empty button{min-height:44px;padding-inline:16px}
+#questions-list .pa-actions{max-width:100%}
+#questions-list .pa-actions button{min-width:0;overflow-wrap:anywhere}
+html:not([data-admin-design]) :is(#questions-list,#pa-admin) .pa-main.primary{color:#291f1a!important}
 #questions-list .pa-admin-text{font-size:14px;line-height:1.55;white-space:pre-wrap;margin-top:12px}
 #questions-list .pa-actions,#pa-admin .pa-actions{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
 #pa-admin,#pa-admin *{box-sizing:border-box}
@@ -26595,16 +26628,26 @@ async function loadPremiumConsultations(retry=false){
 #pa-admin[open],#pa-editor,#pa-list{display:grid;gap:16px;align-content:start}
 #pa-admin[open]{grid-template-rows:auto minmax(0,1fr)}
 #pa-admin[open]:has(#pa-admin-status:not(:empty)){grid-template-rows:auto minmax(0,1fr) auto}
-#pa-admin #pa-editor{min-height:0;overflow:auto;overscroll-behavior:contain;padding:6px;margin:-6px}
+#pa-admin #pa-editor{min-height:0;overflow:auto;overscroll-behavior:contain;padding:6px;margin:0 -6px;scroll-padding-block:12px}
 #pa-admin [hidden]{display:none!important}
 #pa-admin *{min-width:0;white-space:normal;overflow-wrap:anywhere}
 #pa-admin #pa-admin-head{display:flex;gap:16px;justify-content:space-between;align-items:center}
-#pa-admin h2{font:700 19px/1.45 var(--disp);margin:0}
+#pa-admin h2{font:700 18px/1.4 var(--disp);margin:0;max-height:24dvh;max-height:min(7lh,24dvh);overflow:auto;overscroll-behavior:contain}
+#pa-admin #pa-admin-status{max-height:18dvh;overflow:auto}
+@media(max-width:420px){
+ #pa-admin{padding:16px}
+ #pa-admin h2{font-size:16px}
+ #pa-admin .pa-actions .action-btn{flex:1 1 max-content}
+}
+@media(max-height:500px){
+ #pa-admin{padding:12px 16px;max-height:calc(100dvh - 16px)}
+ #pa-admin h2{font-size:15px;max-height:19dvh}
+}
 #pa-admin #pa-dismiss{font-size:22px;flex:none;width:44px;padding:0}
 #pa-admin .action-btn,#questions-list .pa-actions .action-btn,#pa-library{min-height:44px;padding:10px 16px;font-size:14px;white-space:normal}
 #pa-admin .pa-main,#questions-list .pa-main{border:1px solid #ee7844;box-shadow:0 3px 14px #f3814630;color:var(--text);font-weight:700}
 #pa-admin input,#pa-admin textarea{border:1px solid var(--line);background:var(--input-bg);font:inherit;font-size:16px;line-height:1.55;color:var(--text);width:100%;border-radius:16px;padding:14px;white-space:pre-wrap}
-#pa-admin textarea{min-height:172px;resize:vertical;max-height:50dvh}
+#pa-admin textarea{min-height:min(132px,36dvh);resize:vertical;max-height:50dvh}
 #pa-admin label{display:grid;gap:14px}
 #pa-admin #pa-preview,#pa-admin blockquote{margin:0;white-space:pre-wrap;line-height:1.58}
 #pa-admin blockquote{font-size:14px;padding:14px;background:var(--stat-bg);border-radius:14px}
@@ -26614,7 +26657,7 @@ async function loadPremiumConsultations(retry=false){
 #pa-admin :focus-visible,#questions-list button:focus-visible,#pa-library:focus-visible{outline:2px solid #eb7b46;outline-offset:3px}
 #pa-admin button:disabled{opacity:.65}
 .pa-question-head.section-head{gap:16px;flex-wrap:wrap}
-#pa-admin .pa-filters{display:flex;flex-wrap:wrap;gap:14px}
+#pa-admin .pa-filters{display:flex;flex-wrap:wrap;gap:16px}
 #pa-admin .pa-filters button[aria-pressed=true]{border:1px solid #ee7844!important;box-shadow:0 2px 12px #f3814630;color:var(--text);font-weight:700}
 #pa-admin .pa-filters button{flex:1 1 auto;padding-inline:12px}
 #pa-admin .pa-actions button,#questions-list .pa-actions button{height:auto;max-width:100%}
@@ -26634,23 +26677,30 @@ body:has(#pa-admin[open]){overflow:hidden}
   const get=id=>document.getElementById(id);
   const win=get('pa-admin'),editor=get('pa-editor'),msg=get('pa-admin-status');
   let seq=0,dirty=false,busy=false,source='library',filter='',tab='answered';
+  let bookmark=null,origin=null;
   const make=(tag,value='',cls='')=>{const el=document.createElement(tag);el.className=cls;el.textContent=value;return el;};
   function button(value,handler,main=false){
-    const b=make('button',value,'action-btn'+(main?' pa-main':''));
+    const b=make('button',value,'action-btn'+(main?' primary pa-main':''));
     b.type='button';b.onclick=handler;return b;
   }
   function actions(...buttons){
     const div=make('div','','pa-actions');div.append(...buttons);return div;
   }
   function api(path='',data){
-    const opts={cache:'no-store',headers:{'X-Admin-Token':ADMIN_TOKEN}};
+    const opts={cache:'no-store',signal:questionSignal(),headers:{'X-Admin-Token':ADMIN_TOKEN}};
     if(data){opts.method='POST';opts.headers['Content-Type']='application/json';opts.body=JSON.stringify(data);}
-    return admJson(API+'/admin/personal-answers'+path,opts);
+    return admJson(API+'/admin/personal-answers'+path,opts).catch(error=>{
+      if(!data)throw error;
+      if(error instanceof TypeError||error.name==='TimeoutError'||error.name==='AbortError')throw Error('Сохранение не подтверждено. Проверь библиотеку перед повтором.');
+      throw error;
+    });
   }
   function draw(label,...parts){
     get('pa-heading').textContent=label;msg.textContent='';
     editor.replaceChildren(...parts);editor.scrollTop=0;win.scrollTop=0;
     if(!win.open)win.showModal();
+    get('pa-heading').scrollTop=0;
+    get('pa-dismiss').focus({preventScroll:true});
   }
   function current(n){return n===seq&&win.open;}
   function leave(){
@@ -26658,7 +26708,10 @@ body:has(#pa-admin[open]){overflow:hidden}
   }
   function dismiss(){
     if(!leave())return;
-    ++seq;win.close();dirty=false;editor.replaceChildren();msg.textContent='';filter='';
+    ++seq;win.close();dirty=false;editor.replaceChildren();msg.textContent='';filter='';bookmark=null;
+    const target=origin&&document.querySelector('[data-pa-answer="'+origin+'"]');
+    (target||get('pa-library')).focus({preventScroll:true});
+    origin=null;
   }
   get('pa-dismiss').onclick=dismiss;
   win.oncancel=e=>{e.preventDefault();dismiss();};
@@ -26670,39 +26723,52 @@ body:has(#pa-admin[open]){overflow:hidden}
   function delivery(row){
     const status=row.notice||{},where=status.platform==='vk'?'ВК':'Telegram';
     if(!row.published)return row.version?'Черновик':'Без личного ответа';
-    if(status.state==='pending'&&status.due){
-      const when=new Date(status.due);
+    if(status.state==='pending'){
+      const when=new Date(status.due||0);
       const time=when.toLocaleString('ru-RU',{timeZone:'Europe/Moscow',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
       return where+' · '+(when>Date.now()?'в очереди на '+time+' МСК':'в очереди');
     }
     return ({sent:where+' · уведомление отправлено',sending:where+' · отправляем',review:'Доставку нужно проверить',blocked:'Бот не смог отправить уведомление',opened:'Ответ открыт',cancelled:'Уведомление отменено'})[status.state]||'Доступен автору';
+  }
+  function matchesQuestion(row,query){
+    const value=query.trim().toLocaleLowerCase();
+    const number=value.match(/^(?:№|#)\s*(\d+)$/);
+    if(number)return row.id===Number(number[1]);
+    return [row.id,row.name||'Участник',row.question].join(' ').toLocaleLowerCase().includes(value);
+  }
+  function validQuestion(row){
+    return Number.isSafeInteger(row?.id)&&row.id>0&&typeof row.question==='string';
   }
   async function library(){
     if(!leave())return;
     dirty=false;source='library';const n=++seq;
     draw('Библиотека ответов',make('small','Открываю…'));
     let items;
-    try{items=(await api()).items;if(!Array.isArray(items))throw Error();}
-    catch(_){if(current(n))draw('Библиотека ответов',button('Попробовать ещё раз',library));return;}
+    try{items=(await api()).items;if(!Array.isArray(items)||!items.every(validQuestion))throw Error();}
+    catch(_){if(current(n))draw('Личные ответы',make('small','Не удалось загрузить библиотеку.'),button('Повторить',library,true));return;}
     if(!current(n))return;
-    const input=make('input');input.type='search';input.autocomplete='off';input.placeholder='Имя, № или текст';
+    const input=make('input');input.type='search';input.autocomplete='off';input.placeholder='Имя, № или текст вопроса';
     input.setAttribute('aria-label',input.placeholder);input.value=filter;
     const list=make('div');list.id='pa-list';
     const filters=make('div','','pa-filters');
     const groups={answered:'Отвеченные',draft:'Черновики',all:'Все'};
     for(const [key,name] of Object.entries(groups)){
-      const b=button(name,()=>{tab=key;render();});b.dataset.filter=key;filters.append(b);
+      const b=button(name,()=>{tab=key;bookmark=null;render();});b.dataset.filter=key;filters.append(b);
     }
     function render(){
       filter=input.value;
       const match=filter.toLocaleLowerCase().trim();
       const shown=items.filter(c=>(tab==='all'||(tab==='answered'?c.published:!c.published&&c.version))&&
-        ('#'+c.id+' '+c.name+' '+c.question).toLocaleLowerCase().includes(match));
+        matchesQuestion(c,match));
       shown.sort((a,b)=>(b.updated||b.published||'').localeCompare(a.updated||a.published||''));
       list.replaceChildren();
       for(const b of filters.children)b.setAttribute('aria-pressed',String(tab===b.dataset.filter));
       for(const row of shown){
-        const b=button('',()=>card(row.id));
+        const b=button('',()=>{
+          bookmark={id:row.id,offset:b.getBoundingClientRect().top-editor.getBoundingClientRect().top};
+          card(row.id);
+        });
+        b.dataset.qid=row.id;
         b.append(make('strong',(row.name||'Участник')+' · № '+row.id),
           make('span',row.question.length>130?row.question.slice(0,130)+'…':row.question),
           make('small',delivery(row),'pa-delivery'));
@@ -26710,18 +26776,26 @@ body:has(#pa-admin[open]){overflow:hidden}
       }
       if(!shown.length)list.append(make('small',match?'Совпадений нет.':'Здесь пока пусто.'));
     }
-    input.oninput=render;render();
+    input.oninput=()=>{bookmark=null;render()};render();
     draw('Личные ответы',filters,input,list);
+    const selected=bookmark&&list.querySelector('[data-qid="'+bookmark.id+'"]');
+    if(selected){
+      const offset=selected.getBoundingClientRect().top-editor.getBoundingClientRect().top;
+      editor.scrollTop=offset-Math.max(6,bookmark.offset);
+      selected.focus({preventScroll:true});
+      if(selected.getBoundingClientRect().top>=editor.getBoundingClientRect().bottom-20)selected.scrollIntoView({block:'center'});
+    }
   }
   async function card(id){
     if(!Number.isSafeInteger(id)||busy)return;
     const n=++seq;dirty=false;
-    draw('Личный ответ',make('small','Открываю…'));
+    const back=()=>source==='library'?[button('К списку',library)]:[];
+    draw('Личный ответ',make('small','Открываю…'),...back());
     let row;
-    try{row=await api('/'+id);if(!row.ticket||row.id!==id)throw Error();}
-    catch(_){if(current(n))draw('Личный ответ',button('Повторить',()=>card(id)));return;}
+    try{row=await api('/'+id);if(!validQuestion(row)||!row.ticket||row.id!==id||typeof row.answer!=='string'||typeof row.version!=='string')throw Error();}
+    catch(_){if(current(n))draw('Личный ответ',make('small','Не удалось открыть вопрос.'),actions(button('Повторить',()=>card(id),true),...back()));return;}
     if(!current(n))return;
-    const who=(row.name||'Участник')+' · № '+id;
+    const who='№ '+id+' · '+(row.name||'Участник');
     const question=make('blockquote',row.question);
     const input=make('textarea');input.autocomplete='off';input.spellcheck=true;
     input.value=row.answer;input.id='pa-answer';
@@ -26736,19 +26810,35 @@ body:has(#pa-admin[open]){overflow:hidden}
       draw(who,question,field,make('small',row.published?delivery(row):'Черновик виден только в админке.'),group);
     }
     function valid(){
-      if(input.value.trim()&&input.value.trim().length<=16000)return true;
-      msg.textContent=input.value.trim()?'Сократи ответ до 16 000 знаков.':'Добавь текст ответа.';input.focus();return false;
+      if(input.value.trim()&&Array.from(input.value.trim()).length<=16000)return true;
+      msg.textContent=input.value.trim()?'Сократи ответ до 16 000 знаков.':'Добавь текст ответа.';
+      input.focus({preventScroll:true});
+      revealInput();
+      return false;
+    }
+    function revealInput(){
+      const r=input.getBoundingClientRect(),box=editor.getBoundingClientRect();
+      if(r.top<box.top+5||r.bottom>box.bottom-5)input.scrollIntoView({block:'center',behavior:'instant'});
     }
     function preview(action){
       if(!valid())return;
       const hide=action==='withdraw';
       if(hide&&dirty){msg.textContent='Сначала верни исходный текст или сохрани изменения.';return;}
+      const position={scroll:editor.scrollTop,top:input.scrollTop,start:input.selectionStart,end:input.selectionEnd};
+      function resume(){
+        edit();
+        editor.scrollTop=position.scroll;
+        input.focus({preventScroll:true});
+        input.setSelectionRange(position.start,position.end);
+        input.scrollTop=position.top;
+        revealInput();
+      }
       const text=make('div',input.value.trim());text.id='pa-preview';
       draw(who,question,text,
         make('small',hide?'Ссылка перестанет открываться. Уже отправленное сообщение останется в чате.':row.published?
           'В приложении обновится ответ. Повторного сообщения не будет.':
-          'Бот пришлёт автору первые 300 знаков и ссылку на ответ. С 23:00 до 10:00 МСК уведомления ждут утра.','pa-delivery'),
-        actions(button(hide?'Подтвердить скрытие':row.published?'Сохранить изменения':'Опубликовать ответ',()=>save(action),true),button('К тексту',edit)));
+          'При первой публикации бот может отправить автору до 300 знаков и ссылку на ответ. С 23:00 до 10:00 МСК уведомления ждут утра.','pa-delivery'),
+        actions(button(hide?'Подтвердить скрытие':row.published?'Сохранить изменения':'Опубликовать ответ',()=>save(action),!hide),button('К тексту',resume)));
     }
     async function save(action){
       if(!current(n)||busy||!valid())return;
@@ -26757,15 +26847,17 @@ body:has(#pa-admin[open]){overflow:hidden}
       try{
         const result=await api('/'+id,{action,version:row.version,ticket:row.ticket,answer:input.value.trim()});
         if(!current(n))return;
-        if(!result.version||result.id!==id||!!result.published!==(action==='publish'))throw Error();
+        if(!result?.version||result.id!==id||result.answer!==input.value.trim()||!!result.published!==(action==='publish')){
+          throw Error('Сохранение не подтверждено. Проверь библиотеку перед повтором.');
+        }
         dirty=false;
         if(result.published){
           get('questions-list').querySelector('[data-pa-id="'+id+'"]')?.remove();
           if(!get('questions-list').querySelector('[data-pa-id]'))get('questions-list').replaceChildren(make('div','Пока нет вопросов','empty'));
         }
         void loadQuestions();
-        tab=result.published?'answered':'draft';
-        draw(who,make('strong',result.published?'Ответ опубликован':'Сохранено в черновиках'),
+        if(tab!=='all')tab=result.published?'answered':'draft';
+        draw(who,make('strong',result.published?'Ответ опубликован':action==='withdraw'?'Ответ скрыт и сохранён в черновиках':'Сохранено в черновиках'),
           make('small',result.published?delivery(result):'Текст виден только в админке.','pa-delivery'),
           actions(button('Готово',dismiss,true),button('В библиотеку',library)));
       }catch(e){if(current(n))msg.textContent=e.message||'Не удалось подтвердить сохранение. Проверь библиотеку.';}
@@ -26773,12 +26865,15 @@ body:has(#pa-admin[open]){overflow:hidden}
     }
     edit();
   }
-  get('pa-library').onclick=()=>{tab='answered';filter='';library();};
+  get('pa-library').onclick=()=>{tab='answered';filter='';bookmark=null;origin=null;library();};
   get('questions-list').addEventListener('click',e=>{
     const b=e.target.closest('[data-pa-answer]');if(!b)return;
-    source='questions';card(Number(b.dataset.paAnswer));
+    source='questions';bookmark=null;origin=Number(b.dataset.paAnswer);card(origin);
   });
-  window.addEventListener('pagehide',()=>{++seq;win.close();editor.replaceChildren();dirty=false;filter='';});
+  window.addEventListener('pagehide',e=>{
+    if(e.persisted)return;
+    ++seq;win.close();editor.replaceChildren();dirty=false;filter='';bookmark=null;origin=null;
+  });
 })();
 </script>
 
