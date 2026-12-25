@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v328 -->
+<!-- FILE_VERSION: admin-v329 -->
 <html lang="ru" data-theme="light">
 <head><script src="admin-theme.js?v=2" data-designs="default layers flow terra mono cassette" data-key="theme" data-attribute="theme"></script>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
@@ -2795,15 +2795,13 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
 
       <!-- Боги -->
       <div id="cards-tab-gods" style="display:none">
-        <div style="font-size:12px;color:var(--text-faint);line-height:1.45;margin-bottom:12px">
-          Описание открывается в приложении по клику на имя бога — и в альбоме, и на самой карточке.
-          Пока описания нет или оно снято с публикации, имя остаётся обычным текстом.
+        <div id="god-list-intro">
+          <div class="god-note">В альбоме и на карточке нажатие на имя открывает опубликованное описание.</div>
+          <details id="pantheon-ready" ontoggle="if(this.open) loadPantheonReady()">
+            <summary>Готовность пантеона<span id="pantheon-ready-sum"></span></summary>
+            <div id="pantheon-ready-body"></div>
+          </details>
         </div>
-        <!-- v149 (d88): готовность пантеона — чего не хватает каждому богу -->
-        <details id="pantheon-ready" style="border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:12px" ontoggle="if(this.open) loadPantheonReady()">
-          <summary style="cursor:pointer;font-size:13px;font-weight:600">Готовность пантеона <span id="pantheon-ready-sum" style="font-weight:400;color:var(--text-faint)"></span></summary>
-          <div id="pantheon-ready-body" style="margin-top:8px"><div class="loading">Загрузка...</div></div>
-        </details>
         <div id="gods-body"><div class="loading">Загрузка...</div></div>
       </div>
 
@@ -4392,7 +4390,7 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v328';
+const BUILD_VERSION = 'admin-v329';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -12895,7 +12893,7 @@ async function openCardsPopup(after){
   await loadCardTypes();
   // Список богов нужен и на своей вкладке, и как подсказка в поле «Бог» редактора
   // карточки — грузим не дожидаясь, чтобы не задерживать открытие попапа
-  loadGods();
+  if(cardsPopupOpen()&&!godsActive())loadGods();
   if(typeof after==='function'&&cardsPopupOpen()){
     if(grantCatalogState==='ready')after();
     else switchDeckView('deck');
@@ -12908,7 +12906,8 @@ function closeCardsPopup(){
     giftField(manualGift,'status').focus();
     return;
   }
-  const restoreFocus=['todo','sim','settings'].includes(cardsSection)||(cardsSection==='deck'&&['deck','unique'].includes(deckView));
+  if(!leaveGods())return;
+  const restoreFocus=['todo','sim','settings','gods'].includes(cardsSection)||(cardsSection==='deck'&&['deck','unique'].includes(deckView));
   ++uniqueVisit;
   grantNavigation(false);
   document.getElementById('cards-popup-overlay').classList.remove('open');
@@ -13883,8 +13882,10 @@ function cardsSyncNavigation(route){
   });
 }
 function switchCardsSection(name){
+  if(name==='gods'&&godsActive()&&godExpanded!==null)return;
   if (!['deck','frames','sigils','screens','packs','gods','todo','grant','settings'].includes(name)) name = 'deck';
   if (name === 'deck') { switchDeckView(deckView); return; }
+  if(!leaveGods())return;
   cardsSection = name;
   cardsSyncNavigation(name);
   hideAllCardTabs();
@@ -13899,6 +13900,7 @@ function switchCardsSection(name){
   if (name === 'settings') loadCardsMasterSwitch();
 }
 function switchDeckView(view){
+  if(!leaveGods())return;
   if (!['series','deck','unique','sim'].includes(view)) view = 'series';
   if (view !== 'sim') deckView = view;
   cardsSection = view === 'sim' ? 'sim' : 'deck';
@@ -13921,7 +13923,7 @@ function switchCardsTab(tab){
   if (tab === 'queue') return switchCardsSection('todo');
   if (tab === 'grant') return switchCardsSection('grant');
   if (tab === 'series' || tab === 'unique' || tab === 'sim'){
-    switchCardsSection('deck');
+    if(cardsSection!=='gods')switchCardsSection('deck');
     return switchDeckView(tab);
   }
   switchCardsSection('deck');
@@ -14697,8 +14699,12 @@ function grantNavigation(route){
   const grant=route==='grant',todo=route==='todo',sim=route==='sim',settings=route==='settings';
   const shelf=route==='deck'&&!cardEditMode;
   const unique=route==='unique';
-  const open=grant||todo||sim||settings||shelf||unique;
+  const open=grant||todo||sim||settings||shelf||unique||route==='gods';
   const v=manualGift,body=v.root.querySelector('.popup-body');
+  if((route==='gods')!==v.root.hasAttribute('data-gods')){
+    v.root.toggleAttribute('data-gods',route==='gods');
+    body.scrollTop=0;
+  }
   if(unique!==v.root.hasAttribute('data-unique')){
     v.root.toggleAttribute('data-unique',unique);
     body.scrollTop=0;
@@ -14739,6 +14745,13 @@ function grantNavigation(route){
     v.keys=e=>{
       if(!cardsPopupOpen()||giftOpen(directGift)||e.isComposing||e.defaultPrevented||
          !document.getElementById('pin-screen').classList.contains('hidden'))return;
+      if(cardsSection==='gods'&&e.key==='Escape'){
+        e.preventDefault();
+        if(godExpanded!==null)closeGodEditor();
+        else if(document.getElementById('pantheon-ready').open){resetPantheonReady();document.querySelector('#pantheon-ready summary').focus()}
+        else closeCardsPopup();
+        return;
+      }
       if(v.root.hasAttribute('data-shelf')){
         if(document.getElementById('admin-zoom')?.style.display==='flex')return;
         if(e.key==='Escape'&&cardExpanded){e.preventDefault();closeCardEditor();return}
@@ -14751,7 +14764,7 @@ function grantNavigation(route){
       }
       if(e.key==='Escape'){e.preventDefault();closeCardsPopup();return}
       if(e.key!=='Tab')return;
-      const controls=[...v.root.querySelectorAll('input:enabled,select:enabled,button:enabled,summary')].filter(el=>el.getClientRects().length&&!el.closest('details:not([open]) #cards-filter-row'));
+      const controls=[...v.root.querySelectorAll('input:enabled,textarea:enabled,select:enabled,button:enabled,summary')].filter(el=>el.getClientRects().length&&!el.closest('details:not([open]) #cards-filter-row'));
       if(!v.root.contains(e.target)||e.target===(e.shiftKey?controls[0]:controls.at(-1))){
         e.preventDefault();(e.shiftKey?controls.at(-1):controls[0]).focus();
       }
@@ -17896,26 +17909,65 @@ function godNameOptions(){
   (godsList || []).forEach(function(g){ if (g.name) seen[g.name] = 1; });
   (cardTypes || []).forEach(function(c){ if (c.god) seen[c.god] = 1; });
   return Object.keys(seen).sort(function(a,b){ return a.localeCompare(b,'ru'); })
-    .map(function(n){ return '<option value="' + String(n).replace(/"/g,'&quot;') + '">'; }).join('');
+    .map(function(n){ return '<option value="' + godEsc(n) + '">'; }).join('');
 }
 
+const godPanel={version:0,pan:0,busy:false,initial:'',local:null,pending:null,ready:false,origin:null};
+function godsActive(){
+  return cardsSection==='gods'&&cardsPopupOpen();
+}
+function godUrl(name){
+  return API+'/gods/admin'+(name?'/'+encodeURIComponent(name):'')+'?x_admin_token='+encodeURIComponent(ADMIN_TOKEN);
+}
+function godSnapshot(){
+  return JSON.stringify([...document.querySelectorAll('#gods-body input,#gods-body textarea')].map(e=>e.type==='checkbox'?e.checked:e.value));
+}
+function godCanLeave(){
+  if(godPanel.busy)return false;
+  if(godPanel.pending)return confirm('Результат ещё не проверен. Выйти и сбросить данные формы?');
+  return godExpanded===null||godPanel.initial===godSnapshot()||confirm('Отменить несохранённые изменения описания?');
+}
+function leaveGods(){
+  if(cardsSection!=='gods')return true;
+  if(!godCanLeave())return false;
+  godExpanded=null;
+  godPanel.local=godPanel.pending=null;
+  ++godPanel.version;
+  resetPantheonReady();
+  return true;
+}
+function godResponse(d){
+  const valid=s=>typeof s==='string'&&s.trim()&&s===s.trim();
+  if(!Array.isArray(d?.gods)||!Array.isArray(d.orphan_gods)||!d.orphan_gods.every(valid)||
+     !d.gods.every(g=>valid(g?.name)&&typeof g.published==='boolean'&&Number.isInteger(g.sort_order)&&
+       Number.isInteger(g.cards_count)&&g.cards_count>=0&&['subtitle','description','image_url'].every(k=>typeof g[k]==='string')&&
+       Array.isArray(g.mottos)&&g.mottos.every(m=>typeof m==='string'||typeof m?.text==='string'&&(m.shadow==null||typeof m.shadow==='string')))||
+     new Set([...d.gods.map(g=>g.name),...d.orphan_gods]).size!==d.gods.length+d.orphan_gods.length)throw Error('Нет полного списка');
+  return d;
+}
+async function readGods(){
+  return godResponse(await admJson(godUrl(),{signal:rewardSignal(),cache:'no-store'}));
+}
+function acceptGods(d){
+  godsList=d.gods;
+  godsOrphans=d.orphan_gods;
+  godPanel.ready=true;
+}
 async function loadGods(){
-  const el = document.getElementById('gods-body');
-  try {
-    const ctrl = new AbortController();
-    const timer = setTimeout(function(){ ctrl.abort(); }, 15000);
-    const r = await fetch(API+'/gods/admin?x_admin_token='+encodeURIComponent(ADMIN_TOKEN), { signal: ctrl.signal });
-    clearTimeout(timer);
-    if (!r.ok) throw new Error('сервер ответил ' + r.status);
-    const d = await r.json();
-    godsList = d.gods || [];
-    godsOrphans = d.orphan_gods || [];
-    renderGods();
-  } catch(e){
-    // Плейсхолдер «Загрузка…» без причины — худшее, что тут может остаться
-    if (el) el.innerHTML = '<div class="empty" style="padding:14px">Не удалось загрузить богов: '
-      + godEsc(e && e.message ? e.message : String(e)) + '</div>';
+  if(godExpanded!==null||godPanel.busy)return;
+  const version=++godPanel.version,box=document.getElementById('gods-body');
+  document.getElementById('god-list-intro').hidden=false;
+  godPanel.ready=false;
+  box.replaceChildren(rewardNode('div','Загружаю описания…','loading'));
+  let data;
+  try{data=await readGods()}
+  catch(e){
+    if(version===godPanel.version)rewardRetry(box,'Не удалось загрузить описания.',loadGods);
+    return;
   }
+  if(version!==godPanel.version||godExpanded!==null)return;
+  acceptGods(data);
+  renderGods();
 }
 
 function godEsc(s){
@@ -17924,48 +17976,49 @@ function godEsc(s){
 }
 
 function renderGods(){
-  const el = document.getElementById('gods-body');
-  if (!el) return;
-
-  if (godExpanded !== null){
-    el.innerHTML = godEditorHtml(godExpanded);
-    const popup = document.querySelector('#cards-popup-overlay .popup');
-    if (popup) popup.scrollTop = 0;
+  const el=document.getElementById('gods-body');
+  document.getElementById('god-list-intro').hidden=godExpanded!==null;
+  if(godExpanded!==null){
+    el.innerHTML=godEditorHtml(godExpanded);
+    godPanel.initial=godSnapshot();
+    el.closest('.popup-body').scrollTop=0;
+    el.querySelector('button').focus({preventScroll:true});
     return;
   }
-
-  let html = '';
-
-  if (godsOrphans.length){
-    html += '<div style="border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:12px">'
-      + '<div style="font-size:12px;font-weight:600;margin-bottom:6px">Есть в карточках, но без описания</div>'
-      + '<div style="display:flex;gap:6px;flex-wrap:wrap">'
-      + godsOrphans.map(function(n){
-          return '<button class="action-btn" onclick="addGod(' + jsArg(n) + ')">' + godEsc(n) + '</button>';
-        }).join('')
-      + '</div></div>';
+  const items=[];
+  if(godsOrphans.length){
+    const block=rewardNode('div','','god-missing');
+    const names=rewardNode('div','','god-orphans');
+    for(const n of godsOrphans){
+      const b=rewardButton(n,()=>addGod(n));
+      b.dataset.god=n;
+      names.append(b);
+    }
+    block.append(rewardNode('strong','Есть в карточках без описания'),names);
+    items.push(block);
   }
-
-  if (!godsList.length){
-    html += '<div class="empty" style="padding:14px">Описаний пока нет</div>';
-  } else {
-    html += godsList.map(function(g){
-      const cnt = g.cards_count || 0;
-      const status = g.published
-        ? '<span style="color:var(--green);font-size:11px">опубликован</span>'
-        : '<span style="color:var(--text-faint);font-size:11px">черновик</span>';
-      const words = (g.description || '').trim() ? (g.description.trim().split(/\s+/).length + ' слов') : 'текста нет';
-      return '<div class="pay-item" style="cursor:pointer" onclick="openGodEditor(' + jsArg(g.name) + ')">'
-        + '<div class="pay-info">'
-          + '<div class="pay-name">' + godEsc(g.name) + '</div>'
-          + '<div class="pay-meta">' + godEsc(g.subtitle || '—') + '</div>'
-          + '<div class="pay-meta">' + cnt + ' ' + cardWord(cnt) + ' · ' + words + ' · ' + status + '</div>'
-        + '</div></div>';
-    }).join('');
+  if(!godsList.length)items.push(rewardNode('div','Описаний пока нет','empty'));
+  for(const g of godsList){
+    const row=rewardNode('button','','pay-item god-row');
+    row.type='button';
+    row.dataset.god=g.name;
+    row.onclick=()=>openGodEditor(g.name);
+    const copy=rewardNode('span','','pay-info');
+    copy.append(rewardNode('span',g.name,'pay-name'));
+    if(g.subtitle)copy.append(rewardNode('span',g.subtitle,'pay-meta'));
+    const words=g.description.trim()?g.description.trim().split(/\s+/).length:0;
+    const unit=words%100>=11&&words%100<=14?'слов':words%10===1?'слово':words%10>=2&&words%10<=4?'слова':'слов';
+    const info=rewardNode('span',g.cards_count+' '+cardWord(g.cards_count)+' · '+(words?words+' '+unit:'текста нет')+' · ','pay-meta');
+    info.append(rewardNode('span',g.published?'опубликовано':'черновик',g.published?'god-live':''));
+    copy.append(info);
+    row.append(copy);
+    items.push(row);
   }
-
-  html += '<button class="popup-save" style="margin-top:12px" onclick="addGod()">+ Добавить бога</button>';
-  el.innerHTML = html;
+  const add=rewardNode('button','Добавить бога','popup-save');
+  add.type='button';
+  add.onclick=()=>addGod();
+  items.push(add);
+  el.replaceChildren(...items);
 }
 
 function cardWord(n){
@@ -17975,122 +18028,163 @@ function cardWord(n){
   return 'карточек';
 }
 
-function openGodEditor(name){ godExpanded = name; renderGods(); }
-function closeGodEditor(){ godExpanded = null; renderGods(); }
-
-function addGod(prefillName){
-  const name = (prefillName || '').trim();
-  if (name && !godsList.some(function(g){ return g.name === name; })){
-    godsList.push({ name:name, subtitle:'', description:'', image_url:'', sort_order:100,
-                    published:true, cards_count:0, _new:true });
-  } else if (!name){
-    godsList.push({ name:'', subtitle:'', description:'', image_url:'', sort_order:100,
-                    published:true, cards_count:0, _new:true });
-  }
-  godExpanded = name;   // у новой без имени это '' — редактор находит её по _new
+function openGodEditor(name){
+  if(!godsActive()||!godPanel.ready||godExpanded!==null||!findGod(name))return;
+  const box=document.getElementById('gods-body');
+  godPanel.origin={name,scroll:box.closest('.popup-body').scrollTop};
+  godExpanded=name;
   renderGods();
 }
-
+function closeGodEditor(){
+  if(!godCanLeave())return;
+  const pending=godPanel.pending;
+  godExpanded=null;
+  godPanel.local=godPanel.pending=null;
+  if(pending){document.getElementById('god-list-intro').hidden=false;loadGods();return}
+  renderGods();
+  const box=document.getElementById('gods-body');
+  const origin=godPanel.origin;
+  const target=[...box.querySelectorAll('button[data-god]')].find(b=>b.dataset.god===origin.name)||box.querySelector('.popup-save');
+  box.closest('.popup-body').scrollTop=origin.scroll;
+  target.focus({preventScroll:true});
+  target.scrollIntoView({block:'nearest'});
+}
+function addGod(prefillName){
+  if(!godsActive()||!godPanel.ready||godExpanded!==null)return;
+  const name=(prefillName||'').trim();
+  if(!findGod(name))godPanel.local={name,subtitle:'',description:'',image_url:'',sort_order:100,published:true,mottos:[],_new:true};
+  openGodEditor(name);
+}
 function findGod(name){
-  return (godsList || []).find(function(g){
-    return g.name === name || (name === '' && g._new && !g.name);
-  });
+  return godsList.find(g=>g.name===name)||(godPanel.local?.name===name?godPanel.local:null);
 }
-
 function godEditorHtml(name){
-  const g = findGod(name) || { name:'', subtitle:'', description:'', image_url:'',
-                               sort_order:100, published:true, cards_count:0, _new:true };
-  const lbl = function(text){
-    return '<span style="font-size:11px;color:var(--text-faint)">' + text + '</span>';
-  };
-  const inputStyle = 'padding:8px 10px;border-radius:8px;border:1px solid var(--line);'
-    + 'background:var(--surface);color:var(--text);font-size:13px;width:100%';
-
-  const isNew = !!g._new;
-
-  return '<div style="display:flex;flex-direction:column;gap:11px">'
-    + '<button class="action-btn" style="align-self:flex-start" onclick="closeGodEditor()">← К списку</button>'
-
-    + '<label style="display:flex;flex-direction:column;gap:3px">' + lbl('Имя бога — ровно так, как стоит в поле «Бог» у карточек')
-      + '<input id="gf-name" value="' + godEsc(g.name) + '" style="' + inputStyle + '"></label>'
-
-    + '<label style="display:flex;flex-direction:column;gap:3px">' + lbl('Короткая строка под именем')
-      + '<input id="gf-subtitle" value="' + godEsc(g.subtitle) + '" placeholder="бог вдохновения и непредсказуемого успеха" style="' + inputStyle + '"></label>'
-
-    + '<label style="display:flex;flex-direction:column;gap:3px">' + lbl('Описание — пустая строка между абзацами')
-      + '<textarea id="gf-description" style="min-height:220px;line-height:1.5;' + inputStyle + '">' + godEsc(g.description) + '</textarea></label>'
-
-    + '<label style="display:flex;flex-direction:column;gap:3px">'
-      + lbl('Девизы для карточек — по одному в строке. Можно указать тень через «|»: «Арес | текст девиза». Строка без тени подойдёт любой карточке этого бога. Пусто — тоже нормально, тогда на карточке встанет строка под именем')
-      + '<textarea id="gf-mottos" style="min-height:90px;line-height:1.5;' + inputStyle + '">' + godEsc(mottosToText(g.mottos)) + '</textarea></label>'
-
-    + '<label style="display:flex;flex-direction:column;gap:3px">' + lbl('Ссылка на портрет (необязательно)')
-      + '<input id="gf-image" value="' + godEsc(g.image_url) + '" style="' + inputStyle + '"></label>'
-
-    + '<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">'
-      + '<label style="display:flex;flex-direction:column;gap:3px;flex:1;min-width:120px">' + lbl('Порядок в аппе')
-        + '<input type="number" id="gf-sort" value="' + (g.sort_order == null ? 100 : g.sort_order) + '" style="' + inputStyle + '"></label>'
-      + '<label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;padding-bottom:9px">'
-        + '<input type="checkbox" id="gf-published" ' + (g.published ? 'checked' : '') + '> Показывать в приложении</label>'
-    + '</div>'
-
-    + (isNew ? '' : '<div style="font-size:11px;color:var(--text-faint)">За этим богом закреплено '
-        + (g.cards_count || 0) + ' ' + cardWord(g.cards_count || 0)
-        + '. Если сменить имя, оно перепишется и у них.</div>')
-
-    + '<div style="display:flex;gap:8px">'
-      + '<button class="popup-save" style="flex:1;margin:0" onclick="saveGod(' + jsArg(g.name) + ')">Сохранить</button>'
-      + (isNew ? '' : '<button style="padding:9px 14px;border-radius:9px;border:1px solid #ef4444;background:transparent;color:#ef4444;cursor:pointer;font-size:13px" onclick="deleteGod(' + jsArg(g.name) + ')">Удалить</button>')
-    + '</div>'
-    + '<div id="gf-status" style="font-size:12px;color:var(--text-faint);min-height:16px"></div>'
-    + '</div>';
+  const g=findGod(name);
+  const field=(title,control)=>'<label><span>'+title+'</span>'+control+'</label>';
+  return '<div class="god-form"><button class="action-btn" onclick="closeGodEditor()">К списку</button>'
+    +field('Имя как на карточках','<input id="gf-name" value="'+godEsc(g.name)+'">')
+    +field('Короткая строка под именем','<input id="gf-subtitle" value="'+godEsc(g.subtitle)+'">')
+    +field('Описание. Между абзацами оставь пустую строку','<textarea rows="6" id="gf-description">'+godEsc(g.description)+'</textarea>')
+    +field('Девизы по одному в строке. Для конкретной тени укажи «Арес | текст девиза». Без девизов используется строка под именем.','<textarea rows="3" id="gf-mottos">'+godEsc(mottosToText(g.mottos))+'</textarea>')
+    +field('Ссылка на портрет (необязательно)','<input id="gf-image" value="'+godEsc(g.image_url)+'">')
+    +field('Порядок в приложении','<input type="number" step="1" id="gf-sort" value="'+g.sort_order+'">')
+    +'<label class="god-publish"><input type="checkbox" id="gf-published" '+(g.published?'checked':'')+'><span>Показывать в приложении</span></label>'
+    +(g._new?'':'<div class="god-note">С этим именем '+g.cards_count+' '+cardWord(g.cards_count)+'. При переименовании оно изменится и на карточках.</div>')
+    +'<div class="god-actions"><button class="popup-save" onclick="saveGod('+jsArg(g.name)+')">Сохранить</button>'
+    +(g._new?'':'<button class="action-btn" onclick="deleteGod('+jsArg(g.name)+')">Удалить</button>')
+    +'</div><div id="gf-status" role="status" tabindex="-1"></div></div>';
 }
-
+function godNotice(text,check=false){
+  const el=document.getElementById('gf-status');
+  el.textContent=text;
+  if(check){
+    const button=rewardNode('button','Проверить результат','popup-save');
+    button.type='button';
+    button.onclick=()=>checkGodResult();
+    el.append(button);
+  }
+  el.scrollIntoView({block:'nearest'});
+}
+function godPayload(){
+  const input=k=>document.getElementById('gf-'+k);
+  const name=input('name').value.trim(),subtitle=input('subtitle').value.trim();
+  const order=input('sort'),sort=Number(order.value);
+  const lines=input('mottos').value,mottos=textToMottos(lines);
+  if(!name||[...name].length>60)throw Error('Укажи имя длиной от 1 до 60 символов.');
+  if([...subtitle].length>200)throw Error('Сократи строку под именем до 200 символов.');
+  if(!order.value||!Number.isInteger(sort)||sort< -2147483648||sort>2147483647)throw Error('Укажи целое число в поле порядка.');
+  if(lines.split('\n').filter(l=>l.trim()).length!==mottos.length)throw Error('После разделителя укажи текст девиза.');
+  if(mottos.length>40||mottos.some(m=>[...m.text].length>200||[...m.shadow].length>60))
+    throw Error('Допустимо до 40 девизов. В девизе до 200 символов, в имени тени до 60.');
+  return {name,subtitle,description:input('description').value,image_url:input('image').value.trim(),sort_order:sort,
+    published:input('published').checked,mottos};
+}
+function sameGod(a,b){
+  return !!a&&!!b&&['name','subtitle','description','image_url','sort_order','published'].every(k=>a[k]===b[k])&&
+    mottosToText(a.mottos)===mottosToText(b.mottos);
+}
+function godBusy(busy){
+  godPanel.busy=busy;
+  const box=document.getElementById('gods-body');
+  box.setAttribute('aria-busy',String(busy));
+  for(const e of box.querySelectorAll('input,textarea,button')){
+    e.disabled=busy||!!godPanel.pending&&!e.closest('#gf-status')&&!e.matches('.god-form > button');
+  }
+}
 async function saveGod(oldName){
-  const val = function(id){ const el = document.getElementById(id); return el ? el.value : ''; };
-  const status = document.getElementById('gf-status');
-  const payload = {
-    name: val('gf-name').trim(),
-    subtitle: val('gf-subtitle').trim(),
-    description: val('gf-description'),
-    image_url: val('gf-image').trim(),
-    sort_order: parseInt(val('gf-sort'), 10) || 100,
-    published: !!(document.getElementById('gf-published') || {}).checked,
-    mottos: textToMottos(val('gf-mottos')),
-  };
-  if (!payload.name){ if (status) status.textContent = 'Нужно имя бога'; return; }
-  if (oldName && oldName !== payload.name) payload.old_name = oldName;
-
-  if (status) status.textContent = 'Сохраняю…';
-  try {
-    const r = await fetch(API+'/gods/admin?x_admin_token='+encodeURIComponent(ADMIN_TOKEN), {
-      method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)
-    });
-    const d = await r.json().catch(function(){ return {}; });
-    if (!r.ok) throw new Error(d.detail || ('сервер ответил ' + r.status));
-    godExpanded = null;
-    await loadGods();
-    // Имя бога могло поменяться у карточек — перечитываем колоду, иначе полка врёт
-    loadCardTypes();
-  } catch(e){
-    if (status) status.textContent = 'Не сохранилось: ' + (e && e.message ? e.message : e);
+  if(!godsActive()||godPanel.busy||godPanel.pending||godExpanded!==oldName)return;
+  let p;
+  try{p=godPayload()}catch(e){godNotice(e.message);return}
+  if((godPanel.local||p.name!==oldName)&&godsList.some(g=>g.name===p.name)){
+    godNotice('Такое описание уже есть. Выбери другое имя или открой существующее описание.');
+    return;
   }
+  if(oldName&&p.name!==oldName){
+    if(!confirm('Сменить имя «'+oldName+'» на «'+p.name+'» и на всех связанных карточках?'))return;
+    p.old_name=oldName;
+  }
+  await changeGod(oldName,p);
 }
-
 async function deleteGod(name){
-  if (!confirm('Удалить описание бога «' + name + '»? Карточки останутся, просто имя в аппе перестанет быть ссылкой.')) return;
-  const status = document.getElementById('gf-status');
-  try {
-    const r = await fetch(API+'/gods/admin/'+encodeURIComponent(name)+'?x_admin_token='+encodeURIComponent(ADMIN_TOKEN),
-                          { method:'DELETE' });
-    if (!r.ok) throw new Error('сервер ответил ' + r.status);
-    godExpanded = null;
-    loadGods();
-  } catch(e){
-    if (status) status.textContent = 'Не удалилось: ' + (e && e.message ? e.message : e);
-  }
+  if(!godsActive()||godPanel.busy||godPanel.pending||godPanel.local||godExpanded!==name)return;
+  if(!confirm('Удалить описание бога «'+name+'»? Карточки останутся. Несохранённые правки будут потеряны.'))return;
+  await changeGod(name,null);
 }
-
+async function changeGod(oldName,p){
+  godBusy(true);
+  godNotice('Проверяю описание…');
+  try{
+    let data;
+    try{data=await readGods()}catch(e){godNotice('Не удалось проверить описание. Изменения не отправлены. Попробуй ещё раз.');return}
+    const current=data.gods.find(g=>g.name===oldName);
+    if((godPanel.local?current:!sameGod(current,findGod(oldName)))||
+      (p&&p.name!==oldName&&data.gods.some(g=>g.name===p.name))){
+      godNotice('Список изменился. Действие отменено. Скопируй правки и заново открой раздел «Боги».');
+      return;
+    }
+    godPanel.pending={oldName,p};
+    godNotice(p?'Сохраняю…':'Удаляю…');
+    const options={method:p?'POST':'DELETE',signal:rewardSignal(),retryMutation:false};
+    if(p){options.headers={'Content-Type':'application/json'};options.body=JSON.stringify(p)}
+    try{
+      const response=await fetch(godUrl(p?'':oldName),options);
+      if([400,401,403,404,409,422].includes(response.status)){
+        godPanel.pending=null;
+        godNotice('Сервер отклонил изменение. Проверь данные и попробуй ещё раз.');
+        return;
+      }
+    }catch(e){/* Потерянный ответ проверяем чтением, без повтора записи. */}
+    await checkGodResult(true);
+  }finally{godBusy(false)}
+}
+async function checkGodResult(fromWrite=false){
+  if(!godPanel.pending||(godPanel.busy&&fromWrite!==true))return;
+  const {p,oldName}=godPanel.pending;
+  godBusy(true);
+  try{
+    let data;
+    try{data=await readGods()}catch(e){
+      godNotice('Результат пока неизвестен. Проверь его без повторной отправки.',true);
+      return;
+    }
+    const previous=data.gods.find(g=>g.name===oldName);
+    const confirmed=p?sameGod(data.gods.find(g=>g.name===p.name),p)&&(!p.old_name||!previous):!previous;
+    if(!confirmed){
+      godNotice('Изменение не подтверждено. Проверь результат ещё раз или вернись к списку.',true);
+      return;
+    }
+    godPanel.pending=godPanel.local=null;
+    godExpanded=null;
+    acceptGods(data);
+    resetPantheonReady();
+    renderGods();
+    const box=document.getElementById('gods-body');
+    const target=[...box.querySelectorAll('button[data-god]')].find(b=>b.dataset.god===(p?.name||oldName))||box.querySelector('.popup-save');
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'nearest'});
+    if(p?.old_name)loadCardTypes();
+  }finally{godBusy(false)}
+}
 
 /* Аргумент для inline-обработчика. JSON.stringify тут НЕЛЬЗЯ: он даёт строку в
    двойных кавычках, а атрибут onclick="..." тоже ограничен двойными — первая же
@@ -18729,31 +18823,42 @@ async function loadUniqueOwners(status,entries){
   for(const [key,el] of entries)el.innerHTML=uniqueOwnersHtml(key,owners);
   if(focused)restoreUniquePosition(focused,top);
 }
+function resetPantheonReady(){
+  ++godPanel.pan;
+  document.getElementById('pantheon-ready').open=false;
+  document.getElementById('pantheon-ready-sum').textContent='';
+  document.getElementById('pantheon-ready-body').replaceChildren();
+}
 async function loadPantheonReady(){
-  const box = document.getElementById('pantheon-ready-body');
-  try {
-    const r = await fetch(API + '/cards/admin/pantheon?x_admin_token=' + encodeURIComponent(ADMIN_TOKEN));
-    const d = await r.json();
-    if (!r.ok) throw new Error(d.detail || ('HTTP ' + r.status));
-    const sm = d.summary || {};
-    document.getElementById('pantheon-ready-sum').textContent = '· готовы ' + (sm.ready || 0) + ' из ' + (sm.total || 0)
-      + (sm.quiz_without_card ? ' · без карты за тест: ' + sm.quiz_without_card : '');
-    const RN = { common: 'ч', uncommon: 'н', rare: 'р', legendary: 'л' };
-    box.innerHTML = '<div style="font-size:11.5px;color:var(--text-faint);margin-bottom:6px">Богов с тестом: ' + (sm.quiz_gods || 0)
-      + ' · без карты за тест: ' + (sm.quiz_without_card || 0) + ' · без версии для участника: ' + (sm.quiz_without_plus || 0)
-      + '. В паках — сколько карт выпадает (ч/н/р/л — частые, нечастые, редкие, легендарные).</div>'
-      + (d.gods || []).map(function(g){
-          const rar = Object.keys(g.by_rarity || {}).map(function(k){ return (RN[k] || k) + g.by_rarity[k]; }).join(' ');
-          return '<div style="display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-top:1px solid var(--border)">'
-            + '<div style="width:18px">' + (g.ready ? '✅' : '⚠️') + '</div>'
-            + '<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600">' + godEsc(g.god)
-            + (g.quiz_codes.length ? ' <span style="font-weight:400;font-size:11px;color:var(--text-faint)">тест: ' + godEsc(g.quiz_codes.join(', ')) + '</span>' : '') + '</div>'
-            + '<div style="font-size:11.5px;color:var(--text-faint)">в паках: ' + g.in_packs + (rar ? ' (' + godEsc(rar) + ')' : '')
-            + ' · всего карт: ' + g.cards_total + (g.unique ? ' · уникальных: ' + g.unique : '') + (g.gift_card ? ' · за тест: ' + godEsc(g.gift_card) + (g.gift_plus ? ' + участника' : '') : '') + '</div>'
-            + (g.missing.length ? '<div style="font-size:11.5px;color:#c0392b">' + godEsc(g.missing.join(' · ')) + '</div>' : '')
-            + '</div></div>';
-        }).join('');
-  } catch(e){ box.innerHTML = '<div class="empty">Не загрузилось: ' + godEsc(e.message) + '</div>'; }
+  const version=++godPanel.pan;
+  const panel=document.getElementById('pantheon-ready'),box=document.getElementById('pantheon-ready-body');
+  const label=document.getElementById('pantheon-ready-sum');
+  const current=()=>version===godPanel.pan&&panel.open&&godsActive();
+  label.textContent='';
+  box.textContent='Загружаю сводку…';
+  try{
+    const d=await admJson(API+'/cards/admin/pantheon?x_admin_token='+encodeURIComponent(ADMIN_TOKEN),{cache:'no-store',signal:rewardSignal()});
+    if(!current())return;
+    const sm=d?.summary;
+    const count=n=>Number.isSafeInteger(n)&&n>=0;
+    if(!Array.isArray(d?.gods)||!sm||!['total','ready','quiz_gods','quiz_without_card','quiz_without_plus'].every(k=>count(sm[k]))||
+      sm.total!==d.gods.length||sm.ready!==d.gods.filter(g=>g.ready).length)throw Error();
+    const rarity={common:'частые',uncommon:'нечастые',rare:'редкие',legendary:'легендарные'};
+    const rows=d.gods.map(g=>{
+      if(!g.god||typeof g.ready!=='boolean'||!Array.isArray(g.quiz_codes)||!Array.isArray(g.missing)||
+         ![g.in_packs,g.cards_total,g.unique].every(count)||!Object.values(g.by_rarity).every(count))throw Error();
+      const row=rewardNode('div','','god-readiness');
+      row.append(rewardNode('strong',g.god+' · '+(g.ready?'готов':'не готов')));
+      if(g.quiz_codes.length)row.append(rewardNode('div','Тест · '+g.quiz_codes.join(', ')));
+      const details=Object.entries(g.by_rarity).map(([k,n])=>(rarity[k]||k)+' '+n);
+      row.append(rewardNode('div','В паках '+g.in_packs+(details.length?' ('+details.join(', ')+')':'')+' · всего '+g.cards_total+(g.unique?' · уникальных '+g.unique:'')));
+      if(g.gift_card)row.append(rewardNode('div','За тест · '+g.gift_card+(g.gift_plus?' · есть версия участника':'')));
+      if(g.missing.length)row.append(rewardNode('div',g.missing.join(' · ')));
+      return row;
+    });
+    label.textContent=' · готовы '+sm.ready+' из '+sm.total;
+    box.replaceChildren(rewardNode('div','С тестом '+sm.quiz_gods+' · без карты за тест '+sm.quiz_without_card+' · без версии участника '+sm.quiz_without_plus),...rows);
+  }catch(e){if(current())rewardRetry(box,'Не удалось загрузить сводку.',loadPantheonReady)}
 }
 
 function renderUniqueCards(){
@@ -27964,6 +28069,36 @@ html[data-theme=light] #manual-section .danger{color:#982221!important}
 }
 </style>
 <style>
+#cards-tab-gods{font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+#god-list-intro[hidden],#gf-status:empty{display:none}
+#god-list-intro{margin-bottom:16px}
+#god-list-intro,#gods-body,.god-form,.god-form label,.god-missing,#pantheon-ready-body,#gf-status,#cards-tab-gods .empty{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+#cards-tab-gods :is(.empty,.loading){text-align:left;justify-items:start;padding:0}
+#cards-tab-gods :is(.empty,.loading,.god-note,.pay-meta,.god-form label,#pantheon-ready-sum){color:var(--text-dim);font-size:14px;line-height:1.45}
+#pantheon-ready,.god-missing{border:1px solid var(--border);padding:12px 16px;border-radius:12px}
+#pantheon-ready summary{font-weight:650;line-height:1.45;cursor:pointer;padding:12px 0}
+#pantheon-ready-sum{font-weight:400}
+#pantheon-ready-body{margin-top:16px}
+.god-readiness{border-top:1px solid var(--border);padding-top:16px;display:grid;gap:10px}
+.god-orphans,.god-actions{display:flex;flex-wrap:wrap;gap:16px;align-items:stretch}
+#cards-tab-gods :is(.action-btn,.popup-save){max-width:100%;margin:0;min-height:46px;padding:10px 14px;font-size:14px;line-height:1.45;white-space:normal;overflow-wrap:anywhere;justify-self:start}
+#cards-tab-gods .popup-save{width:100%}
+#cards-tab-gods .god-actions .popup-save{flex:1 1 124px;width:auto}
+#cards-tab-gods .god-actions .action-btn{border:1px solid currentColor}
+html:not([data-admin-design]) #cards-popup-overlay #cards-tab-gods .popup-save{color:#291f1a!important}
+#cards-popup-overlay #cards-tab-gods .popup-save{font-weight:700!important}
+#cards-tab-gods .god-actions button:disabled{opacity:.55;cursor:wait}
+#cards-tab-gods .god-actions:has(button:disabled):has(+ #gf-status button){display:none}
+html:not([data-admin-design]) #cards-popup-overlay #cards-tab-gods #gf-status button{color:#291f1a!important}
+#cards-tab-gods .god-row{width:100%;min-width:0;margin:0;padding:12px 0 16px;cursor:pointer;border:0;border-bottom:1px solid var(--border);background:none;text-align:left;color:var(--text);font:inherit}
+#cards-tab-gods .pay-info{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;min-width:0;flex:1}
+#cards-tab-gods :is(.pay-name,.pay-meta){line-height:1.45;white-space:normal;overflow:visible;margin:0;font-size:14px}
+#cards-tab-gods .pay-name{font-weight:650}
+#cards-tab-gods .god-live{font-weight:650}
+#cards-tab-gods .god-form :is(input:not([type=checkbox]),textarea){box-sizing:border-box;width:100%;min-width:0;min-height:46px;background:var(--input-bg);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:10px 12px;font:400 16px/1.45 var(--body,Manrope,sans-serif);margin:0;resize:vertical}
+#cards-tab-gods .god-publish{display:flex;align-items:center;gap:16px;min-height:46px;cursor:pointer}
+#gf-published{width:22px;height:22px;flex:none;margin:0}
+#gf-status{padding:6px;scroll-margin-block:16px}
 #unique-list,#unique-list .unique-copy,#unique-list .unique-owners{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;overflow-wrap:anywhere;line-height:1.45;font-size:14px}
 #unique-list{gap:16px}
 #unique-list .unique-status:empty,#unique-list .unique-owners:empty{display:none}
