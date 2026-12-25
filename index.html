@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v326 -->
+<!-- FILE_VERSION: admin-v327 -->
 <html lang="ru" data-theme="light">
 <head><script src="admin-theme.js?v=2" data-designs="default layers flow terra mono cassette" data-key="theme" data-attribute="theme"></script>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
@@ -2770,9 +2770,9 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
       <!-- Колода -->
       <div id="cards-tab-deck">
         <div id="cards-search-row" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
-          <input id="cards-search" placeholder="Поиск по названию или богу" oninput="renderCardShelf()"
+          <input id="cards-search" type="search" aria-label="Поиск по названию, богу или ключу" placeholder="Найти карточку" oninput="resetShelfPage()"
                  style="flex:2;min-width:150px;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--input-bg);color:var(--text);font-size:13px">
-          <select id="cards-sort" onchange="renderCardShelf()"
+          <select id="cards-sort" aria-label="Сортировка карточек" onchange="resetShelfPage()"
                   style="flex:1;min-width:110px;padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:var(--input-bg);color:var(--text);font-size:13px">
             <option value="rarity">По редкости</option>
             <option value="added">По дате добавления</option>
@@ -2781,13 +2781,13 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
             <option value="title">По названию</option>
           </select>
         </div>
-        <details id="cards-filter-disclosure"><summary id="cards-filter-label">Фильтр: все карточки</summary><div id="cards-filter-row" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"></div></details>
+        <details id="cards-filter-disclosure"><summary id="cards-filter-label">Фильтр: Все</summary><div id="cards-filter-row" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"></div></details>
         <label class="toggle-switch" id="cards-shelf-secret-row" style="margin-bottom:10px">
           <input type="checkbox" id="cards-shelf-show-secret" onchange="toggleCardsShelfSecret()">
           <span class="toggle-track"><span class="toggle-thumb"></span></span>
           <span class="toggle-label-text">Показать секретные</span>
         </label>
-        <div id="cards-summary" style="font-size:11px;color:var(--text-faint);margin-bottom:8px"></div>
+        <div id="cards-summary" role="status" style="font-size:11px;color:var(--text-faint);margin-bottom:8px"></div>
         <div id="cards-shelf"><div class="loading">Загрузка...</div></div>
         <div id="cards-pager" style="display:flex;justify-content:center;align-items:center;gap:10px;margin-top:12px"></div>
         <div id="cards-editor-slot" style="margin-top:12px"></div>
@@ -4392,7 +4392,7 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v326';
+const BUILD_VERSION = 'admin-v327';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -12896,7 +12896,10 @@ async function openCardsPopup(after){
   // Список богов нужен и на своей вкладке, и как подсказка в поле «Бог» редактора
   // карточки — грузим не дожидаясь, чтобы не задерживать открытие попапа
   loadGods();
-  if (typeof after === 'function') after();
+  if(typeof after==='function'&&cardsPopupOpen()){
+    if(grantCatalogState==='ready')after();
+    else switchDeckView('deck');
+  }
 }
 function closeCardsPopup(){
   if(giftOpen(directGift)){closeCardSend();return}
@@ -12905,7 +12908,7 @@ function closeCardsPopup(){
     giftField(manualGift,'status').focus();
     return;
   }
-  const restoreFocus=['todo','sim','settings'].includes(cardsSection);
+  const restoreFocus=['todo','sim','settings'].includes(cardsSection)||(cardsSection==='deck'&&deckView==='deck');
   grantNavigation(false);
   document.getElementById('cards-popup-overlay').classList.remove('open');
   if(restoreFocus&&cardQueue.from?.isConnected)cardQueue.from.focus({preventScroll:true});
@@ -14011,8 +14014,7 @@ async function loadCardTypes(){
   const seq=++grantCatalogSeq;
   grantCatalogState='loading';
   refreshGrantViews();
-  const el = document.getElementById('cards-shelf');
-  if (el) el.innerHTML = '<div class="loading">Загрузка...</div>';
+  renderCardShelf();
   // Каталог наград нужен для выпадающего списка в редакторе
   if (!rewardCatalogRows || !rewardCatalogRows.length){
     try { await loadRewardCatalog(); } catch(e){}
@@ -14028,9 +14030,12 @@ async function loadCardTypes(){
   }catch(e){
     if(seq!==grantCatalogSeq)return;
     grantCatalogState='error';
-    if(el)rewardRetry(el,'Не удалось загрузить колоду.',()=>loadCardTypes());
+    renderCardShelf();
   }finally{
-    if(seq===grantCatalogSeq)refreshGrantViews();
+    if(seq===grantCatalogSeq){
+      refreshGrantViews();
+      if(widgetWaitingForDeck){widgetWaitingForDeck=false;renderCardsWidget()}
+    }
   }
 }
 
@@ -14039,7 +14044,7 @@ const RARITY_ORDER = { legendary:0, rare:1, uncommon:2, common:3 };
 let cardsPage = 0;
 let cardEditMode = false;   // false — карточка крупно, true — форма правки
 
-function renderCardTypes(){ cardsPage = 0; renderCardShelf(); }
+function renderCardTypes(){ renderCardShelf(); }
 
 /* Фильтры-чипы вместо выпадашки редкости: колода растёт, и «покажи все
    легендарные» / «что сейчас выведено из оборота» — самые частые вопросы к полке.
@@ -14072,21 +14077,23 @@ function setCardsFilter(key){
   document.getElementById('cards-filter-disclosure').open = false;
   cardsPage = 0;          // иначе с 3-й страницы всех карточек попадёшь в пустоту
   renderCardShelf();
+  document.getElementById('cards-filter-label').focus();
 }
 
-function renderCardFilters(){
+function renderCardFilters(shown){
   const el = document.getElementById('cards-filter-row');
   if (!el) return;
+  const query=shelfSearchText(document.getElementById('cards-search').value);
   el.innerHTML = CARD_FILTERS.map(function(f){
-    const n = (cardTypes || []).filter(f.test).length;
+    const n = cardTypes.filter(c=>matchesShelf(c,f.key,query)).length;
     // Пустые фильтры прячем, кроме «Все» — иначе строка забита нулями
     if (!n && f.key !== 'all' && f.key !== cardsFilter) return '';
     const on = (cardsFilter === f.key);
-    return '<button class="ptab' + (on ? ' active' : '') + '" onclick="setCardsFilter(' + jsArg(f.key) + ')">'
+    return '<button class="ptab' + (on ? ' active' : '') + '" aria-pressed="' + on + '" onclick="setCardsFilter(' + jsArg(f.key) + ')">'
       + f.label + ' <span style="opacity:.6">' + n + '</span></button>';
   }).join('')
   + '<button class="ptab" onclick="reviewStart(false)">Ревью новых</button><button class="ptab" onclick="reviewStart(true)">Ревью всех</button><button class="ptab" onclick="reviewRandomizeMissing(this)">Назначить переливы без настройки</button>'
-  + (cardsFilter === 'review' ? '<button class="ptab" onclick="markShownReviewed()">✓ Отметить показанные проверенными</button>' : '');
+  + (cardsFilter === 'review' && shown ? '<button class="ptab" onclick="markShownReviewed()">Отметить проверенными на странице ('+shown+')</button>' : '');
 }
 
 /* Сравнение по дате добавления — СНАЧАЛА НОВЫЕ. Отдельной функцией, потому что
@@ -14119,29 +14126,29 @@ function toggleCardsShelfSecret(){
   renderCardShelf();
 }
 
+function shelfSearchText(value){
+  return String(value||'').trim().toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ');
+}
+function matchesShelf(c,key,query){
+  if(c.secret&&!showSecretInShelf&&key!=='secret')return false;
+  return cardFilterTest(key)(c)&&(!query||shelfSearchText([c.title,c.god,c.key].join(' ')).includes(query));
+}
+function shelfWeight(c){
+  return cardInPacksAdm(c)?Number(c.weight)||0:0;
+}
 function visibleCards(){
-  const q      = (document.getElementById('cards-search')?.value || '').trim().toLowerCase();
-  const sort   = document.getElementById('cards-sort')?.value || 'rarity';
-  const test   = cardFilterTest(cardsFilter);
-
-  let list = cardTypes.filter(function(c){
-    // Секретные скрыты по умолчанию: Denis держит там тестовые и ещё не
-    // опубликованные карточки, и в общей полке они только мешают.
-    // Явный фильтр-чип «Секретные» тумблер перебивает — там их и ищут
-    if (c.secret && !showSecretInShelf && cardsFilter !== 'secret') return false;
-    if (!test(c)) return false;
-    if (!q) return true;
-    return ((c.title||'') + ' ' + (c.god||'') + ' ' + (c.key||'')).toLowerCase().indexOf(q) !== -1;
-  });
+  const sort=document.getElementById('cards-sort').value;
+  const query=shelfSearchText(document.getElementById('cards-search').value);
+  let list=cardTypes.filter(c=>matchesShelf(c,cardsFilter,query));
 
   // v147: шанс — только среди карточек, которые реально выпадают из паков
   // (сервер говорит in_packs: обычные, включённые, несекретные, с весом,
   // из сезона «в выдаче»). Знаки, Прологи и Призы раньше занижали проценты
-  const totalWeight = cardTypes.filter(cardInPacksAdm).reduce(function(a,c){ return a + (c.weight||0); }, 0);
+  const totalWeight=cardTypes.reduce((sum,c)=>sum+shelfWeight(c),0);
 
   list.sort(function(a,b){
     if (sort === 'added')  return cardAddedCmp(a, b);
-    if (sort === 'chance') return (b.weight||0) - (a.weight||0);
+    if (sort === 'chance') return shelfWeight(b)-shelfWeight(a);
     if (sort === 'god')    return (a.god||'').localeCompare(b.god||'', 'ru');
     if (sort === 'title')  return (a.title||'').localeCompare(b.title||'', 'ru');
     const ra = RARITY_ORDER[a.rarity] ?? 9, rb = RARITY_ORDER[b.rarity] ?? 9;
@@ -14152,97 +14159,107 @@ function visibleCards(){
   return { list: list, totalWeight: totalWeight };
 }
 
+function shelfPageRows(list){
+  const start=cardsPage*CARDS_PER_PAGE;
+  return list.slice(start,start+CARDS_PER_PAGE);
+}
+function changeShelfPage(index){
+  if(grantCatalogState!=='ready'||cardExpanded||index<0||index>=shelfPages)return;
+  cardsPage=index;
+  renderCardShelf();
+  const first=document.querySelector('#cards-shelf .shelf-tile');
+  first?.focus({preventScroll:true});
+  first?.scrollIntoView({block:'start'});
+}
+function resetShelfPage(){
+  cardsPage=0;
+  renderCardShelf();
+}
 function renderCardShelf(){
-  const shelf = document.getElementById('cards-shelf');
-  const pager = document.getElementById('cards-pager');
-  const summary = document.getElementById('cards-summary');
-  if (!shelf) return;
-
-  // Открытая карточка занимает место полки. Раньше просмотр раскрывался ПОД
-  // сеткой и при длинной колоде оказывался за пределами видимой части попапа —
-  // выглядело так, будто клик вообще ничего не делает
-  const searchRow = document.getElementById('cards-search-row');
-  const filterRow = document.getElementById('cards-filter-row');
-  const summaryEl = document.getElementById('cards-summary');
-  const secretRow = document.getElementById('cards-shelf-secret-row');
-  document.getElementById('cards-filter-disclosure').hidden = !!cardExpanded;
-  if (cardExpanded){
-    if (searchRow) searchRow.style.display = 'none';
-    if (filterRow) filterRow.style.display = 'none';
-    if (summaryEl) summaryEl.style.display = 'none';
-    if (secretRow) secretRow.style.display = 'none';
-    shelf.innerHTML = '';
-    if (pager) pager.innerHTML = '';
+  const shelf=document.getElementById('cards-shelf');
+  const pager=document.getElementById('cards-pager');
+  const summary=document.getElementById('cards-summary');
+  const slot=document.getElementById('cards-editor-slot');
+  if(!shelf)return;
+  if(cardsPopupOpen()&&cardsSection==='deck'&&deckView==='deck')grantNavigation('deck');
+  const available=grantCatalogState==='ready';
+  if(available&&cardExpanded&&!cardTypes.some(c=>c.key===cardExpanded)){
+    cardExpanded=null;
+    cardEditMode=false;
+    cardsEditorOrigin=null;
+  }
+  const expanded=available&&!!cardExpanded;
+  document.getElementById('cards-search-row').hidden=expanded;
+  document.getElementById('cards-filter-disclosure').hidden=expanded||!available;
+  document.getElementById('cards-shelf-secret-row').hidden=expanded||!available||cardsFilter==='secret';
+  document.getElementById('cards-shelf-show-secret').checked=showSecretInShelf;
+  pager.replaceChildren();
+  summary.replaceChildren();
+  if(!available){
+    slot.replaceChildren();
+    document.getElementById('cards-filter-row').replaceChildren();
+    wireShelfSwipe(1);
+    if(grantCatalogState==='error')rewardRetry(shelf,'Не удалось загрузить колоду.',()=>loadCardTypes());
+    else shelf.replaceChildren(rewardNode('div','Загружаю колоду…','loading'));
+    return;
+  }
+  if(expanded){
+    shelf.replaceChildren();
     renderCardDetailSlot();
     return;
   }
-  if (searchRow) searchRow.style.display = '';
-  if (filterRow) filterRow.style.display = '';
-  if (summaryEl) summaryEl.style.display = '';
-  if (secretRow){
-    secretRow.style.display = 'inline-flex';
-    const cb = document.getElementById('cards-shelf-show-secret');
-    if (cb) cb.checked = showSecretInShelf;
+  slot.replaceChildren();
+  const {list,totalWeight}=visibleCards();
+  const pages=Math.max(1,Math.ceil(list.length/CARDS_PER_PAGE));
+  cardsPage=Math.min(Math.max(0,cardsPage),pages-1);
+  const slice=shelfPageRows(list);
+  renderCardFilters(slice.length);
+  const eligible=cardTypes.filter(cardInPacksAdm).length;
+  summary.textContent='Всего: '+cardTypes.length+' · В паках: '+eligible+(list.length!==cardTypes.length?' · Найдено: '+list.length:'');
+  const grid=rewardNode('div','','shelf-grid');
+  for(const c of slice){
+    const rc=RARITY_COLORS[c.rarity]||'#94a3b8';
+    const chance=totalWeight>0?shelfWeight(c)/totalWeight*100:0;
+    const tile=rewardNode('button','','shelf-tile');
+    tile.type='button';
+    tile.dataset.key=c.key;
+    tile.onclick=()=>openCardEditor(c.key);
+    tile.style.borderColor=rc;
+    const art=rewardNode('span','','shelf-art');
+    art.style.color=rc;
+    if(c.image_url){
+      const image=document.createElement('img');
+      image.alt='';
+      image.onerror=()=>image.remove();
+      image.src=c.image_url;
+      art.append(image);
+    }
+    if(c.personal)art.append(rewardNode('span','Л','shelf-personal'));
+    if(c.secret)art.append(rewardNode('span','С','shelf-secret'));
+    if(c.needs_review)art.append(rewardNode('span','Не проверена','shelf-review'));
+    const text=rewardNode('span','','shelf-text');
+    const info=[c.god,!c.active?'Выключена':'',chance.toFixed(1).replace('.',',')+'%'].filter(Boolean).join(' · ');
+    text.append(rewardNode('strong',c.title||c.key),rewardNode('span',info));
+    tile.setAttribute('aria-label',[c.title||c.key,info,c.personal?'Личное участие':'',c.secret?'Секретная':'',c.needs_review?'Не проверена':''].filter(Boolean).join(', '));
+    tile.append(art,text);
+    grid.append(tile);
   }
-  renderCardFilters();   // счётчики меняются после правок — считаем каждый раз
-
-  const v = visibleCards();
-  const list = v.list, totalWeight = v.totalWeight;
-
-  const pages = Math.max(1, Math.ceil(list.length / CARDS_PER_PAGE));
-  if (cardsPage >= pages) cardsPage = pages - 1;
-  const slice = list.slice(cardsPage*CARDS_PER_PAGE, (cardsPage+1)*CARDS_PER_PAGE);
-
-  const activeCount = cardTypes.filter(function(c){ return c.active; }).length;
-  summary.textContent = 'В колоде ' + cardTypes.length + ' карточек, ' + activeCount + ' в обороте'
-    + (list.length !== cardTypes.length ? ' · показано ' + list.length : '');
-
-  let html = '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px">';
-
-  html += slice.map(function(c){
-    const rc = RARITY_COLORS[c.rarity] || '#94a3b8';
-    const chance = (totalWeight > 0 && cardInPacksAdm(c)) ? ((c.weight||0)/totalWeight*100) : 0;
-    const art = c.image_url
-      ? '<img src="' + c.image_url + '" alt="" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.style.display=\'none\'">'
-      : '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:22px;color:' + rc + ';opacity:.5">◆</div>';
-    const personalMark = c.personal
-      ? '<div style="position:absolute;top:5px;right:5px;width:16px;height:16px;border-radius:50%;background:#f59e0b;color:#fff;font-size:10px;display:flex;align-items:center;justify-content:center" title="Личное участие">Л</div>'
-      : '';
-    const secretMark = (c.secret
-      ? '<div style="position:absolute;top:5px;left:5px;width:16px;height:16px;border-radius:50%;background:#64748b;color:#fff;font-size:10px;display:flex;align-items:center;justify-content:center" title="Секретная — не выпадает и не видна в альбоме">С</div>'
-      : '') + reviewMark(c);
-    return '<div onclick="openCardEditor(' + jsArg(c.key) + ')" '
-      + 'style="cursor:pointer;border:1.5px solid ' + rc + ';border-radius:12px;overflow:hidden;background:var(--surface);'
-      + (c.active ? '' : 'opacity:.4;') + '">'
-      + '<div style="position:relative;aspect-ratio:3/4;background:rgba(255,255,255,.03)">' + art + personalMark + secretMark + '</div>'
-      + '<div style="padding:6px 7px">'
-        + '<div style="font-size:11px;font-weight:600;color:var(--text);line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + (c.title || c.key) + '</div>'
-        + '<div style="font-size:10px;color:var(--text-faint);margin-top:2px">' + (c.god || '—') + ' · ' + chance.toFixed(1) + '%</div>'
-      + '</div></div>';
-  }).join('');
-
-  // РОВНО ОДНО место под новую карточку — как на полке главной страницы.
-  // Раньше полка добивалась пустыми до кратности четырём, и их число скакало
-  // от количества карточек: выглядело как дыры в колоде, а не как кнопка
-  html += '<div onclick="addCardType()" style="cursor:pointer;border:1.5px dashed var(--border);border-radius:12px;'
-    + 'display:flex;flex-direction:column;align-items:center;justify-content:center;aspect-ratio:3/4.55;'
-    + 'color:var(--text-faint);gap:4px">'
-    + '<div style="font-size:20px">+</div><div style="font-size:10px">новая</div></div>';
-  html += '</div>';
-
-  shelf.innerHTML = list.length || cardTypes.length ? html
-    : '<div class="empty">Колода пуста — нажми на любое пустое место</div>';
-
+  const add=rewardNode('button','Новая карточка','shelf-add');
+  add.type='button';
+  add.onclick=addCardType;
+  grid.append(add);
+  shelf.replaceChildren(grid);
+  if(!list.length)shelf.prepend(rewardNode('div',cardTypes.length?'Нет совпадений. Измени поиск или фильтр.':'Колода пока пуста.','empty'));
   wireShelfSwipe(pages);
-
-  pager.innerHTML = pages > 1
-    ? '<button class="action-btn" ' + (cardsPage===0?'disabled':'') + ' onclick="cardsPage--;renderCardShelf()">←</button>'
-      + '<span style="font-size:12px;color:var(--text-faint)">' + (cardsPage+1) + ' из ' + pages + '</span>'
-      + '<button class="action-btn" ' + (cardsPage>=pages-1?'disabled':'') + ' onclick="cardsPage++;renderCardShelf()">→</button>'
-    : '';
-
-  renderCardDetailSlot();
+  if(pages>1){
+    const prev=rewardButton('Назад',()=>changeShelfPage(cardsPage-1));
+    const next=rewardButton('Дальше',()=>changeShelfPage(cardsPage+1));
+    prev.disabled=cardsPage===0;
+    next.disabled=cardsPage===pages-1;
+    pager.append(prev,rewardNode('span',(cardsPage+1)+' из '+pages),next);
+  }
 }
+
 
 function renderCardDetailSlot(){
   const slot = document.getElementById('cards-editor-slot');
@@ -14257,12 +14274,14 @@ function renderCardDetailSlot(){
     : '';
 
   slot.innerHTML = '<div style="border:1.5px solid ' + rc + ';border-radius:12px;overflow:hidden">'
-    + '<div style="display:flex;align-items:center;gap:10px;padding:10px 14px;background:rgba(255,255,255,.03)">'
-      + '<div style="flex:1;font-size:13px;font-weight:600">' + (c.title || c.key) + ' ' + unsavedNote + '</div>'
-      + '<button class="action-btn" onclick="closeCardEditor()">← К колоде</button>'
+    + '<div class="shelf-heading">'
+      + '<div style="flex:1;font-size:13px;font-weight:600">' + escapeHtmlText(c.title || c.key) + ' ' + unsavedNote + '</div>'
+      + '<button class="action-btn" onclick="closeCardEditor()">К колоде</button>'
     + '</div>'
     + (cardEditMode ? cardEditorHtml(c, idx) : cardDetailHtml(c, idx))
     + '</div>';
+  const image=slot.querySelector('.shelf-preview img');
+  if(image)image.onerror=()=>image.closest('.shelf-preview')?.remove();
 }
 
 /* Крупный просмотр карточки: как она выглядит, плюс её настройки словами.
@@ -14279,9 +14298,7 @@ function cardDetailHtml(c, idx){
   // Клик по арту открывает увеличение — то же, что видит участник в аппе.
   // Без арта ни курсора-руки, ни обработчика: нажимать не на что
   const art = detailArt
-    ? '<img src="' + detailArt + '" alt="" onclick="openAdminZoom(' + jsArg(detailArt) + ')" '
-      + 'style="width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in">'
-    : '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:64px;color:' + rc + ';opacity:.4">◆</div>';
+    ? '<button type="button" aria-label="Увеличить изображение" onclick="openAdminZoom(' + jsArg(detailArt) + ')"><img src="' + godEsc(detailArt) + '" alt="Изображение недоступно"></button>' : '';
 
   const per = c.limit_period_months || 1;
   const limitText = c.monthly_limit
@@ -14298,28 +14315,25 @@ function cardDetailHtml(c, idx){
 
   return '<div style="padding:14px">'
     + '<div style="display:flex;gap:18px;flex-wrap:wrap">'
-      + '<div style="width:min(280px,48vw);flex:none">'
-        + '<div style="aspect-ratio:3/4;border:2px solid ' + rc + ';border-radius:16px;overflow:hidden;background:rgba(255,255,255,.03)">' + art + '</div>'
-      + '</div>'
+      + (detailArt?'<div class="shelf-preview" style="border-color:'+rc+'">'+art+'</div>':'')
       + '<div style="flex:1;min-width:180px">'
         + '<div style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:' + rc + '">'
-          + (RARITY_LABELS[c.rarity] || c.rarity) + (c.active ? '' : ' · выключена') + '</div>'
-        + '<div style="font-size:19px;font-weight:700;margin:3px 0 6px">' + (c.title || c.key) + '</div>'
-        + (c.god ? '<div style="font-size:13px;color:var(--text-faint);margin-bottom:8px">' + c.god + '</div>' : '')
-        + (c.description ? '<div style="font-size:13px;line-height:1.5;color:var(--text);margin-bottom:10px">' + c.description + '</div>' : '')
-        + row('Шанс выпадения', chance.toFixed(1) + '%')
+          + escapeHtmlText(RARITY_LABELS[c.rarity] || c.rarity) + (c.active ? '' : ' · выключена') + '</div>'
+        + (c.god ? '<div style="font-size:13px;color:var(--text-faint);margin-bottom:8px">' + escapeHtmlText(c.god) + '</div>' : '')
+        + (c.description ? '<div style="font-size:13px;line-height:1.5;color:var(--text);margin-bottom:10px">' + escapeHtmlText(c.description) + '</div>' : '')
+        + row('Шанс выпадения', chance.toFixed(1).replace('.',',') + '%')
         + row('Вес в колоде', (c.weight||0))
         + row('Лимит', limitText)
         + row('Что делает', effectText)
         + (c.personal ? row('Личное участие', 'да') : '')
         + (c.secret ? row('Секретная', 'не выпадает, в альбоме не видна') : '')
-        + (c.image_url && !c.image_full_url ? row('Арт', 'только превью — перезалей для увеличения') : '')
+        + (!detailArt?row('Изображение','Нет'):!c.image_full_url?row('Изображение','Только превью'):'')
         + (c.media_url ? row('Видео', 'прикреплено') : '')
         + (c.needs_review ? row('Проверка', '<span style="color:#f59e0b">не проверена — характеристики предложил дашборд</span>') : '')
       + '</div>'
     + '</div>'
-    + '<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">'
-      + (c.needs_review ? '<button onclick="markCardsReviewed([' + jsArg(c.key) + '])" style="flex:1;min-width:110px;padding:10px;border-radius:9px;border:1.5px solid #f59e0b;background:var(--surface);color:var(--text);cursor:pointer;font-size:13px">✓ Всё верно</button>' : '')
+    + '<div class="shelf-actions">'
+      + (c.needs_review ? '<button onclick="markCardsReviewed([' + jsArg(c.key) + '])" style="flex:1;min-width:110px;padding:10px;border-radius:9px;border:1.5px solid #f59e0b;background:var(--surface);color:var(--text);cursor:pointer;font-size:13px">Всё верно</button>' : '')
       + '<button onclick="editCardType()" style="flex:1;min-width:110px;padding:10px;border-radius:9px;border:none;background:var(--accent);color:#fff;cursor:pointer;font-size:13px;font-weight:600">Редактировать</button>'
       + '<button onclick="sendCardFromDetail(' + jsArg(c.key) + ')" style="flex:1;min-width:110px;padding:10px;border-radius:9px;border:1.5px solid var(--accent);background:var(--surface);color:var(--text);cursor:pointer;font-size:13px">Отправить</button>'
       + '<button onclick="deleteCardType(' + jsArg(c.key) + ')" style="padding:10px 14px;border-radius:9px;border:1px solid #ef4444;background:transparent;color:#ef4444;cursor:pointer;font-size:13px">Удалить</button>'
@@ -14678,8 +14692,13 @@ async function refreshGrantCounts(){
 }
 function grantNavigation(route){
   const grant=route==='grant',todo=route==='todo',sim=route==='sim',settings=route==='settings';
-  const open=grant||todo||sim||settings;
+  const shelf=route==='deck'&&!cardEditMode;
+  const open=grant||todo||sim||settings||shelf;
   const v=manualGift,body=v.root.querySelector('.popup-body');
+  if(shelf!==v.root.hasAttribute('data-shelf')){
+    v.root.toggleAttribute('data-shelf',shelf);
+    body.scrollTop=0;
+  }
   if(settings!==v.root.hasAttribute('data-card-settings')){
     ++cardsSwitch.version;
     body.scrollTop=0;
@@ -14712,9 +14731,19 @@ function grantNavigation(route){
     v.keys=e=>{
       if(!cardsPopupOpen()||giftOpen(directGift)||e.isComposing||e.defaultPrevented||
          !document.getElementById('pin-screen').classList.contains('hidden'))return;
+      if(v.root.hasAttribute('data-shelf')){
+        if(document.getElementById('admin-zoom')?.style.display==='flex')return;
+        if(e.key==='Escape'&&cardExpanded){e.preventDefault();closeCardEditor();return}
+        if(e.key==='Escape'&&document.getElementById('cards-filter-disclosure').open){
+          e.preventDefault();
+          document.getElementById('cards-filter-disclosure').open=false;
+          document.getElementById('cards-filter-label').focus();
+          return;
+        }
+      }
       if(e.key==='Escape'){e.preventDefault();closeCardsPopup();return}
       if(e.key!=='Tab')return;
-      const controls=[...v.root.querySelectorAll('input:enabled,select:enabled,button:enabled')].filter(el=>el.getClientRects().length);
+      const controls=[...v.root.querySelectorAll('input:enabled,select:enabled,button:enabled,summary')].filter(el=>el.getClientRects().length&&!el.closest('details:not([open]) #cards-filter-row'));
       if(!v.root.contains(e.target)||e.target===(e.shiftKey?controls[0]:controls.at(-1))){
         e.preventDefault();(e.shiftKey?controls.at(-1):controls[0]).focus();
       }
@@ -14730,7 +14759,10 @@ function grantNavigation(route){
 
 var cardsEditorOrigin = null;
 function openCardEditor(key){
-  if (!cardExpanded) cardsEditorOrigin = {section:cardsSection, view:deckView, scroll:document.querySelector('#cards-popup-overlay .popup').scrollTop};
+  if(!cardsPopupOpen())return;
+  if (!cardExpanded) cardsEditorOrigin = {section:cardsSection, view:deckView, key,
+    scroll:document.querySelector('#cards-popup-overlay .popup').scrollTop,
+    inner:document.querySelector('#cards-popup-overlay .popup-body').scrollTop};
   cardExpanded = key;
   cardEditMode = false;   // открываем просмотром, не формой
   // КАРТОЧКА ЖИВЁТ ВО «ВСЕЙ КОЛОДЕ». Если открыть её, стоя на «Сезоне» или
@@ -14744,7 +14776,11 @@ function openCardEditor(key){
   // Прокручиваем попап к началу: карточка теперь на месте полки, и смотреть
   // надо вверх, а не туда, где был клик
   const popup = document.querySelector('#cards-popup-overlay .popup');
-  if (popup) popup.scrollTop = 0;
+  if(popup){
+    popup.scrollTop=0;
+    popup.querySelector('.popup-body').scrollTop=0;
+    if(!cardEditMode)popup.querySelector('#cards-editor-slot .action-btn')?.focus({preventScroll:true});
+  }
 }
 function closeCardEditor(){
   cardExpanded = null; cardEditMode = false; renderCardShelf();
@@ -14756,7 +14792,16 @@ function closeCardEditor(){
   var tab = document.getElementById('cards-tab-'+(route === 'todo' ? 'queue' : route));
   if (tab) tab.style.display = 'block';
   if (origin.god) openGodCards(origin.god);
-  requestAnimationFrame(function(){ document.querySelector('#cards-popup-overlay .popup').scrollTop = origin.scroll; });
+  requestAnimationFrame(function(){
+    if(!cardsPopupOpen()||cardExpanded||cardsSection!==origin.section||deckView!==origin.view)return;
+    const popup=document.querySelector('#cards-popup-overlay .popup');
+    popup.scrollTop=origin.scroll;
+    popup.querySelector('.popup-body').scrollTop=origin.inner;
+    if(route==='deck'){
+      const tile=[...popup.querySelectorAll('.shelf-tile')].find(el=>el.dataset.key===origin.key);
+      tile?.focus({preventScroll:true});
+    }
+  });
 }
 
 
@@ -17410,22 +17455,42 @@ async function packCreate(fields){
 }
 
 /* «Не проверена» → проверена, без пересохранения всей карты */
+let markingShelf=false;
 async function markCardsReviewed(keys){
-  if (!keys || !keys.length) return;
-  const r = await fetch(API + '/cards/admin/reviewed?x_admin_token=' + encodeURIComponent(ADMIN_TOKEN), {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ keys: keys, reviewed: true })
-  });
-  if (!r.ok){ alert('Не получилось отметить'); return; }
-  await loadCardTypes();
-  renderCardsWidget();
-  if (cardsPopupOpen()) renderCardShelf();
+  if(markingShelf||!keys?.length||grantCatalogState!=='ready')return;
+  markingShelf=true;
+  const deck=document.getElementById('cards-tab-deck');
+  deck.inert=true;
+  deck.setAttribute('aria-busy','true');
+  try{
+    try{
+      await admJson(API+'/cards/admin/reviewed?x_admin_token='+encodeURIComponent(ADMIN_TOKEN),{
+        method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({keys,reviewed:true}),
+        signal:rewardSignal(),retryMutation:false
+      });
+    }catch(e){ /* A lost response is checked against the catalogue below. */ }
+    await loadCardTypes();
+    if(grantCatalogState!=='ready')return;
+    renderCardsWidget();
+    const reviewed=new Set(cardTypes.filter(c=>c.needs_review===false).map(c=>c.key));
+    if(!keys.every(key=>reviewed.has(key))&&cardsPopupOpen())alert('Не все отметки подтверждены. Проверь обновлённый список.');
+  }finally{
+    markingShelf=false;
+    deck.inert=false;
+    deck.removeAttribute('aria-busy');
+    if(cardsPopupOpen()&&cardsSection==='deck'&&deckView==='deck'&&document.activeElement===document.body){
+      const target=deck.querySelector('#cards-editor-slot .shelf-heading button,#cards-shelf .empty button')||document.getElementById('cards-filter-label');
+      target.focus({preventScroll:true});
+    }
+  }
 }
 function markShownReviewed(){
-  const keys = visibleCards().list.filter(function(c){ return c.needs_review; }).map(function(c){ return c.key; });
-  if (!keys.length) return;
-  if (!confirm('Отметить проверенными ' + keys.length + ' показанных карт?')) return;
+  if(markingShelf||grantCatalogState!=='ready'||cardsFilter!=='review'||cardExpanded)return;
+  const keys=[...document.querySelectorAll('#cards-shelf .shelf-tile')].map(tile=>tile.dataset.key);
+  if(!keys.length||!confirm('Отметить проверенными все карточки на этой странице ('+keys.length+')?'))return;
   markCardsReviewed(keys);
 }
+
 
 async function uploadCardArt(idx, file){
   if (!file) return;
@@ -17562,9 +17627,11 @@ function openGodCardsFromMain(god, seriesKey){
   openGodCards(god);
 }
 
+let widgetWaitingForDeck=false;
 async function loadCardsWidget(){
   const el = document.getElementById('cards-widget');
   if (!el) return;
+  const catalogAtStart=grantCatalogSeq;
   // Отрисовка ВНУТРИ try и тайм-аут: иначе любая ошибка оставляла бы вечную
   // «Загрузку», не сказав, что именно сломалось
   try {
@@ -17578,6 +17645,11 @@ async function loadCardsWidget(){
     }
     if (!r.ok) throw new Error('сервер ответил ' + r.status + ' — задеплоен ли бэкенд с карточками?');
     const data = await r.json();
+    if(catalogAtStart!==grantCatalogSeq||cardsPopupOpen()){
+      if(grantCatalogState==='loading')widgetWaitingForDeck=true;
+      else renderCardsWidget();
+      return;
+    }
     cardTypes = Array.isArray(data) ? data : [];
     renderCardsWidget();
   } catch(e){
@@ -22578,7 +22650,7 @@ function wireShelfSwipe(pages){
     if (Math.abs(dx) > 40){
       tracking = false;
       const next = cardsPage + (dx < 0 ? 1 : -1);
-      if (next >= 0 && next < shelfPages){ cardsPage = next; renderCardShelf(); }
+      changeShelfPage(next);
     }
   }, { passive: true });
 
@@ -27860,6 +27932,50 @@ html:not([data-admin-design]) #sim-form .popup-save{color:#291f1a!important}
 #cards-master-switch label:has(input:disabled){cursor:wait}
 #cards-switch-status{display:grid;gap:16px;justify-items:start}
 #cards-switch-status .action-btn{min-height:46px;font-size:14px;line-height:1.45;padding:10px 14px;white-space:normal;max-width:100%}
+</style>
+<style>
+#cards-popup-overlay[data-shelf] #cards-tab-deck{display:grid!important;grid-template-columns:minmax(0,1fr);gap:16px;overflow-wrap:anywhere;line-height:1.45}
+#cards-tab-deck :is(#cards-search-row,#cards-filter-disclosure,#cards-shelf-secret-row,#cards-summary,#cards-pager,#cards-editor-slot){margin:0!important;min-width:0}
+#cards-tab-deck :is(#cards-summary,#cards-pager,#cards-editor-slot,#cards-shelf):empty{display:none!important}
+#cards-popup-overlay #cards-search-row{display:grid!important;grid-template-columns:minmax(0,1.3fr) minmax(205px,1fr);gap:18px!important}
+#cards-popup-overlay #cards-search-row[hidden]{display:none!important}
+#cards-popup-overlay #cards-search-row :is(input,select){min-height:46px;font:inherit!important;font-size:16px!important;width:100%;margin:0;box-sizing:border-box}
+@media(max-width:550px){#cards-popup-overlay #cards-search-row{grid-template-columns:minmax(0,1fr)}}
+#cards-popup-overlay #cards-filter-row{display:flex;gap:16px!important;margin:16px 0 0!important;flex-wrap:wrap}
+#cards-popup-overlay #cards-filter-disclosure:not([open]) #cards-filter-row{display:none!important}
+#cards-filter-label{font-size:14px;color:var(--text);line-height:1.45;cursor:pointer;min-height:44px;padding:12px 0}
+#cards-filter-row .ptab,#cards-pager button,#cards-shelf .action-btn,#cards-editor-slot .shelf-heading button,#cards-editor-slot .shelf-actions button{margin:0;min-height:46px;line-height:1.45;white-space:normal;overflow-wrap:anywhere;padding:10px 12px;font-size:14px;max-width:100%;min-width:0}
+html:not([data-admin-design]) #cards-filter-row .ptab.active{color:#291f1a!important}
+#cards-shelf-secret-row{display:flex;min-height:44px;gap:18px}
+#cards-shelf-secret-row input:focus-visible+.toggle-track{outline:2px solid var(--text);outline-offset:3px}
+#cards-shelf-secret-row .toggle-label-text,#cards-tab-deck #cards-summary,#cards-tab-deck #cards-pager{font-size:14px!important;color:var(--text-dim)!important}
+#cards-tab-deck #cards-pager{gap:16px!important;flex-wrap:wrap}
+#cards-shelf .empty,#cards-shelf .loading{display:grid;gap:16px;padding:0 0 16px;font-size:14px;color:var(--text-dim);justify-items:start;text-align:left}
+#cards-shelf .shelf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,108px),1fr));gap:18px;align-items:start}
+#cards-shelf :is(.shelf-tile,.shelf-add){display:grid;grid-template-columns:minmax(0,1fr);width:100%;min-width:0;margin:0;padding:0;border:1.5px solid var(--border);border-radius:12px;background:var(--surface);text-align:left;font:inherit;white-space:normal;overflow-wrap:anywhere;cursor:pointer;color:var(--text);box-sizing:border-box}
+#cards-shelf .shelf-add{border-style:dashed;min-height:150px;padding:12px 6px;text-align:center;place-items:center;place-content:center;gap:16px;font-weight:600;font-size:14px}
+.shelf-add:before{content:"";width:20px;height:20px;background:linear-gradient(currentColor,currentColor) center/100% 2px no-repeat,linear-gradient(currentColor,currentColor) center/2px 100% no-repeat}
+.shelf-art{display:grid;position:relative;place-items:center;aspect-ratio:3/4}
+.shelf-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:10px 10px 0 0}
+.shelf-art:not(:has(img))::before,.shelf-diamond{content:"";width:12px;height:12px;background:currentColor;opacity:.65;transform:rotate(45deg)}
+.shelf-personal,.shelf-secret,.shelf-review{position:absolute;display:grid;place-items:center;color:#291f1a;background:#ffb260;font:700 11px/1.35 var(--body);border-radius:10px}
+.shelf-personal,.shelf-secret{top:6px;right:6px;width:20px;height:20px}
+.shelf-secret{right:auto;left:6px;background:#475569;color:white}
+.shelf-review{bottom:6px;left:6px;max-width:calc(100% - 12px);padding:3px 6px}
+.shelf-text{display:grid;gap:10px;padding:10px 8px;grid-template-columns:minmax(0,1fr);font:400 12px/1.45 var(--body);color:var(--text-dim)}
+.shelf-text strong{font-size:13px;color:var(--text)}
+#cards-editor-slot .shelf-heading,#cards-editor-slot .shelf-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+#cards-editor-slot .shelf-heading{padding:16px}
+#cards-editor-slot .shelf-actions{margin-top:16px;align-items:stretch}
+#cards-editor-slot .shelf-actions button{flex:1 1 124px!important}
+html:not([data-admin-design]) #cards-editor-slot .shelf-actions [onclick="editCardType()"]{color:#291f1a!important}
+#cards-popup-overlay[data-shelf] #cards-editor-slot>div{overflow:visible!important}
+#cards-popup-overlay[data-shelf] .shelf-heading>div{flex:1 1 124px!important;min-width:0;font:700 16px/1.45 var(--body)!important}
+#cards-popup-overlay[data-shelf] .shelf-heading{padding-bottom:2px}
+.shelf-preview{width:min(280px,48vw);margin-inline:auto;aspect-ratio:3/4;flex:none;border:2px solid;border-radius:16px}
+.shelf-preview button,.shelf-preview img{display:block;width:100%;height:100%;border-radius:14px;cursor:zoom-in;border:none;background:none;object-fit:cover;padding:0}
+html:not([data-admin-design]) #cards-editor-slot .shelf-actions [onclick="editCardType()"]{background:linear-gradient(135deg,#ff9b5f,#ff7132)!important}
+#cards-tab-deck[aria-busy=true]{opacity:.75}
 </style>
 <style id="answer-admin-style">
 #questions-list .pa-admin-row{display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;padding:16px}
