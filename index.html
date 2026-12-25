@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v323 -->
+<!-- FILE_VERSION: admin-v324 -->
 <html lang="ru" data-theme="light">
 <head><script src="admin-theme.js?v=2" data-designs="default layers flow terra mono cassette" data-key="theme" data-attribute="theme"></script>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
@@ -2820,9 +2820,7 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
 
       <!-- Очередь личного участия -->
       <div id="cards-tab-queue" style="display:none">
-        <div style="font-size:12px;color:var(--text-faint);line-height:1.45;margin-bottom:12px">
-          Кому выпали карточки с пометкой «личное участие». Отмечай выполненные, иначе потеряешь, кому что должен.
-        </div>
+        <div id="cards-queue-status" role="status"></div>
         <div id="cards-queue-list"><div class="loading">Загрузка...</div></div>
       </div>
 
@@ -4387,7 +4385,7 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v323';
+const BUILD_VERSION = 'admin-v324';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -12878,6 +12876,7 @@ let cardExpanded = null;
 let cardsTab = 'deck';
 
 async function openCardsPopup(after){
+  cardQueue.from=document.activeElement;
   document.getElementById('cards-popup-overlay').classList.add('open');
   cardExpanded = null; cardsEditorOrigin = null; cardEditMode = false;
   deckView = 'series';              // открываемся на сезоне — там идёт работа
@@ -12900,8 +12899,10 @@ function closeCardsPopup(){
     giftField(manualGift,'status').focus();
     return;
   }
+  const fromTodo=cardsSection==='todo';
   grantNavigation(false);
   document.getElementById('cards-popup-overlay').classList.remove('open');
+  if(fromTodo&&cardQueue.from?.isConnected)cardQueue.from.focus({preventScroll:true});
   resetGrantTab();
 }
 
@@ -13857,7 +13858,7 @@ function cardsOpenGroup(group){
   else switchCardsSection(route);
 }
 function cardsSyncNavigation(route){
-  grantNavigation(route==='grant');
+  grantNavigation(route==='grant',route==='todo');
   var group = ['frames','sigils','screens','packs'].includes(route) ? 'design' : ['settings','sim','todo','grant'].includes(route) ? 'issuance' : 'collection';
   cardsGroupLast[group] = route;
   ['collection','design','issuance'].forEach(function(g){
@@ -14611,10 +14612,17 @@ async function refreshGrantCounts(){
     }
   }catch(e){}
 }
-function grantNavigation(open){
+function grantNavigation(grant,todo=false){
+  const open=grant||todo;
   const v=manualGift,body=v.root.querySelector('.popup-body');
-  if(open===v.root.hasAttribute('data-grant'))return;
-  v.root.toggleAttribute('data-grant',open);
+  if(todo!==v.root.hasAttribute('data-todo')){
+    ++cardQueue.visit;
+    body.scrollTop=0;
+  }
+  v.root.toggleAttribute('data-todo',todo);
+  v.root.toggleAttribute('data-grant',grant);
+  if(open===v.root.hasAttribute('data-issuance'))return;
+  v.root.toggleAttribute('data-issuance',open);
   const title=v.root.querySelector('.cards-heading');
   if(open){
     if(v.key===undefined)v.key='';
@@ -14627,7 +14635,8 @@ function grantNavigation(open){
     body.scrollTop=0;
     v.root.querySelector('.popup').scrollTop=0;
     v.keys=e=>{
-      if(!giftOpen(v)||giftOpen(directGift)||e.isComposing||e.defaultPrevented)return;
+      if(!cardsPopupOpen()||giftOpen(directGift)||e.isComposing||e.defaultPrevented||
+         !document.getElementById('pin-screen').classList.contains('hidden'))return;
       if(e.key==='Escape'){e.preventDefault();closeCardsPopup();return}
       if(e.key!=='Tab')return;
       const controls=[...v.root.querySelectorAll('input:enabled,select:enabled,button:enabled')].filter(el=>el.getClientRects().length);
@@ -16241,33 +16250,137 @@ function setTodoCount(n){
   if (el) el.textContent = n > 0 ? String(n) : '';
 }
 
+const cardQueue={rows:[],loading:null,busy:false,visit:0,from:null};
+function queueContact(row){
+  return (row.telegram_id>0?'Telegram ':'ID ')+row.telegram_id;
+}
+function queueIdentity(row){
+  return [row.name?.trim(),queueContact(row)].filter(Boolean).join(' · ');
+}
+function queueOpened(value){
+  const date=admUtcDate(value);
+  return date?'Открыта '+date.toLocaleDateString('ru-RU',{timeZone:'Europe/Moscow'}):'';
+}
+function queueMatch(rows,item){
+  return rows.find(r=>r.id===item.id&&r.telegram_id===item.telegram_id&&r.card_key===item.card_key);
+}
+async function readCardQueue(){
+  const rows=await admJson(API+'/cards/admin/personal-queue?x_admin_token='+ADMIN_TOKEN,{cache:'no-store',signal:rewardSignal()});
+  const seen=new Set();
+  if(!Array.isArray(rows))throw Error('Нет списка');
+  for(const r of rows){
+    if(!Number.isSafeInteger(r?.id)||r.id<=0||seen.has(r.id)||!Number.isSafeInteger(r.telegram_id)||!r.telegram_id||
+       typeof r.fulfilled!=='boolean'||typeof r.card_key!=='string'||!r.card_key.trim()||
+       typeof r.card_title!=='string'||(r.name!=null&&typeof r.name!=='string'))throw Error('Неполная запись');
+    seen.add(r.id);
+  }
+  return rows;
+}
+function queueNotice(message,retry=false){
+  const status=document.getElementById('cards-queue-status');
+  status.textContent=message;
+  if(retry)status.append(rewardButton('Обновить список',()=>loadCardsQueue()));
+}
+function renderCardQueue(rows,message='',reviewId=null){
+  const list=document.getElementById('cards-queue-list');
+  const focus=list.contains(document.activeElement)||document.getElementById('cards-queue-status').contains(document.activeElement);
+  const items=[];
+  let review;
+  cardQueue.rows=rows;
+  setTodoCount(rows.filter(r=>!r.fulfilled).length);
+  queueNotice(message);
+  for(const r of rows){
+    const row=rewardNode('div','','pay-item');
+    const info=rewardNode('div','','pay-info');
+    info.append(rewardNode('div',[r.name?.trim(),r.card_title||r.card_key].filter(Boolean).join(' — '),'pay-name'),
+      rewardNode('div',[queueContact(r),queueOpened(r.opened_at),'№\u00a0'+r.id].filter(Boolean).join(' · '),'pay-meta'));
+    row.append(info);
+    if(r.fulfilled)row.append(rewardNode('span','Выполнено','pay-meta'));
+    else{
+      const button=rewardButton('Выполнил',()=>markCardFulfilled(r.id));
+      button.dataset.obligation=r.id;
+      button.setAttribute('aria-label','Выполнил — '+queueIdentity(r)+', '+(r.card_title||r.card_key)+' № '+r.id);
+      row.append(button);
+    }
+    if(r.id===reviewId)review=row;
+    items.push(row);
+  }
+  if(!rows.length&&!message)items.push(rewardNode('div','Обязательств пока нет','empty'));
+  list.replaceChildren(...items);
+  if(cardsPopupOpen()&&cardsSection==='todo'&&focus){
+    const target=message?document.getElementById('cards-queue-status'):review;
+    if(target){
+      target.tabIndex=-1;
+      target.focus({preventScroll:true});
+      target.scrollIntoView({block:'nearest'});
+    }
+  }
+}
+function queueReadError(message){
+  cardQueue.rows=[];
+  setTodoCount(0);
+  const list=document.getElementById('cards-queue-list');
+  const focus=list.contains(document.activeElement);
+  list.replaceChildren();
+  queueNotice(message,true);
+  if(cardsPopupOpen()&&cardsSection==='todo'&&focus)document.querySelector('#cards-queue-status button').focus();
+}
 async function loadCardsQueue(){
-  const el = document.getElementById('cards-queue-list');
-  el.innerHTML = '<div class="loading">Загрузка...</div>';
-  try {
-    const rows = await fetch(API+'/cards/admin/personal-queue?x_admin_token='+ADMIN_TOKEN).then(r=>r.json());
-    setTodoCount(rows.filter(function(r){ return !r.fulfilled; }).length);
-    if (!rows.length){ el.innerHTML = '<div class="empty">Пока никому ничего не должен</div>'; return; }
-    el.innerHTML = rows.map(function(r){
-      const when = r.opened_at ? new Date(r.opened_at).toLocaleDateString('ru-RU') : '';
-      return '<div class="pay-item" style="' + (r.fulfilled?'opacity:.5':'') + '">'
-        + '<div class="pay-info">'
-          + '<div class="pay-name">' + (r.name || r.telegram_id) + ' — ' + r.card_title + '</div>'
-          + '<div class="pay-meta">' + when + (r.fulfilled ? ' · выполнено' : '') + '</div>'
-        + '</div>'
-        + (r.fulfilled ? '' : '<button class="action-btn" onclick="markCardFulfilled(' + r.id + ')">Выполнил</button>')
-        + '</div>';
-    }).join('');
-  } catch(e){ el.innerHTML = '<div class="empty">Не удалось загрузить</div>'; }
+  if(cardQueue.busy||cardQueue.loading)return cardQueue.loading;
+  cardQueue.rows=[];
+  setTodoCount(0);
+  const list=document.getElementById('cards-queue-list');
+  list.replaceChildren();
+  queueNotice('Загружаю обязательства…');
+  cardQueue.loading=readCardQueue()
+    .then(rows=>renderCardQueue(rows))
+    .catch(()=>queueReadError('Не удалось загрузить обязательства.'))
+    .finally(()=>{cardQueue.loading=null});
+  return cardQueue.loading;
 }
 
+// Повторная отметка меняет fulfilled_at. Перед записью сверяем адресата,
+// после любой попытки читаем результат, не повторяя POST при потере ответа.
 async function markCardFulfilled(id){
-  try {
-    await fetch(API+'/cards/admin/fulfill/'+id+'?x_admin_token='+ADMIN_TOKEN, { method:'POST' });
-    loadCardsQueue();
-  } catch(e){ alert('Ошибка соединения'); }
+  const item=cardQueue.rows.find(r=>r.id===id);
+  if(!item||item.fulfilled||cardQueue.busy||cardQueue.loading||!cardsPopupOpen()||cardsSection!=='todo')return;
+  if(!confirm('Отметить как выполненное?\n'+queueIdentity(item)+'\n«'+(item.card_title||item.card_key)+'» № '+id))return;
+  const visit=cardQueue.visit;
+  const list=document.getElementById('cards-queue-list');
+  cardQueue.busy=true;
+  let sent=false;
+  try{
+    queueNotice('');
+    let active;
+    for(const button of list.querySelectorAll('button')){
+      button.setAttribute('aria-disabled','true');
+      if(button.dataset.obligation===String(id))active=button;
+    }
+    if(active){
+      active.removeAttribute('aria-label');
+      active.setAttribute('aria-live','polite');
+      active.textContent='Проверяю…';
+    }
+    const current=await readCardQueue(),row=queueMatch(current,item);
+    if(visit!==cardQueue.visit||!cardsPopupOpen()||cardsSection!=='todo')return renderCardQueue(current);
+    if(!row||row.card_title!==item.card_title||row.name!==item.name)return renderCardQueue(current,'Список изменился. Отметку не отправил.');
+    if(row.fulfilled)return renderCardQueue(current,'Уже выполнено. Повторно не отмечал.',id);
+    if(active)active.textContent='Сохраняю…';
+    sent=true;
+    let accepted=false;
+    try{
+      const reply=await admJson(API+'/cards/admin/fulfill/'+id+'?x_admin_token='+ADMIN_TOKEN,
+        {method:'POST',retryMutation:false,signal:rewardSignal()});
+      accepted=reply?.status==='ok';
+    }catch(e){ /* Даже при обрыве запись могла сохраниться. */ }
+    const updated=await readCardQueue(),result=queueMatch(updated,item);
+    if(!result)return renderCardQueue(updated,'Записи больше нет в списке. Подтвердить выполнение не удалось.');
+    if(!result.fulfilled)return queueReadError(accepted?'Сервер принял отметку, но в списке её пока нет.':'Отметка не подтверждена. Проверь список перед повторной попыткой.');
+    renderCardQueue(updated,'',id);
+  }catch(e){
+    queueReadError(sent?'Не удалось проверить результат. Повторно отметку не отправляю.':'Не удалось проверить список. Отметку не отправил.');
+  }finally{cardQueue.busy=false}
 }
-
 
 /* ── Симулятор раздачи ──────────────────────────────────────────────────────
    v140 (d85): СЧИТАЕТ СЕРВЕР, тем же кодом, что настоящая выдача
@@ -27502,16 +27615,16 @@ html #raffle-popup-overlay:has(.rf-actions) .popup-body .popup-save{background:t
 #raffle-popup-overlay .rf-editor .action-btn{margin:0}
 </style>
 <style>
-:is(#card-send-overlay,#cards-popup-overlay[data-grant]){bottom:var(--bulk-bar-height,0px)}
-:is(#card-send-overlay,#cards-popup-overlay[data-grant]) .popup{display:flex;flex-direction:column;position:relative;max-height:min(88dvh,100%);overflow:visible;padding:0;min-width:0}
-:is(#card-send-overlay,#cards-popup-overlay[data-grant]) .popup>.popup-close-x{position:absolute!important;float:none;top:14px;right:16px;margin:0}
-:is(#card-send-overlay,#cards-popup-overlay[data-grant]) h2{margin:12px 0 0;padding:0 70px 0 20px;min-height:44px;display:flex;align-items:center;font:700 16px/1.45 var(--disp);overflow-wrap:anywhere;flex:none}
-:is(#card-send-overlay,#cards-popup-overlay[data-grant]) .popup-body{margin-top:10px;overflow:auto;scroll-padding-block:16px;overscroll-behavior:contain;padding:12px 16px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px;line-height:1.55;font-size:14px;overflow-wrap:anywhere}
-:is(#card-send-overlay,#cards-popup-overlay[data-grant]) .popup-body>*{flex:none;margin:0;min-width:0}
-:is(#card-send-overlay,#cards-popup-overlay[data-grant]) .popup-body :is(input:not([type=checkbox]),select,.popup-save){min-height:46px;border-radius:12px;width:100%;min-width:0;box-sizing:border-box;font:inherit;line-height:1.45;margin:0}
-:is(#card-send-overlay,#cards-popup-overlay[data-grant]) .popup-body :is(input[type=search],select){padding:10px 12px;color:var(--text);background:var(--input-bg);border:1px solid var(--border)}
-:is(#card-send-overlay,#cards-popup-overlay[data-grant]) .popup-body .popup-save{white-space:normal}
-:is(#card-send-overlay,#cards-popup-overlay[data-grant]) :focus-visible{outline:2px solid var(--lav-deep);outline-offset:3px}
+:is(#card-send-overlay,#cards-popup-overlay[data-issuance]){bottom:var(--bulk-bar-height,0px)}
+:is(#card-send-overlay,#cards-popup-overlay[data-issuance]) .popup{display:flex;flex-direction:column;position:relative;max-height:min(88dvh,100%);overflow:visible;padding:0;min-width:0}
+:is(#card-send-overlay,#cards-popup-overlay[data-issuance]) .popup>.popup-close-x{position:absolute!important;float:none;top:14px;right:16px;margin:0}
+:is(#card-send-overlay,#cards-popup-overlay[data-issuance]) h2{margin:12px 0 0;padding:0 70px 0 20px;min-height:44px;display:flex;align-items:center;font:700 16px/1.45 var(--disp);overflow-wrap:anywhere;flex:none}
+:is(#card-send-overlay,#cards-popup-overlay[data-issuance]) .popup-body{margin-top:10px;overflow:auto;scroll-padding-block:16px;overscroll-behavior:contain;padding:12px 16px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px;line-height:1.55;font-size:14px;overflow-wrap:anywhere}
+:is(#card-send-overlay,#cards-popup-overlay[data-issuance]) .popup-body>*{flex:none;margin:0;min-width:0}
+:is(#card-send-overlay,#cards-popup-overlay[data-issuance]) .popup-body :is(input:not([type=checkbox]),select,.popup-save){min-height:46px;border-radius:12px;width:100%;min-width:0;box-sizing:border-box;font:inherit;line-height:1.45;margin:0}
+:is(#card-send-overlay,#cards-popup-overlay[data-issuance]) .popup-body :is(input[type=search],select){padding:10px 12px;color:var(--text);background:var(--input-bg);border:1px solid var(--border)}
+:is(#card-send-overlay,#cards-popup-overlay[data-issuance]) .popup-body .popup-save{white-space:normal}
+:is(#card-send-overlay,#cards-popup-overlay[data-issuance]) :focus-visible{outline:2px solid var(--lav-deep);outline-offset:3px}
 :is(#card-send-body,#cards-tab-grant) .empty{padding:0;display:grid;gap:16px;justify-items:center;text-align:center;font-size:14px;color:var(--text-dim)}
 :is(#card-send-body,#cards-tab-grant) .pay-item{display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:0;min-width:0;width:100%;border:0;background:none;color:var(--text);text-align:left;cursor:default;font:inherit}
 :is(#card-send-body,#cards-tab-grant) button.pay-item{cursor:pointer;padding:12px;box-sizing:border-box;border:1px solid var(--border);background:var(--input-bg);border-radius:12px}
@@ -27519,16 +27632,16 @@ html #raffle-popup-overlay:has(.rf-actions) .popup-body .popup-save{background:t
 :is(#card-send-body,#cards-tab-grant) .pay-name{font:inherit;font-weight:650;line-height:1.45;white-space:normal;overflow:visible}
 :is(#card-send-body,#cards-tab-grant) .pay-meta{color:var(--text-dim);margin:0;font:inherit;font-size:13px;white-space:normal}
 :is(#card-send-body,#cards-tab-grant) .action-btn{min-height:46px;padding:10px 14px;line-height:1.45;font-size:14px;max-width:100%;white-space:normal}
-#cards-popup-overlay[data-grant] .cards-heading{padding:0;flex:none}
-#cards-popup-overlay[data-grant] .cards-eyebrow{display:none}
-#cards-popup-overlay[data-grant] .popup-body{padding-top:12px!important}
-#cards-popup-overlay[data-grant] .cards-primary-nav{margin:0;gap:16px;grid-template-columns:1fr 1.17fr .9fr}
-#cards-popup-overlay[data-grant] .cards-secondary-nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:16px;padding-bottom:16px;margin:0}
-#cards-popup-overlay[data-grant] nav .action-btn{min-width:0;padding:8px 2px;margin:0;line-height:1.35;white-space:normal;overflow-wrap:anywhere;min-height:46px}
+#cards-popup-overlay[data-issuance] .cards-heading{padding:0;flex:none}
+#cards-popup-overlay[data-issuance] .cards-eyebrow{display:none}
+#cards-popup-overlay[data-issuance] .popup-body{padding-top:12px!important}
+#cards-popup-overlay[data-issuance] .cards-primary-nav{margin:0;gap:16px;grid-template-columns:1fr 1.17fr .9fr}
+#cards-popup-overlay[data-issuance] .cards-secondary-nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:16px;padding-bottom:16px;margin:0}
+#cards-popup-overlay[data-issuance] nav .action-btn{min-width:0;padding:8px 2px;margin:0;line-height:1.35;white-space:normal;overflow-wrap:anywhere;min-height:46px}
 @media(max-width:480px){
- #cards-popup-overlay[data-grant] .cards-primary-nav .action-btn{font-size:12px;letter-spacing:0;padding-inline:0}
- #cards-popup-overlay[data-grant] .cards-secondary-nav{grid-template-columns:repeat(2,minmax(0,1fr))}
- #cards-popup-overlay[data-grant] .cards-secondary-nav .action-btn{font-size:12px}
+ #cards-popup-overlay[data-issuance] .cards-primary-nav .action-btn{font-size:12px;letter-spacing:0;padding-inline:0}
+ #cards-popup-overlay[data-issuance] .cards-secondary-nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #cards-popup-overlay[data-issuance] .cards-secondary-nav .action-btn{font-size:12px}
 }
 :is(#card-send-body,#cards-tab-grant){font-size:14px;line-height:1.5;overflow-wrap:anywhere;min-width:0}
 #cards-popup-overlay[data-grant] #cards-tab-grant{display:grid!important;grid-template-columns:minmax(0,1fr);gap:16px}
@@ -27561,6 +27674,19 @@ html[data-theme=light] #manual-section .danger{color:#982221!important}
  #manual-section .manual-buttons{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr)}
  #manual-section .manual-buttons button{min-width:0;width:100%;padding-inline:6px}
 }
+</style>
+<style>
+#cards-tab-queue{font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+#cards-queue-list .pay-item{flex-wrap:wrap;gap:16px;padding:16px 0;cursor:default}
+#cards-queue-list .pay-info{flex:1 1 136px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;min-width:0}
+#cards-queue-list .pay-name{font:inherit;font-weight:650;line-height:1.45;white-space:normal;overflow:visible}
+#cards-queue-list .pay-meta{color:var(--text-dim);margin:0;font:inherit;font-size:13px;white-space:normal;overflow:visible}
+#cards-queue-status:not(:empty),#cards-queue-list .empty{color:var(--text-dim);display:grid;gap:16px;padding:0 0 16px;justify-items:start}
+#cards-tab-queue .action-btn{min-height:46px;padding:10px 12px;font-size:14px;line-height:1.45;white-space:normal;max-width:100%}
+#cards-tab-queue .action-btn[aria-disabled=true]{cursor:wait;opacity:.65}
+#cards-queue-list .pay-item:first-child{padding-top:0}
+#cards-popup-overlay[data-issuance] #cards-todo-count:not(:empty){display:inline-block;white-space:nowrap}
+#cards-queue-list .action-btn{min-width:110px}
 </style>
 <style id="answer-admin-style">
 #questions-list .pa-admin-row{display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;padding:16px}
