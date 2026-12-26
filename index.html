@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v333 -->
+<!-- FILE_VERSION: admin-v334 -->
 <html lang="ru" data-theme="light">
 <head><script src="admin-theme.js?v=2" data-designs="default layers flow terra mono cassette" data-key="theme" data-attribute="theme"></script>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
@@ -2874,7 +2874,7 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
           <details class="cards-disclosure"><summary>Покрытие по редкости и стилю <span id="fr-coverage-note"></span></summary><div id="fr-pools"></div></details>
         </div>
         <div id="fr-set-view" hidden>
-          <button class="action-btn cards-back" onclick="frShowView('catalog')">← Все наборы</button>
+          <button class="action-btn cards-back" onclick="frBack()">Все наборы</button>
           <h3 class="cards-page-title" id="fr-set-title">Новый набор</h3>
         <div class="cards-form-grid">
           <label>Ключ набора<input id="fr-set-key" placeholder="Например, ruina"
@@ -2894,31 +2894,20 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
           <div id="fr-set-frames"><div class="cards-toolbar"><h4>Рамки набора</h4><button class="action-btn" onclick="frOpenUpload(frSelectedSet)">Добавить рамки</button></div><div id="fr-list"></div></div>
         </div>
         <div id="fr-upload-view" hidden>
-          <button class="action-btn cards-back" onclick="frUploadBack()">← Назад</button><h3 class="cards-page-title">Загрузка рамок</h3>
-          <p class="cards-caption">Выберите способ распределения, проверьте файлы и подтвердите загрузку.</p>
-          <label class="cards-upload-mode">Распределение<select id="fr-upload-mode" onchange="frUploadMode(this.value)"><option value="auto">Определить набор и стиль по имени файла</option><option value="manual">Указать набор и стиль вручную</option></select></label>
-          <div id="fr-upload-auto">        <div class="popup-section-title">Распределение по именам файлов</div>
-        <div style="opacity:.7;font-size:12.5px;line-height:1.5;margin-bottom:10px">
-          Для файлов, уже названных по стандарту <b>frame-стиль-сет-NN.png</b>:
-          выбери несколько файлов сразу, набор и стиль возьмутся из имени. Наборы, которых
-          ещё нет, заведутся сами — редкость каждого проверь в таблице ниже.
-          Геометрия у таких файлов уже выверена, поэтому замер только сверяет.
-        </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+          <button class="action-btn cards-back" onclick="frUploadBack()">Назад</button><h3 class="cards-page-title">Загрузка рамок</h3>
+
+          <label class="cards-upload-mode">Распределение<select id="fr-upload-mode" onchange="frUploadMode(this.value)"><option value="auto">По именам файлов</option><option value="manual">Вручную</option></select></label>
+          <div id="fr-upload-auto">
+        <p class="cards-caption">Формат имени — <b>frame-стиль-набор-01.png</b>. Для новых наборов проверьте редкость и сезон перед загрузкой.</p>
+        <div>
           <button class="action-btn" onclick="document.getElementById('fr-bulk-files').click()">Выбрать PNG-файлы</button>
           <input type="file" id="fr-bulk-files" multiple accept="image/png" style="display:none">
         </div>
         <div id="fr-bulk-plan"></div>
-        <div id="fr-bulk-say" style="font-size:12.5px;opacity:.8;margin-top:8px"></div>
-
-</div><div id="fr-upload-manual" hidden>        <div class="popup-section-title">Загрузка в выбранный набор</div>
-        <div style="opacity:.7;font-size:12.5px;line-height:1.5;margin-bottom:10px">
-          Кидай PNG как приходят от рисовщика, любого размера. Каждую меряют два
-          замерщика — обычный и устойчивый к разрывам борта, — берётся тот, что
-          посадил точнее. До 4 px норма, до 11 px приемлемо для рамок с
-          обломками, больше — правь ползунками.
         </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+        <div id="fr-upload-manual" hidden>
+        <p class="cards-caption">Выберите PNG с прозрачным окном. Отклонение до 4 пикселей — норма, до 11 допустимо для неровных рамок. Если больше, подгоните вручную.</p>
+        <div class="cards-form-grid">
           <label class="cards-upload-field">Набор<select id="fr-up-set" style="flex:1;min-width:140px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--input-bg);color:var(--text);font-size:13px"></select>
           </label><label class="cards-upload-field">Стиль<select id="fr-up-style" style="padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--input-bg);color:var(--text);font-size:13px">
             <option value="light">Светлые</option>
@@ -2931,7 +2920,7 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
         <div id="fr-up-list"></div>
 
         <div id="fr-up-actions" style="display:none;margin-top:10px">
-          <button class="action-btn primary" onclick="frUploadAll()">Загрузить подготовленные рамки</button>
+          <button class="action-btn primary" onclick="frUploadAll()">Загрузить рамки</button>
         </div>
 
 </div>
@@ -4387,7 +4376,7 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v333';
+const BUILD_VERSION = 'admin-v334';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -12879,7 +12868,7 @@ let cardsTab = 'deck';
 
 let cardPopupVisit=0;
 async function openCardsPopup(after){
-  if(cardsPopupOpen()&&!leaveCardForm())return;
+  if(cardsPopupOpen()&&(!leaveCardForm()||!leaveFrames()))return;
   const visit=++cardPopupVisit;
   cardQueue.from=document.activeElement;
   document.getElementById('cards-popup-overlay').classList.add('open');
@@ -12908,9 +12897,9 @@ function closeCardsPopup(){
     return;
   }
   if(!leaveGods()||!leaveSeason())return;
-  if(!leaveCardForm())return;
+  if(!leaveCardForm()||!leaveFrames())return;
   ++cardPopupVisit;
-  const restoreFocus=['todo','sim','settings','gods'].includes(cardsSection)||(cardsSection==='deck'&&['series','deck','unique'].includes(deckView));
+  const restoreFocus=['todo','sim','settings','gods','frames'].includes(cardsSection)||(cardsSection==='deck'&&['series','deck','unique'].includes(deckView));
   ++uniqueVisit;
   grantNavigation(false);
   document.getElementById('cards-popup-overlay').classList.remove('open');
@@ -12975,117 +12964,80 @@ const FR_SET_RARITY_HINT = {astra:'common', glina:'common',
 let FR_BULK = [];
 
 function frParseName(name){
-  const m = String(name).toLowerCase().match(/^frame-([a-z]+)-([a-z0-9-]+?)-(\d+)(?:-up)?\.png$/);
+  const m = String(name).toLowerCase().match(/^frame-([a-z]+)-([a-z0-9_-]{1,60}?)-(\d+)(?:-up)?\.png$/);
   if (!m) return null;
-  const style = FR_STYLE_ALIAS[m[1]];
-  if (!style) return null;
+  const style = Object.hasOwn(FR_STYLE_ALIAS,m[1]) && FR_STYLE_ALIAS[m[1]];
+  if (!style || !Number.isSafeInteger(Number(m[3]))) return null;
   return {style:style, set:m[2], num:parseInt(m[3], 10)};
 }
 
+let frSkipped=[];
+function frKey(set,style,num){return 'frame-'+style+'-'+set+'-'+String(num).padStart(2,'0')}
+async function frImage(file){
+  const header=new Uint8Array(await file.slice(0,8).arrayBuffer());
+  frCheck(header.join(',')==='137,80,78,71,13,10,26,10','Нужен PNG.');
+  const url=URL.createObjectURL(file);
+  try{return await frImg(url)}finally{URL.revokeObjectURL(url)}
+}
 async function frBulkPicked(e){
-  const files = Array.prototype.slice.call(e.target.files || []);
-  if (!files.length) return;
-  document.getElementById('fr-bulk-plan').innerHTML = '<div class="loading">Разбираю имена…</div>';
-  FR_BULK = [];
-  const skipped = [];
-  for (const f of files){
-    const meta = frParseName(f.name);
-    if (!meta){ skipped.push(f.name); continue; }
-    FR_BULK.push({file:f, set:meta.set, style:meta.style, num:meta.num, name:f.name});
-  }
-  frBulkPlan(skipped);
-}
-
-function frBulkPlan(skipped){
-  const box = document.getElementById('fr-bulk-plan');
-  if (!FR_BULK.length){
-    box.innerHTML = '<div class="empty">Ни одно имя не подошло под стандарт frame-стиль-сет-NN.png. '
-      + 'Выберите распределение вручную и загрузите эти файлы.</div>';
-    return;
-  }
-  // группировка сет x стиль
-  const sets = {};
-  FR_BULK.forEach(function(u){
-    sets[u.set] = sets[u.set] || {light:0, dark:0, special:0};
-    sets[u.set][u.style]++;
-  });
-  const known = {};
-  frSets.forEach(function(f){ known[f.key] = f; });
-
-  let h = '';
-  Object.keys(sets).sort().forEach(function(sk){
-    const c = sets[sk], cur = known[sk];
-    const rarity = cur ? cur.rarity : (FR_SET_RARITY_HINT[sk] || 'common');
-    const season = cur ? (cur.season_key || '') : '';
-    h += '<section class="cards-upload-review"><h4>'+escapeHtmlAdm(sk)+(cur ? '' : ' · новый набор')+'</h4>'
-      + '<p class="cards-caption">Светлых: '+c.light+' · тёмных: '+c.dark+' · особых: '+c.special+'</p><div class="cards-form-grid">'
-      + '<label>Редкость<select id="frb-rar-'+escapeHtmlAdm(sk)+'">'
-      + Object.keys(FR_RARITIES).map(function(r){ return '<option value="'+r+'"'+(r === rarity ? ' selected' : '')+'>'+FR_RARITIES[r]+'</option>'; }).join('')
-      + '</select></label><label>Сезон<input id="frb-sea-'+escapeHtmlAdm(sk)+'" list="series-datalist" value="'+escapeHtmlAdm(season)+'" placeholder="Всесезонный"></label></div></section>';
-  });
-  h += '<div class="cards-caption">Распознано файлов: '+FR_BULK.length+'</div>';
-  if (skipped && skipped.length) h += '<div class="cards-caption">Не распознаны: '+skipped.map(escapeHtmlAdm).join(', ')+'. Выберите их отдельно в режиме ручного распределения.</div>';
-  h += '<button class="action-btn primary" onclick="frBulkUpload()">Загрузить распознанные рамки</button>';
-  box.innerHTML = h;
-}
-
-async function frBulkUpload(){
-  const say = document.getElementById('fr-bulk-say');
-  const sets = {};
-  FR_BULK.forEach(function(u){ sets[u.set] = true; });
-
-  // 1. Сеты: заводим недостающие и обновляем редкость/сезон у существующих
-  for (const sk of Object.keys(sets)){
-    const rar = document.getElementById('frb-rar-' + sk);
-    const sea = document.getElementById('frb-sea-' + sk);
-    try {
-      await frApi('/cards/admin/framesets', {method:'POST', body: JSON.stringify({
-        key: sk, title: sk,
-        rarity: rar ? rar.value : 'common',
-        season_key: sea ? sea.value.trim() : '',
-        active: true })});
-    } catch (e){ say.textContent = 'Сет ' + sk + ' не завёлся: ' + e.message; return; }
-  }
-
-  // 2. Рамки. Порядок сохраняем по номеру в имени, чтобы ключи не перемешались
-  FR_BULK.sort(function(a, b){
-    return a.set.localeCompare(b.set) || a.style.localeCompare(b.style) || a.num - b.num;
-  });
-  let done = 0, bad = 0;
-  for (let i = 0; i < FR_BULK.length; i++){
-    const u = FR_BULK[i];
-    say.textContent = 'Заливаю ' + (i + 1) + ' из ' + FR_BULK.length + '…';
-    try {
-      const img = await frImg(URL.createObjectURL(u.file));
-      // Сверка: файл уже должен быть в стандарте. Если нет — сажаем на лету
-      const cv = document.createElement('canvas');
-      cv.width = FR_TGT.W; cv.height = FR_TGT.H;
-      cv.getContext('2d').drawImage(img, 0, 0, FR_TGT.W, FR_TGT.H);
-      let use = cv;
-      const dev = Math.min(frDev(cv, false), frDev(cv, true));
-      if (dev > 11){
-        const m = frMeasure(img, false) || frMeasure(img, true);
-        if (m) use = frCompose(img, m);
-        bad++;
-      }
-      const key = 'frame-' + u.style + '-' + u.set + '-' + String(u.num).padStart(2, '0');
-      const big   = await frBase64(await frBlob(use, 'image/png'));
-      const small = await frBase64(await frBlob(frSmall(use), 'image/png'));
-      await frApi('/cards/admin/frames', {method:'POST', body: JSON.stringify({
-        key:key, set_key:u.set, style:u.style, active:true,
-        image_base64: big, image_small_base64: small })});
-      done++;
-    } catch (e){
-      say.textContent = 'Оборвалось на ' + u.name + ': ' + e.message + ' (залито до этого: ' + done + ')';
-      frLoad();
-      return;
+  const files=Array.from(e.target.files);
+  e.target.value='';
+  if(!files.length||frBusy||FR_BULK.length&&!confirm('Заменить текущий список файлов?'))return;
+  FR_BULK=[];frSkipped=[];
+  const keys=new Set();
+  for(const file of files){
+    const meta=frParseName(file.name);
+    if(!meta){frSkipped.push(file.name);continue}
+    const key=frKey(meta.set,meta.style,meta.num);
+    if(keys.has(key)){
+      FR_BULK=[];frEl('bulk-plan').replaceChildren();
+      return frNotice('Несколько файлов дают один ключ «'+key+'». Оставьте один файл и выберите заново.',frEl('bulk-plan'));
     }
+    keys.add(key);FR_BULK.push({...meta,file,key,name:file.name});
   }
-  FR_BULK = [];
-  document.getElementById('fr-bulk-files').value = '';
-  document.getElementById('fr-bulk-plan').innerHTML = '';
-  say.textContent = 'Готово. Залито рамок: ' + done + (bad ? (' · пересажено на лету: ' + bad) : '');
-  frLoad();
+  FR_BULK.sort((a,b)=>a.set.localeCompare(b.set)||a.style.localeCompare(b.style)||a.num-b.num);
+  frSay('');frBulkPlan();
+}
+function frBulkPlan(){
+  const box=frEl('bulk-plan'),groups=new Map();
+  for(const u of FR_BULK){
+    if(!groups.has(u.set))groups.set(u.set,{light:0,dark:0,special:0});
+    groups.get(u.set)[u.style]++;
+  }
+  const nodes=[];
+  if(frSkipped.length)nodes.push(rewardNode('p','Не распознаны следующие файлы. Выберите их вручную. '+frSkipped.join(', '),'cards-caption'));
+  for(const [key,c] of groups){
+    const old=frBy(frSets,key),card=rewardNode('section','','cards-upload-review');
+    const rarity=document.getElementById('frb-rar-'+key)?.value||old?.rarity||FR_SET_RARITY_HINT[key]||'common';
+    const season=document.getElementById('frb-sea-'+key)?.value??old?.season_key??'';
+    const form=rewardNode('div','','cards-form-grid'),rar=rewardNode('label','Редкость'),sea=rewardNode('label','Сезон');
+    const select=rewardNode('select'),input=rewardNode('input');
+    select.id='frb-rar-'+key;input.id='frb-sea-'+key;
+    for(const [k,title] of Object.entries(FR_RARITIES))select.add(new Option(title,k));
+    select.value=rarity;input.value=season;input.placeholder='Всесезонный';input.setAttribute('list','series-datalist');
+    rar.append(select);sea.append(input);form.append(rar,sea);
+    card.append(rewardNode('h4',key+(old?(old.active?'':' · отключён'):' · новый набор')),
+      rewardNode('p','Светлых — '+c.light+' · тёмных — '+c.dark+' · особых — '+c.special,'cards-caption'),form);
+    nodes.push(card);
+  }
+  if(FR_BULK.length)nodes.push(rewardButton('Загрузить рамки ('+FR_BULK.length+')',frBulkUpload,'primary'));
+  box.replaceChildren(...nodes);
+}
+async function frBulkUpload(){
+  if(!FR_BULK.length)return;
+  await frSend(true);
+}
+async function frAutoCanvas(u){
+  const img=await frImage(u.file).catch(()=>null);
+  frCheck(img,'Не удалось прочитать PNG «'+u.name+'».');
+  const cv=document.createElement('canvas');
+  cv.width=FR_TGT.W;cv.height=FR_TGT.H;
+  cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+  if(Math.min(frDev(cv,false),frDev(cv,true))<=11)return cv;
+  const m=frMeasure(img,false)||frMeasure(img,true);
+  frCheck(m,'Не найдено прозрачное окно. Проверьте вручную «'+u.name+'».');
+  u.adjusted=true;
+  return frCompose(img,m);
 }
 
 /* Дашборд ходит голым fetch с токеном в query — свой помощник, чтобы не
@@ -13133,7 +13085,7 @@ function frImg(src){
 }
 function frAlpha(img, maxSide){
   const k = Math.min(1, maxSide / Math.max(img.width, img.height));
-  const w = Math.round(img.width * k), h = Math.round(img.height * k);
+  const w = Math.max(1,Math.round(img.width*k)), h = Math.max(1,Math.round(img.height*k));
   const cv = document.createElement('canvas');
   cv.width = w; cv.height = h;
   const cx = cv.getContext('2d', {willReadFrequently:true});
@@ -13200,22 +13152,100 @@ function frDev(cv, robust){
     Math.abs(R/k - (FR_TGT.x + FR_TGT.w - 1)), Math.abs(B/k - (FR_TGT.y + FR_TGT.h - 1))));
 }
 
-async function frLoad(){
-  try {
-    const data = await frApi('/cards/admin/framesets');
-    frSets = data.sets || []; frPools = data.pools || {};
-    frFrames = await frApi('/cards/admin/frames');
-  } catch (e){
-    document.getElementById('fr-sets').innerHTML = '<div class="empty">Не удалось загрузить: ' + e.message + '</div>';
-    return;
+const frEl=id=>document.getElementById('fr-'+id);
+let frVisit=0,frBusy=false,frView='catalog',frOrigin=null,frParent=null;
+const frBy=(rows,key)=>rows.find(r=>r.key===key);
+const frSame=(a,b)=>a===b||!!a&&!!b&&Object.keys(a).every(k=>k==='frames_count'||a[k]===b[k]);
+const frConflict='Каталог изменился. Откройте раздел заново и проверьте данные.';
+const frUnknown='Результат не подтверждён. Проверьте каталог перед повтором.';
+function frCheck(ok,msg=frConflict){if(!ok)throw new Error(msg)}
+function frCheckData(data,frames){
+  const valid=rows=>Array.isArray(rows)&&rows.every(r=>typeof r?.key==='string'&&r.key&&typeof r.active==='boolean')&&new Set(rows.map(r=>r.key)).size===rows.length;
+  frCheck(valid(data?.sets)&&valid(frames)&&data.total_frames===frames.length&&data.pools&&typeof data.pools==='object'&&!Array.isArray(data.pools));
+  const counts=new Map(),pools=new Map();
+  for(const f of frames){
+    frCheck(typeof f.url==='string'&&typeof f.url_small==='string'&&typeof f.style==='string'&&typeof f.set_key==='string');
+    counts.set(f.set_key,(counts.get(f.set_key)||0)+1);
+    const set=frBy(data.sets,f.set_key);
+    if(!set?.active||!f.active)continue;
+    const k=set.rarity+'|'+(f.style||'dark');
+    pools.set(k,(pools.get(k)||0)+1);
   }
-  frRenderPools(); frRenderSets(); frRenderList(); frFillUpSelect();
+  for(const s of data.sets)frCheck(s.frames_count===(counts.get(s.key)||0)&&typeof s.title==='string'&&typeof s.season_key==='string'&&typeof s.rarity==='string');
+  frCheck(Object.keys(data.pools).length===pools.size&&[...pools].every(([k,n])=>data.pools[k]===n));
+  return {sets:data.sets,pools:data.pools,frames};
+}
+async function frRead(){
+  try{return frCheckData(...await Promise.all([seasonRead('framesets'),seasonRead('frames')]))}
+  catch{throw new Error('Не удалось сверить наборы и рамки. Повторите проверку.')}
+}
+function frApply(data){
+  frSets=data.sets;frPools=data.pools;frFrames=data.frames;
+  if(frView==='upload'&&frUploadReturn==='set'){
+    const selected=frBy(frSets,frSelectedSet);
+    if(selected){
+      frEl('set-title').textContent=selected.title||selected.key;
+      frEl('set-rarity').value=selected.rarity;
+      frEl('set-season').value=selected.season_key;
+    }else{
+      frUploadReturn='catalog';frSelectedSet='';frParent=frOrigin;
+    }
+  }
+  frRenderPools();frRenderSets();frRenderList();frFillUpSelect();
+}
+async function frLoad(){
+  const visit=++frVisit,toolbar=frEl('catalog-view').querySelector('.cards-toolbar'),details=frEl('catalog-view').querySelector('details');
+  frShowView('catalog');frSelectedSet='';frOrigin=null;
+  frSets=[];frPools={};frFrames=[];
+  toolbar.hidden=details.hidden=true;details.open=false;
+  frEl('sets').replaceChildren();frEl('catalog-summary').textContent='Загружаем рамки…';
+  try{
+    const data=await frRead();
+    if(visit!==frVisit)return;
+    frApply(data);
+    toolbar.hidden=details.hidden=false;
+  }catch{
+    if(visit!==frVisit)return;
+    frEl('catalog-summary').textContent='Не удалось загрузить каталог рамок.';
+    frEl('sets').replaceChildren(rewardButton('Повторить',frLoad));
+  }
+}
+function frNotice(text,anchor,reveal=true){
+  const status=frEl('say');
+  if(anchor)anchor.after(status);
+  status.textContent=text;
+  if(text&&reveal)status.scrollIntoView({block:'nearest'});
+}
+async function frRun(anchor,task){
+  if(frBusy)return;
+  frBusy=true;
+  const root=document.getElementById('cards-tab-frames');
+  const controls=[...root.querySelectorAll('input:enabled,button:enabled,select:enabled')];
+  controls.forEach(n=>n.disabled=true);
+  try{
+    frNotice('Проверяем данные…',anchor,false);
+    await task();
+  }catch(e){frNotice(e.message||frUnknown,anchor)}
+  finally{controls.forEach(n=>n.disabled=false);frBusy=false}
+}
+// POST обновляет существующий ключ. При потере ответа сверяем состояние без повтора записи.
+async function frWrite(path,body){
+  const options={method:body?'POST':'DELETE',retryMutation:false,signal:rewardSignal()};
+  if(body){options.headers={'Content-Type':'application/json'};options.body=JSON.stringify(body)}
+  try{return await admJson(seasonUrl(path),options)}catch{return null}
+}
+async function frVerify(path,body,check){
+  const result=await frWrite(path,body);
+  const data=await frRead().catch(()=>null);
+  frCheck(data&&check(data),frUnknown);
+  frApply(data);
+  return result?.status==='ok'?result:null;
 }
 
 function frRenderPools(){
-  let h = '<div class="popup-section-title" style="margin-top:0">Пулы выдачи</div>'
-        + '<div style="opacity:.7;font-size:12.5px;margin-bottom:8px">Пустая ячейка — карта такой редкости и стиля выдастся БЕЗ рамки.</div>'
-        + '<table style="width:100%;border-collapse:collapse;font-size:13px">'
+  let h = ''
+        + '<div style="opacity:.7;font-size:12.5px;margin-bottom:8px">Показаны активные рамки за все сезоны. Ноль означает, что для этого сочетания рамок нет.</div>'
+        + '<table>'
         + '<tr><th style="text-align:left;padding:6px;opacity:.6;font-size:11px">Редкость</th>';
   Object.keys(FR_STYLES).forEach(function(st){
     h += '<th style="text-align:right;padding:6px;opacity:.6;font-size:11px">' + FR_STYLES[st] + '</th>';
@@ -13225,8 +13255,7 @@ function frRenderPools(){
     h += '<tr><td style="padding:6px;border-top:1px solid var(--line)">' + FR_RARITIES[r] + '</td>';
     Object.keys(FR_STYLES).forEach(function(st){
       const n = frPools[r + '|' + st] || 0;
-      h += '<td style="padding:6px;border-top:1px solid var(--line);text-align:right;'
-         + (n ? '' : 'color:#e07a7a') + '">' + n + '</td>';
+      h += '<td data-style="'+FR_STYLES[st]+'" style="text-align:right">' + n + '</td>';
     });
     h += '</tr>';
   });
@@ -13237,20 +13266,60 @@ function frRenderPools(){
 
 var frSelectedSet = '';
 var frUploadReturn = 'catalog';
-function frShowView(view){
-  ['catalog','set','upload'].forEach(function(v){ document.getElementById('fr-'+v+'-view').hidden = v !== view; });
+const frBody=()=>document.querySelector('#cards-popup-overlay .popup-body');
+function frDirty(){
+  if(frView!=='set')return false;
+  const old=frBy(frSets,frSelectedSet);
+  return frEl('set-key').value!==frSelectedSet||frEl('set-season').value!==(old?.season_key||'')||frEl('set-rarity').value!==(old?.rarity||'common');
+}
+function frDraft(){return FR_UP.length||FR_BULK.length}
+function frDiscard(){
+  return !frDirty()&&!frDraft()||confirm('Выйти без сохранения изменений и выбранных файлов?');
+}
+function leaveFrames(){
+  if(cardsSection!=='frames')return true;
+  if(frBusy){frNotice('Дождитесь окончания операции.');return false}
+  if(!frDiscard())return false;
+  ++frVisit;frClearFiles();frView='catalog';return true;
+}
+function frPosition(){
+  return {scroll:frBody().scrollTop,node:document.activeElement,key:frSelectedSet};
+}
+function frShowView(view,position){
+  frView=view;
+  ['catalog','set','upload'].forEach(v=>frEl(v+'-view').hidden=v!==view);
+  document.getElementById('cards-tab-frames').append(frEl('say'));
+  frSay('');
+  frBody().scrollTop=position?.scroll||0;
+  let focus=position?.node;
+  if(position&&!focus?.isConnected&&view==='catalog'){
+    const index=frSets.findIndex(s=>s.key===position.key);
+    focus=frEl('sets').querySelectorAll('button')[index]||frEl('catalog-view').querySelector('button');
+  }
+  if(!focus&&view!=='catalog')focus=frEl(view+'-view').querySelector('button');
+  focus?.focus({preventScroll:true});
+}
+function frBack(){
+  if(frBusy||!frDiscard())return;
+  frSelectedSet='';frShowView('catalog',frOrigin);
 }
 function frOpenSet(key){
-  frSelectedSet = key;
-  var f = frSets.find(function(x){ return x.key === key; });
-  document.getElementById('fr-set-title').textContent = f ? (f.title || f.key) : 'Новый набор';
-  var input = document.getElementById('fr-set-key');
-  input.value = key; input.readOnly = !!f;
-  document.getElementById('fr-set-rarity').value = f ? f.rarity : 'common';
-  document.getElementById('fr-set-season').value = f ? (f.season_key || '') : '';
-  document.getElementById('fr-set-frames').hidden = !f;
-  frRenderSetTools(); frRenderList(); frShowView('set');
+  if(frView==='catalog')frOrigin={...frPosition(),key};
+  frSelectedSet=key;
+  const f=frBy(frSets,key);
+  frEl('set-title').textContent=f?(f.title||key):'Новый набор';
+  frEl('set-key').value=key;frEl('set-key').readOnly=!!f;
+  frEl('set-rarity').value=f?f.rarity:'common';
+  frEl('set-season').value=f?.season_key||'';
+  frEl('set-frames').hidden=!f;
+  frRenderSetTools();frRenderList();frShowView('set');
 }
+function frRequireClean(){
+  if(!frDirty())return true;
+  frNotice('Сначала сохраните изменения набора.',frEl('set-view').querySelector('.cards-form-grid'));
+  return false;
+}
+
 function frRenderSetTools(){
   var f = frSets.find(function(x){ return x.key === frSelectedSet; });
   document.getElementById('fr-set-tools').innerHTML = !f ? '' :
@@ -13260,14 +13329,24 @@ function frRenderSetTools(){
     '<details class="cards-disclosure"><summary>Удаление набора</summary><p class="cards-caption">Удалятся все рамки набора, в том числе оформление уже выданных карточек.</p>'+
     '<button class="action-btn cards-danger" onclick="frDeleteSet('+jsArg(f.key)+')">Удалить набор и рамки</button></details>';
 }
-function frOpenUpload(key){
-  frUploadReturn = key ? 'set' : 'catalog';
-  if (key) document.getElementById('fr-up-set').value = key;
-  frUploadMode(key ? 'manual' : 'auto');
-  frShowView('upload');
+function frClearFiles(){
+  FR_UP=[];FR_BULK=[];frSkipped=[];
+  for(const id of ['bulk-files','files'])frEl(id).value='';
+  frEl('bulk-plan').replaceChildren();frRenderUp();
 }
-function frUploadBack(){ frShowView(frUploadReturn); }
+function frOpenUpload(key){
+  if(frBusy||!frRequireClean())return;
+  frParent=frPosition();frUploadReturn=key?'set':'catalog';
+  frEl('up-set').value=key||frSets[0]?.key||'';
+  frEl('up-style').value='light';
+  frUploadMode(key?'manual':'auto');frShowView('upload');
+}
+function frUploadBack(){
+  if(frBusy||!frDiscard())return;
+  frClearFiles();frShowView(frUploadReturn,frParent);
+}
 function frUploadMode(mode){
+  frSay('');
   document.getElementById('fr-upload-mode').value = mode;
   document.getElementById('fr-upload-auto').hidden = mode !== 'auto';
   document.getElementById('fr-upload-manual').hidden = mode !== 'manual';
@@ -13277,72 +13356,83 @@ function frRenderSets(){
   document.getElementById('fr-catalog-summary').textContent = 'Наборов: '+frSets.length+' · рамок: '+frFrames.length;
   document.getElementById('fr-sets').innerHTML = frSets.length ? frSets.map(function(f){
     return '<div class="cards-set-row"><div><b>'+escapeHtmlAdm(f.title || f.key)+'</b><div class="cards-set-meta">'+
-      escapeHtmlAdm(FR_RARITIES[f.rarity] || f.rarity)+' · '+f.frames_count+' рамок<br>'+escapeHtmlAdm(f.season_key || 'Всесезонный')+' · '+(f.active ? 'Включён' : 'Отключён')+
+      escapeHtmlAdm(FR_RARITIES[f.rarity] || f.rarity)+' · рамок — '+f.frames_count+'<br>'+escapeHtmlAdm(f.season_key || 'Всесезонный')+' · '+(f.active ? 'Включён' : 'Отключён')+
       '</div></div><button class="action-btn" onclick="frOpenSet('+jsArg(f.key)+')">Открыть</button></div>';
   }).join('') : '<div class="empty">Наборов пока нет. Создайте набор или загрузите рамки по именам файлов.</div>';
   frRenderSetTools();
 }
 
 function frFillUpSelect(){
-  const sel = document.getElementById('fr-up-set');
+  const sel = frEl('up-set'),previous=sel.value;
   if (!sel) return;
   sel.innerHTML = frSets.map(function(f){
-    return '<option value="' + escapeHtmlAdm(f.key) + '">' + escapeHtmlAdm(f.key) + ' — ' + (FR_RARITIES[f.rarity] || f.rarity) + '</option>';
+    return '<option value="' + elEsc(f.key) + '">' + escapeHtmlAdm(f.key) + ' — ' + elEsc(FR_RARITIES[f.rarity] || f.rarity) + '</option>';
   }).join('');
+  if(previous)sel.value=previous;
 }
 
 async function frSaveSet(){
-  const key = (document.getElementById('fr-set-key').value || '').trim().toLowerCase();
-  if (!/^[a-z0-9_-]+$/.test(key)){ frSay('Укажите ключ латиницей: буквы, цифры, дефис или подчёркивание.'); return; }
-  const existing = frSets.find(function(f){ return f.key === key; });
-  if (!frSelectedSet && existing){ frSay('Такой набор уже существует. Откройте его из списка.'); return; }
-  try {
-    await frApi('/cards/admin/framesets', {
-      method: 'POST',
-      body: JSON.stringify({
-        key: key, title: existing ? (existing.title || key) : key,
-        rarity: document.getElementById('fr-set-rarity').value,
-        season_key: (document.getElementById('fr-set-season').value || '').trim(),
-        active: existing ? existing.active : true
-      })
-    });
-    frSay('Набор «' + key + '» сохранён');
-    await frLoad();
-    frOpenSet(key);
-  } catch (e){ frSay('Не вышло: ' + e.message); }
+  const key=frEl('set-key').value.trim().toLowerCase(),rarity=frEl('set-rarity').value,season_key=frEl('set-season').value.trim();
+  const anchor=frEl('set-view').querySelector('.cards-form-grid');
+  if(!/^[a-z0-9_-]{1,60}$/.test(key))return frNotice('Ключ до 60 знаков. Подойдут латинские буквы, цифры, дефис и подчёркивание.',anchor);
+  if(!rarity||season_key.length>60)return frNotice('Выберите редкость и укажите сезон до 60 знаков.',anchor);
+  const old=frBy(frSets,key);
+  if(!frSelectedSet&&old)return frNotice('Такой набор уже существует. Откройте его из списка.',anchor);
+  if(old&&!frDirty())return frNotice('Нет изменений.',anchor);
+  await frRun(anchor,async()=>{
+    const now=frBy((await frRead()).sets,key);
+    frCheck(frSame(old,now));
+    const patch={key,rarity,season_key,...(old?{}:{title:key,active:true})};
+    await frVerify('framesets',patch,d=>frSame(patch,frBy(d.sets,key)));
+    frOpenSet(key);frNotice('Набор «'+key+'» сохранён.',anchor);
+  });
 }
-async function frToggleSet(key, on){
-  const f = frSets.find(function(x){ return x.key === key; }) || {};
-  try {
-    await frApi('/cards/admin/framesets', {method:'POST', body: JSON.stringify({
-      key:key, rarity:f.rarity, season_key:f.season_key, active:on })});
-    frLoad();
-  } catch (e){ frSay('Не вышло: ' + e.message); }
+async function frToggleSet(key,on){
+  if(!frRequireClean())return;
+  const anchor=frEl('set-tools');
+  await frRun(anchor,async()=>{
+    frCheck(frSame(frBy(frSets,key),frBy((await frRead()).sets,key)));
+    await frVerify('framesets',{key,active:on},d=>frBy(d.sets,key)?.active===on);
+    anchor.querySelector('summary').focus({preventScroll:true});
+    frNotice(on?'Набор включён.':'Набор отключён.',anchor);
+  });
+}
+function frAffected(result){
+  return Number.isSafeInteger(result?.instances_affected)?' Затронуто карточек — '+result.instances_affected+'.':' Количество затронутых карточек неизвестно.';
 }
 async function frDeleteSet(key){
-  if (!confirm('Удалить сет «' + key + '» вместе со всеми его рамками?\n\nУже выданные карты не изменятся, но показывать их рамку станет нечем.')) return;
-  try {
-    const r = await frApi('/cards/admin/framesets/' + encodeURIComponent(key), {method:'DELETE'});
-    frSay('Удалено рамок: ' + r.frames_deleted + (r.instances_affected ? ', задето экземпляров: ' + r.instances_affected : ''));
-    frSelectedSet = ''; frShowView('catalog');
-    frLoad();
-  } catch (e){ frSay('Не вышло: ' + e.message); }
+  if(!frRequireClean()||!confirm('Удалить набор «'+key+'» со всеми рамками? Они исчезнут и с уже выданных карточек.'))return;
+  await frRun(frEl('set-tools'),async()=>{
+    const now=await frRead(),rows=frFrames.filter(f=>f.set_key===key);
+    frCheck(frSame(frBy(frSets,key),frBy(now.sets,key))&&rows.length===now.frames.filter(f=>f.set_key===key).length&&rows.every(f=>frSame(f,frBy(now.frames,f.key))));
+    const result=await frVerify('framesets/'+encodeURIComponent(key),null,d=>!frBy(d.sets,key)&&!d.frames.some(f=>f.set_key===key));
+    frSelectedSet='';frShowView('catalog',frOrigin);
+    frNotice('Набор «'+key+'» удалён.'+(Number.isSafeInteger(result?.frames_deleted)?' Удалено рамок — '+result.frames_deleted+'.':'')+frAffected(result),frEl('catalog-summary'));
+  });
 }
-
 function frRenderList(){
-  var frames = frFrames.filter(function(f){ return f.set_key === frSelectedSet; });
-  document.getElementById('fr-list').innerHTML = frames.length ? '<div class="cards-frame-grid">'+frames.map(function(f){
-    return '<div class="cards-frame-tile"><img src="'+escapeHtmlAdm(f.url_small || f.url)+'" alt="'+escapeHtmlAdm(f.key)+'" loading="lazy">'+
-      '<div class="cards-frame-key">'+escapeHtmlAdm(f.key.replace('frame-',''))+'</div><button class="action-btn" onclick="frDeleteFrame('+jsArg(f.key)+')">Убрать рамку</button></div>';
-  }).join('')+'</div>' : '<div class="empty">В этом наборе пока нет рамок.</div>';
+  const grid=rewardNode('div','','cards-frame-grid');
+  for(const f of frFrames.filter(f=>f.set_key===frSelectedSet)){
+    const tile=rewardNode('div','','cards-frame-tile'),img=new Image();
+    const urls=[...new Set([f.url_small,f.url].filter(Boolean))];
+    img.alt='Рамка '+f.key;img.loading='lazy';
+    img.onerror=()=>{
+      const url=urls.shift();
+      if(url)img.src=url.startsWith('s3:')?API+'/media/'+url.slice(3):url;
+      else img.replaceWith(rewardNode('span','Превью недоступно','cards-caption'));
+    };
+    tile.append(img,rewardNode('div',f.key.replace(/^frame-/,''),'cards-frame-key'),rewardButton('Убрать рамку',()=>frDeleteFrame(f.key)));
+    grid.append(tile);img.onerror();
+  }
+  frEl('list').replaceChildren(grid.childElementCount?grid:rewardNode('div','В этом наборе пока нет рамок.','empty'));
 }
 async function frDeleteFrame(key){
-  if (!confirm('Убрать рамку «' + key + '»?')) return;
-  try {
-    const r = await frApi('/cards/admin/frames/' + encodeURIComponent(key), {method:'DELETE'});
-    if (r.instances_affected) frSay('Убрана. Задето экземпляров: ' + r.instances_affected);
-    frLoad();
-  } catch (e){ frSay('Не вышло: ' + e.message); }
+  if(!frRequireClean()||!confirm('Убрать рамку «'+key+'»? Она исчезнет и с уже выданных карточек.'))return;
+  await frRun(frEl('list'),async()=>{
+    frCheck(frSame(frBy(frFrames,key),frBy((await frRead()).frames,key)));
+    const result=await frVerify('frames/'+encodeURIComponent(key),null,d=>!frBy(d.frames,key));
+    frNotice('Рамка убрана.'+frAffected(result),frEl('list'));
+  });
 }
 
 /* ══ v190 · ПОЛОСА ЗАПАСНОГО СЕРВЕРА ══════════════════════════════════════
@@ -13647,77 +13737,82 @@ document.addEventListener('DOMContentLoaded', function(){
 });
 
 async function frFilesPicked(e){
-  const files = Array.prototype.slice.call(e.target.files || []);
-  if (!files.length) return;
-  FR_UP = [];
-  document.getElementById('fr-up-list').innerHTML = '<div class="loading">Меряю…</div>';
-  for (const f of files){
-    const url = URL.createObjectURL(f);
-    let img;
-    try { img = await frImg(url); } catch (err){ continue; }
-    let best = null, robust = false, dev = 999;
-    [[frMeasure(img,false),false], [frMeasure(img,true),true]].forEach(function(pair){
-      if (!pair[0]) return;
-      const cv = frCompose(img, pair[0]);
-      const d = Math.min(frDev(cv,false), frDev(cv,true));
-      if (d < dev){ dev = d; best = pair[0]; robust = pair[1]; }
-    });
-    FR_UP.push({name:f.name, img:img, m:best, robust:robust, adj:{s:1,dx:0,dy:0}, dev:dev, manual:false});
-  }
-  frRenderUp();
+  const files=Array.from(e.target.files);e.target.value='';
+  if(!files.length||frBusy||FR_UP.length&&!confirm('Заменить выбранные файлы и ручные настройки?'))return;
+  await frRun(frEl('up-list'),async()=>{
+    FR_UP=[];frRenderUp();
+    const skipped=[];
+    for(const f of files){
+      let img;
+      try{img=await frImage(f)}catch{skipped.push(f.name);continue}
+      let best=null,dev=999;
+      for(const robust of [false,true]){
+        const m=frMeasure(img,robust);
+        if(!m)continue;
+        const cv=frCompose(img,m);
+        const d=Math.min(frDev(cv,false),frDev(cv,true));
+        if(d<dev){dev=d;best=m}
+      }
+      FR_UP.push({name:f.name,img,m:best,adj:{s:1,dx:0,dy:0},manual:false});
+    }
+    frRenderUp();
+    frNotice(skipped.length?'Не удалось прочитать PNG. Пропущены файлы '+skipped.join(', '):'',frEl('up-list'));
+  });
 }
-
+const frRanges={s:['Масштаб',90,110,0.2],dx:['Сдвиг по горизонтали',-80,80,1],dy:['Сдвиг по вертикали',-80,80,1]};
 function frRenderUp(){
-  const box = document.getElementById('fr-up-list');
-  if (!FR_UP.length){ box.innerHTML = ''; document.getElementById('fr-up-actions').style.display='none'; return; }
-  box.innerHTML = FR_UP.map(function(u, i){
-    const col = !u.m ? '#e07a7a' : (u.dev <= 4 ? '#5fd39a' : (u.dev <= 11 ? 'var(--text)' : '#e8a05f'));
-    return '<div style="display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:10px;flex-wrap:wrap" data-i="' + i + '">'
-      + '<canvas style="width:132px;border-radius:8px;background:repeating-conic-gradient(#3a3a46 0 25%,#2c2c36 0 50%) 50%/14px 14px"></canvas>'
-      + '<div style="flex:1;min-width:200px">'
-        + '<b style="font-size:12.5px">' + escapeHtmlAdm(u.name) + '</b>'
-        + '<div style="font-size:12px;margin-top:3px;color:' + col + '">'
-          + (u.m ? ('отклонение ' + u.dev + ' px · замерщик: ' + (u.robust ? 'устойчивый' : 'обычный')) : 'окно не найдено — только руками')
-        + '</div>'
-        + '<div style="margin-top:6px"><a style="cursor:pointer;color:var(--warm);font-size:12.5px" onclick="frToggleManual(' + i + ')">'
-          + (u.manual ? 'Скрыть ручную посадку' : 'Подогнать вручную') + '</a></div>'
-        + (u.manual ? (
-            '<div style="margin-top:6px">'
-            + '<div style="font-size:11px;opacity:.6">Масштаб ' + (u.adj.s*100).toFixed(1) + '%</div>'
-            + '<input type="range" min="90" max="110" step="0.2" value="' + (u.adj.s*100) + '" style="width:100%" oninput="frAdj(' + i + ',\'s\',this.value)">'
-            + '<div style="font-size:11px;opacity:.6">Сдвиг по горизонтали ' + u.adj.dx + ' px</div>'
-            + '<input type="range" min="-80" max="80" step="1" value="' + u.adj.dx + '" style="width:100%" oninput="frAdj(' + i + ',\'dx\',this.value)">'
-            + '<div style="font-size:11px;opacity:.6">Сдвиг по вертикали ' + u.adj.dy + ' px</div>'
-            + '<input type="range" min="-80" max="80" step="1" value="' + u.adj.dy + '" style="width:100%" oninput="frAdj(' + i + ',\'dy\',this.value)">'
-            + '</div>') : '')
-      + '</div></div>';
-  }).join('');
-  document.getElementById('fr-up-actions').style.display = 'block';
-  FR_UP.forEach(function(u, i){ frDrawPreview(i); });
+  const box=frEl('up-list');
+  box.replaceChildren();
+  FR_UP.forEach((u,i)=>{
+    const card=rewardNode('div','','fr-preview'),canvas=rewardNode('canvas'),info=rewardNode('div','','fr-stack');
+    card.dataset.i=i;
+    const toggle=rewardButton(u.manual?'Скрыть настройки':'Подогнать вручную',()=>frToggleManual(i));
+    toggle.setAttribute('aria-expanded',String(u.manual));
+    info.append(rewardNode('b',u.name),rewardNode('span','','cards-caption'),toggle);
+    if(u.manual)for(const [k,[title,min,max,step]] of Object.entries(frRanges)){
+      const label=rewardNode('label'),slider=rewardNode('input');
+      Object.assign(slider,{type:'range',min,max,step,value:k==='s'?u.adj.s*100:u.adj[k]});
+      slider.oninput=()=>frAdj(i,k,slider.value);
+      label.append(rewardNode('span',title),slider);info.append(label);
+    }
+    card.append(canvas,info);box.append(card);frDrawPreview(i);
+  });
+  const actions=frEl('up-actions');
+  actions.style.display=FR_UP.length?'block':'none';
 }
 function frToggleManual(i){
-  const u = FR_UP[i];
-  u.manual = !u.manual;
-  if (!u.m) u.m = {L:0, T:0, R:u.img.width-1, B:u.img.height-1};
+  const u=FR_UP[i];u.manual=!u.manual;
+  if(!u.m)u.m={L:0,T:0,R:u.img.width-1,B:u.img.height-1};
   frRenderUp();
+  frEl('up-list').children[i].querySelector('button').focus();
 }
-function frAdj(i, k, v){
-  const u = FR_UP[i];
-  if (k === 's') u.adj.s = (+v)/100; else u.adj[k] = +v;
-  frDrawPreview(i, true);
+function frAdj(i,k,v){
+  const u=FR_UP[i];
+  u.adj[k]=k==='s'?Number(v)/100:Number(v);
+  frDrawPreview(i,true);
 }
-function frDrawPreview(i, skipDev){
-  const u = FR_UP[i];
-  const wrap = document.querySelector('#fr-up-list [data-i="' + i + '"] canvas');
-  if (!wrap || !u.m) return;
-  const full = frCompose(u.img, u.m, u.adj);
-  u.cv = full;
-  if (!skipDev) u.dev = Math.min(frDev(full,false), frDev(full,true));
-  wrap.width = 264; wrap.height = 352;
-  const cx = wrap.getContext('2d');
-  cx.drawImage(full, 0, 0, 264, 352);
-  cx.strokeStyle = 'rgba(95,211,154,.85)'; cx.setLineDash([5,4]);
-  cx.strokeRect(FR_TGT.x/4.09, FR_TGT.y/4.09, FR_TGT.w/4.09, FR_TGT.h/4.09);
+function frDrawPreview(i,defer=false){
+  const u=FR_UP[i],card=frEl('up-list').children[i],wrap=card.querySelector('canvas'),status=card.querySelector('.cards-caption');
+  wrap.width=264;wrap.height=352;
+  const cx=wrap.getContext('2d');
+  if(!u.m){
+    cx.drawImage(u.img,0,0,wrap.width,wrap.height);
+    status.textContent='Окно не найдено. Подгоните рамку вручную.';return;
+  }
+  const full=u.cv=frCompose(u.img,u.m,u.adj);
+  cx.drawImage(full,0,0,wrap.width,wrap.height);
+  cx.scale(wrap.width/full.width,wrap.height/full.height);
+  cx.strokeStyle='rgba(95,211,154,.85)';cx.lineWidth=4;cx.setLineDash([20,16]);
+  cx.strokeRect(FR_TGT.x,FR_TGT.y,FR_TGT.w,FR_TGT.h);
+  if(u.manual)Object.keys(frRanges).forEach((k,j)=>{
+    card.querySelectorAll('label span')[j].textContent=frRanges[k][0]+' '+(k==='s'?(u.adj.s*100).toFixed(1)+'%':u.adj[k]+' px');
+  });
+  clearTimeout(u.timer);
+  function measure(){
+    const dev=Math.min(frDev(full,false),frDev(full,true));
+    status.textContent=dev===999?'Проверьте положение окна.':'Отклонение '+dev+' px';
+  }
+  if(defer)u.timer=setTimeout(measure,100);else measure();
 }
 
 function frBlob(cv, type, q){
@@ -13731,35 +13826,112 @@ function frSmall(cv){
   return s;
 }
 async function frUploadAll(){
-  const setKey = document.getElementById('fr-up-set').value;
-  const style  = document.getElementById('fr-up-style').value;
-  if (!setKey){ frSay('Сначала заведи сет'); return; }
-  let n = frFrames.filter(function(f){ return f.set_key === setKey && f.style === style; }).length;
-  let done = 0;
-  for (const u of FR_UP){
-    if (!u.cv) continue;
-    n++;
-    const key = 'frame-' + style + '-' + setKey + '-' + String(n).padStart(2,'0');
-    try {
-      // Две версии: крупная под экран и экспорт, мелкая под полку коллекции
-      // ⚠️ ДВЕ ВЕРСИИ СРАЗУ: крупная под экран и экспорт, мелкая под полку.
-      // Картинка в памяти телефона занимает ширину x высоту x 4 байта
-      // независимо от того, насколько мелко показана
-      const big   = await frBase64(await frBlob(u.cv, 'image/png'));
-      const small = await frBase64(await frBlob(frSmall(u.cv), 'image/png'));
-      await frApi('/cards/admin/frames', {method:'POST', body: JSON.stringify({
-        key:key, set_key:setKey, style:style, active:true,
-        image_base64: big, image_small_base64: small })});
-      done++;
-    } catch (e){
-      frSay('Не залилась ' + u.name + ': ' + e.message);
-      break;
-    }
+  if(!FR_UP.length)return;
+  await frSend(false);
+}
+function frNextNumber(rows,set,style){
+  const prefix='frame-'+style+'-'+set+'-';
+  let n=0;
+  for(const f of rows){
+    if(!f.key.startsWith(prefix))continue;
+    const tail=f.key.slice(prefix.length);
+    if(/^\d+$/.test(tail))n=Math.max(n,Number(tail));
   }
-  FR_UP = []; document.getElementById('fr-files').value = '';
-  frRenderUp();
-  frSay('Залито рамок: ' + done);
-  frLoad();
+  frCheck(Number.isSafeInteger(n+1),'Слишком большой номер рамки.');
+  return n+1;
+}
+function frMatches(row,item){
+  return row?.key===item.key&&row.set_key===item.set&&row.style===item.style&&!!row.url&&!!row.url_small;
+}
+async function frSizes(cv){
+  const big=await frBlob(cv,'image/png'),small=await frBlob(frSmall(cv),'image/png');
+  frCheck(big&&small,'Не удалось подготовить изображение.');
+  return {big,small};
+}
+async function frSend(auto){
+  const queue=auto?FR_BULK:FR_UP,anchor=frEl(auto?'bulk-plan':'up-actions');
+  const set=frEl('up-set').value,style=frEl('up-style').value;
+  if(!auto&&!set)return frNotice('Сначала создайте или выберите набор.',anchor);
+  if(!auto&&queue.some(u=>!u.cv))return frNotice('Подгоните рамки без прозрачного окна перед загрузкой.',anchor);
+  await frRun(anchor,async()=>{
+    let done=0,adjusted=0;
+    const images=new Map();
+    const total=queue.length;
+    try{
+      if(auto)for(const u of queue){
+        images.set(u,await frSizes(await frAutoCanvas(u)));
+      }
+      const data=await frRead();
+      // Если прошлый ответ потерялся, сначала проверяем тот же ключ.
+      const first=queue[0];
+      if(first.pending){
+        const row=frBy(data.frames,first.key);
+        if(row&&!first.replace){
+          frCheck(frMatches(row,first),'Проверьте «'+first.key+'» в наборе. Замену подтвердить не удалось.');
+          queue.shift();done++;frApply(data);
+        }else if(!row)first.pending=false;
+      }
+      if(!auto){
+        frCheck(frBy(data.sets,set)&&frSame(frBy(frSets,set),frBy(data.sets,set)));
+        let n=frNextNumber(data.frames,set,style);
+        for(const u of queue){
+          frCheck(Number.isSafeInteger(n));
+          Object.assign(u,{set,style,key:frKey(set,style,n++)});
+        }
+      }
+      const changes=[],replace=[];
+      for(const key of new Set(queue.map(u=>u.set))){
+        const old=frBy(frSets,key);
+        frCheck(frSame(old,frBy(data.sets,key)));
+        if(!auto)continue;
+        const rarity=document.getElementById('frb-rar-'+key).value,season_key=document.getElementById('frb-sea-'+key).value.trim();
+        frCheck(rarity&&season_key.length<=60,'Проверьте редкость и сезон набора «'+key+'».');
+        if(!old||old.rarity!==rarity||old.season_key!==season_key)changes.push({key,rarity,season_key,...(old?{}:{title:key,active:true})});
+      }
+      for(const u of queue){
+        const row=frBy(data.frames,u.key);
+        u.replace=!!row;
+        if(!row)continue;
+        frCheck(auto&&row.set_key===u.set&&row.style===u.style&&frSame(frBy(frFrames,u.key),row));
+        replace.push(u.key);
+      }
+      const warning=first.pending&&first.replace?'Прошлая замена не подтверждена. ':'';
+      if(replace.length&&!confirm(warning+'Заменить существующие рамки? Оформление изменится и на выданных карточках.\n'+replace.join('\n'))){
+        frSay('Замена отменена.');return;
+      }
+      for(const patch of changes){
+        await frVerify('framesets',patch,d=>frSame(patch,frBy(d.sets,patch.key)));
+      }
+      while(queue.length){
+        const u=queue[0];
+        frSay('Загружаем рамку '+(done+1)+' из '+total+'…');
+        const sizes=auto?images.get(u):await frSizes(u.cv);
+        const big=await frBase64(sizes.big),thumb=await frBase64(sizes.small);
+        u.pending=true;
+        const result=await frWrite('frames',{key:u.key,set_key:u.set,style:u.style,image_base64:big,image_small_base64:thumb});
+        if(result?.status!=='ok'||!frMatches(result.frame,u)){
+          const now=await frRead().catch(()=>null);
+          if(now)frApply(now);
+          frCheck(!u.replace&&now&&frMatches(frBy(now.frames,u.key),u),frUnknown);
+        }
+        queue.shift();done++;if(u.adjusted)adjusted++;
+      }
+      const refreshed=await frRead().catch(()=>null);
+      if(refreshed)frApply(refreshed);
+      if(auto)frSkipped=[];
+      frNotice('Загружено рамок — '+done+'.'+(adjusted?' Подогнано — '+adjusted+'.':'')+(refreshed?'':' Обновите каталог при восстановлении связи.'),auto?anchor:frEl('up-list'));
+    }catch(e){
+      const prefix=done?'Загружено '+done+' из '+total+'. ':'';
+      if(e.message===frUnknown&&queue[0]?.pending){
+        const first=queue[0];
+        const action=first.replace?'Проверьте рамку перед повторной заменой.':'При повторе сначала проверим ключ в каталоге.';
+        throw new Error(prefix+'Нет подтверждения для «'+first.name+'». '+action);
+      }
+      throw new Error(prefix+(e.message||frUnknown));
+    }finally{
+      if(auto)frBulkPlan();else frRenderUp();
+    }
+  });
 }
 
 /* ── СИГИЛЫ ─────────────────────────────────────────────────────────────── */
@@ -13889,7 +14061,8 @@ function switchCardsSection(name){
   if (!['deck','frames','sigils','screens','packs','gods','todo','grant','settings'].includes(name)) name = 'deck';
   if (name === 'deck') { switchDeckView(deckView); return; }
   if(!leaveGods()||!leaveSeason())return;
-  if(!leaveCardForm())return;
+  if(name==='frames'&&cardsSection==='frames')return;
+  if(!leaveCardForm()||!leaveFrames())return;
   cardsSection = name;
   cardsSyncNavigation(name);
   hideAllCardTabs();
@@ -13908,7 +14081,7 @@ function switchDeckView(view){
   if(!leaveGods()||!leaveSeason())return;
   if (!['series','deck','unique','sim'].includes(view)) view = 'series';
   if(cardForm&&view==='deck'&&deckView==='deck'&&cardsSection==='deck')return;
-  if(!leaveCardForm())return;
+  if(!leaveCardForm()||!leaveFrames())return;
   if (view !== 'sim') deckView = view;
   cardsSection = view === 'sim' ? 'sim' : 'deck';
   cardsSyncNavigation(view);
@@ -14714,7 +14887,7 @@ function grantNavigation(route){
   const grant=route==='grant',todo=route==='todo',sim=route==='sim',settings=route==='settings';
   const shelf=route==='deck';
   const unique=route==='unique';
-  const open=grant||todo||sim||settings||shelf||unique||route==='gods'||route==='series';
+  const open=grant||todo||sim||settings||shelf||unique||route==='gods'||route==='series'||route==='frames';
   const v=manualGift,body=v.root.querySelector('.popup-body');
   if((route==='series')!==v.root.hasAttribute('data-season')){
     v.root.toggleAttribute('data-season',route==='series');
@@ -14773,6 +14946,13 @@ function grantNavigation(route){
         else closeCardsPopup();
         return;
       }
+      if(cardsSection==='frames'&&e.key==='Escape'){
+        e.preventDefault();
+        if(frView==='upload')frUploadBack();
+        else if(frView==='set')frBack();
+        else closeCardsPopup();
+        return;
+      }
       if(cardsSection==='gods'&&e.key==='Escape'){
         e.preventDefault();
         if(godExpanded!==null)closeGodEditor();
@@ -14792,7 +14972,7 @@ function grantNavigation(route){
       }
       if(e.key==='Escape'){e.preventDefault();closeCardsPopup();return}
       if(e.key!=='Tab')return;
-      const controls=[...v.root.querySelectorAll('input:enabled,textarea:enabled,select:enabled,button:enabled,summary')].filter(el=>el.getClientRects().length&&!el.closest('details:not([open]) #cards-filter-row'));
+      const controls=[...v.root.querySelectorAll('input:enabled,textarea:enabled,select:enabled,button:enabled,summary')].filter(el=>el.getClientRects().length&&!el.closest('details:not([open]) #cards-filter-row')&&!(cardsSection==='frames'&&el.closest('details:not([open]) > :not(summary)')));
       if(!v.root.contains(e.target)||e.target===(e.shiftKey?controls[0]:controls.at(-1))){
         e.preventDefault();(e.shiftKey?controls.at(-1):controls[0]).focus();
       }
@@ -29055,6 +29235,50 @@ html:not([data-admin-design]) #cards-editor-slot #cf-editor-status button{backgr
 #cards-popup-overlay #cards-editor-slot .cf-form select{padding-inline-end:34px!important;text-overflow:ellipsis}
 #cards-editor-slot .cf-form select[id^="cf-set_key-"]{min-width:0}
 
+/* Карточки · оформление рамок */
+#cards-popup-overlay #cards-tab-frames{overflow-wrap:anywhere;min-width:0}
+#cards-popup-overlay #cards-tab-frames :is([hidden],#fr-say:empty,#fr-set-tools:empty,#fr-up-list:empty,#fr-bulk-plan:empty){display:none!important}
+#cards-tab-frames :is(#fr-catalog-view,#fr-set-view,#fr-upload-view,#fr-upload-auto,#fr-upload-manual,#fr-set-tools,#fr-set-frames,#fr-bulk-plan,#fr-up-list,.fr-stack,.cards-upload-review,.cards-frame-tile,label){
+ display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-content:start;min-width:0
+}
+#cards-popup-overlay #cards-tab-frames :is(.cards-caption,.cards-page-title,.cards-toolbar,.cards-form-grid,.cards-upload-mode,.cards-disclosure,.cards-frame-grid,.cards-frame-key,h4,.action-btn,input,select,#fr-up-actions,#fr-say){margin:0!important;min-width:0;gap:16px}
+#cards-popup-overlay #cards-tab-frames .cards-form-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,184px),1fr))}
+#cards-popup-overlay #cards-tab-frames .cards-toolbar{align-items:stretch}
+#cards-popup-overlay #cards-tab-frames .cards-toolbar h4{align-self:center;flex:1 1 124px}
+#cards-popup-overlay #cards-tab-frames .cards-set-row{gap:16px;padding:14px 0}
+#cards-popup-overlay #cards-tab-frames .cards-set-meta{margin-top:10px}
+#cards-popup-overlay #cards-tab-frames .cards-frame-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,124px),1fr))}
+#cards-popup-overlay #cards-tab-frames .cards-frame-tile img{aspect-ratio:3/4;object-fit:contain}
+#cards-popup-overlay #cards-tab-frames .cards-disclosure{padding-top:0}
+#cards-popup-overlay #cards-tab-frames .cards-upload-review{padding:0 0 16px}
+#cards-popup-overlay #cards-tab-frames :is(.action-btn,summary,input,select){min-height:46px;max-width:100%;box-sizing:border-box;font:600 14px/1.45 var(--body);white-space:normal;overflow-wrap:anywhere;scroll-margin:16px}
+#cards-popup-overlay #cards-tab-frames .action-btn{padding:10px 12px}
+#cards-popup-overlay #cards-tab-frames .cards-back{justify-self:start}
+#cards-popup-overlay #cards-tab-frames :is(label,.cards-caption,#fr-say,.cards-frame-key,#fr-pools>div){font:400 14px/1.5 var(--body);color:var(--text-dim);opacity:1!important}
+#cards-popup-overlay #cards-tab-frames label{gap:16px;align-self:end}
+#cards-popup-overlay #cards-tab-frames :is(input,select){width:100%;font-weight:400}
+#cards-popup-overlay #cards-tab-frames :focus-visible{outline:2px solid var(--warm)!important;outline-offset:3px}
+html:not([data-admin-design]) #cards-popup-overlay #cards-tab-frames .action-btn.primary{color:#291f1a!important}
+#cards-popup-overlay #cards-tab-frames .fr-preview{display:flex;flex-wrap:wrap;gap:16px;align-items:start;border:1px solid var(--line);border-radius:12px;padding:12px}
+#cards-tab-frames .fr-preview canvas{width:132px;max-width:100%;border-radius:8px;background:repeating-conic-gradient(#3a3a46 0 25%,#2c2c36 0 50%) 50%/14px 14px}
+#cards-tab-frames .fr-stack{flex:1 1 220px;font-size:14px}
+#cards-tab-frames input[type=range]{accent-color:var(--warm);padding:0}
+#fr-pools table{border-collapse:collapse;font:400 14px/1.4 var(--body);width:100%}
+#fr-pools :is(th,td){border-top:1px solid var(--line);opacity:1!important;font-size:14px!important;padding:8px 6px!important}
+@media(max-width:540px){
+ #fr-pools tr:first-child{display:none}
+ #fr-pools tr{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;border-top:1px solid var(--line);padding:14px 0}
+ #fr-pools td{padding:0!important;border:none!important;display:flex;gap:12px;justify-content:space-between}
+ #fr-pools td:first-child{font-weight:700}
+ #fr-pools td:before{content:attr(data-style);color:var(--text-dim)}
+ #fr-pools td:first-child:before{display:none}
+}
+#cards-popup-overlay #cards-tab-frames :is(#fr-set-tools,#fr-catalog-view) details[open]>*+*{display:block;margin-top:16px!important}
+#cards-popup-overlay #cards-tab-frames #fr-sets .empty{padding:10px 0}
+#cards-popup-overlay #cards-tab-frames #fr-sets .cards-set-row:first-child{padding-top:0}
+#cards-popup-overlay #cards-tab-frames #fr-sets .cards-set-row:last-child{padding-bottom:0;border-bottom:none}
+#cards-popup-overlay #cards-tab-frames .cards-frame-tile{grid-template-rows:auto 1fr auto;align-content:stretch}
+#cards-popup-overlay #cards-tab-frames .cards-frame-tile .action-btn{padding-inline:7px;align-self:end}
 #godcards-popup-overlay{bottom:var(--bulk-bar-height,0px)}
 #godcards-popup-overlay .popup{position:relative;display:flex;flex-direction:column;overflow:visible;max-height:min(88dvh,100%);padding:0}
 #godcards-popup-overlay .popup-close-x{position:absolute!important;top:14px;right:16px;margin:0}
