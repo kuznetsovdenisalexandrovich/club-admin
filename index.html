@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v332 -->
+<!-- FILE_VERSION: admin-v333 -->
 <html lang="ru" data-theme="light">
 <head><script src="admin-theme.js?v=2" data-designs="default layers flow terra mono cassette" data-key="theme" data-attribute="theme"></script>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
@@ -4387,7 +4387,7 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v332';
+const BUILD_VERSION = 'admin-v333';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -12877,7 +12877,10 @@ function cardInPacksAdm(c){
 let cardExpanded = null;
 let cardsTab = 'deck';
 
+let cardPopupVisit=0;
 async function openCardsPopup(after){
+  if(cardsPopupOpen()&&!leaveCardForm())return;
+  const visit=++cardPopupVisit;
   cardQueue.from=document.activeElement;
   document.getElementById('cards-popup-overlay').classList.add('open');
   cardExpanded = null; cardsEditorOrigin = null; cardEditMode = false;
@@ -12890,6 +12893,7 @@ async function openCardsPopup(after){
   await loadCardTypes();
   // Список богов нужен и на своей вкладке, и как подсказка в поле «Бог» редактора
   // карточки — грузим не дожидаясь, чтобы не задерживать открытие попапа
+  if(visit!==cardPopupVisit)return;
   if(cardsPopupOpen()&&!godsActive())loadGods();
   if(typeof after==='function'&&cardsPopupOpen()){
     if(grantCatalogState==='ready')after();
@@ -12904,6 +12908,8 @@ function closeCardsPopup(){
     return;
   }
   if(!leaveGods()||!leaveSeason())return;
+  if(!leaveCardForm())return;
+  ++cardPopupVisit;
   const restoreFocus=['todo','sim','settings','gods'].includes(cardsSection)||(cardsSection==='deck'&&['series','deck','unique'].includes(deckView));
   ++uniqueVisit;
   grantNavigation(false);
@@ -13883,6 +13889,7 @@ function switchCardsSection(name){
   if (!['deck','frames','sigils','screens','packs','gods','todo','grant','settings'].includes(name)) name = 'deck';
   if (name === 'deck') { switchDeckView(deckView); return; }
   if(!leaveGods()||!leaveSeason())return;
+  if(!leaveCardForm())return;
   cardsSection = name;
   cardsSyncNavigation(name);
   hideAllCardTabs();
@@ -13900,6 +13907,8 @@ function switchDeckView(view){
   if(view==='series'&&seasonVisible()&&seriesExpanded!==null)return;
   if(!leaveGods()||!leaveSeason())return;
   if (!['series','deck','unique','sim'].includes(view)) view = 'series';
+  if(cardForm&&view==='deck'&&deckView==='deck'&&cardsSection==='deck')return;
+  if(!leaveCardForm())return;
   if (view !== 'sim') deckView = view;
   cardsSection = view === 'sim' ? 'sim' : 'deck';
   cardsSyncNavigation(view);
@@ -14186,8 +14195,10 @@ function renderCardShelf(){
   const slot=document.getElementById('cards-editor-slot');
   if(!shelf)return;
   if(cardsPopupOpen()&&cardsSection==='deck'&&deckView==='deck')grantNavigation('deck');
+  if(cardForm?.root.isConnected&&cardForm.key===cardExpanded&&((cardForm.editing&&cardEditMode)||cardForm.busy))return;
   const available=grantCatalogState==='ready';
   if(available&&cardExpanded&&!cardTypes.some(c=>c.key===cardExpanded)){
+    cardForm=null;
     cardExpanded=null;
     cardEditMode=false;
     cardsEditorOrigin=null;
@@ -14283,9 +14294,10 @@ function renderCardDetailSlot(){
       + '<button class="action-btn" onclick="closeCardEditor()">' + (cardsEditorOrigin?.view==='unique'&&cardsEditorOrigin.section==='deck'?'К уникальным':'К колоде') + '</button>'
     + '</div>'
     + (cardEditMode ? cardEditorHtml(c, idx) : cardDetailHtml(c, idx))
-    + '</div>';
+    + '<div id="cf-editor-status" tabindex="-1" role="status"></div></div>';
   const image=slot.querySelector('.shelf-preview img');
-  if(image)image.onerror=()=>image.closest('.shelf-preview')?.remove();
+  startCardForm(slot,c,idx);
+  if(image)cardDetailImage(image,c);
 }
 
 /* Крупный просмотр карточки: как она выглядит, плюс её настройки словами.
@@ -14365,7 +14377,11 @@ document.addEventListener('keydown', function(e){
   if (e.key === 'Escape') closeAdminZoom();
 });
 
-function editCardType(){ cardEditMode = true; renderCardShelf(); }
+function editCardType(){
+  if(!cardForm||cardForm.busy||cardEditMode)return;
+  cardEditMode=true;
+  renderCardShelf();
+}
 
 /* admin-v218 · «Отправить» — ВСПЛЫВАЮЩЕЕ ОКНО С ЭТОЙ КАРТОЙ, а не переход на
    вкладку «Подарить». [stated] Denis 21.10: там получатель оставался с прошлого
@@ -14696,7 +14712,7 @@ async function refreshGrantCounts(){
 }
 function grantNavigation(route){
   const grant=route==='grant',todo=route==='todo',sim=route==='sim',settings=route==='settings';
-  const shelf=route==='deck'&&!cardEditMode;
+  const shelf=route==='deck';
   const unique=route==='unique';
   const open=grant||todo||sim||settings||shelf||unique||route==='gods'||route==='series';
   const v=manualGift,body=v.root.querySelector('.popup-body');
@@ -14748,7 +14764,7 @@ function grantNavigation(route){
     v.keys=e=>{
       if(!cardsPopupOpen()||giftOpen(directGift)||e.isComposing||e.defaultPrevented||
          !document.getElementById('pin-screen').classList.contains('hidden'))return;
-      if(seasonView.dialog)return;
+      if(seasonView.dialog||document.getElementById('holo-popup-overlay').classList.contains('open'))return;
       if(seasonVisible()&&document.querySelector('.popup-overlay.open:not(#cards-popup-overlay)'))return;
       if(seasonVisible()&&e.key==='Escape'){
         if(cardSetExpanded!==null){e.preventDefault();closeCardSet();return}
@@ -14792,7 +14808,7 @@ function grantNavigation(route){
 
 var cardsEditorOrigin = null;
 function openCardEditor(key){
-  if(!cardsPopupOpen())return;
+  if(!cardsPopupOpen()||!leaveCardForm())return;
   if (!cardExpanded) cardsEditorOrigin = {section:cardsSection, view:deckView, key,
     scroll:document.querySelector('#cards-popup-overlay .popup').scrollTop,
     inner:document.querySelector('#cards-popup-overlay .popup-body').scrollTop};
@@ -14816,6 +14832,7 @@ function openCardEditor(key){
   }
 }
 function closeCardEditor(){
+  if(!leaveCardForm(true))return;
   cardExpanded = null; cardEditMode = false; renderCardShelf();
   var origin = cardsEditorOrigin; cardsEditorOrigin = null;
   if (!origin) return;
@@ -16259,7 +16276,7 @@ const CARD_CLASS_LABELS = {
 };
 
 const BADGE_TRIGGER_LABELS = {
-  '':                'не выбрано (Знак за уровень)',
+  '':                'Выбери условие',
   year_in_club:      'год в клубе',
   path_done:         'прошёл личный путь',
   referrals:         'привёл N участников',
@@ -16277,9 +16294,9 @@ function cfClassChanged(idx){
 
 function cardEditorHtml(c, idx){
   const f = function(label, id, value, type, extra){
-    return '<label style="display:flex;flex-direction:column;gap:3px;flex:1;min-width:120px">'
+    return '<label>'
       + '<span style="font-size:11px;color:var(--text-faint)">' + label + '</span>'
-      + '<input type="' + (type||'text') + '" id="cf-' + id + '-' + idx + '" value="' + String(value==null?'':value).replace(/"/g,'&quot;') + '" '
+      + '<input type="' + (type||'text') + '" id="cf-' + id + '-' + idx + '" value="' + elEsc(value) + '" '
       + (extra||'') + ' style="padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:var(--input-bg);color:var(--text);font-size:13px"></label>';
   };
   const sel = function(label, id, value, options){
@@ -16288,34 +16305,33 @@ function cardEditorHtml(c, idx){
     }).join('');
     // У выбора класса свой обработчик: он показывает и прячет поля Знака
     const onchange = (id==='card_class') ? ' onchange="cfClassChanged(' + idx + ')"' : '';
-    return '<label style="display:flex;flex-direction:column;gap:3px;flex:1;min-width:120px">'
+    return '<label>'
       + '<span style="font-size:11px;color:var(--text-faint)">' + label + '</span>'
       + '<select id="cf-' + id + '-' + idx + '"' + onchange + ' style="padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:var(--input-bg);color:var(--text);font-size:13px">' + opts + '</select></label>';
   };
 
-  return '<div style="padding:0 14px 14px;border-top:1px solid var(--border)">'
-    + '<div style="padding-top:12px;display:flex;flex-direction:column;gap:10px">'
-      + '<div style="display:flex;gap:8px;flex-wrap:wrap">' + f('Ключ (латиницей)','key',c.key)
+  return '<div class="cf-panel"><div class="cf-form">'
+      + '<div class="cf-row">' + f('Ключ (латиницей)','key',c.key)
         + f('Бог','god',c.god,'text','list="gods-datalist"') + '</div>'
       // Подсказка именами, которые уже есть: связь карточки с описанием идёт по
       // строке, и «Дионис » с пробелом молча оставил бы карточку без бога
       + '<datalist id="gods-datalist">' + godNameOptions() + '</datalist>'
-      + '<div style="display:flex;gap:8px;flex-wrap:wrap">' + f('Название','title',c.title) + '</div>'
-      + '<label style="display:flex;flex-direction:column;gap:3px">'
+      + '<div class="cf-row">' + f('Название','title',c.title) + '</div>'
+      + '<label>'
         + '<span style="font-size:11px;color:var(--text-faint)">Описание</span>'
-        + '<textarea id="cf-description-' + idx + '" style="min-height:54px;padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:var(--input-bg);color:var(--text);font-size:13px">' + (c.description||'') + '</textarea></label>'
-      + '<div style="display:flex;gap:8px;flex-wrap:wrap">'
+        + '<textarea id="cf-description-' + idx + '" style="min-height:54px;padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:var(--input-bg);color:var(--text);font-size:13px">' + elEsc(c.description) + '</textarea></label>'
+      + '<div class="cf-row">'
         + sel('Откуда приходит','card_class',c.card_class||'regular',CARD_CLASS_LABELS)
       + '</div>'
       // Условия Знака показываем только у Знака: у обычной карточки они бессмысленны
-      + '<div id="cf-badgebox-' + idx + '" style="display:' + ((c.card_class==='badge')?'flex':'none') + ';gap:8px;flex-wrap:wrap">'
+      + '<div class="cf-row" id="cf-badgebox-' + idx + '" style="display:' + ((c.card_class==='badge')?'flex':'none') + ';gap:8px;flex-wrap:wrap">'
         + sel('За что даётся','badge_trigger',c.badge_trigger||'',BADGE_TRIGGER_LABELS)
         + f('Сколько нужно','badge_threshold',c.badge_threshold||0,'number','min="0"')
       + '</div>'
       + '<div id="cf-badgehint-' + idx + '" style="display:' + ((c.card_class==='badge')?'block':'none') + ';font-size:11px;color:var(--text-faint);line-height:1.5">'
-        + 'Знак за уровень настраивается не здесь, а в «Настроить уровни» — там же, где виден порог баллов. Тогда поле «За что даётся» можно оставить пустым.'
+        + 'Для этого знака выбери условие. Знаки за уровень задаются в настройках уровней.'
       + '</div>'
-      + '<div style="display:flex;gap:8px;flex-wrap:wrap">'
+      + '<div class="cf-row">'
         + sel('Редкость','rarity',c.rarity,RARITY_LABELS)
         // ⚠️ СТИЛЬ ВМЕСТО «ЭКРАНА ОТКРЫТИЯ» (22.08.2026). Одно поле решает три
         // вещи разом: подмножество рамок внутри сета, тему экрана вскрытия
@@ -16323,52 +16339,82 @@ function cardEditorHtml(c, idx){
         // ручное поле темы убрано из формы — две ручки на одно решение
         // однажды разошлись бы. В базе оно осталось и работает для карточек,
         // заведённых до новой модели.
-        + sel('Стиль','style', c.style || 'dark', CARD_STYLE_LABELS)
+        + sel('Стиль','style', c.style||'dark', CARD_STYLE_LABELS)
         + f('Сезон','series_key', c.series_key || '', 'text', 'list="series-datalist"')
         + cardSetSelect(c.set_key || '', idx)
       + f('Вес в колоде','weight',c.weight,'number','min="0"')
         + f('Лимит выдач','monthly_limit',c.monthly_limit,'number','min="0"')
-        + f('за сколько мес','limit_period_months',c.limit_period_months||1,'number','min="1"')
+        + f('Период, мес.','limit_period_months',c.limit_period_months||1,'number','min="1"')
       + '</div>'
-      + '<div style="display:flex;gap:8px;flex-wrap:wrap">'
+      + '<div class="cf-row">'
         + sel('Что делает','effect_type',c.effect_type,EFFECT_LABELS)
         + f('Баллов','effect_points',c.effect_points,'number','min="0"')
         + rewardSelect(c.reward_key, idx)
       + '</div>'
       + f('Ссылка на видео','media_url',c.media_url)
       + cardArtField(c, idx)
-      + (c._unsaved ? '' : '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">'
+      + (c._unsaved ? '' : '<div class="cf-row">'
           + '<button class="action-btn" onclick="openHoloForCard(' + jsArg(c.key) + ')">Перелив этой карты' + (c.holo ? (c.holo.on ? ' · своя' : ' · выключен') : '') + '</button>'
           + '<span style="font-size:11px;color:var(--text-faint)">' + (c.holo ? 'у карты своя настройка' : 'берётся у серии') + '</span></div>')
-      + '<div style="display:flex;gap:16px;flex-wrap:wrap;padding-top:2px">'
-        + '<label style="display:flex;align-items:center;gap:7px;font-size:13px;cursor:pointer"><input type="checkbox" id="cf-personal-' + idx + '" ' + (c.personal?'checked':'') + '> Требует моего личного участия</label>'
-        + '<label style="display:flex;align-items:center;gap:7px;font-size:13px;cursor:pointer"><input type="checkbox" id="cf-active-' + idx + '" ' + (c.active?'checked':'') + '> В колоде</label>'
-        + '<label style="display:flex;align-items:center;gap:7px;font-size:13px;cursor:pointer" title="Не выпадает случайно и не показывается плейсхолдером в альбоме. Выдаётся только через «Подарить»"><input type="checkbox" id="cf-secret-' + idx + '" ' + (c.secret?'checked':'') + '> Секретная</label>'
-        + '<label style="display:flex;align-items:center;gap:7px;font-size:13px;cursor:pointer" title="Не занимает слот бога на полке пантеона — для карт вне колоды сезона"><input type="checkbox" id="cf-unique_card-' + idx + '" ' + (c.unique_card?'checked':'') + '> Вне пантеона</label>'
+      + '<div class="cf-flags">'
+        + '<label><input type="checkbox" id="cf-personal-' + idx + '" ' + (c.personal?'checked':'') + '> Требует моего личного участия</label>'
+        + '<label><input type="checkbox" id="cf-active-' + idx + '" ' + (c.active?'checked':'') + '> В колоде</label>'
+        + '<label title="Не выпадает случайно и не показывается плейсхолдером в альбоме. Выдаётся только через «Подарить»"><input type="checkbox" id="cf-secret-' + idx + '" ' + (c.secret?'checked':'') + '> Секретная</label>'
+        + '<label title="Не занимает слот бога на полке пантеона — для карт вне колоды сезона"><input type="checkbox" id="cf-unique_card-' + idx + '" ' + (c.unique_card?'checked':'') + '> Вне пантеона</label>'
       + '</div>'
-      + '<div style="display:flex;gap:8px;padding-top:2px">'
-        + '<button onclick="saveCardType(' + idx + ')" style="flex:1;padding:9px;border-radius:9px;border:none;background:var(--accent);color:#fff;cursor:pointer;font-size:13px;font-weight:600">Сохранить</button>'
-        + '<button onclick="deleteCardType(' + jsArg(c.key) + ')" style="padding:9px 14px;border-radius:9px;border:1px solid #ef4444;background:transparent;color:#ef4444;cursor:pointer;font-size:13px">Удалить</button>'
+      + '<div class="cf-actions">'
+        + '<button class="popup-save" onclick="saveCardType(' + idx + ')">Сохранить</button>'
+        + (c._unsaved?'':'<button class="action-btn cf-remove" onclick="deleteCardType(' + jsArg(c.key) + ')">Удалить</button>')
       + '</div>'
     + '</div></div>';
 }
 
-/* admin-v213: выбор серии в окне карты. Список серий грузится вкладкой
-   «Сезон»; если его ещё нет — в списке только текущая серия карты */
-function cardSetSelect(cur, idx){
-  if (!cardSetsList.length && !cardSetsLoading){ cardSetsLoading = true; loadCardSets().then(function(){ cardSetsLoading = false; }); }
-  var opts = '<option value="">Без серии</option>';
-  var seen = false;
-  cardSetsList.forEach(function(x){ if (x.key === cur) seen = true;
-    opts += '<option value="' + elEsc(x.key) + '"' + (x.key === cur ? ' selected' : '') + '>' + elEsc(x.title || x.key) + '</option>'; });
-  if (cur && !seen) opts += '<option value="' + elEsc(cur) + '" selected>' + elEsc(cur) + '</option>';
-  return '<label style="display:flex;flex-direction:column;gap:3px;flex:1;min-width:120px">'
-    + '<span style="font-size:11px;color:var(--text-faint)">Серия</span>'
-    + '<select id="cf-set_key-' + idx + '" style="padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:var(--input-bg);color:var(--text);font-size:13px">' + opts + '</select></label>';
+function cardSetOptions(cur,sets){
+  const options=[new Option('Без серии','',!cur,!cur)];
+  for(const s of sets)options.push(new Option(s.title||s.key,s.key,s.key===cur,s.key===cur));
+  if(cur&&!sets.some(s=>s.key===cur))options.push(new Option(cur,cur,true,true));
+  return options;
 }
-var cardSetsLoading = false;
+function cardSetSelect(cur,idx){
+  const opts=cardSetOptions(cur,cardSetsList).map(o=>o.outerHTML).join('');
+  return '<label><span>Серия</span><select id="cf-set_key-'+idx+'">'+opts+'</select><span id="cf-set-note" role="status"></span></label>';
+}
+function syncCardSeason(f){
+  const series=cfField(f,'series_key'),selected=cfField(f,'set_key').value;
+  const season=f.sets.find(s=>s.key===selected)?.season_key?.trim();
+  if(!series.readOnly)f.freeSeason=series.value;
+  series.readOnly=!!season;
+  series.value=season||f.freeSeason||'';
+  const note=f.root.querySelector('#cf-set-note');
+  note.replaceChildren();
+  if(f.setError){
+    note.append('Список серий не обновился.',rewardButton('Повторить',()=>loadEditorSets(f)));
+  }else if(selected){
+    const longName=cfField(f,'set_key').selectedOptions[0]?.textContent.length>20;
+    note.textContent=[longName?'Ключ серии '+selected+'.':'',season?'Сезон задан серией.':''].filter(Boolean).join(' ');
+  }
+}
+async function loadEditorSets(f){
+  const select=cfField(f,'set_key');
+  const note=f.root.querySelector('#cf-set-note');
+  const visit=++f.setVisit;
+  f.setError=false;
+  note.textContent='Загружаю серии…';
+  try{
+    const rows=checkedSets(await seasonRead('sets')).sets;
+    if(f!==cardForm||visit!==f.setVisit)return;
+    const value=select.value;
+    f.sets=rows;
+    select.replaceChildren(...cardSetOptions(value,rows));
+  }catch(e){
+    if(f!==cardForm||visit!==f.setVisit)return;
+    f.setError=true;
+  }
+  syncCardSeason(f);
+}
 
 function addCardType(){
+  if(!cardsPopupOpen()||cardForm||grantCatalogState!=='ready')return;
   const key = 'card_' + Date.now().toString(36);
   cardTypes.push({ key:key, god:'', title:'Новая карточка', description:'', rarity:'common',
                    weight:100, monthly_limit:0, limit_period_months:1, effect_type:'points', effect_points:50,
@@ -16381,61 +16427,212 @@ function addCardType(){
   renderCardShelf();
 }
 
-async function saveCardType(idx){
-  const v = function(id){ const el = document.getElementById('cf-'+id+'-'+idx); return el ? el.value : ''; };
-  const cb = function(id){ const el = document.getElementById('cf-'+id+'-'+idx); return el ? el.checked : false; };
-
-  const payload = {
-    key: v('key').trim(), god: v('god').trim(), title: v('title').trim(),
-    description: v('description'), rarity: v('rarity'),
-    weight: parseInt(v('weight'),10) || 0,
-    monthly_limit: parseInt(v('monthly_limit'),10) || 0,
-    limit_period_months: Math.max(1, parseInt(v('limit_period_months'),10) || 1),
-    effect_type: v('effect_type'),
-    effect_points: parseInt(v('effect_points'),10) || 0,
-    reward_key: v('reward_key').trim(),
-    media_url: v('media_url').trim(), image_url: v('image_url').trim(),
-    image_full_url: v('image_full_url').trim(),
-    personal: cb('personal'), active: cb('active'), secret: cb('secret'),
-    card_class: v('card_class') || 'regular',
-    badge_trigger: v('badge_trigger') || '',
-    badge_threshold: parseInt(v('badge_threshold'),10) || 0,
-    // ⚠️ ПОЛЕ ТЕМЫ СНЯТО С ФОРМЫ, но в базе оно есть у старых карточек. Читаем
-    // из карточки, а не из формы: v('theme') вернул бы пустую строку, и первое
-    // же сохранение стёрло бы прежнюю ручную настройку
-    theme: (cardTypes[idx] && cardTypes[idx].theme) || 'any',
-    // Три поля новой модели. Без них стиль не доедет до сервера, рамка не
-    // подберётся, и карта уйдёт человеку голой
-    style: v('style') || 'dark',
-    series_key: v('series_key').trim(),
-    unique_card: cb('unique_card'),
-    // admin-v213: серия карты. Сезон у карты из серии сервер берёт от серии
-    set_key: v('set_key'),
-    needs_review: !!(cardTypes[idx] && cardTypes[idx].needs_review),
+// Данные формы принадлежат конкретной открытой карточке. Индекс в каталоге может измениться.
+var cardForm=null;
+function cfField(f,name){return f.root.querySelector('#cf-'+name+'-'+f.idx)}
+function cardDraftValues(f){
+  return JSON.stringify([...f.root.querySelectorAll('input:not([type=file]),textarea,select')].map(el=>
+    el.type==='checkbox'?el.checked:el.readOnly&&el.id.startsWith('cf-series_key-')?f.freeSeason:el.value));
+}
+function startCardForm(slot,c,idx){
+  const f=cardForm={root:slot.firstElementChild,idx,key:c.key,base:{...c},editing:cardEditMode,
+    sets:cardSetsList,setVisit:0,busy:false,pending:null,art:null};
+  if(!cardEditMode)return;
+  f.initial=cardDraftValues(f);
+  cfPreview(f,c.image_url,c.image_full_url);
+  cfField(f,'set_key').onchange=()=>syncCardSeason(f);
+  loadEditorSets(f);
+  cfField(f,c._unsaved?'key':'title').focus();
+}
+function leaveCardForm(returning=false){
+  const f=cardForm;
+  if(!f)return true;
+  if(f.busy||document.getElementById('holo-popup-overlay').classList.contains('open'))return false;
+  if(f.pending){
+    if(!confirm('Сервер ещё не подтвердил результат. Закрыть и проверить колоду позже?'))return false;
+  }else if(f.editing&&(f.art||cardDraftValues(f)!==f.initial)&&!confirm('Закрыть карточку без сохранения правок?'))return false;
+  if(f.base._unsaved)cardTypes=cardTypes.filter(c=>!(c._unsaved&&c.key===f.key));
+  cardForm=null;
+  cardExpanded=null;cardEditMode=false;
+  f.root.remove();
+  if(!returning)cardsEditorOrigin=null;
+  return true;
+}
+function cfStatus(f,text,focus=false){
+  const node=f.root.querySelector('#cf-editor-status');
+  node.textContent=text;
+  if(focus){node.focus({preventScroll:true});node.scrollIntoView({block:'nearest'})}
+}
+function cfLock(f,on){
+  if(on){
+    f.busy=true;
+    f.disabled=f.frozen||[...f.root.querySelectorAll('button:enabled,input:enabled,textarea:enabled,select:enabled')];
+    f.frozen=null;
+    for(const node of f.disabled)node.disabled=true;
+  }else{
+    for(const node of f.disabled)node.disabled=false;
+    f.busy=false;
+  }
+}
+function cfInvalid(el,text){
+  el.setCustomValidity(text);
+  el.focus();el.reportValidity();
+  el.setCustomValidity('');
+  throw Error(text);
+}
+function cfPayload(f){
+  const field=k=>cfField(f,k),v=k=>field(k).value.trim();
+  const number=(k,min=0)=>{
+    const el=field(k),n=rewardInteger(el.value,min);
+    if(n===null)cfInvalid(el,'Введи целое число от '+min+' до 2147483647.');
+    return n;
   };
-  if (!payload.key){ alert('Нужен ключ карточки'); return; }
-
-  try {
-    const r = await fetch(API+'/cards/admin/catalog?x_admin_token='+ADMIN_TOKEN, {
-      method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)
-    });
-    if (!r.ok){ alert((await r.json().catch(function(){return {};})).detail || 'Ошибка сохранения'); return; }
-    cardExpanded = null;
-    cardEditMode = false;
-    await loadCardTypes();
-    renderCardsWidget();
-  } catch(e){ alert('Ошибка соединения'); }
+  const key=v('key');
+  if(!key||key.length>80||((f.base._unsaved||key!==f.key)&&!/^[A-Za-z0-9_-]+$/.test(key)))
+    cfInvalid(field('key'),'Ключ до 80 символов. Подойдут латинские буквы, цифры, дефис и подчёркивание.');
+  const badge=v('card_class')==='badge';
+  if(badge&&!v('badge_trigger'))cfInvalid(field('badge_trigger'),'Выбери условие выдачи знака.');
+  const points=number('effect_points');
+  if(v('card_class')==='regular'&&v('effect_type')==='points'&&points>500)
+    cfInvalid(field('effect_points'),'Обычная карта может давать до 500 баллов.');
+  for(const [k,max] of [['god',60],['title',200],['series_key',60]]){
+    if([...v(k)].length>max)cfInvalid(field(k),'Допускается до '+max+' символов.');
+  }
+  return {key,god:v('god'),title:v('title'),description:field('description').value,rarity:v('rarity'),
+    weight:number('weight'),monthly_limit:number('monthly_limit'),limit_period_months:number('limit_period_months',1),
+    effect_type:v('effect_type'),effect_points:points,reward_key:v('reward_key'),media_url:v('media_url'),
+    image_url:f.base.image_url||'',image_full_url:f.base.image_full_url||'',
+    personal:field('personal').checked,active:field('active').checked,secret:field('secret').checked,
+    card_class:v('card_class'),badge_trigger:v('badge_trigger'),
+    badge_threshold:badge?number('badge_threshold'):f.base.badge_threshold||0,theme:f.base.theme||'any',
+    style:v('style'),series_key:v('series_key'),unique_card:field('unique_card').checked,
+    set_key:v('set_key'),needs_review:!!f.base.needs_review,create_only:!!f.base._unsaved||key!==f.key};
 }
 
+const cfStoredFields=['key','god','title','description','weight','monthly_limit','limit_period_months','effect_type','effect_points',
+  'reward_key','media_url','image_url','image_full_url','personal','active','secret','card_class','badge_trigger','badge_threshold',
+  'rarity','theme','style','series_key','set_key','unique_card','needs_review'];
+function cfMatches(row,expected){
+  return !!row&&cfStoredFields.every(k=>(row[k]??'')===(expected[k]??''));
+}
+async function cfCatalog(){
+  const rows=reviewCatalog(await seasonRead('catalog'));
+  if(!rows.every(c=>typeof c.title==='string'&&typeof c.active==='boolean'&&typeof c.rarity==='string'))
+    throw Error('Нет полного каталога. Повтори проверку.');
+  return rows;
+}
+async function cfCheckCurrent(f,creatingKey){
+  const rows=await cfCatalog();
+  const current=rows.find(c=>c.key===f.key);
+  if(!f.base._unsaved&&(!cfMatches(current,f.base)||current.created_at!==f.base.created_at))
+    throw Error('Карточка изменилась или удалена. Проверь актуальную версию в колоде.');
+  if(creatingKey&&rows.some(c=>c.key===creatingKey))throw Error('Этот ключ уже занят. Выбери другой.');
+}
+async function cfWrite(f,action){
+  const del=action.remove;
+  const opts={method:del?'DELETE':'POST',signal:rewardSignal(),retryMutation:false};
+  if(!del){opts.headers={'Content-Type':'application/json'};opts.body=JSON.stringify(action.body)}
+  f.pending=action;
+  try{
+    const r=await fetch(seasonUrl(del?'catalog/'+encodeURIComponent(f.key):'catalog'),opts);
+    if(!r.ok&&r.status>=400&&r.status<500){
+      f.pending=null;
+      const d=await r.json().catch(()=>null);
+      throw Error(typeof d?.detail==='string'?d.detail:'Сервер отклонил запрос. Проверь карточку.');
+    }
+  }catch(e){if(!f.pending)throw e}
+  await cfVerify(f);
+}
+function cfFinish(f,rows){
+  cardTypes=rows;
+  ++grantCatalogSeq;grantCatalogState='ready';
+  f.pending=null;f.busy=false;f.editing=false;
+  closeCardEditor();
+  refreshGrantViews();renderCardsWidget();
+}
+async function cfVerify(f,readOnly=false){
+  const action=f.pending;
+  let rows;
+  try{rows=await cfCatalog()}
+  catch(e){
+    cfStatus(f,'Ответ не подтверждён. Проверь результат без повторной отправки.',true);
+    f.root.querySelector('#cf-editor-status').append(rewardButton('Проверить результат',()=>cfRun(f,()=>cfVerify(f,true))));
+    return;
+  }
+  const key=action.remove?f.key:action.body.key;
+  const row=rows.find(c=>c.key===key);
+  f.pending=null;
+  if(action.remove){
+    if(row)throw Error('Удаление не подтверждено. Карточка осталась в колоде.');
+  }else{
+    if(!cfMatches(row,action.body))throw Error('Сохранение не подтверждено. Проверь поля, правки остались в форме.');
+    if(f.art){
+      f.base={...row};f.key=key;cardExpanded=key;cardTypes=rows;
+      if(readOnly){
+        cfBecomeSaved(f,action.activate,'Нажми «Сохранить», чтобы загрузить изображение.');
+        return;
+      }
+      await cfCompleteArt(f,action.body,action.activate);
+      return;
+    }
+  }
+  cfFinish(f,rows);
+}
+async function cfRun(f,task){
+  if(!f||cardForm!==f||f.busy)return;
+  cfLock(f,true);
+  cfStatus(f,'Проверяю колоду…');
+  try{await task()}
+  catch(e){if(cardForm===f)cfStatus(f,e.message||'Нет ответа. Проверь подключение.',true)}
+  finally{
+    if(cardForm===f){
+      cfLock(f,false);
+      if(f.pending){
+        f.frozen=f.disabled;
+        for(const n of f.root.querySelectorAll('button,input,textarea,select')){
+          if(!n.closest('#cf-editor-status,.shelf-heading'))n.disabled=true;
+        }
+      }
+    }
+  }
+}
+async function saveCardType(idx){
+  const f=cardForm;
+  if(!f?.editing||f.idx!==idx||f.busy||f.pending)return;
+  let body;
+  try{body=cfPayload(f)}catch(e){cfStatus(f,e.message);return}
+  if(body.create_only&&!f.base._unsaved&&!confirm('Ключ изменён. Создать отдельную карточку и оставить исходную без изменений?'))return;
+  await cfRun(f,async()=>{
+    await cfCheckCurrent(f,body.create_only&&body.key);
+    if(body.set_key){
+      const set=checkedSets(await seasonRead('sets')).sets.find(s=>s.key===body.set_key);
+      if(!set)throw Error('Серия недоступна. Проверь выбор серии.');
+      if(set.season_key?.trim()&&body.series_key!==set.season_key.trim()){
+        await loadEditorSets(f);
+        throw Error('Сезон обновился. Проверь его перед сохранением.');
+      }
+    }
+    cfStatus(f,'Сохраняю карточку…');
+    if(f.art){
+      // Не включаем новую карточку в выдачу, пока не подтверждены обе версии изображения.
+      const activate=body.active;
+      body.active=false;
+      if(!body.create_only&&cfMatches(f.base,body)){
+        await cfCompleteArt(f,body,activate);
+        return;
+      }
+      await cfWrite(f,{body,activate});
+    }else await cfWrite(f,{body});
+  });
+}
 async function deleteCardType(key){
-  if (!confirm('Удалить карточку? Если она уже кому-то выпала, удалить не получится — только выключить.')) return;
-  try {
-    const r = await fetch(API+'/cards/admin/catalog/'+encodeURIComponent(key)+'?x_admin_token='+ADMIN_TOKEN, { method:'DELETE' });
-    if (!r.ok){ alert((await r.json().catch(function(){return {};})).detail || 'Не удалось удалить'); return; }
-    cardExpanded = null;
-    await loadCardTypes();
-    renderCardsWidget();
-  } catch(e){ alert('Ошибка соединения'); }
+  const f=cardForm;
+  if(!f||f.busy||f.pending||key!==f.key||f.base._unsaved)return;
+  if(!confirm('Удалить карточку «'+(f.base.title||key)+'»? Уже выданную карточку можно только выключить.'))return;
+  await cfRun(f,async()=>{
+    await cfCheckCurrent(f);
+    await cfWrite(f,{remove:true});
+  });
 }
 
 /* ── Очередь личного участия ────────────────────────────────────────────── */
@@ -16817,27 +17014,41 @@ function rewardSelect(value, idx){
    Тот же механизм, что уже работает для обложек потоков в анализаторе —
    без сжатия пара сотен артов разнесёт репозиторий. */
 
-function cardArtField(c, idx){
-  // Превью было 56×74 — по такому огрызку нельзя понять, тот ли арт загрузился
-  // и как он обрезался. Теперь карточка нормального размера, клик открывает
-  // увеличение (полную версию, если она есть)
-  const zoomSrc = c.image_full_url || c.image_url;
-  const preview = c.image_url
-    ? '<img src="' + c.image_url + '" alt="" onclick="openAdminZoom(' + jsArg(zoomSrc) + ')" '
-      + 'style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;display:block;cursor:zoom-in">'
-    : '<div style="width:100%;aspect-ratio:3/4;border-radius:10px;border:1px dashed var(--border);display:flex;align-items:center;justify-content:center;color:var(--text-faint);font-size:28px">◆</div>';
-  return '<div style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap">'
-    + '<div id="card-art-preview-' + idx + '" style="width:min(150px,38vw);flex:none">' + preview + '</div>'
-    + '<div style="flex:1;min-width:150px;display:flex;flex-direction:column;gap:5px">'
-      + '<span style="font-size:11px;color:var(--text-faint)">Арт карточки — грузи оригинал покрупнее, участник сможет приближать</span>'
-      + '<input type="file" accept="image/*" onchange="uploadCardArt(' + idx + ', this.files[0])" '
-      + 'style="font-size:12px;color:var(--text-faint)">'
-      + '<input type="hidden" id="cf-image_url-' + idx + '" value="' + String(c.image_url||'').replace(/"/g,'&quot;') + '">'
-      + '<input type="hidden" id="cf-image_full_url-' + idx + '" value="' + String(c.image_full_url||'').replace(/"/g,'&quot;') + '">'
-      + (c.image_url && !c.image_full_url
-          ? '<div style="font-size:11px;color:var(--text-faint)">Только превью — перезалей, чтобы работало увеличение</div>' : '')
-      + '<div id="card-art-status-' + idx + '" style="font-size:11px;color:var(--text-faint);min-height:14px"></div>'
-    + '</div></div>';
+function cardDetailImage(image,c){
+  const button=image.closest('button');
+  let fallback=!!c.image_full_url&&!!c.image_url&&c.image_url!==c.image_full_url;
+  button.onclick=()=>openAdminZoom(image.currentSrc||image.src);
+  image.onerror=()=>{
+    if(fallback){fallback=false;image.src=c.image_url;button.setAttribute('aria-label','Увеличить превью');return}
+    image.closest('.shelf-preview')?.remove();
+  };
+}
+function cardArtField(c,idx){
+  return '<div class="cf-art"><div id="card-art-preview-'+idx+'"></div>'
+    +'<div class="cf-file"><label><span>'+(c._unsaved?'Изображение загрузится при сохранении':'Выбранное изображение заменит текущее сразу')+'</span>'
+    +'<input type="file" accept="image/*" onchange="uploadCardArt('+idx+', this.files[0])"></label>'
+    +'<div id="card-art-status-'+idx+'" role="status"></div></div></div>';
+}
+function cfPreview(f,src,full){
+  const box=f.root.querySelector('#card-art-preview-'+f.idx);
+  box.replaceChildren();box.hidden=!src;
+  if(!src)return;
+  const img=document.createElement('img'),button=rewardButton('',()=>{
+    openAdminZoom(full||src);
+    if(!full||src===full)return;
+    const target=document.getElementById('admin-zoom-img');
+    const original=target.src;
+    const clear=()=>{target.removeEventListener('load',clear);target.removeEventListener('error',fallback)};
+    const fallback=()=>{
+      clear();
+      if(target.src===original&&document.getElementById('admin-zoom').style.display==='flex')target.src=src;
+    };
+    target.addEventListener('load',clear);
+    target.addEventListener('error',fallback);
+  });
+  img.alt='Увеличить изображение';img.src=src;
+  img.onerror=()=>{box.textContent='Превью недоступно.'};
+  button.append(img);box.append(button);
 }
 
 function cardResizeToDataUrl(file, maxWidth, quality){
@@ -17677,42 +17888,85 @@ function markShownReviewed(){
 }
 
 
-async function uploadCardArt(idx, file){
-  if (!file) return;
-  const status = document.getElementById('card-art-status-' + idx);
-  const keyEl  = document.getElementById('cf-key-' + idx);
-  const key    = keyEl ? keyEl.value.trim() : '';
-  if (!key){ status.textContent = 'Сначала задай ключ карточки'; return; }
-
-  status.textContent = 'Готовлю превью и полную версию...';
-  try {
-    // ДВЕ версии. Превью 400px — для полки, ленты и сетки альбома: там карточка
-    // занимает 68-104px, четырёхсот хватает с запасом даже на ретине.
-    // Полная 2400px — только для увеличения. Раздельно потому, что картинка
-    // в памяти занимает ширину×высоту×4 байта независимо от размера показа,
-    // и сетка из полноразмерных артов съела бы сотни мегабайт на телефоне
-    // v125: прозрачные картинки уходят PNG — иначе прозрачное становилось чёрным
-    const enc = await cardArtEncode(file);
-    status.textContent = 'Загружаю на сервер...';
-    const d = await cardArtPost(key, enc);
-
-    const hidden = document.getElementById('cf-image_url-' + idx);
-    if (hidden) hidden.value = d.url;
-    const hiddenFull = document.getElementById('cf-image_full_url-' + idx);
-    if (hiddenFull) hiddenFull.value = d.full_url || '';
-    const prev = document.getElementById('card-art-preview-' + idx);
-    // Метка времени в конце — иначе браузер покажет старую картинку из кэша.
-    // Размер тот же, что в cardArtField: иначе после загрузки превью схлопывалось
-    if (prev) prev.innerHTML = '<img src="' + d.url + '?v=' + Date.now()
-      + '" alt="" onclick="openAdminZoom(' + jsArg((d.full_url || d.url) + '?v=' + Date.now()) + ')"'
-      + ' style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;display:block;cursor:zoom-in">';
-    const inDeck = cardTypes.find(function(x){ return x.key === key; });
-    if (inDeck){ inDeck.image_url = d.url; inDeck.image_full_url = d.full_url || ''; }
-    status.textContent = d.full_url ? 'Готово — превью и полная версия' : 'Готово';
-  } catch(e){
-    status.textContent = 'Ошибка: ' + e.message;
+function cfBecomeSaved(f,activate,message){
+  const art=f.art;
+  f.busy=false;
+  renderCardDetailSlot();
+  if(cardForm&&cardForm!==f){
+    cardForm.art=art;
+    cfField(cardForm,'active').checked=!!activate;
+    if(art)cfPreview(cardForm,art.thumb,art.full);
+    cfStatus(cardForm,'Карточка создана и пока выключена. '+message,true);
   }
 }
+async function cfCompleteArt(f,body,activate){
+  let rows;
+  try{rows=await cfSendArt(f,f.art)}
+  catch(e){
+    cfBecomeSaved(f,activate,'Изображение не подтверждено. Сохрани ещё раз для повтора.');
+    return;
+  }
+  if(!activate){cfFinish(f,rows);return}
+  const current=rows.find(c=>c.key===f.key);
+  if(!cfMatches(current,f.base)||current.created_at!==f.base.created_at)
+    throw Error('После загрузки карточка изменилась. Проверь её в колоде.');
+  const enabled={...body,active:true,create_only:false,image_url:current.image_url,image_full_url:current.image_full_url};
+  try{await cfWrite(f,{body:enabled})}
+  catch(e){
+    cfBecomeSaved(f,true,'Включение не подтверждено. Проверь состояние перед повтором.');
+  }
+}
+function cfArtMatches(url,key,full,ext){
+  if(typeof url!=='string')return false;
+  try{
+    const path=new URL(url,location.href).pathname;
+    return decodeURIComponent(path).endsWith('/media/cards/'+key+(full?'-full':'')+'.'+ext);
+  }catch(e){return false}
+}
+async function cfSendArt(f,enc){
+  let ack;
+  try{ack=await cardArtPost(f.key,enc,true)}
+  catch(e){if(e.status>=400&&e.status<500)throw e}
+  const rows=await cfCatalog();
+  const row=rows.find(c=>c.key===f.key);
+  if(!cfArtMatches(row?.image_url,f.key,false,enc.ext)||!cfArtMatches(row?.image_full_url,f.key,true,enc.ext)||
+    (!ack&&row.image_url===f.base.image_url&&row.image_full_url===f.base.image_full_url))
+    throw Error('Проверь изображение перед повтором.');
+  f.base.image_url=row.image_url;f.base.image_full_url=row.image_full_url;
+  const local=cardTypes.find(c=>c.key===f.key);
+  if(local){local.image_url=row.image_url;local.image_full_url=row.image_full_url}
+  f.art=null;
+  const fresh=url=>url+(url.includes('?')?'&':'?')+'v='+Date.now();
+  cfPreview(f,fresh(row.image_url),fresh(row.image_full_url));
+  return rows;
+}
+async function uploadCardArt(idx,file){
+  const f=cardForm;
+  if(!file||!f?.editing||f.idx!==idx||f.busy||f.pending)return;
+  const status=f.root.querySelector('#card-art-status-'+idx);
+  const input=f.root.querySelector('input[type=file]');
+  input.value='';
+  const key=cfField(f,'key').value.trim();
+  if(!key){status.textContent='Сначала задай ключ карточки.';return}
+  if(!f.base._unsaved&&key!==f.key){status.textContent='Сначала сохрани отдельную карточку с новым ключом.';return}
+  cfLock(f,true);cfStatus(f,'');
+  status.textContent='Готовлю изображение…';
+  try{
+    const enc=await cardArtEncode(file);
+    if(f.base._unsaved){
+      f.art=enc;cfPreview(f,enc.thumb,enc.full);
+      status.textContent='Изображение выбрано. Сохрани карточку.';
+      return;
+    }
+    await cfCheckCurrent(f);
+    status.textContent='Загружаю изображение…';
+    await cfSendArt(f,enc);
+    status.textContent='Превью и полная версия сохранены.';
+    renderCardsWidget();
+  }catch(e){status.textContent='Загрузка не подтверждена. '+e.message}
+  finally{cfLock(f,false)}
+}
+
 
 /* Полка карточек прямо на главном экране: Denis специально просил видеть её
    сразу, а не за кнопкой — так работает инстинкт коллекционирования.
@@ -17724,6 +17978,7 @@ let cardsWidgetPage = 0;
 // Тумблер "Показать секретные" на главной — по умолчанию ВЫКЛЮЧЕН (секретные
 // карточки не должны палиться на виду), но выбор Denis'а запоминается локально
 // в этом браузере, а не сбрасывается при каждой перезагрузке дашборда
+
 function cardsWidgetSecretKey(){ return 'admin_cards_widget_show_secret'; }
 let showSecretInWidget = false;
 try { showSecretInWidget = localStorage.getItem(cardsWidgetSecretKey()) === '1'; } catch(e){}
@@ -28765,6 +29020,40 @@ html:not([data-admin-design]) #pack-up-overlay:has(#prepared-go:enabled) #pu-cho
 #pack-up-overlay #pu-error.err{color:var(--text);border:1px solid #cb594e}
 #pack-up-overlay details[open] p{margin-bottom:16px}
 #pack-up-overlay details summary{min-height:44px;align-content:center}
+
+#cards-editor-slot .cf-panel{padding:16px;border-top:1px solid var(--border);margin-top:14px}
+#cards-editor-slot :is(.cf-form,.cf-file,.cf-row,.cf-flags,.cf-actions,.cf-art){display:flex;flex-wrap:wrap;gap:16px!important;min-width:0;align-items:flex-start}
+#cards-editor-slot :is(.cf-form,.cf-file){flex-direction:column;flex-wrap:nowrap;align-items:stretch}
+#cards-editor-slot .cf-row>*{flex:1 1 150px!important;min-width:0!important}
+#cards-editor-slot .cf-form label{display:flex;flex-direction:column;gap:16px!important;margin:0!important;min-width:0!important;max-width:100%;font:500 14px/1.45 var(--body)!important}
+#cards-editor-slot .cf-form :is(label>span,.cf-row>span,[id^="cf-badgehint"],[role=status]){color:var(--text-dim)!important;font:500 14px/1.45 var(--body)!important}
+#cards-editor-slot .cf-form :is(input:not([type=checkbox]),textarea,select){min-height:44px;width:100%;min-width:0;box-sizing:border-box;margin:0;font:400 16px/1.3 var(--body)!important}
+#cards-editor-slot .cf-form textarea{min-height:78px!important;resize:vertical}
+#cards-editor-slot .cf-form input[type=file]::file-selector-button{min-height:44px;max-width:100%}
+#cards-editor-slot .cf-form input[readonly]{color:var(--text-dim)!important}
+#cards-editor-slot .cf-flags label{flex-direction:row;flex-wrap:nowrap;align-items:center;min-height:44px}
+#cards-editor-slot .cf-flags input{margin:0;width:22px;height:22px;flex:none}
+#cards-editor-slot .cf-file{flex:1 1 160px}
+#cards-editor-slot .cf-art>div:first-child{width:min(130px,100%)}
+#cards-editor-slot .cf-art button{margin:0;padding:0;width:100%;cursor:zoom-in}
+#cards-editor-slot .cf-art img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;display:block}
+#cards-editor-slot :is(.cf-form,#cf-editor-status) button{min-height:46px;font:600 14px/1.45 var(--body);margin:0;white-space:normal;overflow-wrap:anywhere;max-width:100%}
+#cards-editor-slot .cf-form .cf-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,100px),1fr));align-items:stretch}
+#cards-editor-slot .cf-actions button{flex:1 1 100px;padding:10px 6px}
+#cards-editor-slot .cf-actions .cf-remove{color:var(--text);border:1px solid #d85848}
+html:not([data-admin-design]) #cards-editor-slot .cf-actions .popup-save{background:linear-gradient(135deg,#ff9b5f,#ff7132)!important;color:#291f1a!important}
+#cards-editor-slot [role=status]:empty{display:none!important}
+#cards-editor-slot #cf-editor-status{display:grid;gap:16px;margin:0 16px 16px;font:500 14px/1.45 var(--body);color:var(--text);overflow-wrap:anywhere}
+#cards-editor-slot #cf-set-note{display:grid;gap:16px}
+#cards-editor-slot .cf-form :is(button,input,textarea,select){scroll-margin-block:16px}
+#cards-editor-slot .cf-form .cf-row>label{flex-basis:136px!important}
+#cards-editor-slot .cf-row>label:has(>input[type=number]),#cards-editor-slot .cf-row>label:has(>select[id^="cf-style-"]){flex-basis:108px!important}
+#cards-editor-slot .cf-row>label:has(>select[id^="cf-reward_key-"]){margin:0!important}
+#cards-editor-slot button:disabled{opacity:.55;cursor:default}
+html:not([data-admin-design]) #cards-editor-slot #cf-editor-status button{background:linear-gradient(135deg,#ff9b5f,#ff7132)!important;color:#291f1a!important}
+#cards-editor-slot .cf-form .cf-row>label:has(>select:is([id^="cf-badge_trigger-"],[id^="cf-effect_type-"],[id^="cf-set_key-"],[id^="cf-reward_key-"])){flex-basis:218px!important}
+#cards-popup-overlay #cards-editor-slot .cf-form select{padding-inline-end:34px!important;text-overflow:ellipsis}
+#cards-editor-slot .cf-form select[id^="cf-set_key-"]{min-width:0}
 
 #godcards-popup-overlay{bottom:var(--bulk-bar-height,0px)}
 #godcards-popup-overlay .popup{position:relative;display:flex;flex-direction:column;overflow:visible;max-height:min(88dvh,100%);padding:0}

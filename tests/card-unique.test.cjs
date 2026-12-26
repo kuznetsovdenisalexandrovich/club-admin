@@ -65,6 +65,6 @@ test('A fast new search wins over the previous card return animation',()=>{
     cardsPopupOpen:()=>true,cardsSyncNavigation(){},hideAllCardTabs(){},
     requestAnimationFrame:cb=>frame=cb,document:{activeElement:{},getElementById:()=>null,
       querySelector:()=>({querySelector:()=>({}),querySelectorAll:()=>[{dataset:{key:'test'},focus(){stolen=true}}]})}});
-  vm.runInContext(source('closeCardEditor'),c);
+  vm.runInContext('var cardForm=null;'+source('leaveCardForm')+'\n'+source('closeCardEditor'),c);
   c.closeCardEditor();c.document.activeElement={id:'cards-search'};frame();assert.equal(stolen,false);
 });
