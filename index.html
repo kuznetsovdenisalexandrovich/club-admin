@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v334 -->
+<!-- FILE_VERSION: admin-v335 -->
 <html lang="ru" data-theme="light">
 <head><script src="admin-theme.js?v=2" data-designs="default layers flow terra mono cassette" data-key="theme" data-attribute="theme"></script>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
@@ -2937,37 +2937,32 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
            уже загруженных кирпичиков (задник, рубашка, крестик, плашки кнопок),
            а не отдельная картинка: набор выбирается целиком, иначе задник от
            одного оформления встретится с плашкой от другого. -->
-      <div id="cards-tab-screens" style="display:none">
-        <div style="font-size:12px;color:var(--text-faint);line-height:1.45;margin-bottom:12px">
-          Экран — оформление, которое участник видит при вскрытии пака. Тема берётся
-          от стиля арта: светлый и тёмный сами за себя, особый показывает легендарный.
-          Незаполненное гнездо не беда — приложение возьмёт свою картинку.
+<div id="cards-tab-screens" style="display:none">
+        <div class="deco-stack">
+          <p class="cards-caption">У особых карт — легендарная тема. Вместо недостающих изображений приложение покажет стандартные.</p>
+          <div class="deco-line">
+            <button class="action-btn primary" onclick="openScreenEditor('')" disabled>Новый экран</button>
+            <button class="action-btn" onclick="loadScreens()">Обновить</button>
+          </div>
+          <datalist id="series-datalist-screens"></datalist>
+          <div id="screens-list" class="deco-stack"></div>
+          <div id="screens-notice" class="cards-feedback" role="status"></div>
+          <div id="screen-editor-slot"></div>
         </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
-          <button class="action-btn" onclick="openScreenEditor('')">+ новый экран</button>
-          <button class="action-btn" onclick="loadScreens()" style="margin-left:auto">Обновить</button>
-        </div>
-        <datalist id="series-datalist-screens"></datalist>
-        <div id="screens-list"><div class="loading">Загрузка...</div></div>
-        <div id="screen-editor-slot" style="margin-top:12px"></div>
       </div>
 
       <div id="cards-tab-sigils" style="display:none">
-        <div id="sg-cover" style="margin-bottom:14px"><div class="loading">Загрузка...</div></div>
-
-        <div class="popup-section-title" style="margin-top:0">Загрузить</div>
-        <div style="opacity:.7;font-size:12.5px;line-height:1.5;margin-bottom:10px">
-          Кидай пачкой. Если в имени файла есть бог латиницей и слово
-          light / dark / special, подставлю сам — останется проверить.
-          Файл с «soft» в имени ложится притушенной версией для экспорта.
-        </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
-          <button class="action-btn" onclick="document.getElementById('sg-files').click()">Выбрать файлы</button>
-          <input type="file" id="sg-files" multiple accept="image/png,image/webp" style="display:none">
-        </div>
-        <div id="sg-up-list"></div>
-        <div id="sg-up-actions" style="display:none;margin-top:10px">
-          <button class="action-btn primary" onclick="sgUploadAll()">Залить все</button>
+        <div class="deco-stack">
+          <div id="sg-cover" class="deco-stack"></div>
+          <p class="cards-caption" id="sg-help">Выберите PNG или WebP. Проверьте бога и стиль для каждого файла. Пометка soft означает приглушённую версию для экспорта.</p>
+          <div><button class="action-btn primary" id="sg-pick" onclick="document.getElementById('sg-files').click()" disabled>Выбрать файлы</button>
+          <input type="file" id="sg-files" multiple accept="image/png,image/webp" hidden></div>
+          <div id="sg-up-list" class="deco-stack"></div>
+          <div id="sg-up-actions" class="deco-line" hidden>
+            <button class="action-btn primary" onclick="sgUploadAll()">Загрузить</button>
+            <button class="action-btn" onclick="sgCancel()">Отмена</button>
+          </div>
+          <div id="sg-status" class="cards-feedback" role="status"></div>
         </div>
       </div>
 
@@ -4376,7 +4371,7 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v334';
+const BUILD_VERSION = 'admin-v335';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -12868,7 +12863,7 @@ let cardsTab = 'deck';
 
 let cardPopupVisit=0;
 async function openCardsPopup(after){
-  if(cardsPopupOpen()&&(!leaveCardForm()||!leaveFrames()))return;
+  if(cardsPopupOpen()&&(!leaveCardForm()||!leaveFrames()||!leaveDecor()))return;
   const visit=++cardPopupVisit;
   cardQueue.from=document.activeElement;
   document.getElementById('cards-popup-overlay').classList.add('open');
@@ -12897,9 +12892,9 @@ function closeCardsPopup(){
     return;
   }
   if(!leaveGods()||!leaveSeason())return;
-  if(!leaveCardForm()||!leaveFrames())return;
+  if(!leaveCardForm()||!leaveFrames()||!leaveDecor())return;
   ++cardPopupVisit;
-  const restoreFocus=['todo','sim','settings','gods','frames'].includes(cardsSection)||(cardsSection==='deck'&&['series','deck','unique'].includes(deckView));
+  const restoreFocus=['todo','sim','settings','gods','frames','sigils','screens'].includes(cardsSection)||(cardsSection==='deck'&&['series','deck','unique'].includes(deckView));
   ++uniqueVisit;
   grantNavigation(false);
   document.getElementById('cards-popup-overlay').classList.remove('open');
@@ -13935,104 +13930,245 @@ async function frSend(auto){
 }
 
 /* ── СИГИЛЫ ─────────────────────────────────────────────────────────────── */
-let SG_UP = [], sgGods = [], sgHave = [];
-
-async function sgLoadCover(){
-  try {
-    const d = await frApi('/cards/admin/sigils');
-    sgHave = d.sigils || [];
-    const missing = d.missing || [];
-    const gods = {};
-    sgHave.forEach(function(s){ (gods[s.god] = gods[s.god] || {})[s.style] = s; });
-    missing.forEach(function(m){ gods[m.god] = gods[m.god] || {}; });
-    sgGods = Object.keys(gods);
-    let h = '<div class="popup-section-title" style="margin-top:0">Покрытие</div>'
-          + '<div style="opacity:.7;font-size:12.5px;margin-bottom:8px">Три файла на бога: светлый · тёмный · особый. Редкость на сигил не влияет.</div>'
-          + '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px">';
-    sgGods.forEach(function(g){
-      h += '<div style="display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:11px;padding:8px 10px;font-size:12.5px">'
-         + '<b style="flex:1;font-weight:600">' + escapeHtmlAdm(g) + '</b>';
-      ['light','dark','special'].forEach(function(st){
-        const on = gods[g] && gods[g][st];
-        h += '<span title="' + FR_STYLES[st] + '" style="width:9px;height:9px;border-radius:50%;background:'
-           + (on ? '#5fd39a' : 'rgba(128,128,150,.28)') + '"></span>';
-      });
-      h += '</div>';
-    });
-    h += '</div><div style="opacity:.7;font-size:12.5px;margin-top:8px">Загружено: <b>' + sgHave.length
-       + '</b> из ' + (sgGods.length * 3) + '</div>';
-    document.getElementById('sg-cover').innerHTML = h;
-  } catch (e){
-    document.getElementById('sg-cover').innerHTML = '<div class="empty">Не удалось загрузить: ' + e.message + '</div>';
+let decorBusy=false,decorVisit=0;
+const deco=id=>document.getElementById(id);
+const decorChanged='Данные изменились. Обновите список и проверьте изменения.';
+const decorUnknown='Сервер не подтвердил результат. Проверьте данные перед повтором.';
+function decorCheck(ok,message=decorChanged){if(!ok)throw new Error(message)}
+function decorSay(id,text,show=true){
+  const node=deco(id);
+  if(!node)return;
+  node.textContent=text;
+  if(text&&show)node.scrollIntoView({block:'nearest'});
+}
+function decorStatus(){
+  return cardsSection==='sigils'?'sg-status':screenOpen===null?'screens-notice':'sc-status';
+}
+async function decorRun(task){
+  if(decorBusy)return;
+  decorBusy=true;
+  const root=deco('cards-tab-'+cardsSection);
+  const fields=[...root.querySelectorAll('input:enabled,select:enabled,button:enabled')];
+  fields.forEach(n=>n.disabled=true);
+  try{
+    decorSay(decorStatus(),'Проверяем данные…',false);
+    await task();
+  }catch(e){decorSay(decorStatus(),e.message||decorUnknown)}
+  finally{
+    fields.forEach(n=>n.disabled=false);
+    decorBusy=false;
   }
 }
-
-function sgGuessGod(name){
-  const low = (name || '').toLowerCase();
-  for (const g of sgGods){
-    const slug = (typeof godSlug === 'function') ? godSlug(g) : '';
-    if (slug && low.indexOf(slug) >= 0) return g;
+function leaveDecor(){
+  if(!['sigils','screens'].includes(cardsSection))return true;
+  if(decorBusy){decorSay(decorStatus(),'Дождитесь окончания операции.');return false}
+  if(cardsSection==='screens'){
+    if(!screenDiscard())return false;
+    screenReset();
+  }else{
+    if(SG_UP.length&&!confirm('Выйти без загрузки выбранных файлов?'))return false;
+    sgReset();
   }
-  return sgGods[0] || '';
+  ++decorVisit;
+  return true;
+}
+async function decorImage(file){
+  const bytes=new Uint8Array(await file.slice(0,12).arrayBuffer());
+  const head=String.fromCharCode(...bytes);
+  const type=head.startsWith('\x89PNG\r\n\x1a\n')?'png':
+    head.startsWith('RIFF')&&head.slice(8)==='WEBP'?'webp':
+    /^GIF8[79]a/.test(head)?'gif':head.startsWith('\xff\xd8\xff')?'jpeg':'';
+  const error='Не удалось прочитать изображение «'+file.name+'».';
+  decorCheck(type,error);
+  const blob=file.slice(0,file.size,'image/'+type),url=URL.createObjectURL(blob);
+  try{
+    const img=await frImg(url);
+    decorCheck(img.naturalWidth&&img.naturalHeight,error);
+    return {type,img,blob};
+  }catch{throw new Error(error)}
+  finally{URL.revokeObjectURL(url)}
+}
+
+let SG_UP=[],sgGods=[],sgHave=[];
+const sgStyles={light:'Светлый',dark:'Тёмный',special:'Особый'};
+const sgField=u=>u.soft?'url_soft':'url';
+const sgFind=(rows,u)=>rows.find(s=>s.god===u.god&&s.style===u.style);
+function sgData(d){
+  const valid=s=>typeof s?.god==='string'&&s.god.trim()&&Object.hasOwn(sgStyles,s.style);
+  decorCheck(Array.isArray(d?.sigils)&&Array.isArray(d.missing)&&d.done===d.sigils.length&&Number.isInteger(d.gods_total)&&d.gods_total>=0);
+  decorCheck(d.sigils.every(s=>valid(s)&&typeof s.key==='string'&&s.key&&typeof s.active==='boolean'&&typeof s.url==='string'&&typeof s.url_soft==='string')&&d.missing.every(valid));
+  const all=d.sigils.concat(d.missing),names=[...new Set(all.map(s=>s.god))];
+  decorCheck(new Set(d.sigils.map(s=>s.key)).size===d.done&&new Set(all.map(s=>s.god+'|'+s.style)).size===all.length&&names.length>=d.gods_total);
+  return {rows:d.sigils,names};
+}
+async function sgRead(){
+  try{return sgData(await seasonRead('sigils'))}
+  catch{throw new Error('Не удалось проверить список сигилов. Повторите попытку.')}
+}
+function sgCover(data){
+  sgHave=data.rows;sgGods=data.names;
+  const grid=rewardNode('div','','deco-grid');
+  let ready=0;
+  for(const god of sgGods){
+    const row=rewardNode('div','','sg-row');
+    row.append(rewardNode('b',god));
+    for(const [style,label] of Object.entries(sgStyles)){
+      const s=sgFind(sgHave,{god,style}),dot=rewardNode('span','','sg-dot');
+      if(s?.active&&s.url){dot.dataset.ready='true';ready++}
+      dot.title=label+' · '+(!s?'нет файла':!s.active?'отключён':s.url?'готов':'только экспорт');
+      dot.setAttribute('role','img');dot.setAttribute('aria-label',dot.title);
+      row.append(dot);
+    }
+    grid.append(row);
+  }
+  const cover=deco('sg-cover');
+  cover.replaceChildren(rewardNode('h3',sgGods.length?'Для показа готово '+ready+' из '+(sgGods.length*3):'Богов пока нет','cards-page-title'));
+  if(sgGods.length)cover.append(rewardNode('p','Слева направо — светлый, тёмный и особый стили. Зелёным отмечены активные сигилы для экрана.','cards-caption'),grid);
+}
+async function sgLoadCover(){
+  const visit=++decorVisit;
+  sgReset();sgGods=[];sgHave=[];
+  const cover=deco('sg-cover'),pick=deco('sg-pick');
+  pick.disabled=true;deco('sg-help').hidden=true;
+  cover.textContent='Загружаем сигилы…';
+  try{
+    const data=await sgRead();
+    if(visit!==decorVisit)return;
+    sgCover(data);pick.disabled=deco('sg-help').hidden=!sgGods.length;
+  }catch(e){
+    if(visit===decorVisit)cover.replaceChildren(rewardNode('p',e.message,'cards-caption'),rewardButton('Повторить',sgLoadCover));
+  }
+}
+// Сервер использует транслитерацию имени, имена файлов бывают также английскими.
+function sgSlug(name){
+  return ruSlug(name.toLowerCase().replace(/[^а-яёa-z0-9 _-]/g,'')).slice(0,60);
+}
+function sgWords(name){return '-'+ruSlug(name.replace(/\.[^.]+$/,''))+'-'}
+function sgGuessGod(name){
+  const words=sgWords(name);
+  const matches=sgGods.filter(g=>[GOD_SLUGS[g],GOD_EXTRA_SLUGS[g],ruSlug(g),sgSlug(g)].some(v=>typeof v==='string'&&v&&words.includes('-'+v+'-')));
+  return matches.length===1?matches[0]:'';
 }
 function sgGuessStyle(name){
-  const low = (name || '').toLowerCase();
-  if (low.indexOf('special') >= 0 || low.indexOf('legend') >= 0) return 'special';
-  if (low.indexOf('light') >= 0) return 'light';
-  return 'dark';
+  const words=sgWords(name);
+  const matches=Object.keys(sgStyles).filter(style=>words.includes('-'+style+'-')||style==='special'&&/-legend(ary)?-/.test(words));
+  return matches.length===1?matches[0]:'';
 }
-function sgFilesPicked(e){
-  const files = Array.prototype.slice.call(e.target.files || []);
-  if (!files.length) return;
-  SG_UP = files.map(function(f){
-    return {file:f, url:URL.createObjectURL(f), god:sgGuessGod(f.name),
-            style:sgGuessStyle(f.name), soft:(f.name.toLowerCase().indexOf('soft') >= 0)};
+async function sgPng(file){
+  const {type,img,blob}=await decorImage(file);
+  decorCheck(type==='png'||type==='webp','Для сигила выберите PNG или WebP.');
+  if(type==='png')return blob;
+  // API сохраняет сигил с типом image/png. Не теряем анимацию при преобразовании.
+  const head=String.fromCharCode(...new Uint8Array(await blob.slice(0,32).arrayBuffer()));
+  decorCheck(!(head.slice(12,16)==='VP8X'&&(head.charCodeAt(20)&2)),'Для анимированного сигила выберите PNG с анимацией.');
+  const cv=document.createElement('canvas');
+  cv.width=img.naturalWidth;cv.height=img.naturalHeight;
+  cv.getContext('2d').drawImage(img,0,0);
+  const png=await frBlob(cv,'image/png');
+  decorCheck(png,'Не удалось подготовить PNG.');
+  return png;
+}
+async function sgFilesPicked(e){
+  const files=Array.from(e.target.files);e.target.value='';
+  if(!files.length||decorBusy||!sgGods.length||SG_UP.length&&!confirm('Заменить текущий список файлов?'))return;
+  await decorRun(async()=>{
+    const next=[];
+    for(const file of files)next.push({name:file.name,png:await sgPng(file),god:sgGuessGod(file.name),style:sgGuessStyle(file.name),soft:sgWords(file.name).includes('-soft-')});
+    sgReset();
+    SG_UP=next;
+    for(const u of SG_UP)u.url=URL.createObjectURL(u.png);
+    sgRenderUp();deco('sg-up-list').scrollIntoView({block:'start'});
   });
-  sgRenderUp();
 }
+function sgReset(){
+  for(const u of SG_UP)URL.revokeObjectURL(u.url);
+  SG_UP=[];sgRenderUp();decorSay('sg-status','');
+}
+function sgCancel(){if(!decorBusy&&confirm('Убрать выбранные файлы из очереди?')){sgReset();deco('sg-pick').focus()}}
 function sgRenderUp(){
-  const box = document.getElementById('sg-up-list');
-  if (!SG_UP.length){ box.innerHTML=''; document.getElementById('sg-up-actions').style.display='none'; return; }
-  box.innerHTML = SG_UP.map(function(u, i){
-    return '<div style="display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:10px;flex-wrap:wrap">'
-      + '<img src="' + escapeHtmlAdm(u.url) + '" style="width:64px;height:64px;object-fit:contain;border-radius:8px;background:repeating-conic-gradient(#3a3a46 0 25%,#2c2c36 0 50%) 50%/12px 12px">'
-      + '<div style="flex:1;min-width:220px">'
-        + '<b style="font-size:12.5px">' + escapeHtmlAdm(u.file.name) + '</b>'
-        + '<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">'
-          + '<select onchange="sgSet(' + i + ',\'god\',this.value)" style="flex:1;min-width:120px;padding:6px 9px;border-radius:8px;border:1px solid var(--line);background:var(--input-bg);color:var(--text);font-size:12.5px">'
-          + sgGods.map(function(g){ return '<option' + (g === u.god ? ' selected' : '') + '>' + escapeHtmlAdm(g) + '</option>'; }).join('')
-          + '</select>'
-          + '<select onchange="sgSet(' + i + ',\'style\',this.value)" style="padding:6px 9px;border-radius:8px;border:1px solid var(--line);background:var(--input-bg);color:var(--text);font-size:12.5px">'
-          + ['light','dark','special'].map(function(st){ return '<option value="' + st + '"' + (st === u.style ? ' selected' : '') + '>' + FR_STYLES[st] + '</option>'; }).join('')
-          + '</select>'
-          + '<label style="display:flex;align-items:center;gap:5px;font-size:12px;opacity:.8">'
-          + '<input type="checkbox"' + (u.soft ? ' checked' : '') + ' onchange="sgSet(' + i + ',\'soft\',this.checked)"> притушенный</label>'
-        + '</div>'
-      + '</div></div>';
-  }).join('');
-  document.getElementById('sg-up-actions').style.display = 'block';
-}
-function sgSet(i, k, v){ SG_UP[i][k] = v; if (k !== 'soft') sgRenderUp(); }
-
-async function sgUploadAll(){
-  let done = 0;
-  for (const u of SG_UP){
-    if (!u.god) continue;
-    try {
-      // Притушенный файл ложится ВТОРЫМ полем той же записи, а не отдельной:
-      // рисовщик экспорта игнорирует прозрачность, ему нужен готовый файл
-      const b64 = await frBase64(u.file);
-      await frApi('/cards/admin/sigils', {method:'POST', body: JSON.stringify({
-        god:u.god, style:u.style, active:true, soft: !!u.soft, image_base64: b64 })});
-      done++;
-    } catch (e){
-      frSay('Не залился ' + u.file.name + ': ' + e.message);
-      break;
+  const box=deco('sg-up-list');
+  box.replaceChildren();
+  deco('sg-up-actions').hidden=!SG_UP.length;
+  deco('sg-pick').classList.toggle('primary',!SG_UP.length);
+  SG_UP.forEach((u,i)=>{
+    const row=rewardNode('div','','deco-stack sg-card'),head=rewardNode('div','','sg-head'),img=new Image();
+    img.src=u.url;img.alt='';
+    head.append(img,rewardNode('b',u.name));
+    const fields=rewardNode('div','','deco-grid');
+    function choice(k,label,values){
+      const field=rewardNode('label',label),sel=rewardNode('select');
+      sel.add(new Option('Выберите',''));
+      for(const [value,title] of values)sel.add(new Option(title,value));
+      sel.value=u[k];sel.onchange=()=>sgSet(i,k,sel.value);
+      field.append(sel);fields.append(field);
     }
+    choice('god','Бог',sgGods.map(g=>[g,g]));
+    choice('style','Стиль',Object.entries(sgStyles));
+    const soft=rewardNode('label','','deco-check'),check=rewardNode('input');
+    check.type='checkbox';check.checked=u.soft;check.onchange=()=>sgSet(i,'soft',check.checked);
+    soft.append(check,rewardNode('span','Приглушённый для экспорта'));
+    row.append(head,fields,soft);box.append(row);
+  });
+}
+function sgSet(i,k,v){
+  SG_UP[i][k]=v;SG_UP[i].unconfirmed=false;
+  decorSay('sg-status','');
+}
+function sgPlan(queue,data){
+  const targets=new Set(),replace=[];
+  for(const u of queue){
+    decorCheck(u.god&&u.style,'Выберите бога и стиль для «'+u.name+'».');
+    const slug=sgSlug(u.god),key=slug+'-'+u.style;
+    decorCheck(data.names.includes(u.god)&&slug&&data.names.filter(g=>sgSlug(g)===slug).length===1,'Не удалось однозначно определить ключ для «'+u.god+'».');
+    const target=key+'|'+sgField(u);
+    decorCheck(!targets.has(target),'Два файла назначены на одну версию сигила. Проверьте «'+u.name+'».');
+    targets.add(target);
+    const old=sgFind(data.rows,u);
+    decorCheck(old===data.rows.find(s=>s.key===key)&&frSame(sgFind(sgHave,u),old));
+    if(old?.[sgField(u)])replace.push(u.god+' · '+sgStyles[u.style]+(u.soft?' · экспорт':' · экран'));
   }
-  SG_UP = []; document.getElementById('sg-files').value = '';
-  sgRenderUp(); sgLoadCover();
-  frSay('Залито сигилов: ' + done);
+  return replace;
+}
+function sgConfirmed(row,u){
+  return row?.god===u.god&&row.style===u.style&&row.key===sgSlug(u.god)+'-'+u.style&&!!row[sgField(u)];
+}
+async function sgUploadAll(){
+  if(!SG_UP.length)return;
+  await decorRun(async()=>{
+    let done=0;
+    const total=SG_UP.length;
+    try{
+      const data=await sgRead();
+      const pending=SG_UP[0];
+      if(pending.unconfirmed){
+        const found=sgFind(data.rows,pending);
+        if(sgConfirmed(found,pending)){
+          sgCover(data);URL.revokeObjectURL(pending.url);SG_UP.shift();done++;
+        }
+      }
+      const replace=sgPlan(SG_UP,data);
+      if(replace.length&&!confirm('Заменить существующие изображения?\n'+replace.join('\n'))){
+        decorSay('sg-status','Замена отменена.');return;
+      }
+      while(SG_UP.length){
+        const u=SG_UP[0],old=sgFind(data.rows,u);
+        decorSay('sg-status','Загружаем '+(done+1)+' из '+total+'…',false);
+        const result=await frWrite('sigils',{god:u.god,style:u.style,soft:u.soft,image_base64:await frBase64(u.png)});
+        if(result?.status!=='ok'||!sgConfirmed(result.sigil,u)){
+          const now=await sgRead().catch(()=>null);
+          if(now)sgCover(now);
+          u.unconfirmed=!old?.[sgField(u)];
+          decorCheck(!old?.[sgField(u)]&&now&&sgConfirmed(sgFind(now.rows,u),u),'Нет подтверждения для «'+u.name+'». Проверьте файл перед повтором.');
+        }
+        URL.revokeObjectURL(u.url);SG_UP.shift();done++;
+      }
+      const updated=await sgRead().catch(()=>null);
+      if(updated)sgCover(updated);
+      decorSay('sg-status','Загружено файлов — '+done+'.'+(updated?'':' Не удалось обновить список. Откройте раздел заново.'),false);
+    }catch(e){
+      throw new Error((done?'Загружено '+done+' из '+total+'. ':'')+(e.message||decorUnknown));
+    }finally{if(done){sgRenderUp();deco('sg-status').scrollIntoView({block:'nearest'})}}
+  });
 }
 
 var cardsGroupLast = {collection:'series', design:'frames', issuance:'settings'};
@@ -14061,8 +14197,8 @@ function switchCardsSection(name){
   if (!['deck','frames','sigils','screens','packs','gods','todo','grant','settings'].includes(name)) name = 'deck';
   if (name === 'deck') { switchDeckView(deckView); return; }
   if(!leaveGods()||!leaveSeason())return;
-  if(name==='frames'&&cardsSection==='frames')return;
-  if(!leaveCardForm()||!leaveFrames())return;
+  if(name===cardsSection&&['frames','sigils','screens'].includes(name))return;
+  if(!leaveCardForm()||!leaveFrames()||!leaveDecor())return;
   cardsSection = name;
   cardsSyncNavigation(name);
   hideAllCardTabs();
@@ -14081,7 +14217,7 @@ function switchDeckView(view){
   if(!leaveGods()||!leaveSeason())return;
   if (!['series','deck','unique','sim'].includes(view)) view = 'series';
   if(cardForm&&view==='deck'&&deckView==='deck'&&cardsSection==='deck')return;
-  if(!leaveCardForm()||!leaveFrames())return;
+  if(!leaveCardForm()||!leaveFrames()||!leaveDecor())return;
   if (view !== 'sim') deckView = view;
   cardsSection = view === 'sim' ? 'sim' : 'deck';
   cardsSyncNavigation(view);
@@ -14887,7 +15023,7 @@ function grantNavigation(route){
   const grant=route==='grant',todo=route==='todo',sim=route==='sim',settings=route==='settings';
   const shelf=route==='deck';
   const unique=route==='unique';
-  const open=grant||todo||sim||settings||shelf||unique||route==='gods'||route==='series'||route==='frames';
+  const open=grant||todo||sim||settings||shelf||unique||route==='gods'||route==='series'||route==='frames'||route==='sigils'||route==='screens';
   const v=manualGift,body=v.root.querySelector('.popup-body');
   if((route==='series')!==v.root.hasAttribute('data-season')){
     v.root.toggleAttribute('data-season',route==='series');
@@ -14945,6 +15081,9 @@ function grantNavigation(route){
         if(seriesExpanded!==null)cancelSeason();
         else closeCardsPopup();
         return;
+      }
+      if(cardsSection==='screens'&&screenOpen!==null&&e.key==='Escape'){
+        e.preventDefault();closeScreensPopup();return;
       }
       if(cardsSection==='frames'&&e.key==='Escape'){
         e.preventDefault();
@@ -21388,117 +21527,137 @@ async function openScreensPopup(){
   if (!cardsPopupOpen()) await openCardsPopup();
   switchCardsSection('screens');
 }
+let screenDraft=null,screenOrigin=null;
+const screenThemes={dark:'Тёмная',light:'Светлая',legendary:'Легендарная'};
+const screenValue=id=>deco('sc-'+id).value.trim();
+function screenDirty(){
+  if(!screenDraft)return false;
+  const {base,removed}=screenDraft;
+  return deco('sc-title').value!==base.title||screenValue('theme')!==base.theme||deco('sc-series').value!==base.series_key||
+    deco('sc-active').checked!==base.active||removed.size>0||SCREEN_FIELDS.some(([slot])=>deco('sc-file-'+slot).files.length);
+}
+function screenDiscard(){
+  return !screenDirty()||confirm('Закрыть экран без сохранения изменений и выбранных файлов?');
+}
+function screenReset(){
+  screenDraft=null;screenOpen=null;
+  deco('screen-editor-slot').replaceChildren();
+  deco('cards-tab-screens').removeAttribute('data-editing');
+}
 function closeScreensPopup(){
-  screenOpen = null;
-  var slot = document.getElementById('screen-editor-slot');
-  if (slot) slot.innerHTML = '';
+  if(decorBusy||!screenDiscard())return;
+  screenReset();
+  frBody().scrollTop=screenOrigin?.scroll||0;
+  if(screenOrigin?.node?.isConnected)screenOrigin.node.focus({preventScroll:true});
+  else deco('cards-tab-screens').querySelector('button').focus({preventScroll:true});
 }
-
+function screenData(rows){
+  decorCheck(Array.isArray(rows)&&rows.every(r=>typeof r?.key==='string'&&r.key&&typeof r.kind==='string'&&typeof r.url==='string')&&new Set(rows.map(r=>r.key)).size===rows.length);
+  for(const r of rows.filter(r=>r.kind==='screen')){
+    decorCheck(typeof r.title==='string'&&typeof r.active==='boolean'&&typeof r.theme==='string'&&typeof r.series_key==='string'&&
+      r.layout&&typeof r.layout==='object'&&!Array.isArray(r.layout)&&Object.values(r.layout).every(k=>typeof k==='string')&&Number.isInteger(r.sort_order));
+  }
+  return Object.fromEntries(rows.map(r=>[r.key,r]));
+}
+async function screenRead(){
+  try{return screenData(await seasonRead('elements'))}
+  catch{throw new Error('Не удалось проверить экраны. Повторите попытку.')}
+}
+function screenApply(parts){
+  screenParts=parts;
+  screensCache=Object.values(parts).filter(e=>e.kind==='screen');
+  fillScreenSeriesList();renderScreens();
+}
 async function loadScreens(){
-  var box = document.getElementById('screens-list');
-  try {
-    var all = await fetch(API + '/cards/admin/elements?x_admin_token=' + encodeURIComponent(ADMIN_TOKEN))
-      .then(function(r){ return r.json(); });
-    screensCache = all.filter(function(e){ return e.kind === 'screen'; });
-    screenParts = {};
-    all.forEach(function(e){ screenParts[e.key] = e; });
-    fillScreenSeriesList();
-    renderScreens();
-  } catch(e){
-    box.innerHTML = '<div style="color:var(--text-faint);font-size:12px">Не загрузилось: ' + elEsc(e.message) + '</div>';
-  }
+  if(decorBusy||!screenDiscard())return;
+  const visit=++decorVisit;
+  screenReset();screenParts={};screensCache=[];
+  const box=deco('screens-list'),add=deco('cards-tab-screens').querySelector('button');
+  add.disabled=true;decorSay('screens-notice','');
+  box.textContent='Загружаем экраны…';
+  try{
+    const parts=await screenRead();
+    if(visit!==decorVisit)return;
+    screenApply(parts);add.disabled=false;
+  }catch(e){if(visit===decorVisit)box.textContent=e.message}
 }
-
 function fillScreenSeriesList(){
-  var dl = document.getElementById('series-datalist-screens');
-  if (!dl || !window.seriesList) return;
-  dl.innerHTML = (seriesList || []).map(function(x){
-    return '<option value="' + elEsc(x.key) + '">' + elEsc(x.title || x.key) + '</option>';
-  }).join('');
+  deco('series-datalist-screens').replaceChildren(...seriesList.map(x=>new Option(x.title||x.key,x.key)));
 }
-
 function renderScreens(){
-  var box = document.getElementById('screens-list');
-  if (!screensCache.length){
-    box.innerHTML = '<div style="font-size:12px;color:var(--text-faint)">Пока ни одного экрана. Всё, что видит участник, берётся из запасного комплекта в приложении.</div>';
-  } else {
-    box.innerHTML = screensCache.map(function(e){
-      var lay = e.layout || {};
-      var filled = SCREEN_FIELDS.filter(function(f){ return lay[f[0]]; }).length;
-      var first = screenParts[lay.stage || ''] || screenParts[lay.back || ''];
-      return '<div style="border:1px solid var(--line);border-radius:10px;padding:8px;margin-bottom:6px;cursor:pointer;'
-        + 'display:flex;gap:10px;align-items:center" onclick="openScreenEditor(' + jsArg(e.key) + ')">'
-        + (first && first.url
-            ? '<img src="' + elEsc(first.url) + '" style="width:44px;height:60px;object-fit:cover;border-radius:6px;flex:none;background:var(--surface)">'
-            : '<div style="width:44px;height:60px;border-radius:6px;flex:none;background:var(--surface)"></div>')
-        + '<div style="flex:1;min-width:0">'
-        + '<div style="font-size:13px">' + elEsc(e.title || e.key) + (e.active ? '' : ' · выключен') + '</div>'
-        + '<div style="font-size:11px;color:var(--text-faint)">' + elEsc(e.theme)
-        + (e.series_key ? ' · сезон ' + elEsc(e.series_key) : ' · на все времена')
-        + ' · заполнено ' + filled + ' из ' + SCREEN_FIELDS.length + '</div></div></div>';
-    }).join('');
+  const box=deco('screens-list');
+  box.replaceChildren();
+  for(const e of screensCache){
+    const filled=SCREEN_FIELDS.filter(([slot])=>screenParts[e.layout[slot]]?.url).length;
+    const first=[e.layout.stage,e.layout.back].map(k=>screenParts[k]).find(el=>el?.url);
+    const row=rewardButton('',()=>openScreenEditor(e.key),'sc-row');
+    const info=rewardNode('span','','deco-info');
+    info.append(rewardNode('b',(e.title||e.key)+(e.active?'':' · выключен')),
+      rewardNode('span',(screenThemes[e.theme]||e.theme)+(e.series_key?' · сезон '+e.series_key:' · все сезоны')+' · заполнено '+filled+' из '+SCREEN_FIELDS.length,'cards-caption'));
+    if(first){
+      const img=new Image();img.src=first.url;img.alt='';img.onerror=()=>img.replaceWith(rewardNode('span'));
+      row.append(img);
+    }else row.append(rewardNode('span'));
+    row.append(info);box.append(row);
   }
-  document.getElementById('screen-editor-slot').innerHTML =
-    (screenOpen === null) ? '' : screenEditorHtml(screenOpen);
-  fitScreenPreview();
+  if(!screensCache.length)box.textContent='Экранов пока нет. Участники увидят стандартное оформление.';
 }
-
 function openScreenEditor(key){
-  screenOpen = key || '';
-  document.getElementById('screen-editor-slot').innerHTML = screenEditorHtml(screenOpen);
-  fitScreenPreview();      // рамка уже в разметке — сразу подгоняем масштаб
+  if(decorBusy||screenOpen===key||!screenDiscard())return;
+  const base=key?findScreen(key):{key:'',kind:'screen',title:'',theme:'dark',series_key:'',layout:{},active:true,sort_order:100};
+  if(!base)return;
+  if(screenOpen===null)screenOrigin={scroll:frBody().scrollTop,node:document.activeElement};
+  screenOpen=key;
+  screenDraft={base,removed:new Set(),uploads:new Map(),key};
+  decorSay('screens-notice','');
+  deco('cards-tab-screens').setAttribute('data-editing','');
+  const box=deco('screen-editor-slot');
+  box.innerHTML=screenEditorHtml(key);
+  fitScreenPreview();
+  box.scrollIntoView({block:'start'});
+  deco('sc-title').focus({preventScroll:true});
 }
-
-function findScreen(key){
-  var out = null;
-  screensCache.forEach(function(e){ if (e.key === key) out = e; });
-  return out;
-}
-
+function findScreen(key){return screensCache.find(e=>e.key===key)}
 function screenEditorHtml(key){
-  var e = findScreen(key) || { key:'', title:'', theme:'dark', series_key:'', layout:{}, active:true };
-  var isNew = !key;
-  var lay = e.layout || {};
-  var rows = SCREEN_FIELDS.map(function(f){
-    var slot = f[0], label = f[2];
-    var el = screenParts[lay[slot] || ''];
-    return '<div style="display:flex;gap:9px;align-items:center;padding:7px 0;border-top:1px solid var(--line)">'
-      + (el && el.url
-          ? '<img src="' + elEsc(el.url) + '" style="width:42px;height:42px;object-fit:contain;border-radius:6px;flex:none;background:var(--surface)">'
-          : '<div style="width:42px;height:42px;border-radius:6px;flex:none;background:var(--surface)"></div>')
-      + '<div style="flex:1;min-width:0">'
-        + '<div style="font-size:12px">' + label + '</div>'
-        + '<input type="file" accept="image/*" id="sc-file-' + slot + '" style="font-size:11px;max-width:100%">'
-      + '</div>'
-      + (el ? '<button class="action-btn" style="flex:none;font-size:11px;padding:5px 8px" onclick="clearScreenSlot(' + jsArg(slot) + ')">убрать</button>' : '')
-      + '</div>';
+  const e=screenDraft.base;
+  const captions={pedestal:'Подиум карты',ctaStart:'Кнопка до открытия',ctaNext:'Кнопка следующей карты',
+    ctaDone:'Кнопка после открытия всех карт',cta:'Кнопка без текста',ornament:'Рамка сцены',sigil:'Узор за стопкой до вспышки'};
+  const rows=SCREEN_FIELDS.map(([slot,kind,label])=>{
+    const ref=e.layout[slot],el=screenParts[ref];
+    return '<div class="deco-slot">'+
+      (el?.url?'<img alt="" src="'+elEsc(el.url)+'">':'')+
+      '<div class="deco-stack"><span title="'+elEsc(label)+'">'+elEsc(captions[slot]||label)+'</span>'+
+      '<input type="file" accept="image/*" hidden id="sc-file-'+slot+'" onchange="screenPicked('+jsArg(slot)+')">'+
+      '<button class="action-btn" aria-label="Выбрать файл для поля «'+elEsc(label)+'»" onclick="screenChoose('+jsArg(slot)+')">Выбрать</button></div>'+
+      '<button type="button" class="action-btn" '+(ref?'':'hidden ')+'onclick="clearScreenSlot('+jsArg(slot)+')">Убрать</button>'+
+      '<span class="cards-caption" id="sc-note-'+slot+'">'+(ref&&!el?.url?'Изображение недоступно.':'')+'</span></div>';
   }).join('');
-  return '<div style="border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:10px">'
-    + '<label style="display:flex;flex-direction:column;gap:3px">' + elLbl('Название экрана — например Dark-01')
-      + '<input id="sc-title" value="' + elEsc(e.title) + '" style="' + elInput() + '"></label>'
-    + '<div style="display:flex;gap:10px;flex-wrap:wrap">'
-      + '<label style="display:flex;flex-direction:column;gap:3px;flex:1;min-width:130px">' + elLbl('Для какой темы')
-        + '<select id="sc-theme" style="' + elInput() + '">'
-        + ['dark','light','legendary'].map(function(t){
-            return '<option value="' + t + '"' + (e.theme === t ? ' selected' : '') + '>' + t + '</option>'; }).join('')
-        + '</select></label>'
-      + '<label style="display:flex;flex-direction:column;gap:3px;flex:1;min-width:130px">' + elLbl('Сезон (пусто — на все времена)')
-        + '<input id="sc-series" value="' + elEsc(e.series_key) + '" list="series-datalist-screens" style="' + elInput() + '"></label>'
-    + '</div>'
-    + '<label style="display:flex;align-items:center;gap:7px;font-size:13px;cursor:pointer">'
-      + '<input type="checkbox" id="sc-active" ' + (e.active ? 'checked' : '') + '> Участвует в показе</label>'
-    + rows
-    + '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line);padding-top:10px">'
-      + '<button class="action-btn" onclick="saveScreen()">Сохранить</button>'
-      + '<button class="action-btn" onclick="screenOpen=null;renderScreens()">Отмена</button>'
-      + (isNew ? '' : '<button class="action-btn" onclick="refreshScreenPreview()">Обновить превью</button>')
-      + (isNew ? '' : '<button class="action-btn" style="margin-left:auto" onclick="deleteScreen(' + jsArg(e.key) + ')">Удалить</button>')
-    + '</div>'
-    + '<div id="sc-status" style="font-size:11px;color:var(--text-faint)"></div>'
-    + (isNew
-        ? '<div style="font-size:11px;color:var(--text-faint)">Превью появится после первого сохранения.</div>'
-        : '<div id="sc-preview">' + screenPreviewHtml(e) + '</div>')
-    + '</div>';
+  const themes=Object.entries(screenThemes);
+  if(!Object.hasOwn(screenThemes,e.theme))themes.push([e.theme,e.theme]);
+  return '<div class="deco-stack sc-form">'+
+    '<label>Название экрана<input id="sc-title" value="'+elEsc(e.title)+'" placeholder="Например, Ночной зал"></label>'+
+    '<div class="deco-grid"><label>Тема<select id="sc-theme">'+themes.map(([k,label])=>'<option value="'+elEsc(k)+'"'+(e.theme===k?' selected':'')+'>'+elEsc(label)+'</option>').join('')+
+    '</select></label><label>Сезон<input id="sc-series" value="'+elEsc(e.series_key)+'" list="series-datalist-screens" placeholder="Все сезоны"></label></div>'+
+    '<label class="deco-check"><input type="checkbox" id="sc-active" '+(e.active?'checked':'')+'><span>Участвует в показе</span></label>'+
+    rows+'<div class="deco-line">'+
+    '<button class="action-btn primary" onclick="saveScreen()">Сохранить</button>'+
+    '<button class="action-btn" onclick="closeScreensPopup()">Отмена</button>'+
+    (key?'<button class="action-btn" onclick="refreshScreenPreview()">Обновить превью</button>'+
+      '<button class="action-btn cards-danger" onclick="deleteScreen('+jsArg(key)+')">Удалить</button>':'')+
+    '</div><div id="sc-status" class="cards-feedback" role="status"></div>'+
+    (key?'<div id="sc-preview" class="deco-stack">'+screenPreviewHtml(e)+'</div>':'<p class="cards-caption">Предпросмотр появится после сохранения.</p>')+'</div>';
+}
+function screenChoose(slot){deco('sc-file-'+slot).click()}
+function screenPicked(slot){
+  const input=deco('sc-file-'+slot),row=input.closest('.deco-slot');
+  screenDraft.removed.delete(slot);screenDraft.uploads.delete(slot);
+  const button=row.querySelector(':scope > button'),ref=screenDraft.base.layout[slot];
+  button.hidden=!ref&&!input.files.length;
+  button.textContent=input.files.length?'Отменить выбор':'Убрать';
+  const img=row.querySelector('img');
+  if(img)img.hidden=!!input.files.length;
+  deco('sc-note-'+slot).textContent=input.files[0]?.name||'';
+  decorSay('sc-status','');
 }
 
 /* ⚠️ ПРЕВЬЮ — НАСТОЯЩИЙ ЭКРАН ПРИЛОЖЕНИЯ В РАМКЕ, не нарисованная здесь
@@ -21539,7 +21698,7 @@ function screenPreviewHtml(e){
   var W = 390, H = 844;
   return '<div id="sc-frame" style="position:relative;overflow:hidden;'
     +      'border:1px solid var(--line);border-radius:14px;background:#000">'
-    + '<iframe id="sc-frame-inner" src="' + APP_LAB_URL + '?t=' + Date.now() + '#preview=' + payload + '" '
+    + '<iframe title="Предпросмотр сохранённого экрана" id="sc-frame-inner" src="' + APP_LAB_URL + '?t=' + Date.now() + '#preview=' + payload + '" '
     +   'style="position:absolute;top:0;left:0;width:' + W + 'px;height:' + H + 'px;border:0;display:block;'
     +   'transform-origin:top left"></iframe>'
     + '</div>'
@@ -21555,7 +21714,7 @@ function fitScreenPreview(){
   var box = document.getElementById('sc-frame');
   var fr  = document.getElementById('sc-frame-inner');
   if (!box || !fr || !box.parentNode) return;
-  var availW = box.parentNode.clientWidth || 390;
+  var availW = Math.max(1,box.parentNode.clientWidth-2);
   // ⚠️ Не больше 55% высоты окна: превью — часть формы, а не сама форма.
   // И не больше 460 px на большом мониторе, иначе оно там разъезжается
   var availH = Math.min(460, Math.round((window.innerHeight || 800) * 0.55));
@@ -21565,7 +21724,7 @@ function fitScreenPreview(){
   box.style.height = Math.round(844 * k) + 'px';
   fr.style.transform = 'scale(' + k.toFixed(4) + ')';
   var note = document.getElementById('sc-frame-note');
-  if (note) note.textContent = 'Показано как на телефоне 390×844, уменьшено до ' + Math.round(k * 100) + '%';
+  if (note) note.textContent = 'Сохранённый экран 390×844 · масштаб ' + Math.round(k * 100) + '%';
 }
 window.addEventListener('resize', fitScreenPreview);
 
@@ -21574,92 +21733,148 @@ window.addEventListener('resize', fitScreenPreview);
 function refreshScreenPreview(){
   var e = findScreen(screenOpen);
   var box = document.getElementById('sc-preview');
-  if (e && box){ box.innerHTML = screenPreviewHtml(e); fitScreenPreview(); }
-}
-
-async function clearScreenSlot(slot){
-  var e = findScreen(screenOpen);
-  if (!e) return;
-  var lay = Object.assign({}, e.layout || {});
-  delete lay[slot];
-  e.layout = lay;
-  await putScreen(e);
-  await loadScreens();
-}
-
-/* Сохранение: сначала файлы (каждый — элемент с автоключом), потом сам экран.
-   ⚠️ ИМЕННО В ТАКОМ ПОРЯДКЕ: сервер проверяет ссылки экрана при сохранении и
-   отказал бы, сославшись на несуществующий элемент. */
-async function saveScreen(){
-  var v = function(id){ var el = document.getElementById(id); return el ? el.value : ''; };
-  var st = document.getElementById('sc-status');
-  var title = v('sc-title').trim();
-  if (!title){ st.textContent = 'Дай экрану название'; return; }
-
-  var old  = findScreen(screenOpen);
-  var slug = old ? old.key.replace(/^screen\//, '') : screenSlug(title);
-  // Последняя застава перед сервером: правило то же, что у него
-  if (!/^[a-z0-9_-]{1,60}$/.test(slug)){
-    st.textContent = 'Из названия «' + title + '» не получилось имя для файлов. Добавь в него латинские буквы или цифры.';
-    return;
+  if(e&&box){
+    box.innerHTML=screenPreviewHtml(e);fitScreenPreview();
+    decorSay('sc-status',screenDirty()?'Предпросмотр показывает сохранённый экран. Черновик пока не применён.':'');
+    box.scrollIntoView({block:'nearest'});
   }
-  var key  = 'screen/' + slug;
-  var lay  = Object.assign({}, (old && old.layout) || {});
-  var theme = v('sc-theme') || 'dark';
+}
 
-  try {
-    for (var i = 0; i < SCREEN_FIELDS.length; i++){
-      var slot = SCREEN_FIELDS[i][0], kind = SCREEN_FIELDS[i][1];
-      var fileEl = document.getElementById('sc-file-' + slot);
-      if (!fileEl || !fileEl.files || !fileEl.files[0]) continue;
-      st.textContent = 'Загружаю: ' + SCREEN_FIELDS[i][2] + '…';
-      /* ⚠️ ГНЕЗДО ПИШЕТСЯ В КЛЮЧ СТРОЧНЫМИ. Имена гнёзд — ctaStart, ctaNext,
-         ctaDone — с большой буквой посередине, а сервер принимает ключ только
-         из строчных букв. Без toLowerCase() сохранение падало с «Ключ
-         элемента: латиница, цифры, дефис, подчёркивание, слеш», и по тексту
-         совершенно непонятно, что не так: буквы-то латинские. */
-      var elKey = kind + '/' + slug + '-' + slot.toLowerCase();   // ключ выписан сам
-      var got = await readElementFile(fileEl.files[0], kind);
-      var ur = await fetch(API + '/cards/admin/elements/upload?x_admin_token=' + encodeURIComponent(ADMIN_TOKEN), {
-        method:'POST', headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({ key: elKey, kind: kind, image_base64: got.data, ext: got.ext }) });
-      var ud = await ur.json().catch(function(){ return {}; });
-      if (!ur.ok) throw new Error(ud.detail || ('загрузка не прошла, ' + ur.status));
-      // Тема и сезон у кирпичика те же, что у экрана — своей жизни у него нет
-      await fetch(API + '/cards/admin/elements?x_admin_token=' + encodeURIComponent(ADMIN_TOKEN), {
-        method:'POST', headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({ key: elKey, kind: kind, title: title + ' · ' + SCREEN_FIELDS[i][2],
-                               theme: theme, style: '', god: '', series_key: v('sc-series').trim(),
-                               plate_mode: 'key', layout: {}, active: true, sort_order: 100 }) });
-      lay[slot] = elKey;
+function clearScreenSlot(slot){
+  if(decorBusy||!screenDraft)return;
+  const input=deco('sc-file-'+slot),row=input.closest('.deco-slot');
+  const removed=screenDraft.removed;
+  if(input.files.length){
+    input.value='';screenPicked(slot);return;
+  }
+  if(!screenDraft.base.layout[slot])return;
+  if(removed.has(slot))removed.delete(slot);
+  else removed.add(slot);
+  const img=row.querySelector('img');
+  if(img)img.hidden=removed.has(slot);
+  row.querySelector(':scope > button').textContent=removed.has(slot)?'Вернуть':'Убрать';
+  deco('sc-note-'+slot).textContent=removed.has(slot)?'Снимем с экрана после сохранения.':'';
+  decorSay('sc-status','');
+}
+function screenMatches(actual,expected){
+  if(!actual||!expected)return false;
+  const {layout,...fields}=expected;
+  return Object.entries(fields).every(([k,v])=>actual[k]===v)&&!!actual.layout&&
+    Object.keys(actual.layout).length===Object.keys(layout).length&&Object.entries(layout).every(([k,v])=>actual.layout[k]===v);
+}
+function screenCurrent(parts,key,base){
+  if(!base.key)decorCheck(!Object.hasOwn(parts,key),'Экран с таким ключом уже есть. Укажите другое название.');
+  else decorCheck(screenMatches(parts[key],base));
+}
+function screenPayload(){
+  const {base,removed}=screenDraft;
+  const title=screenValue('title'),series_key=screenValue('series');
+  decorCheck(title&&title.length<=200,'Укажите название экрана до 200 знаков.');
+  decorCheck(series_key.length<=60,'Ключ сезона должен быть не длиннее 60 знаков.');
+  if(!base.key&&screenDraft.name!==title){
+    screenDraft.name=title;screenDraft.key='screen/'+screenSlug(title);
+  }
+  const key=screenDraft.key;
+  decorCheck(/^screen\/[a-z0-9_-]{1,60}$/.test(key),'Сократите название. В ключе экрана допустимо до 60 латинских букв, цифр, дефисов и подчёркиваний.');
+  const layout={...base.layout};
+  for(const slot of removed)delete layout[slot];
+  return {key,kind:'screen',title,series_key,theme:screenValue('theme'),layout,
+    active:deco('sc-active').checked,sort_order:base.sort_order,plate_mode:base.plate_mode||'key',style:base.style||'',god:base.god||''};
+}
+// Сначала отдельный файл, затем его описание. До последнего шага действующий экран
+// и другие экраны с общей картинкой продолжают ссылаться на старый элемент.
+async function screenPrepare(parts,payload){
+  const uploads=[];
+  for(const [slot,kind,label] of SCREEN_FIELDS){
+    const file=deco('sc-file-'+slot).files[0];
+    if(!file)continue;
+    let item=screenDraft.uploads.get(slot);
+    if(!item||item.file!==file){
+      const {blob}=await decorImage(file);
+      const got=await readElementFile(blob,kind);
+      decorCheck(got.data.startsWith('data:image/'),'Не удалось подготовить «'+file.name+'».');
+      const key=kind+'/'+payload.key.slice(7)+'-'+slot.toLowerCase()+'-'+crypto.randomUUID();
+      decorCheck(!Object.hasOwn(parts,key));
+      item={file,key,kind,got};
+      screenDraft.uploads.set(slot,item);
     }
-    st.textContent = 'Сохраняю экран…';
-    await putScreen({ key: key, title: title, theme: theme,
-                      series_key: v('sc-series').trim(), layout: lay,
-                      active: document.getElementById('sc-active').checked });
-    screenOpen = key;
-    await loadScreens();
-    var st2 = document.getElementById('sc-status');
-    if (st2) st2.textContent = 'Готово.';
-  } catch(e){ st.textContent = 'Не сохранилось: ' + e.message; }
+    const meta={key:item.key,kind,title:Array.from(payload.title+' · '+label).slice(0,200).join(''),
+      theme:payload.theme,series_key:payload.series_key,style:'',god:'',layout:{},active:true,sort_order:100,plate_mode:'key'};
+    uploads.push({item,meta});
+    payload.layout[slot]=item.key;
+  }
+  return uploads;
 }
-
-async function putScreen(e){
-  var r = await fetch(API + '/cards/admin/elements?x_admin_token=' + encodeURIComponent(ADMIN_TOKEN), {
-    method:'POST', headers:{'Content-Type':'application/json'},
-    body: JSON.stringify({ key: e.key, kind: 'screen', title: e.title || '', theme: e.theme || 'dark',
-                           style: '', god: '', series_key: e.series_key || '', plate_mode: 'key',
-                           layout: e.layout || {}, active: e.active !== false, sort_order: 100 }) });
-  var d = await r.json().catch(function(){ return {}; });
-  if (!r.ok) throw new Error(d.detail || ('сервер ответил ' + r.status));
+async function screenStage(parts,{item,meta}){
+  const {key,kind,got}=item;
+  decorSay('sc-status','Загружаем «'+item.file.name+'»…',false);
+  if(!parts[key]?.url){
+    const d=await frWrite('elements/upload',{key,kind,image_base64:got.data,ext:got.ext});
+    if(d?.status!=='ok'||d.key!==key||!d.url){
+      const now=await screenRead();
+      decorCheck(now[key]?.kind===kind&&now[key].url,'Нет подтверждения загрузки «'+item.file.name+'».');
+    }
+  }else decorCheck(parts[key].kind===kind);
+  if(!screenMatches(parts[key],meta)){
+    const d=await frWrite('elements',meta);
+    if(d?.status!=='ok'||d.key!==key)decorCheck(screenMatches((await screenRead())[key],meta),'Не сохранилось описание файла «'+item.file.name+'».');
+  }
 }
-
+async function putScreen(payload){
+  await frWrite('elements',payload);
+  const updated=await screenRead().catch(()=>null);
+  decorCheck(screenMatches(updated?.[payload.key],payload),decorUnknown);
+  return updated;
+}
+function screenSaved(updated,key){
+  const origin=screenOrigin;
+  screenReset();screenApply(updated);
+  screenOpen=key;
+  screenDraft={base:updated[key],removed:new Set(),uploads:new Map(),key};
+  screenOrigin={scroll:origin?.scroll||0,node:deco('screens-list').children[screensCache.findIndex(e=>e.key===key)]};
+  deco('cards-tab-screens').setAttribute('data-editing','');
+  deco('screen-editor-slot').innerHTML=screenEditorHtml(key);
+  fitScreenPreview();
+  decorSay('sc-status','Экран сохранён.');
+}
+async function saveScreen(){
+  if(!screenDraft||decorBusy)return;
+  if(!screenDirty()&&screenOpen)return decorSay('sc-status','Нет изменений.');
+  await decorRun(async()=>{
+    const payload=screenPayload(),{base}=screenDraft;
+    const parts=await screenRead();
+    if(screenDraft.pending&&screenMatches(parts[screenDraft.pending.key],screenDraft.pending)){
+      const saved=screenDraft.pending;
+      if(screenMatches({...payload,layout:saved.layout},saved)&&screenDraft.pendingFiles.every(([slot,file])=>deco('sc-file-'+slot).files[0]===file)&&
+        screenDraft.pendingRemoved===JSON.stringify([...screenDraft.removed]))return screenSaved(parts,saved.key);
+      decorCheck(false,'Предыдущий вариант уже сохранён. Откройте его заново перед следующей правкой.');
+    }
+    screenCurrent(parts,payload.key,base);
+    const uploads=await screenPrepare(parts,payload);
+    for(const entry of uploads)await screenStage(parts,entry);
+    if(uploads.length){
+      const now=await screenRead();
+      screenCurrent(now,payload.key,base);
+      for(const {meta} of uploads)decorCheck(screenMatches(now[meta.key],meta)&&now[meta.key].url,'Не удалось подтвердить файлы экрана. Повторите сохранение.');
+    }
+    decorSay('sc-status','Сохраняем экран…',false);
+    screenDraft.pending=payload;
+    screenDraft.pendingFiles=SCREEN_FIELDS.map(([slot])=>[slot,deco('sc-file-'+slot).files[0]]);
+    screenDraft.pendingRemoved=JSON.stringify([...screenDraft.removed]);
+    screenSaved(await putScreen(payload),payload.key);
+  });
+}
 async function deleteScreen(key){
-  if (!confirm('Удалить экран «' + key + '»? Загруженные картинки останутся.')) return;
-  await fetch(API + '/cards/admin/elements?key=' + encodeURIComponent(key)
-    + '&x_admin_token=' + encodeURIComponent(ADMIN_TOKEN), { method:'DELETE' });
-  screenOpen = null;
-  loadScreens();
+  if(decorBusy||!key||key!==screenOpen||!screenDraft)return;
+  if(!confirm('Удалить экран «'+screenDraft.base.title+'»? Картинки останутся.'+(screenDirty()?' Несохранённые изменения пропадут.':'')))return;
+  await decorRun(async()=>{
+    screenCurrent(await screenRead(),key,screenDraft.base);
+    await frWrite('elements?key='+encodeURIComponent(key),null);
+    const now=await screenRead().catch(()=>null);
+    decorCheck(now&&!Object.hasOwn(now,key),'Удаление не подтверждено. Проверьте список перед повтором.');
+    screenReset();screenApply(now);
+    decorSay('screens-notice','Экран удалён. Изображения сохранены.');
+  });
 }
 
 async function deleteElement(key){
@@ -29279,6 +29494,51 @@ html:not([data-admin-design]) #cards-popup-overlay #cards-tab-frames .action-btn
 #cards-popup-overlay #cards-tab-frames #fr-sets .cards-set-row:last-child{padding-bottom:0;border-bottom:none}
 #cards-popup-overlay #cards-tab-frames .cards-frame-tile{grid-template-rows:auto 1fr auto;align-content:stretch}
 #cards-popup-overlay #cards-tab-frames .cards-frame-tile .action-btn{padding-inline:7px;align-self:end}
+/* Карточки · сигилы и экраны открытия */
+#cards-popup-overlay :is(#cards-tab-screens,#cards-tab-sigils){overflow-wrap:anywhere;min-width:0}
+#cards-popup-overlay :is(#cards-tab-screens,#cards-tab-sigils) :is([hidden],.cards-feedback:empty,.cards-caption:empty,#screen-editor-slot:empty,#sg-up-list:empty,datalist){display:none!important}
+#cards-popup-overlay :is(#cards-tab-screens,#cards-tab-sigils) :is(.deco-stack,.deco-grid,.deco-info,label,.deco-slot){display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-content:start;min-width:0}
+#cards-popup-overlay :is(#cards-tab-screens,#cards-tab-sigils) .deco-grid{grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr));align-items:end}
+#cards-popup-overlay :is(#cards-tab-screens,#cards-tab-sigils) .deco-line{display:flex;flex-wrap:wrap;gap:16px;align-items:stretch}
+#cards-popup-overlay :is(#cards-tab-screens,#cards-tab-sigils) :is(.cards-page-title,.cards-caption,.cards-feedback,button,select,input,label){margin:0;min-width:0;max-width:100%;scroll-margin:16px;box-sizing:border-box}
+#cards-popup-overlay :is(#cards-tab-screens,#cards-tab-sigils) :is(.cards-caption,.cards-feedback,label,#sc-frame-note,#sc-preview>div:not(#sc-frame)){color:var(--text-dim)!important;font:400 14px/1.5 var(--body)!important;margin:0!important}
+#cards-popup-overlay :is(#cards-tab-screens,#cards-tab-sigils) :is(.action-btn,select,input:not([type=checkbox])){min-height:46px;font:600 14px/1.45 var(--body);padding:10px 12px;white-space:normal;overflow-wrap:anywhere}
+#cards-popup-overlay :is(#cards-tab-screens,#cards-tab-sigils) :is(select,input:not([type=checkbox])){width:100%;font-weight:400;border:1px solid var(--line);border-radius:12px;background:var(--input-bg);color:var(--text)}
+#cards-popup-overlay :is(#cards-tab-screens,#cards-tab-sigils) :is(button,input,select):focus-visible{outline:2px solid var(--warm)!important;outline-offset:3px}
+#cards-popup-overlay :is(#cards-tab-screens,#cards-tab-sigils) .deco-check{min-height:46px;grid-template-columns:22px minmax(0,1fr);align-content:center;align-items:center;cursor:pointer}
+#cards-popup-overlay :is(#cards-tab-screens,#cards-tab-sigils) .deco-check input{width:22px;height:22px;margin:0}
+html:not([data-admin-design]) #cards-popup-overlay :is(#cards-tab-screens,#cards-tab-sigils) .action-btn.primary{color:#291f1a!important;background:linear-gradient(135deg,#ff9b5f,#ff7132)!important}
+#cards-popup-overlay #cards-tab-screens[data-editing]>.deco-stack>.deco-line .action-btn.primary{background:var(--surface)!important;color:var(--text)!important}
+#cards-tab-sigils .sg-row,#cards-tab-sigils .sg-card,#cards-tab-screens .sc-form{border:1px solid var(--line);border-radius:12px;padding:14px}
+#cards-tab-sigils .sg-row{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,10px);align-items:center;gap:12px;padding:10px 12px;font:600 14px/1.45 var(--body)}
+#sg-cover .sg-dot{width:10px;height:10px;border-radius:50%;background:var(--line);border:1px solid var(--text-dim);box-sizing:border-box}
+#sg-cover .sg-dot[data-ready]{background:#249f69;border-color:#249f69}
+#sg-up-list .sg-head,#cards-popup-overlay #cards-tab-screens .sc-row{display:grid;grid-template-columns:48px minmax(0,1fr);gap:16px;align-items:center;text-align:left;width:100%;font:600 14px/1.45 var(--body)}
+#sg-up-list .sg-head img,#screens-list .sc-row img,#cards-tab-screens .deco-slot img{width:48px;height:52px;object-fit:contain;border-radius:8px;background:var(--surface2)}
+#cards-popup-overlay #cards-tab-screens .sc-row{background:transparent!important;box-shadow:none;border:1px solid var(--line);padding:14px}
+#cards-popup-overlay #cards-tab-screens .deco-info{gap:10px}
+#cards-popup-overlay #cards-tab-screens .deco-slot{align-items:center}
+#cards-popup-overlay #cards-tab-screens .deco-slot:has(img:not([hidden])){grid-template-columns:48px minmax(0,1fr)}
+#cards-tab-screens .deco-slot > :is(button,.cards-caption){grid-column:1/-1;justify-self:start}
+#screen-editor-slot,#sg-up-list{scroll-margin:16px}
+#sc-frame{justify-self:center;box-sizing:content-box}
+
+#cards-tab-screens .deco-slot>div{color:var(--text-dim);font:400 14px/1.5 var(--body)}
+#cards-popup-overlay #cards-tab-screens .deco-slot>div>button{width:100%}
+#cards-popup-overlay #cards-tab-screens .deco-slot img[hidden]{display:none!important}
+#cards-popup-overlay #cards-tab-screens .deco-slot img{height:46px}
+
+#cards-popup-overlay #cards-tab-screens .deco-slot>div{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+#cards-popup-overlay #cards-tab-screens .deco-slot:has(img:not([hidden]))>div{grid-template-columns:minmax(0,1fr)}
+#cards-popup-overlay #cards-tab-screens .deco-slot:has(img:not([hidden])){align-items:end}
+#cards-popup-overlay #cards-tab-screens .deco-slot>button{justify-self:end}
+#cards-popup-overlay #cards-tab-screens .deco-slot>div>button{padding-inline:10px}
+#cards-popup-overlay #cards-tab-screens .sc-form>.deco-line{border-top:1px solid var(--line);padding-top:16px}
+#cards-popup-overlay #cards-tab-screens .sc-form>.deco-line .action-btn{flex:1 1 auto}
+#cards-popup-overlay #cards-tab-sigils .sg-card{padding:12px}
+#cards-popup-overlay #cards-tab-sigils .sg-card .deco-grid{grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr))}
+#cards-popup-overlay #cards-tab-sigils .sg-card select{padding-inline:8px 26px!important}
+#cards-popup-overlay :is(#cards-tab-sigils,#cards-tab-screens) .action-btn:disabled{opacity:.55;cursor:default}
 #godcards-popup-overlay{bottom:var(--bulk-bar-height,0px)}
 #godcards-popup-overlay .popup{position:relative;display:flex;flex-direction:column;overflow:visible;max-height:min(88dvh,100%);padding:0}
 #godcards-popup-overlay .popup-close-x{position:absolute!important;top:14px;right:16px;margin:0}
