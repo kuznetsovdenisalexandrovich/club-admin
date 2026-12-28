@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v339 -->
+<!-- FILE_VERSION: admin-v340 -->
 <html lang="ru" data-theme="light">
 <head><script src="admin-theme.js?v=2" data-designs="default layers flow terra mono cassette" data-key="theme" data-attribute="theme"></script>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
@@ -3378,23 +3378,23 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
 
       <!-- ── 4 · ПРИШЕДШИЕ И БАЛЛЫ ── -->
       <div class="ev-stage" id="ev-stage-4" style="display:none"><button class="action-btn" onclick="evShow(2)">Вернуться к встрече и чату</button>
-        <div class="section-title" style="margin:0 0 6px;font-size:13px">Цена за вход</div>
-        <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px">
-          <input class="popup-input" type="number" id="live-points" min="0" max="100000" step="10"
-                 placeholder="0" style="width:120px;margin:0">
-          <button class="action-btn" onclick="livePointsSave()">Назначить</button>
+        <div class="att-stack">
+          <label class="section-title" for="live-points">Баллы за открытие эфира</label>
+          <div class="att-actions">
+            <input class="popup-input" type="number" id="live-points" min="0" max="100000" step="1" inputmode="numeric" disabled>
+            <button type="button" class="action-btn" id="ev-att-set" disabled onclick="livePointsSave()">Назначить</button>
+          </div>
+          <div class="pay-meta" id="live-points-state" role="status"></div>
+          <div class="section-title">Кто пришёл <span id="ev-att-title"></span></div>
+          <div class="att-actions">
+            <input class="popup-input" type="number" id="ev-att-amount" min="1" max="100000" step="1" inputmode="numeric" aria-label="Баллов каждому" placeholder="Баллов" disabled>
+            <button type="button" class="popup-save" id="ev-att-all" disabled onclick="evAttendeesPointsAll()">Начислить всем</button>
+            <button type="button" class="action-btn" id="ev-att-refresh" onclick="evLoadAttendees()">Обновить</button>
+          </div>
+          <div class="pay-meta" id="ev-att-hint" hidden>Всем пришедшим — один раз. Выберите человека, чтобы добавить баллы повторно или отдельно.</div>
+          <div id="ev-att-out" role="status" class="pay-meta"></div>
+          <div id="ev-att-list" aria-live="polite"></div>
         </div>
-        <div class="pay-meta" id="live-points-state" style="margin:0 2px 12px">Ноль — не платим. Каждый, кто откроет эфир в приложении, получит эти баллы один раз.</div>
-        
-        <div class="section-title" style="margin:10px 0 6px;font-size:13px">Кто пришёл <span class="pay-meta" id="ev-att-title"></span></div>
-        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px">
-          <input class="popup-input" type="number" id="ev-att-amount" min="1" max="100000" step="10" placeholder="Баллов" style="width:110px;margin:0">
-          <button class="popup-save" style="width:auto;padding:8px 14px" onclick="evAttendeesPointsAll()">Начислить всем пришедшим</button>
-          <button class="action-btn" onclick="evLoadAttendees()">Обновить</button>
-        </div>
-        <div class="pay-meta" style="margin:0 2px 6px">Общая кнопка платит каждому один раз за это событие. Тап по человеку — точечная добавка, можно повторять.</div>
-        <div id="ev-att-list"><div class="pay-meta">—</div></div>
-        <div id="ev-att-out" class="pay-meta" style="margin:6px 2px 10px"></div>
       </div>
 
       <!-- ── 5 · ТЕЛЕМОСТ ── -->
@@ -4289,7 +4289,7 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v339';
+const BUILD_VERSION = 'admin-v340';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -9840,10 +9840,12 @@ async function openLivePopup(){
   await streams;
 }
 function closeLivePopup(){
+  if(evAttBusy)return;
   if(!liveVisible()||eventControlBusy||recordBusy||evMeetupSending||annSending||chatWriting)return;
   if(annDirty()&&!confirm('Закрыть без применения правок HTML?'))return;
   if(draftPending&&!confirm('Черновик ещё не сохранён. Закрыть пульт без ожидания?'))return;
   clearTimeout(evDraftTimer);draftPending=false;
+  ++evAttSeq;evAttData=evAttRate=evAttDraft=null;
   ++liveVisit;++liveStateSeq;++controlSeq;++draftSeq;++evMeetupSeq;
   clearInterval(eventControlTimer);eventControlTimer=null;
   recordReset();annResetVisit();archiveReset();chatReset();
@@ -10004,6 +10006,7 @@ let evDraftReady = false;
 let evDraft = null;        // черновик этапа 0 (admin_doc «event_draft»)
 let evDraftTimer = null;
 function evShow(n){
+  if(evAttBusy)return;
   if(recordBusy||eventControlBusy||annSending||evMeetupSending)return;
   if(n!==6){++recordVersion;++recordSearch}
   document.querySelector('#live-popup-overlay .popup-body').scrollTop=0;
@@ -10029,13 +10032,26 @@ function evShow(n){
 
     n=2;
   }
+  const fromPoints=evStage===4&&liveVisible();
+  if(fromPoints||n===4){
+    if(fromPoints)evAttRemember();
+    ++evAttSeq;evAttData=evAttRate=null;
+    agEl('live-points').value=agEl('ev-att-amount').value='';
+  }
   evStage = n;
   updateEventGuide(n);
   document.querySelectorAll('.ev-stage').forEach(function(el){ el.style.display = 'none'; });
   const st = document.getElementById('ev-stage-' + n);
   if (st) st.style.display = 'block';
   document.querySelectorAll('#ev-strip .ptab').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-ev') === String(n)); });
-  if (n === 4) evLoadAttendees();
+  if(n===4){
+    evLoadAttendees();
+    agEl('ev-stage-4').querySelector('button').focus({preventScroll:true});
+  }
+  if(fromPoints&&n===2){
+    const opener=agEl('ev-stage-2').querySelector('.live-lesson-actions > button:first-child');
+    opener?.focus({preventScroll:true});opener?.scrollIntoView({block:'nearest'});
+  }
   if (n === 6) {evLoadReactions();evLoadRecordState();}
   if (n === 5) evRenderMeetTargets();
   if (n === 1 || n === 2) {
@@ -10384,52 +10400,139 @@ async function evSaveReactions(){
 }
 
 /* ── 4 · пришедшие ── */
-let evAttRef = '';
-async function evLoadAttendees(){
-  const box = document.getElementById('ev-att-list'); if (!box) return;
-  box.innerHTML = '<div class="loading">Загрузка...</div>';
-  try{
-    const d = await admJson(API + '/admin/live/attendees?x_admin_token=' + ADMIN_TOKEN);
-    evAttRef = d.ref || '';
-    const t = document.getElementById('ev-att-title');
-    if (t) t.textContent = d.title ? '· ' + d.title + ' · ' + (d.total || 0) : '';
-    if (!d.rows || !d.rows.length){ box.innerHTML = '<div class="empty">' + escapeHtmlAdm(d.note || 'Пока никто не зашёл') + '</div>'; return; }
-    const K = { live: 'эфир', meet: 'встреча', practice: 'практика' };
-    box.innerHTML = d.rows.map(function(u){
-      return '<div class="pay-item" style="cursor:pointer" onclick="evAttendeeGift(' + u.telegram_id + ',' + jsArg(u.name || String(u.telegram_id)) + ')">'
-        + '<div class="pay-info"><div class="pay-name">' + escapeHtmlAdm(u.name || ('id ' + u.telegram_id))
-        + (u.is_member ? '' : ' <span class="badge">гость</span>')
-        + ' <span class="badge">' + (u.platform === 'vk' ? 'ВК' : 'ТГ') + '</span></div>'
-        + '<div class="pay-meta">' + escapeHtmlAdm((u.kinds || []).map(function(k){ return K[k] || k; }).join(', ')) + ' · с ' + escapeHtmlAdm(u.first_at || '') + '</div></div>'
-        + '<div class="item-val">' + (u.points ? '+' + u.points : '') + '</div></div>';
-    }).join('');
-  }catch(e){ box.innerHTML = '<div class="empty">' + escapeHtmlAdm(e.message || 'Не загрузилось') + '</div>'; }
+let evAttBusy=false,evAttSeq=0,evAttData=null,evAttRate=null,evAttDraft=null;
+function evAttRemember(){
+  if(!evAttData?.ref)return;
+  const previous=evAttDraft?.visit===liveVisit&&evAttDraft.ref===evAttData.ref?evAttDraft:null;
+  evAttDraft={visit:liveVisit,ref:evAttData.ref,amount:agEl('ev-att-amount').value,
+    rate:evAttRate?{...evAttRate,value:agEl('live-points').value}:previous?.rate};
 }
-let evAttBusy = false;
+function evAttValid(d){
+  if(d?.ok!==true||!Array.isArray(d.rows)||typeof d.ref!=='string')return false;
+  if(!d.ref)return !d.rows.length;
+  if(!/^(live:[1-9]\d*|meet:[1-9]\d*:\d{4}-\d{2}-\d{2})$/.test(d.ref)||d.total!==d.rows.length||typeof d.title!=='string')return false;
+  const seen=new Set();
+  for(const u of d.rows){
+    if(!u||!Number.isSafeInteger(u.telegram_id)||!u.telegram_id||seen.has(u.telegram_id)||
+       typeof u.name!=='string'||!Array.isArray(u.kinds)||!Number.isSafeInteger(u.points))return false;
+    seen.add(u.telegram_id);
+  }
+  return true;
+}
+function evAttReceipt(d,n,tid){
+  if(d?.ok!==true||!Array.isArray(d.given_to)||!Array.isArray(d.skipped))return false;
+  const ids=d.given_to.concat(d.skipped);
+  if(!ids.length)return tid==null&&typeof d.note==='string'&&!!d.note;
+  return d.amount===n&&ids.every(id=>Number.isSafeInteger(id)&&id!==0)&&
+    new Set(ids).size===ids.length&&(tid==null||ids.length===1&&ids[0]===tid);
+}
+function evAttLock(){
+  const award=!!evAttData?.rows.length;
+  for(const id of ['ev-att-all','ev-att-amount'])agEl(id).disabled=evAttBusy||!award;
+  for(const id of ['ev-att-set','live-points'])agEl(id).disabled=evAttBusy||!evAttRate;
+  agEl('ev-att-refresh').disabled=evAttBusy;
+  agEl('ev-att-hint').hidden=!award;
+  for(const row of agEl('ev-att-list').querySelectorAll('button'))row.disabled=evAttBusy||!award;
+}
+function evAttLabel(u){
+  return [u.name||'Участник',u.platform==='vk'?'ВК':'ТГ',u.username?'@'+u.username:'ID '+Math.abs(u.telegram_id)].join(' · ');
+}
+function evAttRows(d,seq){
+  const box=agEl('ev-att-list');
+  agEl('ev-att-title').textContent=d.ref?'· '+(d.title||d.ref)+' · '+d.total:'';
+  if(!d.rows.length){box.textContent=d.note||'Пока никто не зашёл';return}
+  const kinds={live:'эфир',meet:'встреча',practice:'практика'};
+  const span=(cls,text)=>{
+    const el=document.createElement('span');el.className=cls;el.textContent=text;return el;
+  };
+  box.replaceChildren(...d.rows.map(u=>{
+    const row=document.createElement('button');row.type='button';row.className='pay-item';
+    const name=span('pay-name',u.name||'ID '+u.telegram_id);
+    if(!u.is_member)name.append(span('badge','гость'));
+    name.append(span('badge',u.platform==='vk'?'ВК':'ТГ'));
+    const info=span('pay-info','');
+    info.append(name,span('pay-meta',[u.username?'@'+u.username:'ID '+Math.abs(u.telegram_id),
+      u.kinds.map(k=>kinds[k]||k).join(', '),u.first_at?'с '+u.first_at:''].filter(Boolean).join(' · ')));
+    row.append(info,span('item-val',u.points>0?'+'+u.points:u.points||''));
+    row.setAttribute('aria-label','Добавить баллы · '+evAttLabel(u)+' · уже начислено '+u.points);
+    row.onclick=()=>{if(seq===evAttSeq)evAttendeeGift(u.telegram_id)};
+    return row;
+  }));
+}
+async function evLoadAttendees(report=''){
+  if(evAttBusy||evStage!==4||!liveVisible())return;
+  const seq=++evAttSeq,visit=liveVisit;
+  const current=()=>seq===evAttSeq&&visit===liveVisit&&evStage===4&&liveVisible();
+  evAttRemember();
+  const field=agEl('live-points'),amount=agEl('ev-att-amount');
+  field.value=amount.value='';
+  evAttData=evAttRate=null;
+  agEl('ev-att-out').textContent=report;
+  agEl('ev-att-title').textContent='';
+  agEl('ev-att-list').textContent='Загружаем список…';
+  agEl('live-points-state').textContent='Проверяем эфир…';evAttLock();
+  const state=agRead('admin/live/state').catch(()=>null);
+  try{
+    const d=await agRead('admin/live/attendees');
+    if(!current())return;
+    agRequire(evAttValid(d));
+    if(evAttDraft?.visit!==visit||evAttDraft.ref!==d.ref)evAttDraft=null;
+    amount.value=evAttDraft?.amount||'';
+    evAttRows(d,seq);evAttData=d;evAttLock();
+  }catch{
+    if(!current())return;
+    agEl('ev-att-list').textContent='Не удалось проверить список. Нажмите «Обновить».';
+  }
+  const live=await state;
+  if(!current())return;
+  const s=live?.session;
+  if(live?.active===true&&agId(s?.id)&&evAttData?.ref==='live:'+s.id&&Number.isInteger(s.enter_points)&&s.enter_points>=0&&s.enter_points<=100000){
+    const rate=evAttDraft?.rate;
+    evAttRate={id:s.id,points:s.enter_points};
+    field.value=rate?.id===s.id&&rate.points===s.enter_points?rate.value:s.enter_points;
+    renderLivePointsAdmin(s);
+  }else{
+    field.value='';
+    agEl('live-points-state').textContent=live?.active===false?'Назначить баллы можно во время эфира.':'Нет подтверждённого активного эфира.';
+  }
+  evAttLock();
+}
+async function evAttGrant(n,u){
+  const data=evAttData;
+  if(evAttBusy||evStage!==4||!liveVisible()||!data?.ref||!data.rows.length)return;
+  const payload={ref:data.ref,amount:n};
+  if(u)Object.assign(payload,{telegram_ids:[u.telegram_id],again:true});
+  const label=u?evAttLabel(u):data.title||data.ref;
+  evAttBusy=true;evAttLock();
+  const out=agEl('ev-att-out');out.textContent='Начисляем баллы…';
+  let report;
+  try{
+    const d=await agWrite('admin/live/attendees/points','POST',payload);
+    agRequire(evAttReceipt(d,n,u?.telegram_id));
+    if(u)report=label+(d.given_to.length?' · +'+n:' · баллы не начислены');
+    else report=label+' · получили '+d.given_to.length+' чел.'+(d.skipped.length?' · пропущено '+d.skipped.length:'')+(d.note?' · '+d.note:'');
+  }catch{
+    report=label+' · начисление не подтверждено. Проверьте баллы перед повтором.';
+  }finally{evAttBusy=false}
+  const update=evLoadAttendees(report),seq=evAttSeq;
+  await update;
+  if(seq===evAttSeq&&evStage===4&&liveVisible())out.scrollIntoView({block:'nearest'});
+}
 async function evAttendeesPointsAll(){
-  const n = parseInt(document.getElementById('ev-att-amount').value, 10);
-  if (!n || n < 1){ alert('Впиши, сколько баллов'); return; }
-  if (evAttBusy) return; evAttBusy = true;
-  const out = document.getElementById('ev-att-out');
-  try{
-    if (!confirm('Начислить по ' + n + ' баллов всем пришедшим? Каждому — один раз за это событие.')) return;
-    const d = await admJson(API + '/admin/live/attendees/points?x_admin_token=' + ADMIN_TOKEN, {
-      method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ ref: evAttRef, amount: n }) });
-    if (out) out.textContent = 'Начислено ' + (d.given_to || []).length + ' чел.' + ((d.skipped || []).length ? ', уже получали: ' + d.skipped.length : '') + (d.note ? ' · ' + d.note : '');
-    evLoadAttendees();
-  }catch(e){ if (out) out.textContent = 'Не получилось: ' + (e.message || e); }
-  finally { evAttBusy = false; }
+  if(evAttBusy||evStage!==4||!liveVisible()||!evAttData?.rows.length)return;
+  const field=agEl('ev-att-amount'),n=chatNumber(field.value,1,100000);
+  if(n===null){agEl('ev-att-out').textContent='Введите целое число от 1 до 100 000.';field.focus();return}
+  if(confirm('Начислить по '+n+' баллов всем пришедшим на «'+(evAttData.title||evAttData.ref)+'»? Каждому один раз за это событие.'))await evAttGrant(n);
 }
-async function evAttendeeGift(tid, name){
-  const v = prompt('Сколько баллов добавить: ' + name + '?', document.getElementById('ev-att-amount').value || '50');
-  const n = parseInt(v || '0', 10); if (!n || n < 1) return;
-  const out = document.getElementById('ev-att-out');
-  try{
-    const d = await admJson(API + '/admin/live/attendees/points?x_admin_token=' + ADMIN_TOKEN, {
-      method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ ref: evAttRef, amount: n, telegram_ids: [tid], again: true }) });
-    if (out) out.textContent = name + ': +' + n;
-    evLoadAttendees();
-  }catch(e){ if (out) out.textContent = 'Не получилось: ' + (e.message || e); }
+async function evAttendeeGift(tid){
+  if(evAttBusy||!liveVisible()||evStage!==4)return;
+  const u=evAttData?.rows.find(row=>row.telegram_id===tid);
+  if(!u)return;
+  const v=prompt('Сколько баллов добавить отдельно?\n'+evAttLabel(u)+'\n'+(evAttData.title||evAttData.ref),agEl('ev-att-amount').value||'50');
+  if(v===null)return;
+  const n=chatNumber(v,1,100000);
+  if(n===null){alert('Введите целое число от 1 до 100 000.');return}
+  await evAttGrant(n,u);
 }
 async function evVkLink(){
   const url = (document.getElementById('live-practice-url').value || '').trim();
@@ -11614,32 +11717,41 @@ async function livePracticeSend(on){
    по ходу. Уже зашедшим задним числом не пересчитывается — они получат при
    следующем открытии экрана, потому что записи о выдаче ещё нет */
 function renderLivePointsAdmin(s){
-  var inp = document.getElementById('live-points');
-  var st  = document.getElementById('live-points-state');
-  if (!inp) return;
-  // Не затираем поле, пока в нём печатают: пульт опрашивает статус раз в
-  // несколько секунд и иначе выдирал бы цифру из-под пальцев
-  if (document.activeElement !== inp) inp.value = s.enter_points || 0;
-  if (st) st.textContent = (s.enter_points > 0)
-    ? 'Сейчас за этот эфир дают ' + s.enter_points + ' баллов. Каждому — один раз.'
-    : 'Ноль — не платим. Каждый, кто откроет эфир в приложении, получит эти баллы один раз.';
+  if(!evAttRate||s?.id!==evAttRate.id||evAttBusy)return;
+  agEl('live-points-state').textContent=evAttRate.points
+    ? 'Сейчас дают '+evAttRate.points+' баллов один раз. Введите 0, чтобы отключить.'
+    : 'Начисление отключено. Укажите баллы за первое открытие эфира.';
 }
-
 async function livePointsSave(){
-  var v = parseInt(document.getElementById('live-points').value, 10);
-  if (isNaN(v) || v < 0) v = 0;
+  const rate=evAttRate,field=agEl('live-points'),st=agEl('live-points-state');
+  if(evAttBusy||!rate||evStage!==4||!liveVisible())return;
+  const n=chatNumber(field.value,0,100000);
+  if(n===null){st.textContent='Введите целое число от 0 до 100 000.';field.focus();return}
+  if(n===rate.points){renderLivePointsAdmin({id:rate.id});return}
+  if(!n&&!confirm('Отключить начисление за открытие эфира «'+evAttData.title+'»?'))return;
+  evAttBusy=true;evAttLock();st.textContent='Проверяем эфир…';
+  let sent=false,report='';
   try{
-    var r = await fetch(API + '/admin/live/points?x_admin_token=' + ADMIN_TOKEN, {
-      method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ points: v })
-    });
-    var d = await r.json();
-    if (!r.ok){ alert(d.detail || 'Не получилось назначить'); return; }
-    if (liveAdminState) liveAdminState.session = d.session;
-    renderLivePointsAdmin(d.session || {});
-  }catch(e){ alert('Нет связи с бэкендом: ' + (e && e.message || e)); }
+    // The endpoint targets the current stream only. Recheck after the editor's last change.
+    const live=await agRead('admin/live/state');
+    agRequire(live?.active===true&&live.session?.id===rate.id&&live.session.enter_points===rate.points);
+    sent=true;st.textContent='Сохраняем…';
+    const d=await agWrite('admin/live/points','POST',{points:n});
+    agRequire(d?.ok===true&&d.session?.id===rate.id&&d.session.enter_points===n);
+    evAttRate={id:rate.id,points:n};
+    if(liveAdminState?.session?.id===rate.id)liveAdminState.session.enter_points=n;
+    field.value=n;
+    st.textContent=n?'Сохранено. Каждый получит '+n+' баллов один раз.':'Начисление за открытие отключено.';
+  }catch{
+    report=sent?'Изменение не подтверждено. Проверьте сумму за открытие.':'Эфир или сумма изменились либо недоступны. Ничего не отправлено.';
+  }finally{evAttBusy=false;evAttLock()}
+  if(report){
+    evAttRate=evAttDraft=null;
+    const update=evLoadAttendees(),seq=evAttSeq;
+    await update;
+    if(seq===evAttSeq&&evStage===4&&liveVisible())st.textContent=report+' '+st.textContent;
+  }
 }
-
 /* ── Раздача баллов прямо из чата ────────────────────────────────────────
    Привязка к СООБЩЕНИЮ, а не к человеку: за эфир один и тот же участник
    может заслужить не раз, но двойное нажатие на одну строку начислить
@@ -28413,7 +28525,7 @@ function updateEventGuide(n){
   'Анонсы: выбери «До занятия» или «После занятия», напиши текст, добавь картинку и проверь предпросмотр. Отправка не запускает встречу.',
   'Начало, чат, телемост и завершение — здесь. Телемост можно отправить до или после остановки видео.',
   'Доступ: закрытие бесплатной части оставляет продолжение участникам клуба. Открытые площадки будут остановлены. Это действие не завершает весь эфир.',
-  'Участники: проверь список пришедших и баллы. Изменение баллов не запускает трансляцию и не рассылает приглашения.',
+  'Баллы за открытие эфира и ручные начисления учитываются отдельно.',
   'Телемост: проверь ссылку и площадки рассылки. Затем покажи кнопку встречи зрителям и отправь приглашение. Завершение эфира — кнопкой «Вернуться к встрече и чату».',
   'Записи: Kinescope и телемост сохраняются отдельно. Сохранение записи не отправляет анонс.'
  ];guide.textContent=text[n]||'';
@@ -29911,6 +30023,32 @@ html:not([data-admin-design]) #live-popup-overlay :is(#ev-stage-1 .popup-save,#e
 #live-popup-overlay #ev-stage-1 .rich-input:focus-visible{outline:2px solid var(--warm);outline-offset:3px}
 #live-popup-overlay #ev-stage-1 #ev-ann-source:not([hidden])+#ev-ann-text{display:none}
 #live-popup-overlay #ev-stage-1 .html-toolbar:has(+ #ev-ann-source:not([hidden])) button:not(:last-child){display:none}
+
+#ev-stage-4 .att-stack,#ev-att-list{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0}
+#ev-stage-4 .att-stack{margin:18px 0}
+#ev-stage-4 .att-stack>*{margin:0;min-width:0}
+#ev-stage-4 .att-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+#live-popup-overlay #ev-stage-4 :is(input,button){min-width:0;max-width:100%;margin:0;box-sizing:border-box;min-height:46px;padding:10px 12px;line-height:1.4;white-space:normal;overflow-wrap:anywhere}
+#live-popup-overlay #ev-stage-4 .att-actions input{flex:1 1 100px;width:100%;max-width:145px}
+#live-popup-overlay #ev-stage-4 .att-actions button{height:auto;flex:0 1 auto;width:auto;font-size:14px}
+#live-popup-overlay #ev-stage-4 .att-actions #ev-att-all{flex:1 1 158px}
+#live-popup-overlay #ev-stage-4 :is(.pay-meta,.pay-name,.section-title,.item-val,.pay-info){overflow:visible;text-overflow:clip;white-space:normal;overflow-wrap:anywhere;min-width:0;line-height:1.45}
+#live-popup-overlay #ev-stage-4 .section-title{display:block;font-size:13px}
+#ev-att-out:empty,#ev-att-list:empty,#ev-stage-4 [hidden]{display:none!important}
+#ev-stage-4 #ev-att-list .pay-item{display:flex;align-items:center;flex-wrap:wrap;gap:12px 16px;width:100%;text-align:left;color:inherit;font:inherit;border:1px solid var(--line);border-radius:14px;background:transparent;cursor:pointer}
+#ev-att-list .pay-info{flex:1 1 148px;display:grid;gap:10px}
+#ev-stage-4 #ev-att-list .item-val{margin:0}
+#ev-stage-4 #ev-att-list .item-val:empty{display:none}
+#ev-stage-4 #ev-att-list .pay-name{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#ev-stage-4 #ev-att-list .badge{margin:0}
+#ev-stage-4 #ev-att-list .pay-item:hover{border-color:var(--warm)}
+#ev-stage-4 :disabled{cursor:default}
+html:not([data-admin-design]) #live-popup-overlay #ev-stage-4 #ev-att-all:enabled{color:#301807!important;background:linear-gradient(120deg,#ffad69,#ff782a)}
+
+#live-popup-overlay #ev-stage-4 .att-actions :disabled{opacity:.6!important;box-shadow:none!important}
+#live-popup-overlay #ev-stage-4 .att-actions #ev-att-all:disabled{background:var(--line)!important;color:inherit!important}
+#live-popup-overlay #ev-stage-4 #ev-att-list{font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+#live-popup-overlay #ev-stage-4 #ev-att-title{font:500 14px/1.45 var(--body);letter-spacing:normal}
 
 #record-service{margin-top:16px}
 #live-popup-overlay #record-service>div:empty{display:none}

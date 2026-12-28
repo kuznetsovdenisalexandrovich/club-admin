@@ -38,3 +38,54 @@ test('a session change stops a queued moderation action before writing',async()=
   await ctx.chatToggleOpen();
   assert.equal(posts,0);assert.equal(updates,1);
 });
+
+function attendance(overrides={}){
+  const ctx=vm.createContext({liveVisible:()=>true,evStage:4,liveVisit:1,
+    agId:n=>Number.isSafeInteger(n)&&n>0,agRequire:ok=>{if(!ok)throw Error()},
+    ...overrides});
+  vm.runInContext(section('function chatNumber(', 'async function chatWrite(')+
+    section('let evAttBusy=', 'async function evVkLink(')+
+    section('function renderLivePointsAdmin(', '/* ── Раздача баллов прямо'),ctx);
+  return ctx;
+}
+test('attendance needs an explicit event with distinct nonzero recipients, including VK',()=>{
+  const {evAttValid:valid}=attendance();
+  const user={name:'Маша',telegram_id:-140,kinds:['meet'],points:50};
+  const page={ok:true,ref:'meet:1:2026-12-29',title:'Встреча',total:1,rows:[user]};
+  assert(valid(page));assert(valid({...page,ref:'live:10'}));
+  assert(valid({ok:true,ref:'',rows:[]}));
+  for(const bad of [{ref:''},{ref:'live:0'},{ref:'live:10a'},{total:2},{ok:false},
+    {rows:[user,user],total:2},{rows:[{...user,telegram_id:0}]},{rows:[null]}]){
+    assert(!valid({...page,...bad}));
+  }
+});
+test('personal grant checks the exact amount, recipient, duplicate and skipped results',()=>{
+  const {evAttReceipt:receipt}=attendance();
+  const d={ok:true,amount:71,given_to:[-7],skipped:[]};
+  assert(receipt(d,71,-7));assert(receipt({...d,skipped:[-7],given_to:[]},71,-7));
+  for(const bad of [{amount:7},{given_to:[7]},{given_to:[-7,1]},{given_to:[]},{skipped:[-7]},{ok:false}])
+    assert(!receipt({...d,...bad},71,-7));
+  assert(receipt({...d,skipped:[1,2]},71));
+  assert(!receipt({...d,skipped:[1,1]},71));
+});
+test('one gift on a lost response, no competing write or false confirmation',async()=>{
+  const posts=[],notes=[],user={telegram_id:-3,name:'Участник',platform:'vk'};
+  const ctx=attendance({agEl:()=>({scrollIntoView(){}}),agWrite:async(...a)=>{posts.push(a);return null}});
+  ctx.evAttLock=()=>{};ctx.evLoadAttendees=async n=>notes.push(n);
+  ctx.user=user;
+  vm.runInContext("evAttData={ref:'live:1',rows:[user]}",ctx);
+  await Promise.all([ctx.evAttGrant(13,user),ctx.evAttGrant(13,user),ctx.evAttGrant(13)]);
+  assert.equal(posts.length,1);assert.equal(posts[0][0],'admin/live/attendees/points');
+  assert.deepEqual(JSON.parse(JSON.stringify(posts[0][2])),{ref:'live:1',amount:13,telegram_ids:[-3],again:true});
+  assert.match(notes[0],/не подтверждено/);
+});
+test('a different session, a changed award, invalid input and cancelled zero cannot overwrite a rate',async()=>{
+  for(const [input,id,enter_points] of [['12',2,5],['12',1,10],['',1,5],['1.5',1,5],['0',1,5]]){
+    const posts=[];
+    const ctx=attendance({agEl:()=>({value:input,focus(){}}),agRead:async()=>({active:true,session:{id,enter_points}}),
+      agWrite:async(...a)=>posts.push(a),confirm:()=>false});
+    ctx.evAttLock=()=>{};ctx.evLoadAttendees=async()=>{};
+    vm.runInContext("evAttRate={id:1,points:5};evAttData={title:'Эфир'}",ctx);
+    await ctx.livePointsSave();assert.equal(posts.length,0);
+  }
+});
