@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v335 -->
+<!-- FILE_VERSION: admin-v336 -->
 <html lang="ru" data-theme="light">
 <head><script src="admin-theme.js?v=2" data-designs="default layers flow terra mono cassette" data-key="theme" data-attribute="theme"></script>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
@@ -2998,97 +2998,56 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
            Тот же пантеон, что и у карточек: строка на бога. Внутри бога —
            его пак ассетов и сборка постера. -->
       <div id="cards-tab-packs" style="display:none">
-
-        <div id="pk-list-view">
-          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
-            <input id="pk-list-series" list="series-datalist" placeholder="сезон (пусто = на все времена)"
-                   style="flex:1;min-width:180px;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text)">
+        <div id="pk-list-view" class="pk-stack">
+          <div class="pk-row">
+            <label>Сезон<input id="pk-list-series" list="series-datalist" placeholder="Все времена"></label>
             <button class="action-btn" onclick="pstLoadList()">Обновить</button>
           </div>
-          <div id="pst-list"><div class="loading">Загрузка...</div></div>
+          <div id="pst-list" class="pk-cells" aria-live="polite"></div>
         </div>
 
-        <div id="pk-edit-view" style="display:none">
-        <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px">
-          <button class="action-btn" onclick="pstBackToList()">← Ко всем богам</button>
-          <div id="pst-title" style="font-weight:600"></div>
-        </div>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
-          <!-- ⚠️ ИМЯ БОГА, А НЕ ЛАТИНСКИЙ КЛЮЧ. Боги в базе живут под
-               кириллическими именами без отдельного ключа: God.name — он же и
-               идентификатор, и CardType.god хранит ровно его. Пак обязан
-               привязываться к тому же имени, иначе не найдёт свои карточки.
-               Подсказка — из уже загруженного справочника богов -->
-          <input id="pk-god" list="pk-gods-datalist" placeholder="имя бога, напр. Персей"
-                 style="flex:1;min-width:150px;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text)">
+        <div id="pk-edit-view" class="pk-stack" hidden>
+          <div class="pk-row">
+            <button class="action-btn" onclick="pstBackToList()">Ко всем богам</button>
+            <strong id="pst-title"></strong>
+          </div>
+          <div class="pk-row">
+            <label>Имя бога<input id="pk-god" list="pk-gods-datalist" placeholder="Например, Персей"></label>
+            <label>Сезон<input id="pk-series" list="series-datalist" placeholder="Все времена"></label>
+          </div>
           <datalist id="pk-gods-datalist"></datalist>
-          <!-- ⚠️ ПУСТОЙ СЕЗОН = «НА ВСЕ ВРЕМЕНА», то же соглашение, что у
-               экранов открытия пака. Заполнять его нужно только когда у бога
-               появится ВТОРОЕ оформление — иначе второй сезон затрёт первый -->
-          <input id="pk-series" list="series-datalist" placeholder="сезон (пусто = на все времена)"
-                 style="flex:1;min-width:150px;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text)">
-          <select id="pk-known" onchange="pkPickGod(this.value)"
-                  style="padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text)">
-            <option value="">— уже загружены —</option>
-          </select>
-        </div>
-
-        <div id="pk-drop"
-             style="border:2px dashed var(--border);border-radius:12px;padding:22px 14px;text-align:center;cursor:pointer;transition:.15s">
-          <div style="font-weight:600;margin-bottom:4px">Перетащи сюда девять файлов пака</div>
-          <div style="opacity:.65;font-size:13px">или нажми и выбери их в папке. Слоты определятся по номеру в имени</div>
-          <input type="file" id="pk-files" multiple accept="image/png,image/webp" style="display:none">
-        </div>
-
-        <div id="pk-bar-wrap" style="display:none;margin-top:12px">
-          <div style="height:8px;border-radius:6px;background:var(--border);overflow:hidden">
-            <div id="pk-bar" style="height:100%;width:0;background:var(--accent,#c9a227);transition:width .15s"></div>
-          </div>
-          <div id="pk-bar-text" style="margin-top:6px;font-size:13px;opacity:.75"></div>
-        </div>
-
-        <div id="pk-status" style="margin-top:10px;font-size:13px"></div>
-        <div id="pk-grid" style="margin-top:12px"></div>
-
-        <div style="margin-top:16px;border-top:1px solid var(--border);padding-top:14px">
-          <div style="font-weight:600;margin-bottom:8px">Сборка постера</div>
-          <!-- ⚠️ АРТ ПО УМОЛЧАНИЮ БЕРЁТСЯ САМ: сначала чистый портрет бога, а
-               нет его — готовая карточка целиком, и тогда свою рамку поверх мы
-               не рисуем. Список нужен, чтобы подставить другой осознанно и
-               видеть, что именно уйдёт в окно -->
-          <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px">
-            <div style="font-size:11px;color:var(--text-faint);line-height:1.45;margin-bottom:6px">
-              Поля ниже — <b>пробный текст</b>, чтобы посмотреть, как ляжет вёрстка.
-              В сохранённый шаблон он не попадает: участнику код архетипа, роль, девиз
-              и «за плечом» подставляются по результату его теста.
+          <label>Загруженные паки<select id="pk-known" onchange="pkPickGod(this.value)"></select></label>
+          <div id="pk-message" role="status"></div>
+          <div id="pk-work" class="pk-stack" hidden>
+            <button id="pk-drop" class="action-btn">Выбрать или перетащить 5–9 файлов PNG или WebP</button>
+            <input type="file" id="pk-files" multiple accept="image/png,image/webp" hidden>
+            <div id="pk-bar-wrap" hidden>
+              <progress id="pk-bar" max="9" value="0" aria-label="Загружено слотов"></progress>
+              <div id="pk-bar-text"></div>
             </div>
-            <select id="pst-art" onchange="pstArtChanged()"
-                    style="flex:1;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text)">
-              <option value="">арт бога — выбрать автоматически</option>
-            </select>
-            <img id="pst-art-thumb" style="height:44px;border-radius:6px;display:none">
+            <div id="pk-status" role="status"></div>
+            <button class="action-btn" id="pk-resume" hidden>Продолжить загрузку</button>
+            <div id="pk-grid" class="pk-cells"></div>
+            <strong>Сборка постера</strong>
+            <label>Портрет<select id="pst-art" onchange="pstArtChanged()"></select></label>
+            <img id="pst-art-thumb" alt="Выбранный портрет" hidden>
+            <label>Код архетипа<input id="pst-archetype"></label>
+            <label>Роль<input id="pst-role" placeholder="Около 30 знаков"></label>
+            <label>Девиз<input id="pst-motto" placeholder="Из раздела «Боги»"></label>
+            <label>За плечом<input id="pst-behind"></label>
+            <div class="pk-row">
+              <button class="action-btn" onclick="pstPreview()">Сверить рендером</button>
+              <button class="action-btn primary" onclick="pstSave()">Сохранить шаблон</button>
+              <button class="action-btn" id="pst-delete" onclick="pstDelete()">Удалить шаблон</button>
+            </div>
+            <div id="pst-notes" role="status"></div>
+            <div id="pst-live"></div>
+            <div id="pst-layout" class="pk-stack"></div>
+            <div id="pst-preview" class="pk-stack"></div>
           </div>
-          <!-- Имя не спрашиваем: оно запечено в плашку самим GPT -->
-          <input id="pst-archetype" placeholder="код архетипа"
-                 style="width:100%;margin-bottom:6px;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text)">
-          <input id="pst-role" placeholder="роль (коротко, до ~30 символов)"
-                 style="width:100%;margin-bottom:6px;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text)">
-          <input id="pst-motto" placeholder="девиз (пусто — возьмём из раздела «Боги»)"
-                 style="width:100%;margin-bottom:6px;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text)">
-          <input id="pst-behind" placeholder="«за плечом»"
-                 style="width:100%;margin-bottom:8px;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text)">
-          <div style="display:flex;gap:6px;flex-wrap:wrap">
-            <button class="action-btn" onclick="pstPreview()">Сверить рендером</button>
-            <button class="action-btn" onclick="pstSave()">Сохранить шаблон</button>
-            <button class="action-btn" onclick="pstDelete()" style="margin-left:auto">Удалить шаблон</button>
-          </div>
-          <div id="pst-notes" style="margin-top:8px;font-size:13px"></div>
-          <div id="pst-live" style="margin-top:10px"></div>
-          <div id="pst-layout"></div>
-          <div id="pst-preview" style="margin-top:10px"></div>
-        </div>
         </div>
       </div>
+
 
 
     </div>
@@ -4371,7 +4330,7 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v335';
+const BUILD_VERSION = 'admin-v336';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -12863,7 +12822,7 @@ let cardsTab = 'deck';
 
 let cardPopupVisit=0;
 async function openCardsPopup(after){
-  if(cardsPopupOpen()&&(!leaveCardForm()||!leaveFrames()||!leaveDecor()))return;
+  if(cardsPopupOpen()&&(!leaveCardForm()||!leaveFrames()||!leaveDecor()||!pstLeave()))return;
   const visit=++cardPopupVisit;
   cardQueue.from=document.activeElement;
   document.getElementById('cards-popup-overlay').classList.add('open');
@@ -12892,9 +12851,9 @@ function closeCardsPopup(){
     return;
   }
   if(!leaveGods()||!leaveSeason())return;
-  if(!leaveCardForm()||!leaveFrames()||!leaveDecor())return;
+  if(!leaveCardForm()||!leaveFrames()||!leaveDecor()||!pstLeave())return;
   ++cardPopupVisit;
-  const restoreFocus=['todo','sim','settings','gods','frames','sigils','screens'].includes(cardsSection)||(cardsSection==='deck'&&['series','deck','unique'].includes(deckView));
+  const restoreFocus=['todo','sim','settings','gods','frames','sigils','screens','packs'].includes(cardsSection)||(cardsSection==='deck'&&['series','deck','unique'].includes(deckView));
   ++uniqueVisit;
   grantNavigation(false);
   document.getElementById('cards-popup-overlay').classList.remove('open');
@@ -14197,8 +14156,8 @@ function switchCardsSection(name){
   if (!['deck','frames','sigils','screens','packs','gods','todo','grant','settings'].includes(name)) name = 'deck';
   if (name === 'deck') { switchDeckView(deckView); return; }
   if(!leaveGods()||!leaveSeason())return;
-  if(name===cardsSection&&['frames','sigils','screens'].includes(name))return;
-  if(!leaveCardForm()||!leaveFrames()||!leaveDecor())return;
+  if(name===cardsSection&&['frames','sigils','screens','packs'].includes(name))return;
+  if(!leaveCardForm()||!leaveFrames()||!leaveDecor()||!pstLeave())return;
   cardsSection = name;
   cardsSyncNavigation(name);
   hideAllCardTabs();
@@ -14217,7 +14176,7 @@ function switchDeckView(view){
   if(!leaveGods()||!leaveSeason())return;
   if (!['series','deck','unique','sim'].includes(view)) view = 'series';
   if(cardForm&&view==='deck'&&deckView==='deck'&&cardsSection==='deck')return;
-  if(!leaveCardForm()||!leaveFrames()||!leaveDecor())return;
+  if(!leaveCardForm()||!leaveFrames()||!leaveDecor()||!pstLeave())return;
   if (view !== 'sim') deckView = view;
   cardsSection = view === 'sim' ? 'sim' : 'deck';
   cardsSyncNavigation(view);
@@ -15023,7 +14982,7 @@ function grantNavigation(route){
   const grant=route==='grant',todo=route==='todo',sim=route==='sim',settings=route==='settings';
   const shelf=route==='deck';
   const unique=route==='unique';
-  const open=grant||todo||sim||settings||shelf||unique||route==='gods'||route==='series'||route==='frames'||route==='sigils'||route==='screens';
+  const open=grant||todo||sim||settings||shelf||unique||route==='gods'||route==='series'||route==='frames'||route==='sigils'||route==='screens'||route==='packs';
   const v=manualGift,body=v.root.querySelector('.popup-body');
   if((route==='series')!==v.root.hasAttribute('data-season')){
     v.root.toggleAttribute('data-season',route==='series');
@@ -15082,6 +15041,7 @@ function grantNavigation(route){
         else closeCardsPopup();
         return;
       }
+      if(cardsSection==='packs'&&pstEditor&&e.key==='Escape'){e.preventDefault();pstBackToList();return}
       if(cardsSection==='screens'&&screenOpen!==null&&e.key==='Escape'){
         e.preventDefault();closeScreensPopup();return;
       }
@@ -20027,9 +19987,7 @@ function setElKind(kind){ elKind = kind; elExpanded = null; loadElements(); }
    около 21 МБ, в base64 под тридцать — упереться в потолок тела запроса
    проще простого. Плюс честная полоса вместо одного долгого молчания.
 
-   ⚠️ ПОЛОСА ЧЕРЕЗ XMLHttpRequest, А НЕ fetch. У fetch НЕТ прогресса
-   отправки — только скачивания. upload.onprogress есть только у XHR, ради
-   этого он тут и остался. */
+   Прогресс отражает число подтверждённых слотов. */
 
 var PK_SLOTS = ['scene','frame','name','archetype','role','motto','behind','qr','fx'];
 var PK_TITLES = {
@@ -20044,15 +20002,10 @@ function pkSeries(){ var e = document.getElementById('pk-series'); return (e ? e
 /* Из выпадающего списка приходит пара «бог|сезон»: пак — это ПАРА, а не бог.
    Иначе выбор Персея второго сезона открывал бы первый */
 function pkPickGod(v){
-  if (!v) return;
-  var parts = String(v).split('|');
-  document.getElementById('pk-god').value = parts[0] || '';
-  var ser = document.getElementById('pk-series');
-  if (ser) ser.value = parts[1] || '';
-  pkState = {};
-  pkLoad();
+  if(!v)return;
+  const sep=v.lastIndexOf('|');
+  if(sep>0)pstOpen(v.slice(0,sep),v.slice(sep+1));
 }
-
 /* Номер из имени: «… (8).png» -> 8, без скобок -> 0.
    ⚠️ Ищем ПОСЛЕДНИЕ скобки: в имени GPT есть и время «10_38_07 AM», и оно
    тоже может съехать в скобки при копировании. */
@@ -20115,218 +20068,160 @@ function pkReadFile(file){
 }
 
 /* Одна отправка с прогрессом. Возвращает разобранный ответ сервера. */
-async function pkSend(god, slot, dataUrl, filename, onProgress){
-  if(onProgress)onProgress(0);
-  const response=await fetch(API + '/cards/admin/asset-pack/file?x_admin_token=' + encodeURIComponent(ADMIN_TOKEN),{
-    method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({god:god,slot:slot,image_base64:dataUrl,filename:filename,series_key:pkSeries()})
-  });
-  let data={};try{data=await response.json();}catch(e){}
-  if(response.status===403){try{adminTokenExpired();}catch(e){}}
-  if(!response.ok)throw new Error(data.detail || ('сервер ответил ' + response.status));
-  if(onProgress)onProgress(1);
-  return data;
-}
-
-async function pkUpload(files){
-  var god = pkGod();
-  var st = document.getElementById('pk-status');
-  if (!god){ st.textContent = 'Сначала впиши ключ бога'; return; }
-  var ser = pkSeries();
-  if (ser && !/^[a-z0-9_-]{1,60}$/.test(ser)){
-    st.textContent = 'Ключ сезона: латиница, цифры, дефис, подчёркивание'; return; }
-
-  /* Раскладка по слотам ДО отправки: пустые и задвоенные номера надо
-     показать сразу, а не после того, как половина уже улетела */
-  var lay = pkLayout(files);
-  if (lay.error){ st.innerHTML = '<span style="color:#c66">' + lay.error + '</span>'; return; }
-  var byslot = lay.byslot;
-  var picked = PK_SLOTS.filter(function(s){ return byslot[s]; });
-  if (lay.filled.length){
-    st.innerHTML = '<span style="opacity:.8">Плашек пришло ' + lay.plateCount
-      + ' вместо 5 — недостающие беру копией соседней: ' + lay.filled.join(', ') + '</span>';
-  }
-
-  var wrap = document.getElementById('pk-bar-wrap');
-  var bar = document.getElementById('pk-bar');
-  var barText = document.getElementById('pk-bar-text');
-  wrap.style.display = 'block';
-  st.textContent = '';
-
-  var done = 0;
-  var cache = new Map();
-  for (var j = 0; j < picked.length; j++){
-    var slot = picked[j];
-    barText.textContent = 'Отправляю ' + (j + 1) + ' из ' + picked.length + ' — ' + PK_TITLES[slot];
-    try {
-      /* ⚠️ ОДИН ФАЙЛ МОЖЕТ ЕХАТЬ В ДВА СЛОТА (недостающая плашка — копия
-         соседней). Читаем каждый файл с диска ОДИН раз: повторное чтение
-         трёхмегабайтного PNG ради той же строки — лишние секунды на пустом
-         месте, а на медленном диске ещё и заметная пауза в полосе */
-      if (!cache.has(byslot[slot])) cache.set(byslot[slot], await pkReadFile(byslot[slot]));
-      var dataUrl = cache.get(byslot[slot]);
-      /* Общая полоса, а не девять отдельных: доля закрытых файлов плюс
-         доля текущего. Иначе полоса девять раз прыгала бы с нуля */
-      var got = await pkSend(god, slot, dataUrl, byslot[slot].name, function(p){
-        bar.style.width = Math.round((done + p) / picked.length * 100) + '%';
-      });
-      pkState[slot] = got;
-    } catch(e){
-      st.innerHTML = '<span style="color:#c66">' + PK_TITLES[slot] + ': ' + e.message + '</span>';
-      barText.textContent = 'Остановился на ' + (j + 1) + '-м файле';
-      return;
-    }
-    done++;
-    bar.style.width = Math.round(done / picked.length * 100) + '%';
-  }
-
-  barText.textContent = 'Готово: ' + done + ' из ' + PK_SLOTS.length + ' слотов';
-  await pkLoad();
-}
-
-async function pkLoad(){
-  var god = pkGod();
-  var grid = document.getElementById('pk-grid');
-  if (!god){ grid.innerHTML = ''; return; }
-  try {
-    var r = await fetch(API + '/cards/admin/asset-pack?god=' + encodeURIComponent(god)
-                        + '&series_key=' + encodeURIComponent(pkSeries())
-                        + '&x_admin_token=' + encodeURIComponent(ADMIN_TOKEN));
-    var d = await r.json();
-    pkRenderGrid(d);
-  } catch(e){
-    grid.innerHTML = '<div style="color:#c66">Не загрузилось: ' + e.message + '</div>';
-  }
-}
-
-/* Сетка превью: девять клеток с подписью слота, замерами и предупреждениями.
-   ⚠️ ЭТО НЕ УКРАШЕНИЕ. Плашки между собой геометрией неразличимы (у GPT все
-   пять одного размера), автоматика их перепутать не заметит — ловит только
-   глаз. Одна секунда на пак против перепутанной плашки в продакшене. */
-function pkRenderGrid(d){
-  var grid = document.getElementById('pk-grid');
-  var slots = d.slots || [];
-  var html = '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px">';
-  slots.forEach(function(s){
-    var live = pkState[s.slot] || {};
-    var warns = live.warnings || [];
-    var g = s.geometry || live.geometry || {};
-    var bits = [];
-    if (g.canvas) bits.push(g.canvas.w + '×' + g.canvas.h);
-    if (g.window) bits.push('окно ' + g.window.w + '×' + g.window.h);
-    if (g.square) bits.push('QR ' + g.square.w + '×' + g.square.h);
-    if (g.field) bits.push('поле ' + g.field.w + '×' + g.field.h);
-    if (g.resized_from) bits.push('было ' + g.resized_from[0] + '×' + g.resized_from[1]);
-
-    html += '<div style="border:1px solid ' + (warns.length ? '#c66' : 'var(--border)')
-         + ';border-radius:10px;padding:8px">'
-         + '<div style="height:96px;display:flex;align-items:center;justify-content:center;'
-         + 'background:repeating-conic-gradient(#0000 0% 25%,#8884 0% 50%) 50%/14px 14px;'
-         + 'border-radius:6px;overflow:hidden">'
-         + (s.url ? '<img src="' + s.url + '" style="max-width:100%;max-height:96px;object-fit:contain">'
-                  : '<span style="opacity:.5;font-size:12px">пусто</span>')
-         + '</div>'
-         + '<div style="font-weight:600;font-size:13px;margin-top:6px">' + PK_TITLES[s.slot] + '</div>'
-         + '<div style="font-size:11px;opacity:.65;line-height:1.4">' + (bits.join('<br>') || '—') + '</div>';
-    if (warns.length){
-      html += '<div style="font-size:11px;color:#c66;margin-top:4px">' + warns.join('<br>') + '</div>';
-    }
-    if (s.loaded){
-      html += '<button class="action-btn" style="margin-top:6px;font-size:11px;padding:3px 8px" '
-           + 'onclick="pkDropSlot(\'' + s.slot + '\')">Убрать</button>';
-    }
-    html += '</div>';
-  });
-  html += '</div>';
-  html += '<div style="margin-top:10px;font-size:13px;' + (d.complete ? 'color:#5a5' : 'opacity:.7') + '">'
-       + (d.complete ? 'Пак полный — все девять слотов на месте'
-                     : 'Загружено ' + slots.filter(function(s){ return s.loaded; }).length + ' из 9')
-       + '</div>';
-  grid.innerHTML = html;
-}
-
-async function pkDropSlot(slot){
-  var god = pkGod();
-  if (!god) return;
-  await fetch(API + '/cards/admin/asset-pack?god=' + encodeURIComponent(god)
-              + '&slot=' + encodeURIComponent(slot)
-              + '&series_key=' + encodeURIComponent(pkSeries())
-              + '&x_admin_token=' + encodeURIComponent(ADMIN_TOKEN), { method:'DELETE' });
-  delete pkState[slot];
-  await pkLoad();
-}
-
-/* Имена богов в подсказку. Берём уже загруженный справочник, своего запроса
-   не делаем: если боги ещё не грузились, подсказка просто пустая, а поле
-   остаётся обычным вводом — как это уже сделано для сезонов */
-function pkFillGods(){
-  var dl = document.getElementById('pk-gods-datalist');
-  if (!dl) return;
-  var names = (window.godsList || []).map(function(g){ return g.name; })
-                                     .filter(function(n){ return n; });
-  dl.innerHTML = names.map(function(n){
-    return '<option value="' + n.replace(/"/g, '&quot;') + '">'; }).join('');
-}
-
-async function pkLoadKnown(){
-  try {
-    var r = await fetch(API + '/cards/admin/asset-pack?x_admin_token=' + encodeURIComponent(ADMIN_TOKEN));
-    var d = await r.json();
-    var sel = document.getElementById('pk-known');
-    if (!sel) return;
-    sel.innerHTML = '<option value="">— уже загружены —</option>'
-      + (d.gods || []).map(function(g){
-          var ser = g.series_key || '';
-          return '<option value="' + String(g.god).replace(/"/g, '&quot;') + '|' + ser + '">' + g.god
-               + (ser ? ' · ' + ser : ' · все времена')
-               + ' (' + g.slots + '/9' + (g.complete ? '' : ', неполный') + ')</option>';
-        }).join('');
-  } catch(e){}
-}
-
 function pkInit(){
-  var zone = document.getElementById('pk-drop');
-  var input = document.getElementById('pk-files');
-  if (!zone || !input || zone.dataset.ready) return;
-  zone.dataset.ready = '1';
-
-  zone.addEventListener('click', function(){ input.click(); });
-  input.addEventListener('change', function(){
-    if (input.files && input.files.length) pkUpload(Array.prototype.slice.call(input.files));
-    input.value = '';
-  });
-  /* ⚠️ dragover ОБЯЗАН гасить событие, иначе браузер просто откроет
-     брошенный файл как страницу и уведёт из дашборда */
-  ['dragenter','dragover'].forEach(function(ev){
-    zone.addEventListener(ev, function(e){
-      e.preventDefault(); e.stopPropagation();
-      zone.style.borderColor = 'var(--accent,#c9a227)';
-    });
-  });
-  ['dragleave','drop'].forEach(function(ev){
-    zone.addEventListener(ev, function(e){
-      e.preventDefault(); e.stopPropagation();
-      zone.style.borderColor = 'var(--border)';
-    });
-  });
-  zone.addEventListener('drop', function(e){
-    var fl = e.dataTransfer && e.dataTransfer.files;
-    if (fl && fl.length) pkUpload(Array.prototype.slice.call(fl));
-  });
-
-  ['pk-god','pk-series'].forEach(function(id){
-    var el = document.getElementById(id);
-    if (el) el.addEventListener('change', function(){ pkState = {}; pkLoad(); });
-  });
-  pkFillGods();
   fillSeriesDatalist();
-  pkLoadKnown();
+  const filter=deco('pk-list-series');
+  filter.oninput=()=>{++pstListVersion;deco('pst-list').textContent='Нажмите «Обновить», чтобы открыть сезон.'};
+  filter.onkeydown=ev=>{if(ev.key==='Enter')pstLoadList()};
+  for(const id of ['pk-series','pk-god']){
+    const el=deco(id);
+    el.onchange=pkLoad;
+    el.onkeydown=ev=>{if(ev.key==='Enter')pkLoad()};
+  }
+  for(const k of pstFields)deco('pst-'+k).oninput=pstChanged;
+  const zone=deco('pk-drop'),files=deco('pk-files');
+  zone.onclick=()=>files.click();
+  zone.ondragover=ev=>ev.preventDefault();
+  zone.ondrop=ev=>{ev.preventDefault();pkUpload([...ev.dataTransfer.files])};
+  files.onchange=()=>{const items=[...files.files];files.value='';if(items.length)pkUpload(items)};
+  deco('pk-resume').onclick=()=>pkUpload();
 }
-
-
-/* ══ ПОСТЕРЫ: ПАНТЕОН И РЕДАКТОР ══════════════════════════════════════════
-   Список идёт ОТ СПРАВОЧНИКА БОГОВ, а не от загруженных паков: иначе бог без
-   пака просто не появился бы, и было бы не видно, сколько работы осталось. */
+function pkLoad(){if(pstEditor)pstOpen(pkGod(),pkSeries())}
+function pkFillGods(){
+  deco('pk-gods-datalist').replaceChildren(...pstRows.map(g=>new Option(g.god,g.god)));
+}
+async function pkLoadKnown(e){
+  const n=e.known=(e.known||0)+1;
+  const d=await seasonRead('asset-pack').catch(()=>null);
+  if(pstEditor!==e||n!==e.known)return;
+  const sel=deco('pk-known');
+  sel.replaceChildren(new Option(Array.isArray(d?.gods)?'Выбрать пак':'Список недоступен',''));
+  for(const g of Array.isArray(d?.gods)?d.gods:[]){
+    if(!g?.god)continue;
+    const series=g.series_key||'';
+    sel.add(new Option(pstName({god:g.god,series})+' · '+g.slots+'/9',g.god+'|'+series));
+  }
+  sel.value=e.god+'|'+e.series;
+  if(sel.selectedIndex<0)sel.selectedIndex=0;
+}
+function pstLock(e,busy){
+  e.busy=busy;
+  if(!busy)deco('pk-message').replaceChildren();
+  deco('pk-work').inert=busy;
+  for(const id of ['pk-known','pk-series','pk-god'])deco(id).disabled=busy;
+  if(busy)pstInvalidate();
+}
+function pkRenderGrid(){
+  const grid=deco('pk-grid');
+  grid.replaceChildren();
+  for(const slot of PK_SLOTS){
+    const s=pstPack[slot],g=s.geometry,tile=rewardNode('div','','pk-stack pk-tile');
+    tile.append(rewardNode('strong',PK_TITLES[slot]));
+    if(s.loaded){
+      tile.append(pstPicture(s.url,''));
+      const bits=[];
+      for(const [k,name] of Object.entries({canvas:'',window:'окно ',field:'поле ',square:'QR '})){
+        if(g[k])bits.push(name+g[k].w+'×'+g[k].h);
+      }
+      if(g.resized_from)bits.push('было '+g.resized_from.join('×'));
+      if(bits.length)tile.append(rewardNode('span',bits.join(' · ')));
+      const info=pkState[slot];
+      if(info?.filename)tile.append(rewardNode('span',info.filename));
+      for(const w of info?.warnings||[])tile.append(rewardNode('span',w));
+      const b=rewardButton('Убрать',()=>pkDropSlot(slot));
+      b.setAttribute('aria-label','Убрать: '+PK_TITLES[slot]);
+      b.disabled=!!pstEditor.batch;
+      tile.append(b);
+    }else tile.append(rewardNode('span','Нет файла'));
+    grid.append(tile);
+  }
+}
+async function pkCheckPack(e){
+  const pack=await pstLoadPack(e);
+  decorCheck(pstSame(pack,pstPack),'Пак изменился. Откройте его заново и проверьте слои.');
+}
+async function pkSend(e,slot,file){
+  const image_base64=await pkReadFile(file);
+  const payload={god:e.god,series_key:e.series,slot,filename:file.name,image_base64};
+  const r=await fetch(seasonUrl('asset-pack/file'),{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(payload),retryMutation:false,signal:rewardSignal()}).catch(()=>null);
+  if(r?.status===403)adminTokenExpired();
+  const d=r?await r.json().catch(()=>null):null;
+  if(r&&[400,413,415,422].includes(r.status))throw Error(d?.detail||'Файл отклонён.');
+  if(!r?.ok||d?.status!=='ok'||d.god!==e.god||d.series_key!==e.series||d.slot!==slot||!d.url||!pstObject(d.geometry)){
+    e.batch.unknown=true;
+    throw Error('Нет подтверждения записи. Откройте пак заново и проверьте этот слой перед повтором.');
+  }
+  pkState[slot]=d;
+  pstPack[slot]={slot,loaded:true,key:d.key,url:d.url,geometry:d.geometry};
+}
+function pkProgress(batch){
+  deco('pk-bar-wrap').hidden=false;
+  deco('pk-bar').value=batch.done;
+  deco('pk-bar-text').textContent='Подтверждено '+batch.done+' из 9. '+batch.note;
+}
+async function pkUpload(files){
+  const e=pstEditor;
+  if(!pstCurrent(e)||(!files&&(!e.batch||e.batch.unknown)))return;
+  pstLock(e,true);
+  try{
+    if(files){
+      const lay=pkLayout(files);
+      decorCheck(!lay.error,lay.error);
+      decorCheck(new Set(files.map(f=>pkNumFromName(f.name))).size===files.length,
+        'Совпадают номера файлов. Оставьте один без номера, остальным добавьте (1), (2) и далее.');
+      decorSay('pk-status','Проверяем файлы…',false);
+      for(const f of files){
+        const {type}=await decorImage(f);
+        decorCheck(['png','webp'].includes(type),'Выберите PNG или WebP.');
+      }
+      const note=lay.filled.length?'Копия последней плашки для слоёв: '+lay.filled.join(', ')+'.':'';
+      const overwrite=Object.values(pstPack).some(s=>s.loaded)||e.batch;
+      if((overwrite||note)&&!confirm((overwrite?'Заменить пак':'Загрузить пак')+' «'+pstName(e)+'»? '+note)){
+        decorSay('pk-status','Новые файлы не отправлены.');return;
+      }
+      e.batch={...lay,note,done:0};pkState={};
+    }
+    const batch=e.batch;
+    deco('pk-resume').hidden=true;
+    pkProgress(batch);
+    await pkCheckPack(e);
+    while(batch.done<9){
+      const slot=PK_SLOTS[batch.done];
+      decorSay('pk-status','Загружаем: '+PK_TITLES[slot],false);
+      await pkSend(e,slot,batch.byslot[slot]);
+      batch.done++;
+      pkProgress(batch);
+    }
+    await pkCheckPack(e);
+    e.batch=null;
+    decorSay('pk-status','Все слои загружены.');
+  }catch(err){
+    const slot=PK_SLOTS[e.batch?.done];
+    decorSay('pk-status',(slot?PK_TITLES[slot]+'. ':'')+err.message);
+  }finally{
+    deco('pk-resume').hidden=!e.batch||!!e.batch.unknown;
+    pstCache=Date.now();pkRenderGrid();pstLiveInit();pstRefreshLayers();pkLoadKnown(e);
+    pstLock(e,false);
+  }
+}
+async function pkDropSlot(slot){
+  const e=pstEditor;
+  if(!pstCurrent(e)||e.batch||!PK_SLOTS.includes(slot)||!pstPack[slot]?.loaded)return;
+  if(!confirm('Убрать «'+PK_TITLES[slot]+'» из пака «'+pstName(e)+'»? Сохранённый шаблон останется.'))return;
+  pstLock(e,true);
+  try{
+    await pkCheckPack(e);
+    const d=await frWrite('asset-pack'+pstQuery(e)+'&slot='+encodeURIComponent(slot),null);
+    const pack=await pstLoadPack(e);
+    decorCheck(!pack[slot].loaded,decorUnknown);
+    pstPack=pack;delete pkState[slot];
+    deco('pk-bar-wrap').hidden=true;
+    pstCache=Date.now();pkRenderGrid();pstLiveInit();pstRefreshLayers();pkLoadKnown(e);
+    decorSay('pk-status',d?.deleted===1?'Слой убран.':'Проверено: слой отсутствует.');
+  }catch(err){decorSay('pk-status',err.message)}
+  finally{pstLock(e,false)}
+}
 
 var pstRows = [];
 
@@ -20335,142 +20230,120 @@ function pstSeries(){
   return (e ? e.value : '').trim();
 }
 
-async function pstLoadList(){
-  var box = document.getElementById('pst-list');
-  if (!box) return;
-  box.innerHTML = '<div class="loading">Загрузка...</div>';
-  try {
-    var r = await fetch(API + '/cards/admin/posters?series_key=' + encodeURIComponent(pstSeries())
-                        + '&x_admin_token=' + encodeURIComponent(ADMIN_TOKEN));
-    var d = await r.json();
-    pstRows = d.gods || [];
-    pstRenderList();
-  } catch(e){
-    box.innerHTML = '<div style="color:#c66">Не загрузилось: ' + e.message + '</div>';
-  }
+// Один экземпляр редактора на пару (бог, сезон). Поздние ответы не переходят к следующей паре.
+let pstEditor=null,pstListVersion=0,pstOrigin=null;
+const pstFields=['archetype','role','motto','behind'];
+const pstName=e=>e.god+' · '+(e.series||'все времена');
+const pstCurrent=e=>!!e?.ready&&e===pstEditor&&e.god===pkGod()&&e.series===pkSeries()&&!e.busy;
+function pstLeave(){
+  const e=pstEditor;
+  if(!e&&cardsSection!=='packs')return true;
+  if(e?.busy){decorSay('pk-message','Дождитесь завершения операции.');return false}
+  if(e?.ready&&(e.batch||!pstSame(e.initial,pstBody(false)))&&
+     !confirm('Закрыть «'+pstName(e)+'»? Несохранённые правки и очередь файлов будут потеряны. Загруженные слои останутся.'))return false;
+  ++pstListVersion;
+  pstEditor=null;
+  clearTimeout(pstAutoTimer);
+  if(pstDrag)pstDrop();
+  pstLayout=pstPack=pstDefaults=null;
+  return true;
 }
-
-function pstRenderList(){
-  var box = document.getElementById('pst-list');
-  if (!pstRows.length){
-    box.innerHTML = '<div style="opacity:.7">Богов пока нет — заведи их в разделе «Боги»</div>';
-    return;
-  }
-  box.innerHTML = '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px">'
-    + pstRows.map(function(g){
-        var state = g.poster_url ? 'постер собран'
-                  : (g.pack_complete ? 'пак полный, постера нет'
-                                     : 'пак ' + g.slots + '/9');
-        var color = g.poster_url ? '#5a5' : (g.pack_complete ? 'var(--text)' : '#c66');
-        return '<div style="border:1px solid var(--border);border-radius:10px;padding:8px;cursor:pointer" '
-             + 'onclick="pstOpen(' + jsArg(g.god) + ')">'
-             + '<div style="height:150px;display:flex;align-items:center;justify-content:center;'
-             + 'background:var(--border);border-radius:6px;overflow:hidden">'
-             + (g.poster_url
-                 ? '<img src="' + g.poster_url + '" style="max-width:100%;max-height:150px;object-fit:contain">'
-                 : '<span style="opacity:.5;font-size:12px">нет постера</span>')
-             + '</div>'
-             + '<div style="font-weight:600;font-size:13px;margin-top:6px">' + escapeHtmlText(g.god) + '</div>'
-             + '<div style="font-size:11px;color:' + color + '">' + state + '</div>'
-             + '</div>';
-      }).join('') + '</div>';
-}
-
-function pstRowFor(god){
-  var out = null;
-  pstRows.forEach(function(g){ if (g.god === god) out = g; });
-  return out;
-}
-
-/* Открыть бога: переключаем на редактор, подтягиваем пак и сохранённые тексты */
-function pstOpen(god){
-  document.getElementById('pk-list-view').style.display = 'none';
-  document.getElementById('pk-edit-view').style.display = 'block';
-  document.getElementById('pst-title').textContent = god;
-  document.getElementById('pk-god').value = god;
-  document.getElementById('pk-series').value = pstSeries();
-  pkState = {};
-
-  var row = pstRowFor(god) || {};
-  var t = row.texts || {};
-  ['archetype','role','motto','behind'].forEach(function(k){
-    var el = document.getElementById('pst-' + k);
-    if (el) el.value = t[k] || '';
-  });
-  document.getElementById('pst-notes').innerHTML = '';
-  pstLoadArts(god).then(function(){
-    /* ⚠️ ВОЗВРАЩАЕМ СОХРАНЁННЫЙ ВЫБОР ПОСЛЕ загрузки списка: поставить
-       значение в пустой select нельзя, оно тихо сбрасывается на пустое */
-    var saved = (row.layout || {}).art_url || '';
-    var sel = document.getElementById('pst-art');
-    if (saved && sel){
-      var has = false;
-      for (var i = 0; i < sel.options.length; i++) if (sel.options[i].value === saved) has = true;
-      if (!has){
-        var o = document.createElement('option');
-        o.value = saved; o.textContent = 'сохранённый арт';
-        sel.appendChild(o);
-      }
-      sel.value = saved;
-      pstArtChanged();
-    }
-  });
-  pstLoadLayoutAndPreview(god);
-  document.getElementById('pst-preview').innerHTML = row.poster_url
-    ? pstPreviewShell('<img src="' + row.poster_url + '?t=' + Date.now()
-        + '" style="display:block;width:100%;border-radius:10px">')
-    : '';
+async function pstLoadList(origin=null){
   pkInit();
-  pkLoad();
-}
-
-function pstBackToList(){
-  document.getElementById('pk-edit-view').style.display = 'none';
-  document.getElementById('pk-list-view').style.display = 'block';
-  pstLoadList();
-}
-
-var pstArts = [];
-
-/* Список артов бога. ⚠️ ГРУЗИМ ПРИ ОТКРЫТИИ БОГА, А НЕ ПРИ СБОРКЕ: увидеть,
-   что подставится, надо ДО того, как жать «собрать» */
-async function pstLoadArts(god){
-  var sel = document.getElementById('pst-art');
-  if (!sel) return;
-  sel.innerHTML = '<option value="">арт бога — выбрать автоматически</option>';
-  pstArts = [];
-  try {
-    var r = await fetch(API + '/cards/admin/poster-arts?god=' + encodeURIComponent(god)
-                        + '&x_admin_token=' + encodeURIComponent(ADMIN_TOKEN));
-    var d = await r.json();
-    pstArts = d.arts || [];
-    var auto = (d.auto || {});
-    if (auto.url){
-      sel.options[0].text = 'арт бога — автоматически'
-        + (auto.framed ? ' (готовая карточка целиком)' : ' (чистый арт)');
-    } else {
-      sel.options[0].text = 'арт бога — автоматически (нечего подставить)';
+  pstCache=Date.now();
+  const version=++pstListVersion,series=pstSeries(),box=deco('pst-list');
+  deco('pk-edit-view').hidden=true;
+  deco('pk-list-view').hidden=false;
+  pstRows=[];
+  box.textContent='Загрузка…';
+  try{
+    const rows=await pstReadRows(series);
+    if(version!==pstListVersion||series!==pstSeries())return;
+    pstRows=rows;
+    pstRenderList(series);
+    if(origin){
+      frBody().scrollTop=origin.scroll;
+      const button=[...box.children].find(b=>b.dataset.god===origin.god);
+      (button||deco('pk-list-series')).focus({preventScroll:true});
+      button?.scrollIntoView({block:'nearest'});
     }
-    pstArts.forEach(function(a){
-      var o = document.createElement('option');
-      o.value = a.url; o.textContent = a.title;
-      sel.appendChild(o);
-    });
-  } catch(e){}
-  pstArtChanged();
+  }catch(err){
+    if(version===pstListVersion)box.textContent='Список не загружен. '+err.message+' Нажмите «Обновить».';
+  }
 }
-
+function pstFresh(url){
+  if(!url||url.startsWith('data:'))return url;
+  return url+(url.includes('?')?'&':'?')+'t='+pstCache;
+}
+let pstCache=Date.now();
+function pstPicture(url,alt){
+  const img=rewardNode('img');
+  img.alt=alt;img.src=pstFresh(url);
+  return img;
+}
+function pstRenderList(series){
+  const box=deco('pst-list');
+  box.replaceChildren();
+  if(!pstRows.length)box.textContent='Богов пока нет. Добавьте их в разделе «Боги».';
+  for(const row of pstRows){
+    const b=rewardButton('',()=>{
+      pstOrigin={god:row.god,scroll:frBody().scrollTop};
+      pstOpen(row.god,series);
+    },'pk-stack pk-tile');
+    b.dataset.god=row.god;
+    if(row.poster_url)b.append(pstPicture(row.poster_url,''));
+    b.append(rewardNode('strong',row.god),rewardNode('span','Пак '+row.slots+'/9 · '+(row.poster_url?'есть шаблон':'нет шаблона')));
+    box.append(b);
+  }
+}
+function pstRowFor(god,rows=pstRows){return rows.find(r=>r.god===god)}
+function pstPair(e){
+  deco('pk-god').value=e.god;
+  deco('pk-series').value=e.series;
+  const sel=deco('pk-known');
+  sel.value=e.god+'|'+e.series;
+  if(sel.selectedIndex<0)sel.selectedIndex=0;
+}
+async function pstOpen(god,series=pstSeries(),force=false){
+  const prev=pstEditor;
+  if(prev&&(!force&&prev.god===god&&prev.series===series||!pstLeave())){pstPair(prev);return}
+  ++pstListVersion;
+  const e=pstEditor={god,series,version:0};
+  pstCache=Date.now();
+  pstSel='frame';pkState={};
+  deco('pk-list-view').hidden=true;deco('pk-edit-view').hidden=false;
+  deco('pst-title').textContent=pstName(e);
+  deco('pk-work').hidden=deco('pk-bar-wrap').hidden=deco('pk-resume').hidden=true;
+  for(const id of ['pk-status','pst-notes','pst-preview','pst-live','pst-layout','pk-grid'])deco(id).replaceChildren();
+  deco('pk-known').replaceChildren(new Option('Выбрать пак',''));
+  pstPair(e);
+  const msg=deco('pk-message');
+  msg.textContent='Загрузка…';
+  if(!prev){
+    frBody().scrollTop=0;
+    deco('pk-edit-view').querySelector('button').focus({preventScroll:true});
+  }
+  pkFillGods();pkLoadKnown(e);
+  try{
+    decorCheck(god&&god.length<=80,'Укажите имя бога до 80 знаков.');
+    await pstLoadLayoutAndPreview(e);
+  }catch(err){
+    if(e!==pstEditor)return;
+    deco('pk-work').hidden=true;
+    msg.replaceChildren(rewardNode('div','Редактор не загружен. '+err.message),rewardButton('Повторить',()=>pstOpen(e.god,e.series,true)));
+  }
+}
+function pstBackToList(){if(pstLeave())pstLoadList(pstOrigin)}
 function pstArtChanged(){
-  var sel = document.getElementById('pst-art');
-  var th = document.getElementById('pst-art-thumb');
-  if (!sel || !th) return;
-  if (sel.value){ th.src = sel.value; th.style.display = 'block'; }
-  else { th.removeAttribute('src'); th.style.display = 'none'; }
+  const thumb=deco('pst-art-thumb'),url=pstArtUrl();
+  thumb.hidden=!url;
+  if(url)thumb.src=url;else thumb.removeAttribute('src');
+  if(pstCurrent(pstEditor)){pstLiveInit();pstRefreshLayers();pstChanged()}
 }
 
 function pstBody(commit){
   var v = function(id){ var e = document.getElementById(id); return e ? e.value.trim() : ''; };
-  return { god: pkGod(), series_key: pkSeries(),
+  return { god: pstEditor.god, series_key: pstEditor.series,
            archetype: v('pst-archetype'), role: v('pst-role'),
            motto: v('pst-motto'), behind: v('pst-behind'),
            art_url: v('pst-art'), layout: pstLayoutFromForm(), commit: !!commit };
@@ -20503,36 +20376,67 @@ function pstLayoutFromForm(){
    нового эндпоинта заводить не пришлось */
 var pstPack = null;
 
-async function pstLoadPack(god){
-  pstPack = null;
-  try {
-    var d = await fetch(API + '/cards/admin/asset-pack?god=' + encodeURIComponent(god)
-              + '&series_key=' + encodeURIComponent(pstSeries())
-              + '&x_admin_token=' + encodeURIComponent(ADMIN_TOKEN))
-              .then(function(r){ return r.json(); });
-    var by = {};
-    (d.slots || []).forEach(function(s){ by[s.slot] = s; });
-    pstPack = by;
-  } catch(e){ pstPack = null; }
+const pstQuery=e=>'?god='+encodeURIComponent(e.god)+'&series_key='+encodeURIComponent(e.series);
+const pstObject=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+function pstSame(a,b){
+  return a===b||!!(a&&b&&typeof a==='object'&&typeof b==='object'&&
+    Array.isArray(a)===Array.isArray(b)&&Object.keys(a).length===Object.keys(b).length&&
+    Object.keys(a).every(k=>Object.hasOwn(b,k)&&pstSame(a[k],b[k])));
 }
-
-async function pstLoadLayoutAndPreview(god){
-  await pstLoadPack(god);
-  await pstLoadLayout(god);
+async function pstReadRows(series){
+  decorCheck(/^[a-z0-9_-]{0,60}$/.test(series),'В ключе сезона допустимы a–z, цифры, дефис и подчёркивание. До 60 знаков.');
+  const d=await seasonRead('posters?series_key='+encodeURIComponent(series));
+  decorCheck(d?.series_key===series&&Array.isArray(d.gods)&&d.gods.every(g=>
+    typeof g?.god==='string'&&g.god.trim()&&typeof g.poster_url==='string'&&Number.isInteger(g.slots)&&
+    g.slots>=0&&g.slots<=9&&pstObject(g.layout)&&pstObject(g.texts))&&
+    new Set(d.gods.map(g=>g.god)).size===d.gods.length,'Список постеров не получен.');
+  return d.gods;
 }
-
-async function pstLoadLayout(god){
-  var box = document.getElementById('pst-layout');
-  if (!box) return;
-  try {
-    var d = await fetch(API + '/cards/admin/poster-layout?god=' + encodeURIComponent(god)
-                        + '&series_key=' + encodeURIComponent(pstSeries())
-                        + '&x_admin_token=' + encodeURIComponent(ADMIN_TOKEN))
-                        .then(function(r){ return r.json(); });
-    pstLayout = d.layout;
-    pstDefaults = d.defaults;
-  } catch(e){ return; }
-  pstRenderLayout();
+async function pstLoadPack(e){
+  const d=await seasonRead('asset-pack'+pstQuery(e));
+  decorCheck(d?.god===e.god&&d.series_key===e.series&&Array.isArray(d.slots)&&d.slots.length===9&&
+    PK_SLOTS.every(k=>d.slots.some(s=>s?.slot===k&&typeof s.loaded==='boolean'&&typeof s.url==='string'&&
+      !!s.url===s.loaded&&pstObject(s.geometry))),'Нет данных о слоях пака.');
+  return Object.fromEntries(d.slots.map(s=>[s.slot,s]));
+}
+async function pstLoadArts(e){
+  const d=await seasonRead('poster-arts?god='+encodeURIComponent(e.god));
+  decorCheck(d?.god===e.god&&typeof d.auto?.url==='string'&&Array.isArray(d.arts)&&
+    d.arts.every(a=>a?.url&&typeof a.title==='string'),'Не удалось проверить портреты.');
+  return d;
+}
+async function pstLoadLayout(e){
+  const d=await seasonRead('poster-layout'+pstQuery(e));
+  decorCheck([d?.layout,d?.defaults].every(l=>l&&['scene','art','frame','fx'].every(k=>Number.isFinite(l[k]?.scale))&&
+    PST_PLATES.every(k=>Number.isFinite(l.rows?.[k]?.fw))&&Number.isFinite(l.qr?.w)&&
+    Array.isArray(l.band)&&l.band.length===2&&Array.isArray(l.hidden)&&pstObject(l.shadow)&&pstObject(l.plates)),
+    'Раскладка не получена.');
+  return d;
+}
+async function pstLoadLayoutAndPreview(e){
+  const [rows,pack,arts,data]=await Promise.all([pstReadRows(e.series),pstLoadPack(e),pstLoadArts(e),pstLoadLayout(e)]);
+  if(pstEditor!==e)return;
+  const row=pstRowFor(e.god,rows);
+  decorCheck(row,'Бог не найден. Проверьте имя.');
+  decorCheck(row.slots===Object.values(pack).filter(s=>s.loaded).length);
+  e.row=row;e.auto=arts.auto;
+  pstPack=pack;pstLayout=data.layout;pstDefaults=data.defaults;
+  const select=deco('pst-art'),saved=row.layout.art_url||'';
+  select.replaceChildren(new Option(!e.auto.url?'Автоматически · нет портрета':
+    e.auto.framed?'Автоматически · готовая карточка':'Автоматически · портрет',''));
+  for(const a of arts.arts)select.add(new Option(a.title,a.url));
+  if(saved&&!arts.arts.some(a=>a.url===saved))select.add(new Option('Сохранённый портрет',saved));
+  select.value=saved;
+  for(const k of pstFields)deco('pst-'+k).value=row.texts[k]||'';
+  const slug=sgSlug(e.god);
+  decorCheck(!slug||!rows.some(r=>r.god!==e.god&&sgSlug(r.god)===slug),'Совпадают ключи двух богов. Редактирование остановлено.');
+  deco('pk-work').hidden=false;
+  deco('pk-message').replaceChildren();
+  deco('pst-delete').hidden=!row.poster_url;
+  pkRenderGrid();pstArtChanged();pstRenderLayout();
+  if(row.poster_url)pstShowImage(row.poster_url,'Сохранённый шаблон');
+  e.initial=pstBody(false);
+  e.ready=true;
 }
 
 var pstDefaults = null;
@@ -20584,7 +20488,7 @@ function pstGeom(){
   var art = pstArtSize();
   if (art){
     var kk = Math.min(g.window.w / art.w, g.window.h / art.h)
-             * Math.max(0.5, Math.min(3, parseFloat(L.art.scale) || 1));
+             * Math.max(0.2, Math.min(3, parseFloat(L.art.scale) || 1));
     var aw = art.w * kk, ah = art.h * kk;
     g.art = { x: g.window.x + (g.window.w - aw) / 2 + (parseFloat(L.art.dx) || 0) * g.window.w,
               y: g.window.y + (g.window.h - ah) / 2 + (parseFloat(L.art.dy) || 0) * g.window.h,
@@ -20623,7 +20527,7 @@ function pstGeom(){
 
   if (auto.length){
     var band = L.band || [0.545, 0.985];
-    var gap = (L.gap == null ? 0.004 : L.gap) * PST_H;
+    var gap = (L.gap || 0.004) * PST_H;
     var bandH = (band[1] - band[0]) * PST_H;
     var need = 0;
     auto.forEach(function(s){ need += items[s].sz.h * items[s].k; });
@@ -20667,10 +20571,7 @@ function pstArtSize(){
 }
 
 function pstArtUrl(){
-  var sel = document.getElementById('pst-art');
-  if (sel && sel.value) return sel.value;
-  var a = (pstArts || []).find(function(x){ return x.suggested; });
-  return a ? a.url : '';
+  return deco('pst-art').value || pstEditor?.auto?.url || '';
 }
 
 /* Слои, которые можно выбрать. Порядок — снизу вверх, как рисует сервер */
@@ -20694,35 +20595,34 @@ var PST_LAYERS = [
    плюс две подвижные метки — верх и низ выбранного слоя. По ней сверяют
    положение между богами, когда раскладку переносят с одного на другого */
 function pstRulerHtml(){
-  var h = '<div id="pst-ruler" style="position:relative;width:34px;flex:none;'
-        + 'font-size:8px;color:var(--text-faint);user-select:none">';
+  var h = '<div id="pst-ruler" style="position:relative;width:48px;flex:none;'
+        + 'font-size:11px;color:var(--text-dim);user-select:none">';
   for (var p = 0; p <= 100; p += 5){
     var big = (p % 25 === 0);
     h += '<div style="position:absolute;right:0;top:' + p + '%;height:0;'
        + 'border-top:1px solid var(--line);width:' + (big ? '12px' : '6px') + '"></div>';
-    if (big) h += '<div style="position:absolute;right:14px;top:' + p + '%;'
+    if (big) h += '<div style="position:absolute;right:23px;top:' + p + '%;'
        + 'transform:translateY(-50%);white-space:nowrap">' + p + '</div>';
   }
-  h += '<div id="pst-ruler-a" style="position:absolute;right:0;width:100%;height:0;'
+  h += '<div id="pst-ruler-a" style="position:absolute;right:0;width:12px;height:0;'
      + 'border-top:1px solid #4a86ff;display:none"></div>'
-     + '<div id="pst-ruler-b" style="position:absolute;right:0;width:100%;height:0;'
+     + '<div id="pst-ruler-b" style="position:absolute;right:0;width:12px;height:0;'
      + 'border-top:1px solid #4a86ff;opacity:.55;display:none"></div>'
-     + '<div id="pst-ruler-lbl" style="position:absolute;right:14px;color:#4a86ff;'
-     + 'font-weight:700;display:none;white-space:nowrap"></div>';
+     ;
   return h + '</div>';
 }
 
 function pstLiveShell(){
-  var h = '<div style="display:flex;gap:4px;align-items:stretch;max-width:378px">'
+  var h = '<div style="display:flex;gap:16px;align-items:stretch;max-width:410px">'
         + pstRulerHtml()
         + '<div id="pst-live-wrap" style="position:relative;flex:1;'
         + 'aspect-ratio:1080/1350;border-radius:10px;overflow:hidden;background:#efe9e1;'
         + 'touch-action:none;user-select:none;cursor:grab">';
   var img = function(id, src){
-    return '<img id="' + id + '" src="' + (src || '') + '" alt=""'
+    return '<img id="' + id + '" src="' + elEsc(src || '') + '" alt=""'
          + ' style="position:absolute;display:' + (src ? 'block' : 'none') + ';pointer-events:none">';
   };
-  var u = function(slot){ return (pstPack && pstPack[slot] && pstPack[slot].url) || ''; };
+  var u = function(slot){ return pstFresh(pstPack?.[slot]?.url); };
   h += img('pst-live-scene', u('scene'));
   h += img('pst-live-art', pstArtUrl());
   h += img('pst-live-frame', u('frame'));
@@ -20744,9 +20644,9 @@ function pstLiveShell(){
      + 'onpointerdown="pstGrab(event,\'move\')">'
      + ['nw','ne','sw','se'].map(function(c){
          return '<div class="pst-h" data-c="' + c + '" onpointerdown="pstGrab(event,\'' + c + '\')" '
-              + 'style="position:absolute;width:16px;height:16px;background:#fff;border:2px solid #4a86ff;'
-              + 'border-radius:50%;' + (c[0]==='n'?'top:-9px':'bottom:-9px') + ';'
-              + (c[1]==='w'?'left:-9px':'right:-9px') + ';cursor:' + c + '-resize"></div>';
+              + 'style="position:absolute;width:min(16px,32%);height:min(16px,32%);background:#fff;border:2px solid #4a86ff;'
+              + 'border-radius:50%;' + (c[0]==='n'?'top:0':'bottom:0') + ';'
+              + (c[1]==='w'?'left:0':'right:0') + ';cursor:' + c + '-resize"></div>';
        }).join('')
      + '</div>';
   h += '</div></div>';
@@ -20813,21 +20713,28 @@ function pstLiveDraw(){
     if (box){ sb.style.display = 'block'; put('pst-sel-box', box); }
     else sb.style.display = 'none';
   }
+  if(sb&&box){
+    // На маленькой плашке остаётся место для перемещения. Масштаб доступен на ползунке.
+    const corners=sb.clientHeight>=44&&sb.clientWidth>=44;
+    for(const h of sb.children)h.hidden=!corners;
+  }
   var lbl = document.getElementById('pst-sel-info');
-  if (lbl) lbl.innerHTML = pstSelInfo();
+  if (lbl) lbl.textContent = pstSelInfo();
 
   var ra = document.getElementById('pst-ruler-a');
   var rb = document.getElementById('pst-ruler-b');
-  var rl = document.getElementById('pst-ruler-lbl');
-  if (ra && rb && rl){
-    if (box){
-      var t0 = box.y / PST_H * 100, t1 = (box.y + box.h) / PST_H * 100;
-      ra.style.display = rb.style.display = rl.style.display = 'block';
-      ra.style.top = t0 + '%'; rb.style.top = t1 + '%';
-      rl.style.top = t0 + '%';
-      rl.style.transform = 'translateY(-100%)';
-      rl.textContent = Math.round(t0) + '–' + Math.round(t1);
-    } else ra.style.display = rb.style.display = rl.style.display = 'none';
+  if(ra&&rb&&box){
+    const t0=box.y/PST_H*100,t1=(box.y+box.h)/PST_H*100;
+    ra.style.top=Math.min(100,Math.max(0,t0))+'%';
+    rb.style.top=Math.min(100,Math.max(0,t1))+'%';
+    ra.style.display=rb.style.display='block';
+    if(lbl)lbl.append(' · '+Math.round(t0)+'–'+Math.round(t1)+'%');
+  }else if(ra&&rb)ra.style.display=rb.style.display='none';
+  if(lbl&&PST_PLATES.includes(pstSel)&&pstLayout.plates[pstSel]){
+    const link=rewardNode('a','Вернуть в полосу');
+    link.href='#';
+    link.onclick=ev=>{ev.preventDefault();pstUnpin(pstSel);deco('pst-layer-'+pstSel).focus({preventScroll:true})};
+    lbl.append(link);
   }
 }
 
@@ -20864,17 +20771,13 @@ function pstSelInfo(){
     return 'масштаб ' + f(L[s].scale) + ' · сдвиг ' + f(L[s].dx) + ' / ' + f(L[s].dy);
   var p = (L.plates || {})[s];
   return p ? ('своё место ' + f(p.x) + ' / ' + f(p.y) + ' · ширина ' + f((L.rows[s]||{}).fw)
-              + ' <a href="#" onclick="pstUnpin(\'' + s + '\');return false">вернуть в полосу</a>')
+             )
            : ('в автоукладке · ширина ' + f((L.rows[s]||{}).fw));
 }
 
 function pstSelect(id){
-  pstSel = id;
-  var box = document.getElementById('pst-layer-list');
-  if (box) Array.prototype.forEach.call(box.children, function(el){
-    el.style.background = el.dataset.layer === id ? 'var(--lav-dim)' : 'transparent';
-  });
-  pstLiveDraw();
+  if(!pstCurrent(pstEditor)||pstDrag)return;
+  pstSel=id;pstRefreshLayers();pstLiveDraw();
 }
 
 /* ⚠️ ПЛАШКА ОТКАЛЫВАЕТСЯ ПРИ ПЕРВОМ ЖЕ ПЕРЕТАСКИВАНИИ. Иначе автоукладка
@@ -20903,12 +20806,12 @@ function pstToggle(slot){
   pstLayout.hidden = pstLayout.hidden || [];
   var i = pstLayout.hidden.indexOf(slot);
   if (i >= 0) pstLayout.hidden.splice(i, 1); else pstLayout.hidden.push(slot);
-  pstRenderLayout();
+  pstRefreshLayers();pstChanged();
 }
 
 function pstUnpin(slot){
   if (pstLayout && pstLayout.plates) delete pstLayout.plates[slot];
-  pstLiveDraw();
+  pstRefreshLayers();pstChanged();
 }
 
 /* ═══ ПЕРЕТАСКИВАНИЕ И МАСШТАБ ═════════════════════════════════════════════
@@ -20917,6 +20820,7 @@ function pstUnpin(slot){
 var pstDrag = null;
 
 function pstGrab(e, what){
+  if(!pstCurrent(pstEditor)||pstDrag||e.button!==0)return;
   e.preventDefault(); e.stopPropagation();
   var wrap = document.getElementById('pst-live-wrap');
   if (!wrap || !pstLayout) return;
@@ -20930,23 +20834,30 @@ function pstGrab(e, what){
               x0: (e.clientX - r.left) / r.width,
               y0: (e.clientY - r.top) / r.height,
               snap: JSON.parse(JSON.stringify(pstLayout)) };
-  if (['name','archetype','role','motto','behind'].indexOf(pstSel) >= 0 && what === 'move'){
-    pstPin(pstSel);
-    pstDrag.snap = JSON.parse(JSON.stringify(pstLayout));
-  }
+  pstDrag.pointer=e.pointerId;
   wrap.setPointerCapture && wrap.setPointerCapture(e.pointerId);
   window.addEventListener('pointermove', pstMove);
   window.addEventListener('pointerup', pstDrop);
+  window.addEventListener('pointercancel', pstDrop);
 }
 
 function pstMove(e){
-  if (!pstDrag || !pstLayout) return;
+  if (!pstDrag || !pstLayout || e.pointerId!==pstDrag.pointer) return;
   var r = pstDrag.r, S = pstDrag.snap, s = pstSel;
   var x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
   var ddx = x - pstDrag.x0, ddy = y - pstDrag.y0;
   var rnd = function(v){ return Math.round(v * 1000) / 1000; };
   var isPlate = ['name','archetype','role','motto','behind'].indexOf(s) >= 0;
 
+  if(!pstDrag.moved){
+    if(Math.hypot(ddx*r.width,ddy*r.height)<2)return;
+    pstDrag.moved=true;
+    pstInvalidate();
+    if(isPlate&&pstDrag.what==='move'){
+      pstPin(s);
+      S=pstDrag.snap=pstLayoutFromForm();
+    }
+  }
   if (pstDrag.what === 'move'){
     if (s === 'plates-all'){
       /* Двигаем полосу автоукладки И каждую откреплённую — одним жестом,
@@ -20982,7 +20893,7 @@ function pstMove(e){
     if (s === 'plates-all')
       pstLayout.plates_scale = rnd(Math.max(0.2, Math.min(3, (S.plates_scale || 1) * f)));
     else if (s === 'qr') pstLayout.qr.w = rnd(Math.max(0.04, Math.min(0.6, S.qr.w * f)));
-    else if (s === 'art') pstLayout.art.scale = rnd(Math.max(0.5, Math.min(3, S.art.scale * f)));
+    else if (s === 'art') pstLayout.art.scale = rnd(Math.max(0.2, Math.min(3, S.art.scale * f)));
     else if (isPlate){
       var fw = ((S.rows[s] || {}).fw) || 0.4;
       pstLayout.rows[s].fw = rnd(Math.max(0.1, Math.min(0.9, fw * f)));
@@ -20992,79 +20903,86 @@ function pstMove(e){
   pstLiveDraw();
 }
 
-function pstDrop(){
+function pstDrop(e){
+  if(e&&e.pointerId!==pstDrag?.pointer)return;
+  window.removeEventListener('pointercancel',pstDrop);
   window.removeEventListener('pointermove', pstMove);
   window.removeEventListener('pointerup', pstDrop);
   if (!pstDrag) return;
-  pstDrag = null;
-  pstSyncSliders();
-  pstAutoPreview();
+  const moved=pstDrag.moved;
+  pstDrag=null;
+  if(moved&&pstEditor){pstSyncSliders();pstChanged()}
 }
 
 /* ═══ ПАНЕЛЬ ═══════════════════════════════════════════════════════════════ */
-function pstRenderLayout(){
-  var L = pstLayout;
-  if (!L) return;
-  L.plates = L.plates || {};
-  L.hidden = L.hidden || [];
-  if (L.plates_scale == null) L.plates_scale = 1;
-  L.shadow = L.shadow || { opacity: 0.35, blur: 38, dy: 14 };
-  ['scene','frame','fx'].forEach(function(k){ L[k] = L[k] || { scale:1, dx:0, dy:0 }; });
-
-  var live = document.getElementById('pst-live');
-  if (live) live.innerHTML = pstLiveShell();
-
-  var sl = function(label, id, val, min, max, step){
-    return '<div style="flex:1;min-width:150px">'
-      + '<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-faint)">'
-        + '<span>' + label + '</span><span id="' + id + '-v">' + val + '</span></div>'
-      + '<input id="' + id + '" type="range" min="' + min + '" max="' + max + '" step="' + step + '"'
-      + ' value="' + val + '" oninput="pstOnSlide(this)" style="width:100%">'
-      + '</div>';
-  };
-
-  var h = '<div style="border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:10px;display:flex;flex-direction:column;gap:8px">'
-    + '<div style="font-size:12px;font-weight:600">Слои постера</div>'
-    + '<div style="font-size:11px;color:var(--text-faint);line-height:1.45">'
-    + 'Выбери слой и тяни прямо по картинке: середина двигает, углы и колесо мыши — масштаб. '
-    + 'Результат виден сразу. Плашка, которую подвинули, выходит из автоукладки.</div>'
-    + '<div id="pst-layer-list" style="display:flex;flex-wrap:wrap;gap:4px">';
-  PST_LAYERS.forEach(function(l){
-    var loaded = l.id === 'art' ? true : !!(pstPack && pstPack[l.id] && pstPack[l.id].url);
-    var isPlate = PST_PLATES.indexOf(l.id) >= 0;
-    var off = isPlate && (L.hidden || []).indexOf(l.id) >= 0;
-    h += '<div data-layer="' + l.id + '" onclick="pstSelect(\'' + l.id + '\')"'
-      + ' style="padding:5px 9px;border-radius:8px;cursor:pointer;font-size:12px;'
-      + 'display:flex;align-items:center;gap:6px;'
-      + 'border:1px solid var(--line);' + (loaded ? '' : 'opacity:.45;')
-      + (l.group ? 'font-weight:700;' : '')
-      + 'background:' + (pstSel === l.id ? 'var(--lav-dim)' : 'transparent') + '">'
-      + (isPlate ? '<input type="checkbox" ' + (off ? '' : 'checked')
-                 + ' onclick="event.stopPropagation();pstToggle(\'' + l.id + '\')" '
-                 + 'title="показывать плашку" style="margin:0">' : '')
-      + '<span' + (off ? ' style="text-decoration:line-through;opacity:.55"' : '') + '>'
-      + elEsc(l.name) + '</span>' + (loaded ? '' : ' · нет') + '</div>';
-  });
-  h += '</div>'
-    + '<div id="pst-sel-info" style="font-size:11px;color:var(--text-faint)"></div>'
-    + '<div style="display:flex;gap:10px;flex-wrap:wrap">'
-      + sl('зазор в автоукладке', 'pl-gap', L.gap, -0.06, 0.05, 0.002)
-      + sl('масштаб выбранного', 'pl-sel-scale', pstSelScale(), 0.1, 3, 0.01)
-    + '</div>'
-    + '<div style="display:flex;gap:10px;flex-wrap:wrap">'
-      + sl('тень: яркость', 'pl-shadow-op', L.shadow.opacity, 0, 0.8, 0.01)
-      + sl('тень: размытие', 'pl-shadow-blur', L.shadow.blur, 4, 90, 2)
-      + sl('тень: сдвиг вниз', 'pl-shadow-dy', L.shadow.dy, 0, 60, 1)
-    + '</div>'
-    + '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">'
-      + '<button class="action-btn" onclick="pstResetLayout()">Вернуть по умолчанию</button>'
-      + '<button class="action-btn" onclick="pstPreview()">Сверить рендером</button>'
-      + '<label style="display:flex;align-items:center;gap:6px;font-size:12px;margin-left:auto">'
-        + '<input type="checkbox" id="pl-auto"> сверять после каждой правки</label>'
-    + '</div>'
-    + '</div>';
-  document.getElementById('pst-layout').innerHTML = h;
+function pstLiveInit(){
+  const live=deco('pst-live');
+  live.innerHTML=pstLiveShell();
+  const art=deco('pst-live-art');
+  art.onload=()=>{if(art.isConnected)pstLiveDraw()};
+  deco('pst-live-frame').hidden=!deco('pst-art').value&&!!pstEditor.auto.framed;
+  deco('pst-sel-box').addEventListener('wheel',ev=>{
+    if(!ev.altKey||!pstCurrent(pstEditor)||pstDrag)return;
+    ev.preventDefault();
+    const el=deco('pl-sel-scale');
+    el.value=pstSelScale()*(ev.deltaY<0?1.05:1/1.05);
+    pstOnSlide(el);
+  },{passive:false});
   pstLiveDraw();
+}
+function pstRefreshLayers(){
+  for(const l of PST_LAYERS){
+    const b=deco('pst-layer-'+l.id);
+    if(!b)continue;
+    const loaded=l.group?PST_PLATES.some(k=>pstPack[k].loaded):l.id==='art'?pstArtUrl():pstPack[l.id].loaded;
+    b.textContent=l.name+(!loaded?' · нет':pstLayout.hidden.includes(l.id)?' · скрыта':'');
+    b.setAttribute('aria-pressed',String(pstSel===l.id));
+    const check=deco('pl-visible-'+l.id);
+    if(check)check.checked=!pstLayout.hidden.includes(l.id);
+  }
+  pstSyncSliders();
+}
+function pstRenderLayout(){
+  const L=pstLayout,box=deco('pst-layout'),auto=deco('pl-auto')?.checked;
+  const list=rewardNode('div','','pk-cells');
+  list.id='pst-layer-list';
+  for(const l of PST_LAYERS){
+    const line=rewardNode('div','','pk-layer'),b=rewardButton(l.name,()=>pstSelect(l.id));
+    b.id='pst-layer-'+l.id;
+    line.append(b);
+    if(PST_PLATES.includes(l.id)){
+      const check=rewardNode('input');
+      check.type='checkbox';check.id='pl-visible-'+l.id;
+      check.setAttribute('aria-label','Показать: '+l.name);
+      check.onchange=()=>pstToggle(l.id);
+      line.append(check);
+    }
+    list.append(line);
+  }
+  const info=rewardNode('div');info.id='pst-sel-info';
+  const ranges=rewardNode('div','','pk-cells');
+  function slider(label,id,value,min,max,step){
+    const row=rewardNode('label'),title=rewardNode('span',label+' · '),out=rewardNode('span',value);
+    out.id=id+'-v';title.append(out);
+    const el=rewardNode('input');
+    Object.assign(el,{id,type:'range',min,max,step,value,oninput:()=>pstOnSlide(el)});
+    row.append(title,el);ranges.append(row);
+  }
+  slider('Зазор','pl-gap',L.gap,-.06,.05,.001);
+  slider('Масштаб','pl-sel-scale',pstSelScale(),.2,3,.001);
+  slider('Яркость тени','pl-shadow-op',L.shadow.opacity,0,.8,.01);
+  slider('Размытие','pl-shadow-blur',L.shadow.blur,4,90,2);
+  slider('Сдвиг тени вниз','pl-shadow-dy',L.shadow.dy,0,60,1);
+  const label=rewardNode('label','','pk-check'),check=rewardNode('input');
+  check.type='checkbox';check.id='pl-auto';check.checked=!!auto;
+  check.onchange=pstAutoPreview;
+  label.append(rewardNode('span','Сверять после каждой правки'),check);
+  const actions=rewardNode('div','','pk-row');
+  actions.append(rewardButton('Сбросить раскладку',pstResetLayout),rewardButton('Сверить рендером',()=>pstPreview()));
+  box.replaceChildren(rewardNode('strong','Слои постера'),
+    rewardNode('div','Выберите слой и перетащите его на постере. Масштаб меняют углы, ползунок или Alt и колесо мыши. Перемещённая плашка выходит из автоукладки.'),
+    list,info,ranges,label,actions);
+  pstRefreshLayers();pstLiveInit();
 }
 
 /* Масштаб выбранного слоя в понятиях этого слоя: у плашки это ширина поля,
@@ -21080,13 +20998,17 @@ function pstSelScale(){
 }
 
 function pstSyncSliders(){
-  var e = document.getElementById('pl-sel-scale');
-  if (e){ e.value = pstSelScale(); var v = document.getElementById('pl-sel-scale-v'); if (v) v.textContent = e.value; }
-  var g = document.getElementById('pl-gap');
-  if (g && pstLayout){ g.value = pstLayout.gap; var gv = document.getElementById('pl-gap-v'); if (gv) gv.textContent = g.value; }
+  const el=deco('pl-sel-scale');
+  if(!el||!pstLayout)return;
+  const [min,max]=pstSel==='qr'?[.04,.6]:PST_PLATES.includes(pstSel)?[.1,.9]:[.2,3];
+  el.min=min;el.max=max;el.value=pstSelScale();
+  deco('pl-sel-scale-v').textContent=el.value;
+  deco('pl-gap').value=pstLayout.gap;
+  deco('pl-gap-v').textContent=pstLayout.gap||'авто · 0.004';
 }
 
 function pstOnSlide(el){
+  if(!pstCurrent(pstEditor))return;
   var v = document.getElementById(el.id + '-v');
   if (v) v.textContent = el.value;
   var L = pstLayout; if (!L) return;
@@ -21103,7 +21025,7 @@ function pstOnSlide(el){
     else if (PST_PLATES.indexOf(s) >= 0) L.rows[s].fw = n;
     else L[s].scale = n;
   }
-  pstLiveDraw();
+  pstSyncSliders();pstChanged();
 }
 
 /* Совместимость: серверное превью и сохранение зовут эти две — накладки
@@ -21114,120 +21036,124 @@ function pstPreviewShell(inner){ return inner; }
 
 /* Сверка рендером теперь ПО ПРОСЬБЕ, а не на каждое движение: живой стенд
    и так показывает результат мгновенно, а сборка занимает секунду-две */
-var pstAutoTimer = null, pstBusy = false;
 
-function pstAutoPreview(){
-  var auto = document.getElementById('pl-auto');
-  if (auto && !auto.checked) return;
+
+var pstAutoTimer=null;
+function pstInvalidate(){
   clearTimeout(pstAutoTimer);
-  pstAutoTimer = setTimeout(function(){
-    if (pstBusy){ pstAutoPreview(); return; }
-    pstBusy = true;
-    pstPreview().finally(function(){ pstBusy = false; });
-  }, 350);
+  ++pstEditor.version;
+  deco('pst-preview').replaceChildren();
+  deco('pst-notes').replaceChildren();
+  deco('pst-motto').placeholder='Из раздела «Боги»';
 }
-
+function pstChanged(){
+  if(!pstCurrent(pstEditor))return;
+  pstInvalidate();pstLiveDraw();pstAutoPreview();
+}
+function pstAutoPreview(){
+  clearTimeout(pstAutoTimer);
+  const e=pstEditor;
+  if(!pstCurrent(e)||!deco('pl-auto')?.checked)return;
+  pstAutoTimer=setTimeout(()=>{
+    if(!pstCurrent(e)||!deco('pl-auto')?.checked)return;
+    if(e.previewing)pstAutoPreview();else pstPreview(true);
+  },450);
+}
 function pstResetLayout(){
-  if (!pstDefaults) return;
-  pstLayout = JSON.parse(JSON.stringify(pstDefaults));
-  pstRenderLayout();
+  if(!pstCurrent(pstEditor)||!pstDefaults)return;
+  pstLayout=JSON.parse(JSON.stringify(pstDefaults));
+  pstRenderLayout();pstChanged();
 }
-
-async function pstCompose(commit){
-  var notes = document.getElementById('pst-notes');
-  var prev = document.getElementById('pst-preview');
-  if (!pkGod()){ notes.innerHTML = '<span style="color:#c66">Не выбран бог</span>'; return null; }
-  notes.textContent = commit ? 'Сохраняю…' : 'Собираю…';
-  try {
-    var r = await fetch(API + '/cards/admin/poster-compose?x_admin_token=' + encodeURIComponent(ADMIN_TOKEN), {
-      method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify(pstBody(commit)) });
-    var d = await r.json().catch(function(){ return {}; });
-    if (!r.ok) throw new Error(d.detail || ('сервер ответил ' + r.status));
-    /* Замечания сборки показываем ВСЕГДА, даже когда всё получилось: «арт —
-       готовая карточка, свою рамку не рисуем» это не ошибка, но знать об этом
-       нужно, иначе непонятно, почему рамка выглядит иначе */
-    var head = '';
-    if (d.art){
-      head = d.art.url
-        ? '<span style="opacity:.75">Арт: '
-          + (d.art.manual ? 'выбран вручную' : 'подобран автоматически')
-          + (d.art.framed ? ', готовая карточка целиком' : ', чистый портрет') + '</span><br>'
-        : '<span style="color:#c66">Арта нет — окно осталось пустым</span><br>';
-    }
-    notes.innerHTML = head + ((d.notes || []).length
-      ? '<span style="color:#c66">' + (d.notes || []).map(escapeHtmlText).join('<br>') + '</span>'
-      : '<span style="color:#5a5">Готово</span>');
-    return d;
-  } catch(e){
-    notes.innerHTML = '<span style="color:#c66">Не собралось: ' + e.message + '</span>';
-    return null;
-  }
+function pstShowImage(url,title){
+  deco('pst-preview').replaceChildren(rewardNode('strong',title),pstPicture(url,title));
 }
-
-async function pstPreview(){
-  var d = await pstCompose(false);
-  if (!d || !d.preview_base64) return;
-  /* ⚠️ ПРЕВЬЮ ИЗ base64, А НЕ ССЫЛКОЙ: несохранённой сборки в хранилище нет,
-     и ссылаться пока не на что */
-  document.getElementById('pst-preview').innerHTML = pstPreviewShell(
-    '<img src="data:image/jpeg;base64,' + d.preview_base64
-    + '" style="display:block;width:100%;border-radius:10px">');
-  pstDrawOverlay();
-  pstPlaceHandles();
-  var m = document.getElementById('pst-motto');
-  if (m && !m.value && d.motto) m.placeholder = 'из «Богов»: ' + d.motto;
+async function pstCompose(commit,body=pstBody(commit)){
+  const r=await fetch(seasonUrl('poster-compose'),{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(body),retryMutation:false,signal:rewardSignal()});
+  if(r.status===403)adminTokenExpired();
+  const d=await r.json().catch(()=>null);
+  decorCheck(r.ok&&d?.status==='ok',d?.detail||decorUnknown);
+  return d;
 }
-
+function pstNotes(d){
+  const notes=Array.isArray(d?.notes)?d.notes.slice():[];
+  if(d?.art)notes.unshift(!d.art.url?'Портрет отсутствует.':d.art.manual?'Портрет выбран вручную.':
+    d.art.framed?'Автоматически выбрана готовая карточка.':'Портрет подобран автоматически.');
+  return notes.join(' ');
+}
+async function pstPreview(auto=false){
+  const e=pstEditor;
+  if(!pstCurrent(e)||e.previewing===e.version)return;
+  if(e.batch){if(!auto)decorSay('pst-notes','Сначала проверьте незавершённую загрузку пака.');return}
+  pstInvalidate();
+  const version=e.previewing=e.version;
+  const valid=()=>pstCurrent(e)&&e.version===version;
+  decorSay('pst-notes','Собираем пример…',false);
+  try{
+    const d=await pstCompose(false);
+    if(!valid())return;
+    decorCheck(d.preview_base64,'Нет изображения.');
+    const src='data:image/jpeg;base64,'+d.preview_base64;
+    await frImg(src);
+    if(!valid())return;
+    pstShowImage(src,'Пример постера');
+    decorSay('pst-notes','Пример готов. '+pstNotes(d),false);
+    if(!deco('pst-motto').value&&d.motto)deco('pst-motto').placeholder='Из раздела «Боги»: '+d.motto;
+    if(!auto)deco('pst-preview').scrollIntoView({block:'nearest'});
+  }catch(err){
+    if(valid())decorSay('pst-notes','Пример не собран. '+err.message,!auto);
+  }finally{if(e.previewing===version)e.previewing=null}
+}
+// Сравниваем только шаблон. Состав пака проверяется отдельно перед сборкой.
+async function pstCheckRow(e){
+  const rows=await pstReadRows(e.series),row=pstRowFor(e.god,rows);
+  decorCheck(row&&['poster_url','layout','texts'].every(k=>pstSame(row[k],e.row[k])));
+  const slug=sgSlug(e.god);
+  decorCheck(!slug||!rows.some(r=>r.god!==e.god&&sgSlug(r.god)===slug),'Совпадают ключи двух богов. Запись остановлена.');
+}
+function pstSaved(row,body){
+  return !!row?.poster_url&&pstSame(row.layout,{...body.layout,art_url:body.art_url})&&
+    pstFields.every(k=>k==='motto'&&!body[k]||row.texts[k]===body[k]);
+}
 async function pstSave(){
-  var d = await pstCompose(true);
-  if (!d || !d.url) return;
-  /* ⚠️ СОХРАНЯЕТСЯ ШАБЛОН БЕЗ ТЕКСТА И QR: один пак обслуживает сотни постеров,
-     текст у каждого свой — по его исходу теста. Поэтому картинка после
-     сохранения выглядит пустой в текстовых плашках, и это правильно */
-  /* ⚠️ ХВОСТ СО ВРЕМЕНЕМ ОБЯЗАТЕЛЕН: имя файла постера не меняется, и без
-     него браузер показал бы прежнюю картинку из кэша, а Denis решил бы, что
-     сборка не сработала */
-  document.getElementById('pst-preview').innerHTML = pstPreviewShell(
-    '<img src="' + d.url + '?t=' + Date.now() + '" style="display:block;width:100%;border-radius:10px">');
-  pstDrawOverlay();
-  pstPlaceHandles();
+  const e=pstEditor;
+  if(!pstCurrent(e))return;
+  if(e.batch){decorSay('pst-notes','Сначала завершите загрузку или проверьте пак заново.');return}
+  const body=pstBody(true);
+  pstLock(e,true);
+  decorSay('pst-notes','Сохраняем шаблон…',false);
+  try{
+    await Promise.all([pstCheckRow(e),pkCheckPack(e)]);
+    const d=await pstCompose(true,body).catch(()=>null);
+    const row=pstRowFor(e.god,await pstReadRows(e.series));
+    decorCheck(pstSaved(row,body)&&(d?.template&&d.url||!pstSaved(e.row,body)),decorUnknown);
+    e.row=row;e.initial=pstBody(false);pstCache=Date.now();
+    deco('pst-delete').hidden=false;
+    pstShowImage(row.poster_url,'Сохранённый шаблон');
+    decorSay('pst-notes','Шаблон сохранён. '+pstNotes(d));
+  }catch(err){decorSay('pst-notes','Сохранение не подтверждено. '+err.message)}
+  finally{pstLock(e,false)}
 }
-
 async function pstDelete(){
-  var god = pkGod();
-  if (!god) return;
-  if (!confirm('Удалить собранный постер «' + god + '»? Пак ассетов останется.')) return;
-  var notes = document.getElementById('pst-notes');
-  try {
-    var r = await fetch(API + '/cards/admin/posters?god=' + encodeURIComponent(god)
-                        + '&series_key=' + encodeURIComponent(pkSeries())
-                        + '&x_admin_token=' + encodeURIComponent(ADMIN_TOKEN), { method:'DELETE' });
-    var d = await r.json().catch(function(){ return {}; });
-    if (!r.ok) throw new Error(d.detail || ('сервер ответил ' + r.status));
-    document.getElementById('pst-preview').innerHTML = '';
-    notes.innerHTML = '<span style="opacity:.75">Постер удалён, пак на месте</span>';
-  } catch(e){
-    notes.innerHTML = '<span style="color:#c66">Не удалилось: ' + e.message + '</span>';
-  }
+  const e=pstEditor;
+  if(!pstCurrent(e)||!e.row.poster_url||!confirm('Удалить шаблон «'+pstName(e)+'»? Пак и текущие поля останутся.'))return;
+  pstLock(e,true);
+  try{
+    await pstCheckRow(e);
+    await frWrite('posters'+pstQuery(e),null);
+    const row=pstRowFor(e.god,await pstReadRows(e.series));
+    decorCheck(row&&!row.poster_url,decorUnknown);
+    e.row=row;deco('pst-delete').hidden=true;
+    decorSay('pst-notes','Шаблон удалён. Пак сохранён.');
+  }catch(err){decorSay('pst-notes','Удаление не подтверждено. '+err.message)}
+  finally{pstLock(e,false)}
 }
 
 /* Показ вкладки постеров. Отдельной кнопкой секции не заводим: постеры —
    часть работы над оформлением, живут рядом с элементами.
    ⚠️ ОТКРЫВАЕМСЯ ВСЕГДА СО СПИСКА, а не на том боге, где были в прошлый раз:
    иначе после перезагрузки страницы редактор показывал бы пустого бога */
-function showPacksTab(){
-  cardsSection = 'packs'; cardsSyncNavigation('packs');
-  hideAllCardTabs();
-  var el = document.getElementById('cards-tab-packs');
-  if (el) el.style.display = 'block';
-  document.getElementById('pk-edit-view').style.display = 'none';
-  document.getElementById('pk-list-view').style.display = 'block';
-  pkFillGods();
-  fillSeriesDatalist();
-  pstLoadList();
-}
-
+function showPacksTab(){switchCardsSection('packs')}
 
 /* Наполняем подсказку сезонов тем, что уже загрузил список серий. Отдельного
    запроса не делаем: если серии ещё не грузились, подсказка просто пустая,
@@ -29539,6 +29465,37 @@ html:not([data-admin-design]) #cards-popup-overlay :is(#cards-tab-screens,#cards
 #cards-popup-overlay #cards-tab-sigils .sg-card .deco-grid{grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr))}
 #cards-popup-overlay #cards-tab-sigils .sg-card select{padding-inline:8px 26px!important}
 #cards-popup-overlay :is(#cards-tab-sigils,#cards-tab-screens) .action-btn:disabled{opacity:.55;cursor:default}
+/* Карточки · паки и постеры */
+#cards-popup-overlay #cards-tab-packs{min-width:0;overflow-wrap:anywhere;font:500 14px/1.45 var(--body)}
+#cards-popup-overlay #cards-tab-packs :is([hidden],#pst-preview:empty,#pst-notes:empty,#pk-message:empty,#pk-status:empty){display:none!important}
+#cards-popup-overlay #cards-tab-packs :is(.pk-stack,label,.pk-cells){display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0;margin:0}
+#cards-popup-overlay #cards-tab-packs .pk-cells{grid-template-columns:repeat(auto-fit,minmax(min(158px,100%),1fr))}
+#cards-popup-overlay #cards-tab-packs .pk-row{display:flex;flex-wrap:wrap;gap:16px;align-items:end;min-width:0}
+#cards-popup-overlay #cards-tab-packs .pk-row>*{flex:1 1 152px;min-width:0;align-self:end}
+#cards-popup-overlay #cards-tab-packs :is(button,input,select){min-width:0;max-width:100%;margin:0;box-sizing:border-box;min-height:46px;font:600 14px/1.45 var(--body);padding:10px 12px;white-space:normal;overflow-wrap:anywhere}
+#cards-popup-overlay #cards-tab-packs :is(select,input:not([type])){width:100%;font-weight:400;border:1px solid var(--line);border-radius:12px;background:var(--input-bg);color:var(--text);white-space:nowrap}
+#cards-popup-overlay #cards-tab-packs select{padding-right:34px}
+#cards-popup-overlay #cards-tab-packs :is(button,input,select,a):focus-visible{outline:2px solid var(--warm)!important;outline-offset:3px}
+#cards-popup-overlay #cards-tab-packs input[type=range],#pk-bar{width:100%;padding:0;accent-color:var(--warm)}
+#cards-popup-overlay #cards-tab-packs :is(.pk-layer,.pk-check){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;min-height:46px}
+#cards-popup-overlay #cards-tab-packs input[type=checkbox]{min-height:24px;width:24px;height:24px;padding:0;accent-color:var(--warm)}
+#cards-popup-overlay #cards-tab-packs .pk-layer button[aria-pressed=true]{border:1px solid var(--warm)!important;box-shadow:0 0 9px #ff833642}
+#cards-popup-overlay #cards-tab-packs .pk-tile{border:1px solid var(--line);border-radius:14px;padding:14px;text-align:left;align-content:start}
+#cards-popup-overlay #cards-tab-packs .pk-tile img,#pst-art-thumb{max-width:100%;width:100%;height:100px;object-fit:contain}
+#cards-tab-packs #pst-preview img{max-width:100%;max-height:70vh;justify-self:center}
+#cards-popup-overlay #cards-tab-packs #pk-drop{border:2px dashed var(--line)}
+#cards-tab-packs #pst-live{padding-block:7px}
+#cards-tab-packs #pst-sel-info a{display:block;color:var(--warm);text-decoration:underline currentColor;text-underline-offset:3px;margin-top:16px;padding:12px 0}
+html:not([data-admin-design]) #cards-popup-overlay #cards-tab-packs .action-btn.primary{color:#291f1a!important;background:linear-gradient(135deg,#ff9b5f,#ff7132)!important}
+#cards-popup-overlay #cards-tab-packs #pk-grid{grid-template-columns:repeat(auto-fit,minmax(min(118px,100%),1fr))}
+#cards-popup-overlay #cards-tab-packs #pk-grid .pk-tile{padding:10px;gap:16px;display:flex;flex-direction:column}
+#cards-popup-overlay #cards-tab-packs #pk-grid img{height:68px}
+#cards-popup-overlay #cards-tab-packs #pk-grid button{margin-top:auto;padding-inline:6px}
+#cards-popup-overlay #cards-tab-packs #pk-grid button:focus-visible{outline-offset:0}
+#cards-popup-overlay #cards-tab-packs .pk-layer>button:only-child{grid-column:1/-1}
+#cards-popup-overlay #cards-tab-packs #pst-sel-info a{color:#a33b08;text-decoration-color:currentColor}
+[data-theme=dark] #cards-popup-overlay #cards-tab-packs #pst-sel-info a{color:#ff9a59}
+
 #godcards-popup-overlay{bottom:var(--bulk-bar-height,0px)}
 #godcards-popup-overlay .popup{position:relative;display:flex;flex-direction:column;overflow:visible;max-height:min(88dvh,100%);padding:0}
 #godcards-popup-overlay .popup-close-x{position:absolute!important;top:14px;right:16px;margin:0}
