@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v336 -->
+<!-- FILE_VERSION: admin-v337 -->
 <html lang="ru" data-theme="light">
 <head><script src="admin-theme.js?v=2" data-designs="default layers flow terra mono cassette" data-key="theme" data-attribute="theme"></script>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
@@ -2069,9 +2069,9 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
     </div>
     <div class="card" style="padding:14px">
       <div class="admcal-header">
-        <button class="action-btn" style="width:28px;height:28px;padding:0;border-radius:50%" onclick="adminCalShiftMonth(-1)">‹</button>
+        <button class="action-btn" style="width:28px;height:28px;padding:0;border-radius:50%" aria-label="Предыдущий месяц" onclick="adminCalShiftMonth(-1)">‹</button>
         <div class="admcal-month-label" id="admcal-month-label">—</div>
-        <button class="action-btn" style="width:28px;height:28px;padding:0;border-radius:50%" onclick="adminCalShiftMonth(1)">›</button>
+        <button class="action-btn" style="width:28px;height:28px;padding:0;border-radius:50%" aria-label="Следующий месяц" onclick="adminCalShiftMonth(1)">›</button>
       </div>
       <div class="admcal-weekdays"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div>
       <div class="admcal-grid" id="admcal-grid"><div class="loading">Загрузка...</div></div>
@@ -3200,17 +3200,18 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
      Пульт на время трансляции. Три кнопки — начать, закрыть бесплатную
      часть, завершить — плюс живой статус и список точек ретрансляции
      с отметкой «открытая»: именно отмеченные гаснут при закрытии. -->
-<div class="popup-overlay popup-centered" id="live-popup-overlay" onclick="if(overlayShouldClose(event,this)) closeLivePopup()">
+<div class="popup-overlay popup-centered" role="dialog" aria-modal="true" aria-labelledby="live-console-title" id="live-popup-overlay" onclick="if(overlayShouldClose(event,this)) closeLivePopup()">
   <div class="popup" style="max-width:600px">
     <button class="ui-close-control popup-close-x" onclick="closeLivePopup()" title="Закрыть" aria-label="Закрыть" type="button"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
-    <div class="popup-body" style="padding-top:20px">
+    <h2 id="live-console-title">Событие</h2>
+    <div class="popup-body">
       <!-- ══ ПУЛЬТ «СОБЫТИЕ» (v115, 22.09.2026). Одна карта этапов вместо трёх
            мест: [stated] Denis: «я анонс делаю через кампании, а эфир запускаю
            через эфир… на последнем эфире не смог быстро найти кнопку, чтобы всем
            показать кнопку телемоста». Этапы идут слева направо, текущий
            подсвечен; всё, что было в старом пульте, лежит внутри своего этапа.
            ⚠️ id элементов сохранены — их читают старые функции пульта -->
-      <div class="popup-section-title" style="margin-top:0">Событие</div>
+
       <div id="live-admin-status" class="card" style="padding:12px;margin-bottom:10px">
         <div class="loading">Загрузка...</div>
       </div>
@@ -3423,23 +3424,19 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
       <!-- ── ЕЩЁ: запись, обслуживание ── -->
       <div class="ev-stage" id="ev-stage-6" style="display:none">
       <div class="meeting-upload"><a class="action-btn meeting-upload-link" href="https://selectel-api.youselllikeagod-magazine.ru/video-upload/" target="_blank" rel="noopener">Загрузить запись телемоста</a><div class="pay-meta meeting-upload-hint">WebM · выбери дату встречи в загрузчике. Запись появится после обработки, хранится 30 дней.</div></div><div class="pay-meta">Четверг: запись эфира Kinescope и запись телемоста — разные материалы. Загрузка телемоста не заменяет эфир по startapp=live. В расписании будут две отдельные кнопки.</div>
-        <div class="section-title" style="margin:14px 0 6px;font-size:13px">Запись прошедшего эфира</div>
-        <div id="record-state" class="pay-meta" style="margin:0 2px 6px">—</div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">
-          <button class="action-btn" onclick="findRecordVideos()">Найти запись в Kinescope</button>
+        <div class="ag-stack" id="record-editor">
+          <div class="section-title">Запись прошедшего эфира</div>
+          <div id="record-state" class="ag-stack" role="status"></div>
+          <button id="record-find" class="action-btn" onclick="findRecordVideos()">Найти запись в Kinescope</button>
+          <div id="record-list" class="ag-stack"></div>
+          <label><span>Ссылка или код записи</span><input class="popup-input" id="record-code" type="text"></label>
+          <label><span>Бесплатно для гостей, мин:сек</span><input class="popup-input" id="record-free" type="text" placeholder="Например, 12:30"></label>
+          <div class="pay-meta">Оставьте пустым, чтобы сохранить текущую границу. Если её не задавали, она определяется по эфиру. Ноль закроет запись гостям.</div>
+          <div class="ag-line"><button id="record-attach" class="popup-save" onclick="saveRecordCode()">Привязать запись</button>
+            <button id="record-clear" class="action-btn" onclick="clearRecordCode()">Убрать запись</button></div>
+          <div class="pay-meta">Сохранение не отправляет анонс. Пригласить зрителей можно отдельно после занятия.</div>
         </div>
-        <div id="record-list" style="margin-bottom:6px"></div>
-        <input class="popup-input" type="text" id="record-code" placeholder="Или вставь ссылку/код записи вручную" style="margin-bottom:6px">
-        <!-- v143 (d60): граница бесплатной части записи для гостей -->
-        <input class="popup-input" type="text" id="record-free" placeholder="Гостям бесплатно до (мин:сек). Пусто — по моменту закрытия бесплатной части" style="margin-bottom:6px">
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
-          <button class="action-btn" onclick="saveRecordCode()">Привязать запись</button>
-          <button class="action-btn" onclick="clearRecordCode()">Убрать запись</button>
-        </div>
-        <div class="pay-meta" style="margin:-6px 2px 12px">Сохранение записи не отправляет сообщений. Позвать смотреть можно отдельно: «Анонсы до / после» → «После занятия».</div>
-
-        
-<details><summary>Реакции и обслуживание</summary>        <div class="section-title" style="margin:0 0 6px;font-size:13px">Реакции под эфиром</div>
+<details><summary>Реакции и обслуживание</summary><div id="record-service" class="ag-stack">        <div class="section-title" style="margin:0 0 6px;font-size:13px">Реакции под эфиром</div>
         <input class="popup-input" type="text" id="ev-react-base" placeholder="Смайлы всем, через запятую" style="margin-bottom:6px">
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">
           <input class="popup-input" type="text" id="ev-react-pro" placeholder="Смайлы по уровню, через запятую" style="flex:2;min-width:160px;margin:0">
@@ -3469,7 +3466,7 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
       <button class="action-btn" onclick="liveWebhookLog()" style="margin-left:6px">Что нам присылали</button>
       <div class="pay-meta" style="margin-top:6px">Вебхук нужен, чтобы апп знал, что поток РЕАЛЬНО пошёл, а не только что по расписанию пора.</div>
 
-      </details>
+      </div></details>
       </div>
     </div>
   </div>
@@ -3658,49 +3655,32 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
     </div>
   </div>
 </div>
-<div class="popup-overlay" id="schedule-popup-overlay">
+<div class="popup-overlay" id="schedule-popup-overlay" role="dialog" aria-modal="true" aria-labelledby="ag-title" onclick="if(overlayShouldClose(event,this)) closeSchedulePopup()">
   <div class="popup" id="schedule-popup">
     <button class="ui-close-control popup-close-x" onclick="closeSchedulePopup()" title="Закрыть" aria-label="Закрыть" type="button"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
     <div class="popup-handle"></div>
-    <div class="popup-body" style="padding-top:0">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
-      <div class="popup-section-title" style="margin-top:0;margin-bottom:0">Расписание</div>
-    </div>
-
-    <div class="period-tabs" style="margin-bottom:12px">
+<h2 id="ag-title">Расписание</h2>
+    <div class="popup-body ag-stack">
+<div class="period-tabs ag-line">
       <button class="ptab active" id="sched-tab-btn-oneoff" onclick="switchScheduleTab('oneoff')">На конкретную дату</button>
       <button class="ptab" id="sched-tab-btn-rules" onclick="switchScheduleTab('rules')">Каждую неделю</button>
       <button class="ptab" id="sched-tab-btn-teaser" onclick="switchScheduleTab('teaser')">Планы без даты</button>
     </div>
-
-    <!-- Разовые события -->
-    <div id="sched-tab-oneoff">
-      <div style="display:flex;flex-direction:column;gap:8px">
-        <div style="display:flex;gap:8px">
-          <input class="popup-input" type="date" id="sched-event-date" style="margin-bottom:0;flex:1">
-          <input class="popup-input" type="text" id="sched-event-time" placeholder="ЧЧ:ММ · МСК" aria-label="Время в 24-часовом формате, МСК" maxlength="5" autocomplete="off" style="margin-bottom:0;flex:1">
-        </div>
-        <input class="popup-input" type="text" id="sched-event-title" placeholder="Название события" style="margin-bottom:0">
-        <textarea class="popup-input" id="sched-event-desc" rows="2" placeholder="Описание..." style="margin-bottom:0;resize:vertical"></textarea>
-        <input class="popup-input" type="text" id="sched-event-link" placeholder="Ссылка (необязательно)" style="margin-bottom:0">
-        <input class="popup-input" type="text" id="sched-event-category" list="sched-cat-list" placeholder="Категория (напр. Книжный клуб) — определяет цвет тега" style="margin-bottom:0">
-        <div style="display:flex;gap:8px">
-          <select class="popup-input" id="sched-event-live" style="margin-bottom:0;flex:2">
+<div id="schedule-popup-status" role="status"></div><datalist id="sched-cat-list"></datalist>
+<div id="sched-tab-oneoff" class="ag-stack">
+<div class="ag-stack" id="ag-event-form">
+<div class="ag-line"><label><span>Дата</span><input class="popup-input" type="date" id="sched-event-date"></label><label><span>Время, МСК</span><input class="popup-input" type="text" id="sched-event-time" placeholder="ЧЧ:ММ · МСК" aria-label="Время в 24-часовом формате, МСК" maxlength="5" autocomplete="off"></label></div>
+<label><span>Название</span><input class="popup-input" type="text" id="sched-event-title" placeholder="Название события"></label><label><span>Описание</span><textarea class="popup-input" id="sched-event-desc" rows="2" placeholder="Описание..."></textarea></label><label><span>Ссылка</span><input class="popup-input" type="text" id="sched-event-link" placeholder="Ссылка (необязательно)"></label>
+<label><span>Категория</span><input class="popup-input" type="text" id="sched-event-category" list="sched-cat-list" placeholder="Например, Книжный клуб"></label><div class="ag-line"><label><span>Трансляция</span><select class="popup-input" id="sched-event-live">
             <option value="">Без трансляции — обычное событие</option>
-          </select>
-          <input class="popup-input" type="number" id="sched-event-duration" placeholder="Минут" min="10" max="600" style="margin-bottom:0;flex:1">
-        </div>
-        <div class="pay-meta" style="margin:-2px 2px 2px" id="sched-event-live-hint">Выбери трансляцию — на главной аппа появится видеоблок с плеером. Без неё это обычное событие: человек просто перейдёт по ссылке. Длительность нужна, чтобы понимать, идёт ли событие прямо сейчас (по умолчанию 120 минут).</div>
-        <button class="popup-save" id="sched-event-submit-btn" onclick="saveOneOffEvent()">Добавить событие</button>
-      </div>
-      <div id="sched-oneoff-list" style="margin-top:14px"></div>
-    </div>
-
-    <!-- Повторяющиеся правила -->
-    <div id="sched-tab-rules" style="display:none">
-      <div style="display:flex;flex-direction:column;gap:8px">
-        <div style="display:flex;gap:8px">
-          <select class="popup-input" id="sched-rule-weekday" style="margin-bottom:0;flex:1">
+          </select></label><label><span>Длительность, мин</span><input class="popup-input" type="number" id="sched-event-duration" placeholder="120" min="10" max="600"></label></div>
+<div id="sched-event-live-hint"></div>
+<div class="pay-meta">С трансляцией в приложении появится плеер. Без неё участники перейдут по ссылке.</div>
+<div class="ag-line"><button class="popup-save" id="sched-event-submit-btn" onclick="saveOneOffEvent()">Добавить событие</button><button class="action-btn" id="ag-event-cancel" hidden>Отменить правки</button></div></div>
+<div id="ag-event-status" role="status"></div><div class="ag-stack" id="sched-oneoff-list"></div></div>
+<div id="sched-tab-rules" class="ag-stack" hidden>
+<div class="ag-stack" id="ag-rule-form">
+<div class="ag-line"><label><span>День недели</span><select class="popup-input" id="sched-rule-weekday">
             <option value="0">Понедельник</option>
             <option value="1">Вторник</option>
             <option value="2">Среда</option>
@@ -3708,45 +3688,23 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
             <option value="4">Пятница</option>
             <option value="5">Суббота</option>
             <option value="6">Воскресенье</option>
-          </select>
-          <input class="popup-input" type="text" id="sched-rule-time" placeholder="ЧЧ:ММ · МСК" aria-label="Время в 24-часовом формате, МСК" maxlength="5" autocomplete="off" style="margin-bottom:0;flex:1">
-        </div>
-        <input class="popup-input" type="text" id="sched-rule-title" placeholder="Название события" style="margin-bottom:0">
-        <textarea class="popup-input" id="sched-rule-desc" rows="2" placeholder="Описание..." style="margin-bottom:0;resize:vertical"></textarea>
-        <input class="popup-input" type="text" id="sched-rule-link" placeholder="Ссылка (необязательно)" style="margin-bottom:0">
-        <input class="popup-input" type="text" id="sched-rule-category" list="sched-cat-list" placeholder="Категория (напр. Пятничные встречи) — определяет цвет тега" style="margin-bottom:0">
-        <div style="display:flex;gap:8px">
-          <select class="popup-input" id="sched-rule-live" style="margin-bottom:0;flex:2">
+          </select></label><label><span>Время, МСК</span><input class="popup-input" type="text" id="sched-rule-time" placeholder="ЧЧ:ММ · МСК" aria-label="Время в 24-часовом формате, МСК" maxlength="5" autocomplete="off"></label></div>
+<label><span>Название</span><input class="popup-input" type="text" id="sched-rule-title" placeholder="Название события"></label><label><span>Описание</span><textarea class="popup-input" id="sched-rule-desc" rows="2" placeholder="Описание..."></textarea></label><label><span>Ссылка</span><input class="popup-input" type="text" id="sched-rule-link" placeholder="Ссылка (необязательно)"></label>
+<label><span>Категория</span><input class="popup-input" type="text" id="sched-rule-category" list="sched-cat-list" placeholder="Например, Книжный клуб"></label><div class="ag-line"><label><span>Трансляция</span><select class="popup-input" id="sched-rule-live">
             <option value="">Без трансляции — обычное событие</option>
-          </select>
-          <input class="popup-input" type="number" id="sched-rule-duration" placeholder="Минут" min="10" max="600" style="margin-bottom:0;flex:1">
-        </div>
-        <div class="pay-meta" style="margin:-2px 2px 2px">У повторяющегося эфира трансляция обычно своя каждый раз — тогда удобнее заводить эфиры разовыми событиями, а правилом держать регулярные встречи без стрима.</div>
-        <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-dim);padding:2px 2px 4px">
-          <input type="checkbox" id="sched-rule-active" checked style="width:16px;height:16px"> Активно
-        </label>
-        <button class="popup-save" id="sched-rule-submit-btn" onclick="saveScheduleRule()">Добавить еженедельную встречу</button>
-      </div>
-      <datalist id="sched-cat-list"></datalist>
-      <button class="action-btn" style="margin-top:10px" onclick="checkKinescopeHealth()">Связь с Kinescope</button>
-      <div id="sched-rules-list" style="margin-top:14px"></div>
-    </div>
-
-    <!-- Анонсы без даты -->
-    <div id="sched-tab-teaser" style="display:none">
-      <div class="pay-meta" style="margin-bottom:8px">Показываются в аппе отдельным блоком под календарём — для создания ощущения предвкушения ("скоро в клубе...")</div>
-      <div style="display:flex;flex-direction:column;gap:8px">
-        <input class="popup-input" type="text" id="sched-teaser-title" placeholder="Название анонса" style="margin-bottom:0">
-        <textarea class="popup-input" id="sched-teaser-desc" rows="2" placeholder="Описание..." style="margin-bottom:0;resize:vertical"></textarea>
-        <input class="popup-input" type="text" id="sched-teaser-link" placeholder="Ссылка (необязательно)" style="margin-bottom:0">
-        <button class="popup-save" id="sched-teaser-submit-btn" onclick="saveTeaser()">Добавить анонс</button>
-      </div>
-      <div id="sched-teaser-list" style="margin-top:14px"></div>
-    </div>
-
-    </div>
-  </div>
-</div>
+          </select></label><label><span>Длительность, мин</span><input class="popup-input" type="number" id="sched-rule-duration" placeholder="120" min="10" max="600"></label></div>
+<div id="sched-rule-live-hint"></div>
+<label class="ag-check"><input type="checkbox" id="sched-rule-active" checked style="width:16px;height:16px"><span>Встреча активна</span></label>
+<div class="ag-line"><button class="popup-save" id="sched-rule-submit-btn" onclick="saveScheduleRule()">Добавить еженедельную встречу</button><button class="action-btn" id="ag-rule-cancel" hidden>Отменить правки</button></div></div>
+<button class="action-btn" onclick="checkKinescopeHealth()">Связь с Kinescope</button>
+<div id="ag-rule-status" role="status"></div><div class="ag-stack" id="sched-rules-list"></div></div>
+<div id="sched-tab-teaser" class="ag-stack" hidden>
+<div>В приложении анонс появится под календарём.</div>
+<div class="ag-stack" id="ag-teaser-form">
+<label><span>Название</span><input class="popup-input" type="text" id="sched-teaser-title" placeholder="Название анонса"></label><label><span>Описание</span><textarea class="popup-input" id="sched-teaser-desc" rows="2" placeholder="Описание..."></textarea></label><label><span>Ссылка</span><input class="popup-input" type="text" id="sched-teaser-link" placeholder="Ссылка (необязательно)"></label>
+<div class="ag-line"><button class="popup-save" id="sched-teaser-submit-btn" onclick="saveTeaser()">Добавить анонс</button><button class="action-btn" id="ag-teaser-cancel" hidden>Отменить правки</button></div></div>
+<div id="ag-teaser-status" role="status"></div><div class="ag-stack" id="sched-teaser-list"></div></div>
+</div></div></div>
 
 <!-- Manual User Popup -->
 <div class="popup-overlay" id="manual-user-popup-overlay">
@@ -4330,7 +4288,7 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v336';
+const BUILD_VERSION = 'admin-v337';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -9467,193 +9425,252 @@ function categoryBadge(cat){
 }
 function updateCategoryDatalist(){
   const known=new Set(['Книжный клуб','Продажи практика','Пятничные встречи']);
-  scheduleEvents.forEach(e=>{ if(e.category) known.add(e.category); });
-  scheduleRules.forEach(r=>{ if(r.category) known.add(r.category); });
+  (scheduleEvents||[]).forEach(e=>{ if(e.category) known.add(e.category); });
+  (scheduleRules||[]).forEach(r=>{ if(r.category) known.add(r.category); });
   document.getElementById('sched-cat-list').innerHTML=[...known].map(c=>`<option value="${escapeHtmlAdm(c).replace(/"/g,'&quot;')}">`).join('');
 }
 
 /* ── Мини-календарь предпросмотра (та же логика рендера, что и в club-app) ── */
 const ADMCAL_MONTHS=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
 const ADMCAL_MONTHS_GEN=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
-const admToday=new Date();
-let adminCalYear=admToday.getFullYear();
-let adminCalMonth=admToday.getMonth()+1;
-let adminCalDaysData={};
+const agEl=id=>document.getElementById(id);
 function admPad2(n){ return n<10 ? '0'+n : ''+n; }
-function admTodayStr(){ return `${admToday.getFullYear()}-${admPad2(admToday.getMonth()+1)}-${admPad2(admToday.getDate())}`; }
-
+function admTodayStr(){
+  const msk=new Date(Date.now()+10800000);
+  return msk.toISOString().slice(0,10);
+}
+let adminCalYear=+admTodayStr().slice(0,4),adminCalMonth=+admTodayStr().slice(5,7);
+let adminCalDaysData={},agMonthSeq=0,agSelected='',agLinkSeq=0;
+const agId=n=>Number.isSafeInteger(n)&&n>0;
+const agObject=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
+function agRequire(ok,message){if(!ok)throw Error(message||'Ответ сервера не подтверждает результат.')}
+function agUrl(path){return API+'/'+path+(path.includes('?')?'&':'?')+'x_admin_token='+encodeURIComponent(ADMIN_TOKEN)}
+function agRead(path){return admJson(agUrl(path),{cache:'no-store',signal:rewardSignal()})}
+async function agWrite(path,method,body){
+  const options={method,retryMutation:false,signal:rewardSignal()};
+  if(body){options.headers={'Content-Type':'application/json'};options.body=JSON.stringify(body)}
+  const r=await fetch(agUrl(path),options).catch(()=>null);
+  const data=r?await r.json().catch(()=>null):null;
+  if(r&&!r.ok&&r.status>=400&&r.status<500&&![408,425,429].includes(r.status))
+    throw Error(typeof data?.detail==='string'?data.detail:'Сервер отклонил запрос. Проверьте данные.');
+  return r?.ok?data:null;
+}
 function adminCalShiftMonth(delta){
-  adminCalMonth+=delta;
-  if(adminCalMonth<1){ adminCalMonth=12; adminCalYear--; }
-  if(adminCalMonth>12){ adminCalMonth=1; adminCalYear++; }
+  const date=new Date(adminCalYear,adminCalMonth-1+delta,1);
+  adminCalMonth=date.getMonth()+1;adminCalYear=date.getFullYear();agSelected='';
   loadAdminCalendarMonth();
 }
-
 async function loadAdminCalendarMonth(){
-  document.getElementById('admcal-month-label').textContent=`${ADMCAL_MONTHS[adminCalMonth-1]} ${adminCalYear}`;
-  document.getElementById('admcal-day-details').innerHTML='';
+  const seq=++agMonthSeq,grid=agEl('admcal-grid'),month=adminCalYear+'-'+admPad2(adminCalMonth);
+  ++agLinkSeq;
+  agEl('admcal-month-label').textContent=ADMCAL_MONTHS[adminCalMonth-1]+' '+adminCalYear;
+  agEl('admcal-day-details').replaceChildren();adminCalDaysData={};
+  grid.textContent='Загрузка…';
   try{
-    const monthParam=`${adminCalYear}-${admPad2(adminCalMonth)}`;
-    const data=await fetch(API+'/schedule?month='+monthParam).then(r=>r.json());
-    adminCalDaysData=data.days||{};
-    renderAdminCalendarGrid();
-  }catch(e){
-    document.getElementById('admcal-grid').innerHTML='<div class="pay-meta">Не удалось загрузить</div>';
+    const d=await admJson(API+'/schedule?month='+month,{cache:'no-store',signal:rewardSignal()});
+    if(seq!==agMonthSeq)return;
+    agRequire(agObject(d?.days)&&Object.entries(d.days).every(([day,items])=>
+      day.startsWith(month+'-')&&Array.isArray(items)&&items.every(v=>v&&typeof v.title==='string'&&
+        (agId(v.id)||/^rule-[1-9]\d*$/.test(v.id)))),'Не удалось проверить даты.');
+    adminCalDaysData=d.days;renderAdminCalendarGrid();
+    if(agSelected&&d.days[agSelected]?.length)showAdminDayDetails(agSelected,false);
+  }catch{
+    if(seq!==agMonthSeq)return;
+    grid.replaceChildren(rewardButton('Календарь не загрузился. Повторить',loadAdminCalendarMonth));
   }
 }
-
 function renderAdminCalendarGrid(){
-  const gridEl=document.getElementById('admcal-grid');
-  const firstOfMonth=new Date(adminCalYear, adminCalMonth-1, 1);
-  const leading=(firstOfMonth.getDay()+6)%7;
-  const daysInMonth=new Date(adminCalYear, adminCalMonth, 0).getDate();
-  const tStr=admTodayStr();
-  let html='';
-  for(let i=0;i<leading;i++) html+='<div class="admcal-day"></div>';
-  for(let d=1;d<=daysInMonth;d++){
-    const dateStr=`${adminCalYear}-${admPad2(adminCalMonth)}-${admPad2(d)}`;
-    const events=adminCalDaysData[dateStr]||[];
-    const hasEvents=events.length>0;
-    const isToday=dateStr===tStr;
-    const cls=['admcal-day','in-month',hasEvents?'has-events':'',isToday?'today':''].filter(Boolean).join(' ');
-    const cats=[...new Set(events.map(e=>e.category||''))].slice(0,3);
-    const dots=cats.map(c=>`<span class="admcal-day-dot" style="background:${categoryColor(c)}"></span>`).join('');
-    html+=`<div class="${cls}" ${hasEvents?`onclick="showAdminDayDetails('${dateStr}')"`:''}>${d}<span class="admcal-day-dots">${dots}</span></div>`;
+  const grid=agEl('admcal-grid'),first=new Date(adminCalYear,adminCalMonth-1,1);
+  const count=new Date(adminCalYear,adminCalMonth,0).getDate(),today=admTodayStr();
+  grid.replaceChildren();
+  for(let i=0;i<(first.getDay()+6)%7;i++)grid.append(rewardNode('div','','admcal-day'));
+  for(let day=1;day<=count;day++){
+    const date=adminCalYear+'-'+admPad2(adminCalMonth)+'-'+admPad2(day);
+    const rows=adminCalDaysData[date]||[];
+    const cell=rewardNode(rows.length?'button':'div',day,'admcal-day in-month');
+    if(today===date){cell.classList.add('today');cell.setAttribute('aria-current','date')}
+    if(rows.length){
+      cell.type='button';cell.dataset.date=date;cell.classList.add('has-events');
+      cell.setAttribute('aria-label',day+' '+ADMCAL_MONTHS_GEN[adminCalMonth-1]+', встреч: '+rows.length);
+      cell.onclick=()=>showAdminDayDetails(date);
+      const dots=rewardNode('span','','admcal-day-dots');
+      for(const cat of [...new Set(rows.map(e=>e.category||''))].slice(0,3)){
+        const dot=rewardNode('span','','admcal-day-dot');dot.style.background=categoryColor(cat);dots.append(dot);
+      }
+      cell.append(dots);
+    }
+    grid.append(cell);
   }
-  gridEl.innerHTML=html;
 }
-
-function showAdminDayDetails(dateStr){
-  const events=adminCalDaysData[dateStr]||[];
-  const [y,m,d]=dateStr.split('-').map(Number);
-  const el=document.getElementById('admcal-day-details');
-  el.innerHTML=`<div class="pay-meta" style="margin-bottom:6px">${d} ${ADMCAL_MONTHS_GEN[m-1]}</div>`+events.map(e=>`
-    <div class="pay-item" style="border-left:3px solid ${categoryColor(e.category)}">
-      <div style="flex:1">
-        <div class="pay-name">${e.title}${categoryBadge(e.category)}</div>
-        <div class="pay-meta">${e.time?e.time+' · ':''}${e.source==='rule'?'повторяющееся':'разовое'}</div><button class="action-btn" onclick="meetingLinks(${jsArg(String(e.id))},${jsArg(dateStr)})">Ссылки на встречу и запись</button>
-      </div>
-    </div>`).join('');
-}
-
-async function meetingLinks(id,date){
- try{
-  let eventId=Number(id);
-  if(String(id).startsWith('rule-')){
-   const response=await fetch(API+'/admin/meeting-recordings/occurrence?x_admin_token='+encodeURIComponent(ADMIN_TOKEN),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({rule_id:Number(String(id).slice(5)),date:date})});
-   if(!response.ok)throw Error('Не удалось создать ссылку на эту дату');
-   eventId=(await response.json()).event_id;
+function showAdminDayDetails(date,scroll=true){
+  ++agLinkSeq;agSelected=date;
+  for(const btn of agEl('admcal-grid').querySelectorAll('button'))btn.setAttribute('aria-pressed',String(btn.dataset.date===date));
+  const box=agEl('admcal-day-details');
+  box.replaceChildren(rewardNode('strong',+date.slice(-2)+' '+ADMCAL_MONTHS_GEN[adminCalMonth-1]));
+  for(const e of adminCalDaysData[date]||[]){
+    const item=rewardNode('div','','ag-stack ag-item');
+    item.style.borderLeftColor=categoryColor(e.category);
+    item.append(rewardNode('strong',e.title),rewardNode('div',[e.time&&e.time+' МСК',e.category,e.source==='rule'?'Каждую неделю':'Разовая встреча'].filter(Boolean).join(' · ')));
+    const b=rewardButton('Ссылки на встречу и запись',()=>meetingLinks(e.id,date,b));
+    item.append(b);box.append(item);
   }
-  if(!eventId)throw Error('Выбери конкретную встречу');
-  const text='Telegram: https://t.me/youselllikeagod_bot/app?startapp=meeting_'+eventId+'\nВК: https://vk.ru/app54715238#meeting_'+eventId;
-  try{await navigator.clipboard.writeText(text);alert('Ссылки скопированы. До встречи ведут на её карточку, во время — на вход, после обработки — на запись. После публикации из анализатора — на список занятий этой встречи.');}
-  catch(e){prompt('Ссылки встречи',text);}
- }catch(e){alert(e.message||'Не удалось получить ссылки');}
+  if(scroll)box.scrollIntoView({block:'nearest'});
 }
-
-function openSchedulePopup(){
-  document.getElementById('schedule-popup-overlay').classList.add('open');
-  loadKinescopeEvents();
-  loadScheduleEvents();
-  loadScheduleRules();
-  loadAdminCalendarMonth();
-}
-function closeSchedulePopup(){ document.getElementById('schedule-popup-overlay').classList.remove('open'); }
-
-function switchScheduleTab(tab){
-  ['oneoff','rules','teaser'].forEach(t=>{
-    document.getElementById('sched-tab-'+t).style.display = t===tab ? 'block' : 'none';
-    document.getElementById('sched-tab-btn-'+t).classList.toggle('active', t===tab);
-  });
-}
-
-/* ══ v131: «ЗВАТЬ НОВИЧКОВ» у правила и события расписания ══════════════════
-   [stated] Denis 27.09: знакомство зовёт новичков ТОЛЬКО на живые занятия с
-   ним — четверг и пятница да, воскресные встречи участников и книжный клуб
-   нет, новые — да. Флаг хранится в настройке знакомства (onboard.py), а не в
-   таблицах расписания, поэтому сохраняется отдельной кнопкой прямо в строке,
-   сразу по нажатию. Нет отметки — зовём */
-let nbInvite = {};
-let nbInviteLoaded = false;
-async function loadNbInvite(){
+async function meetingLinks(id,date,button){
+  if(button?.disabled)return;
+  const seq=agLinkSeq;
+  if(button)button.disabled=true;
   try{
-    const r = await fetch(API+'/onb/admin/live-invite?x_admin_token='+ADMIN_TOKEN);
-    if(!r.ok) return;
-    const d = await r.json();
-    nbInvite = {};
-    (d.items||[]).forEach(function(i){ nbInvite[i.key] = !!i.on; });
-    nbInviteLoaded = true;
-    try{ renderOneOffList(); }catch(e){}
-    try{ renderScheduleRulesList(); }catch(e){}
-  }catch(e){}
+    let eventId=Number(id);
+    if(/^rule-[1-9]\d*$/.test(id)){
+      const d=await agWrite('admin/meeting-recordings/occurrence','POST',{rule_id:Number(id.slice(5)),date});
+      eventId=d?.event_id;
+    }
+    if(seq!==agLinkSeq||agEl('dashboard-events').hidden)return;
+    agRequire(agId(eventId),'Не удалось получить ссылку. Проверьте дату встречи.');
+    const text='Telegram: https://t.me/youselllikeagod_bot/app?startapp=meeting_'+eventId+'\nВК: https://vk.ru/app54715238#meeting_'+eventId;
+    try{await navigator.clipboard.writeText(text);if(seq===agLinkSeq)alert('Ссылки на встречу и запись скопированы.')}
+    catch{prompt('Ссылки встречи',text)}
+  }catch(err){if(seq===agLinkSeq)alert(err.message)}
+  finally{if(button)button.disabled=false}
 }
-function nbInviteOn(key){ return nbInvite[key] !== false; }
+const agPanel=rewardPanel('schedule-popup');
+const agTabs={event:'oneoff',rule:'rules',teaser:'teaser'};
+const agKind=k=>k==='rule'?'rules':'events';
+const agField=(k,key)=>agEl('sched-'+k+'-'+key);
+const agList=k=>agField(agTabs[k],'list');
+const agDraft={},agReads={events:0,rules:0};
+let nbInvite={},nbInviteLoaded=false,agInviteSeq=0;
+function agStatus(k,message){
+  const node=agEl('ag-'+k+'-status');
+  node.textContent=message;
+  if(message)node.scrollIntoView({block:'nearest'});
+}
+function openSchedulePopup(){
+  if(!rewardOpen(agPanel,closeSchedulePopup))return;
+  agPanel.ready=true;agPanel.busy=false;
+  scheduleEvents=[];scheduleRules=[];nbInvite={};nbInviteLoaded=false;
+  switchScheduleTab('oneoff');
+  rewardStatus(agPanel,'');
+  for(const k of Object.keys(agTabs))agFill(k,null,false);
+  loadKinescopeEvents();loadScheduleEvents();loadScheduleRules();loadNbInvite();
+}
+function closeSchedulePopup(){
+  rewardClose(agPanel,Object.keys(agTabs).some(agDirty));
+  if(!agPanel.ready){++agInviteSeq;++agReads.events;++agReads.rules}
+}
+function switchScheduleTab(tab){
+  if(agPanel.busy)return;
+  for(const t of Object.values(agTabs)){
+    agField('tab',t).hidden=t!==tab;
+    agField('tab-btn',t).classList.toggle('active',t===tab);
+    agField('tab-btn',t).setAttribute('aria-pressed',String(t===tab));
+  }
+}
+function agLock(busy){
+  agPanel.busy=busy;
+  for(const el of agPanel.root.querySelectorAll('.popup-body button,.popup-body input,textarea,select'))el.disabled=busy;
+  if(!busy){
+    rewardStatus(agPanel,'');
+    for(const k of Object.keys(agTabs))agField(k,'submit-btn').disabled=!!agDraft[k]?.unknown;
+  }
+}
+async function agGetRows(kind){
+  const rows=await agRead('schedule/'+kind);
+  agRequire(Array.isArray(rows)&&rows.every(r=>agId(r?.id)&&typeof r.title==='string'&&
+    ['live_event_id','live_play_code'].every(key=>typeof r[key]==='string')&&
+    (kind==='rules'?Number.isInteger(r.weekday)&&r.weekday>=0&&r.weekday<7&&typeof r.active==='boolean':
+      r.event_date===null||/^\d{4}-\d{2}-\d{2}$/.test(r.event_date)))&&
+    new Set(rows.map(r=>r.id)).size===rows.length,'Не удалось проверить список встреч.');
+  return rows;
+}
+function agApply(kind,rows){
+  ++agReads[kind];
+  if(kind==='events'){scheduleEvents=rows;renderOneOffList();renderTeaserList()}
+  else{scheduleRules=rows;renderScheduleRulesList()}
+  updateCategoryDatalist();
+}
+async function agLoad(kind){
+  const seq=++agReads[kind],keys=kind==='events'?['event','teaser']:['rule'];
+  for(const k of keys)agList(k).textContent='Загрузка…';
+  try{
+    const rows=await agGetRows(kind);
+    if(seq===agReads[kind])agApply(kind,rows);
+  }catch{
+    if(seq!==agReads[kind])return;
+    if(kind==='events')scheduleEvents=null;else scheduleRules=null;
+    for(const k of keys)agList(k).replaceChildren(rewardButton('Список не загружен. Повторить',()=>agLoad(kind)));
+  }
+}
+function loadScheduleEvents(){return agLoad('events')}
+function loadScheduleRules(){return agLoad('rules')}
+function agRows(k){return k==='rule'?scheduleRules:scheduleEvents}
+function renderOneOffList(){agRender('event')}
+function renderTeaserList(){agRender('teaser')}
+function renderScheduleRulesList(){agRender('rule')}
+function agRender(k){
+  if(!agRows(k))return;
+  const list=agList(k);
+  const rows=agRows(k).filter(r=>k==='rule'||!!r.event_date===(k==='event'));
+  list.replaceChildren();
+  if(!rows.length)list.textContent={event:'Разовых встреч пока нет',rule:'Еженедельных встреч пока нет',teaser:'Анонсов пока нет'}[k];
+  for(const row of rows){
+    const item=rewardNode('div','','ag-stack ag-item'),buttons=rewardNode('div','','ag-line');
+    const when=k==='rule'?WEEKDAY_NAMES[row.weekday]+' · '+(row.active?'активно':'выключено'):row.event_date?.split('-').reverse().join('.');
+    const meta=k==='teaser'?row.description:[when,row.event_time&&row.event_time+' МСК',row.category].filter(Boolean).join(' · ');
+    item.dataset.row=row.id;item.style.borderLeftColor=categoryColor(row.category);
+    item.append(rewardNode('strong',row.title));
+    if(meta)item.append(rewardNode('div',meta));
+    if(k!=='teaser'){
+      const chip=nbInviteChip(k+':'+row.id);
+      if(chip)buttons.append(chip);
+    }
+    const edit={event:editOneOffEvent,teaser:editTeaser,rule:editScheduleRule}[k];
+    buttons.append(rewardButton('Изменить',()=>edit(row)),rewardButton('Удалить',()=>k==='rule'?deleteScheduleRule(row.id):deleteScheduleEvent(row.id),'danger'));
+    item.append(buttons);list.append(item);
+  }
+  if(agPanel.busy)list.querySelectorAll('button').forEach(b=>b.disabled=true);
+}
+async function agInvites(){
+  const d=await agRead('onb/admin/live-invite');
+  agRequire(Array.isArray(d?.items)&&d.items.every(i=>/^(event|rule):\d+$/.test(i?.key)&&typeof i.on==='boolean'));
+  return Object.fromEntries(d.items.map(i=>[i.key,i.on]));
+}
+async function loadNbInvite(){
+  const seq=++agInviteSeq;
+  try{
+    const items=await agInvites();
+    if(seq!==agInviteSeq)return;
+    nbInvite=items;nbInviteLoaded=true;
+  }catch{
+    if(seq!==agInviteSeq)return;
+    nbInvite={};nbInviteLoaded=false;
+  }
+  for(const k of ['event','rule'])if(agRows(k)?.length)agRender(k);
+}
+function nbInviteOn(key){return nbInvite[key]}
 function nbInviteChip(key){
-  if(!nbInviteLoaded) return '';
-  const on = nbInviteOn(key);
-  return '<button class="action-btn" style="flex-shrink:0;'+(on?'':'opacity:.55')+'" title="Звать ли на эту встречу новичков из знакомства с клубом" onclick="toggleNbInvite(\''+key+'\')">'+(on?'Новичков: зовём':'Новичков: нет')+'</button>';
+  if(!nbInviteLoaded)return rewardButton('Проверить приглашения',loadNbInvite);
+  if(!Object.hasOwn(nbInvite,key))return null;
+  const button=rewardButton(nbInviteOn(key)?'Новичков зовём':'Новичков не зовём',()=>toggleNbInvite(key));
+  button.setAttribute('aria-pressed',String(nbInviteOn(key)));
+  return button;
 }
 async function toggleNbInvite(key){
-  const on = !nbInviteOn(key);
+  if(agPanel.busy||!nbInviteLoaded||!Object.hasOwn(nbInvite,key))return;
+  const k=key.split(':')[0],on=!nbInviteOn(key);
+  agLock(true);++agInviteSeq;
   try{
-    const r = await fetch(API+'/onb/admin/live-invite?x_admin_token='+ADMIN_TOKEN,{
-      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({key:key, on:on})});
-    if(!r.ok){ alert('Не сохранилось: '+r.status); return; }
-    nbInvite[key] = on;
-    try{ renderOneOffList(); }catch(e){}
-    try{ renderScheduleRulesList(); }catch(e){}
-  }catch(e){ alert('Ошибка соединения'); }
+    const current=await agInvites();
+    agRequire(current[key]===!on,'Настройка изменилась. Проверьте её ещё раз.');
+    await agWrite('onb/admin/live-invite','POST',{key,on});
+    const rows=await agInvites();
+    agRequire(rows[key]===on);
+    nbInvite=rows;agRender(k);
+    agStatus(k,on?'Новичков пригласим.':'Новичков не приглашаем.');
+  }catch(err){await loadNbInvite();agStatus(k,err.message)}
+  finally{agLock(false)}
 }
-
-async function loadScheduleEvents(){
-  const oneoffEl=document.getElementById('sched-oneoff-list');
-  const teaserEl=document.getElementById('sched-teaser-list');
-  oneoffEl.innerHTML='<div class="loading">Загрузка...</div>';
-  teaserEl.innerHTML='<div class="loading">Загрузка...</div>';
-  try{
-    scheduleEvents=await fetch(API+'/schedule/events?x_admin_token='+encodeURIComponent(ADMIN_TOKEN)).then(r=>r.json());
-    renderOneOffList();
-    loadNbInvite();   // v131: флаги «звать новичков» дорисуются, когда придут
-    renderTeaserList();
-    updateCategoryDatalist();
-  }catch(e){
-    oneoffEl.innerHTML='<div class="pay-meta">Ошибка загрузки</div>';
-    teaserEl.innerHTML='<div class="pay-meta">Ошибка загрузки</div>';
-  }
-}
-
-function renderOneOffList(){
-  const el=document.getElementById('sched-oneoff-list');
-  const rows=scheduleEvents.filter(e=>e.event_date);
-  if(!rows.length){ el.innerHTML='<div class="pay-meta">Разовых событий пока нет</div>'; return; }
-  el.innerHTML=rows.map(e=>`
-    <div class="pay-item">
-      <div style="flex:1;min-width:0">
-        <div class="pay-name">${escapeHtmlAdm(e.title)}${categoryBadge(e.category)}</div>
-        <div class="pay-meta">${e.event_date}${e.event_time?' · '+e.event_time:''}</div>
-      </div>
-      ${nbInviteChip('event:'+e.id)}
-      <button class="action-btn" style="flex-shrink:0" onclick="editOneOffEvent(JSON.parse(${jsArg(JSON.stringify(e))}))">Изм.</button>
-      <button class="action-btn danger" style="flex-shrink:0" onclick="deleteScheduleEvent(${e.id})">Удл.</button>
-    </div>`).join('');
-}
-
-function renderTeaserList(){
-  const el=document.getElementById('sched-teaser-list');
-  const rows=scheduleEvents.filter(e=>!e.event_date);
-  if(!rows.length){ el.innerHTML='<div class="pay-meta">Анонсов пока нет</div>'; return; }
-  el.innerHTML=rows.map(e=>`
-    <div class="pay-item">
-      <div style="flex:1;min-width:0">
-        <div class="pay-name">${escapeHtmlAdm(e.title)}</div>
-        <div class="pay-meta">${escapeHtmlAdm(e.description||'')}</div>
-      </div>
-      <button class="action-btn" style="flex-shrink:0" onclick="editTeaser(JSON.parse(${jsArg(JSON.stringify(e))}))">Изм.</button>
-      <button class="action-btn danger" style="flex-shrink:0" onclick="deleteScheduleEvent(${e.id})">Удл.</button>
-    </div>`).join('');
-}
-
-
 
 /* ── ПУЛЬТ ЭФИРА ────────────────────────────────────────────────────────
    Denis просил максимально подробную диагностику: «тут много движущихся
@@ -9752,12 +9769,15 @@ async function vkTokensKind(){
    ⚠️ Подпись здесь НЕ проверяем: первая же перерисовка заменяет содержимое
    кнопки вместе с id подписи, и требование «оба элемента на месте» после
    этого не выполнялось бы никогда — кнопка застывала бы в первом состоянии */
-async function loadLiveHero(){
+let liveHeroSeq=0;
+async function loadLiveHero(state){
+  const seq=++liveHeroSeq;
   const btn = document.getElementById('live-hero-btn');
   if (!btn) return;
   try{
-    const r = await fetch(API + '/admin/live/state?x_admin_token=' + ADMIN_TOKEN);
-    const d = await r.json();
+    const d=state||await agRead('admin/live/state');
+    if(seq!==liveHeroSeq)return;
+    agRequire(typeof d?.active==='boolean');
     if (d.active){
       const s = d.session || {};
       btn.innerHTML = '<span class="live-hero-dot"></span>Эфир идёт'
@@ -9768,37 +9788,72 @@ async function loadLiveHero(){
       btn.innerHTML = 'Пульт эфира<span class="live-hero-sub" id="live-hero-sub">'
         + 'Пульт трансляции — подготовка, площадки, чат</span>';
     }
-  }catch(e){ /* молчим: кнопка работает и без статуса */ }
+  }catch{if(seq===liveHeroSeq)btn.textContent='Пульт эфира · статус недоступен'}
 }
 
-async function openLivePopup(){
-  evDraftReady=false;evMeetupReady=false;evMeetupSeq++;
-  if(!evMeetupSending)document.getElementById('ev-meetup-out').textContent='';
-  document.getElementById('live-announce-targets').replaceChildren();
-  eventConsoleMount();evStage=2;evShow(2);
-  document.getElementById('live-popup-overlay').classList.add('open');
-  chatAdminLastId = 0;
-  startChatAdminPoll();
-  const sel = document.getElementById('live-admin-event');
-  if (sel) sel.innerHTML = '<option value="">Загружаю трансляции…</option>';
-  await evDraftLoad();
-  await eventControlRefresh();
-  clearInterval(eventControlTimer);eventControlTimer=setInterval(()=>{if(!eventControlBusy)eventControlRefresh();},15000);
-  loadLiveAdminState();
-  evMeetupCheck();
-  loadTargets();
-  // ДОЖИДАЕМСЯ загрузки, а не угадываем паузу. Список наполняет сам
-  // loadKinescopeEvents — он знает про наш селект (см. массив sels)
-  await loadKinescopeEvents();
-  if (sel && sel.options.length <= 1){
-    sel.innerHTML = '<option value="">Трансляций не нашлось — нажми «Связь с Kinescope»</option>';
+let liveVisit=0,liveStateSeq=0,controlSeq=0,draftSeq=0,liveFrom=null,draftPending=false;
+const liveVisible=()=>agEl('live-popup-overlay').classList.contains('open');
+function liveKeys(ev){
+  if(ev.isComposing||ev.defaultPrevented||!liveVisible()||
+     document.querySelector('.popup-overlay.open:not(#live-popup-overlay)'))return;
+  if(ev.key==='Escape'){ev.preventDefault();closeLivePopup();return}
+  if(ev.key!=='Tab')return;
+  const items=[...agEl('live-popup-overlay').querySelectorAll('button:enabled,input:enabled,textarea:enabled,select:enabled,a[href],summary')]
+    .filter(n=>n.getClientRects().length&&!n.closest('[inert],details:not([open]) > :not(summary)'));
+  if(items.length&&document.activeElement===(ev.shiftKey?items[0]:items.at(-1))){
+    ev.preventDefault();(ev.shiftKey?items.at(-1):items[0]).focus();
   }
 }
-
+async function openLivePopup(){
+  if(liveVisible())return;
+  const visit=++liveVisit;
+  liveFrom=document.activeElement;
+  evDraftReady=false;evMeetupReady=false;evMeetupSeq++;
+  liveAdminState=eventControlState=null;
+  if(!evMeetupSending)agEl('ev-meetup-out').textContent='';
+  agEl('live-announce-targets').replaceChildren();
+  eventConsoleMount();evStage=2;evShow(2);
+  agEl('event-console-status').textContent='Проверяем состояние занятия…';
+  agEl('ev-draft-state').textContent='Загружаем черновик…';
+  agEl('live-chat-admin').replaceChildren();
+  agEl('live-admin-status').textContent='Загрузка…';
+  agEl('ev-running-box').style.display='none';
+  agEl('event-console-receipts').replaceChildren();
+  agEl('live-popup-overlay').classList.add('open');
+  agEl('live-popup-overlay').querySelector('.popup-close-x').focus({preventScroll:true});
+  document.addEventListener('keydown',liveKeys);
+  agEl('live-admin-event').replaceChildren(new Option('Загрузка…',''));
+  agEl('live-default-line').textContent='Проверяем трансляции…';
+  agEl('event-console-setup').inert=true;
+  liveActionLock();
+  chatAdminLastId=0;startChatAdminPoll();
+  const streams=loadKinescopeEvents();
+  await evDraftLoad();
+  if(visit!==liveVisit)return;
+  await eventControlRefresh();
+  if(visit!==liveVisit)return;
+  clearInterval(eventControlTimer);
+  eventControlTimer=setInterval(()=>{if(!eventControlBusy&&visit===liveVisit)eventControlRefresh()},15000);
+  loadLiveAdminState();evMeetupCheck();loadTargets();
+  await streams;
+}
 function closeLivePopup(){
+  if(!liveVisible()||eventControlBusy||recordBusy||evMeetupSending)return;
+  if(draftPending&&!confirm('Черновик ещё не сохранён. Закрыть пульт без ожидания?'))return;
+  clearTimeout(evDraftTimer);draftPending=false;
+  ++liveVisit;++liveStateSeq;++controlSeq;++draftSeq;++evMeetupSeq;
   clearInterval(eventControlTimer);eventControlTimer=null;
-  document.getElementById('live-popup-overlay').classList.remove('open');
+  recordReset();
+  document.removeEventListener('keydown',liveKeys);
+  agEl('live-popup-overlay').classList.remove('open');
   stopChatAdminPoll();
+  liveFrom?.focus({preventScroll:true});
+}
+function liveActionLock(){
+  const blocked=eventControlBusy||!eventControlState||!evDraftReady;
+  for(const btn of document.querySelectorAll('#event-console-actions [data-action],#event-console-report button'))btn.disabled=blocked;
+  agEl('event-console-audience').inert=eventControlBusy;
+  agEl('event-console-actions').querySelector('button:not([data-action])').disabled=eventControlBusy;
 }
 
 // One persistent event, with video and practice as independent phases.
@@ -9815,7 +9870,7 @@ function eventConsoleMount(){
  const ann=document.createElement('details');ann.id='event-console-announcement';ann.className='workflow-advanced';ann.innerHTML='<summary>Анонс без запуска встречи</summary>';
 
  const old=document.getElementById('ev-stage-1');old.classList.remove('ev-stage');old.style.display='block';ann.append(old);audience.after(ann);
- const bar=document.createElement('section');bar.id='event-console-actions';bar.className='event-console-actions';bar.innerHTML='<div class="event-console-buttons"><button class="popup-save" data-action="start" onclick="eventControlDo(\'start\')">Начать занятие и пригласить</button><button class="action-btn" data-action="close_free" onclick="eventControlDo(\'close_free\')">Закрыть открытую часть</button><button class="action-btn" data-action="telemost" onclick="eventControlDo(\'telemost\')">Пригласить в телемост</button><button class="action-btn" data-action="stop_video" onclick="eventControlDo(\'stop_video\')">Остановить видео</button><button class="action-btn" data-action="finish" onclick="eventControlDo(\'finish\')">Завершить занятие</button><button class="action-btn" onclick="eventControlRefresh()">Обновить</button></div><div id="event-console-status" class="pay-meta" role="status" aria-live="polite">Загружаю состояние занятия…</div>';
+ const bar=document.createElement('section');bar.id='event-console-actions';bar.className='event-console-actions';bar.innerHTML='<div class="event-console-buttons"><button class="popup-save" data-action="start" onclick="eventControlDo(\'start\')">Начать занятие и пригласить</button><button class="action-btn" data-action="close_free" onclick="eventControlDo(\'close_free\')">Закрыть открытую часть</button><button class="action-btn" data-action="telemost" onclick="eventControlDo(\'telemost\')">Пригласить в телемост</button><button class="action-btn" data-action="stop_video" onclick="eventControlDo(\'stop_video\')">Остановить видео</button><button class="action-btn" data-action="finish" onclick="eventControlDo(\'finish\')">Завершить занятие</button><button class="action-btn" onclick="refreshLiveConsole()">Обновить</button></div><div id="event-console-status" class="pay-meta" role="status" aria-live="polite">Загружаю состояние занятия…</div>';
  stage.prepend(bar);
  const report=document.createElement('details');report.id='event-console-report';report.className='workflow-advanced';report.innerHTML='<summary>Отправки и состояние площадок</summary><div id="event-console-receipts"></div><button class="action-btn" onclick="eventControlDo(\'invite\')">Проверить / продолжить приглашение</button>';
  const run=document.getElementById('ev-running-box');bar.after(run);run.after(report);
@@ -9833,12 +9888,32 @@ function eventConsoleMount(){
  actionsTab.after(annTab);
 }
 async function eventControlApi(method,body){
- const r=await fetch(API+'/admin/live/control?x_admin_token='+encodeURIComponent(ADMIN_TOKEN),{method,headers:{'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});
- const d=await r.json();if(!r.ok)throw Error(typeof d.detail==='string'?d.detail:'Не удалось выполнить действие (HTTP '+r.status+')');return d;
+ if(method==='GET')return agRead('admin/live/control');
+ const result=await agWrite('admin/live/control','POST',body);
+ agRequire(typeof result?.ok==='boolean','Результат действия не подтверждён.');
+ return result;
+}
+function refreshLiveConsole(){
+  if(!eventControlBusy&&liveVisible()){
+    eventControlRefresh();
+    loadLiveAdminState();
+  }
 }
 async function eventControlRefresh(){
- try{eventControlState=await eventControlApi('GET');eventControlRender();}
- catch(e){document.getElementById('event-console-status').textContent='Не удалось обновить состояние. '+e.message;}
+ const seq=++controlSeq;
+ try{
+   const state=await eventControlApi('GET');
+   if(seq!==controlSeq||!liveVisible())return;
+   agRequire(typeof state?.active==='boolean'&&(!state.active||agId(state.session?.id))&&Array.isArray(state.receipts));
+   eventControlState=state;eventControlRender();
+   return true;
+ }catch{
+   if(seq!==controlSeq||!liveVisible())return;
+   eventControlState=null;
+   agEl('event-console-status').textContent='Состояние занятия неизвестно. Нажмите «Обновить».';
+   liveActionLock();
+   return false;
+ }
 }
 function eventControlRender(){
  const d=eventControlState||{},s=d.session||{},ev=d.event||{},active=!!d.active,video=active&&!s.finished_at;
@@ -9862,17 +9937,21 @@ function eventControlRender(){
  if(d.manual_actions?.length||d.cleanup_pending)document.getElementById('event-console-report').open=true;
  if(d.cleanup_pending){const retry=document.createElement('button');retry.className='action-btn';retry.textContent='Повторить удаление приглашений телемоста';retry.onclick=()=>eventControlDo('finish');out.append(retry);}
  const meet=document.querySelector('#event-console-actions [data-action=telemost]');meet.textContent=s.practice_on?'Проверить отправку телемоста':'Пригласить в телемост';
+ liveActionLock();
  if(active && !eventControlBusy)loadChatAdmin(true);
 }
 async function eventControlDo(action){
- if(eventControlBusy||!evDraftReady)return;
+ if(eventControlBusy||!evDraftReady||!eventControlState||!liveVisible())return;
+ if(action==='start'&&(evIsMeetOnly()||eventControlState.active||liveAdminState?.active))return;
+ if(action!=='start'&&!eventControlState.active&&!(action==='finish'&&eventControlState.cleanup_pending))return;
  const d=evDraftFields(),sel=document.getElementById('live-admin-event'),opt=sel.options[sel.selectedIndex],state=eventControlState||{};
  const ids=[...document.querySelectorAll('.ann-t:checked')].map(x=>Number(x.value));
- if(action==='start' && (!sel.value||!d.title.trim()||!ids.length)){document.getElementById('event-console-status').textContent='Заполни название, выбери трансляцию и площадки приглашения.';return;}
+ const selected=sel.value,playCode=opt?.dataset.code||'';
+ if(action==='start' && (!selected||!playCode||!d.title.trim()||!ids.length)){document.getElementById('event-console-status').textContent='Заполни название, выбери трансляцию и площадки приглашения.';return;}
  if(action==='telemost' && !(d.meet_link||(state.session||{}).practice_url)){document.getElementById('event-console-setup').open=true;document.getElementById('ev-meet-link').focus();document.getElementById('event-console-status').textContent='Нужна ссылка телемоста в подготовке занятия.';return;}
  const prompts={start:'Начать занятие и отправить приглашение в выбранные площадки?',close_free:'Закрыть открытую часть? Участники продолжат смотреть, гостям откроется предложение клуба.',telemost:'Отправить приглашение в телемост? Видео можно остановить до или после.',stop_video:'Остановить видеотрансляцию? Телемост и само занятие останутся открыты.',finish:'Завершить всё занятие? Телемост закроется в приложении, его приглашения будут убраны, боты вернут главное меню.'};
  if(prompts[action]&&!confirm(prompts[action]))return;
- eventControlBusy=true;eventControlRender();const status=document.getElementById('event-console-status');status.textContent='Выполняю. Повторно нажимать не нужно…';
+ ++controlSeq;eventControlBusy=true;agEl('event-console-setup').inert=true;eventControlRender();const status=document.getElementById('event-console-status');status.textContent='Выполняю. Повторно нажимать не нужно…';
  try{
   clearTimeout(evDraftTimer);
   // Freeze exactly what is visible; no race with delayed autosave.
@@ -9880,16 +9959,20 @@ async function eventControlDo(action){
   let operation_id='';
   if(action==='start'){
    try{eventControlRequest=eventControlRequest||JSON.parse(localStorage.getItem('club_live_start_request')||'null');}catch(_){}
-   if(!eventControlRequest||eventControlRequest.event_id!==sel.value||eventControlRequest.done){eventControlRequest={id:crypto.randomUUID(),event_id:sel.value};}
+   if(!eventControlRequest||eventControlRequest.event_id!==selected||eventControlRequest.done){eventControlRequest={id:crypto.randomUUID(),event_id:selected};}
    operation_id=eventControlRequest.id;try{localStorage.setItem('club_live_start_request',JSON.stringify(eventControlRequest));}catch(_){}
   }
-  const result=await eventControlApi('POST',{action,session_id:state.active?(state.session||{}).id:action==='finish'?(state.session||{}).id:null,operation_id,live_event_id:sel.value,play_code:opt?.dataset.code||'',title:d.title,description:d.desc,cls:d.cls,points:d.points,free_part:d.free_part,meet_link:d.meet_link,target_ids:ids});
-  if(action==='start'&&result.session){eventControlRequest.done=true;try{localStorage.setItem('club_live_start_request',JSON.stringify(eventControlRequest));}catch(_){}liveRememberEvent(sel.value);}
-  await loadLiveAdminState();await eventControlRefresh();
+  const result=await eventControlApi('POST',{action,session_id:state.active?(state.session||{}).id:action==='finish'?(state.session||{}).id:null,operation_id,live_event_id:selected,play_code:playCode,title:d.title,description:d.desc,cls:d.cls,points:d.points,free_part:d.free_part,meet_link:d.meet_link,target_ids:ids});
+  if(action==='start'&&result.session){eventControlRequest.done=true;try{localStorage.setItem('club_live_start_request',JSON.stringify(eventControlRequest));}catch(_){}liveRememberEvent(selected);}
+  await loadLiveAdminState();if(!await eventControlRefresh())return;
   status.textContent=result.ok===false?'Выполнено частично. '+(result.problems||[]).join('; ')+' Подробности в отчёте отправок.':result.note||'Готово. Состояние обновлено.';
   if(result.ok===false)document.getElementById('event-console-report').open=true;
- }catch(e){status.textContent=e.message+' Состояние сохранено; обнови пульт перед повтором.';await eventControlRefresh();}
- finally{eventControlBusy=false;document.querySelectorAll('#event-console-actions button').forEach(b=>b.disabled=false);}
+ }catch(e){
+   await eventControlRefresh();
+   status.textContent=e.message+' Проверьте состояние занятия перед повтором.';
+ }finally{
+   eventControlBusy=false;agEl('event-console-setup').inert=false;liveActionLock();
+ }
 }
 
 /* ══ ПУЛЬТ «СОБЫТИЕ» — этапы ══ */
@@ -9899,6 +9982,9 @@ let evDraftReady = false;
 let evDraft = null;        // черновик этапа 0 (admin_doc «event_draft»)
 let evDraftTimer = null;
 function evShow(n){
+  if(recordBusy||eventControlBusy)return;
+  if(n!==6){++recordVersion;++recordSearch}
+  document.querySelector('#live-popup-overlay .popup-body').scrollTop=0;
   const standalone=n===1&&document.getElementById('ev-stage-2').classList.contains('meeting-only');
   const editor=document.getElementById('ev-stage-1'), holder=document.getElementById('event-console-announcement');
   const audience=document.getElementById('event-console-audience');
@@ -9952,8 +10038,8 @@ function evMarkStrip(d){
   document.querySelectorAll('#ev-strip .ptab').forEach(function(b){
     const n = parseInt(b.getAttribute('data-ev'), 10);
     b.style.opacity = '';
-    b.textContent = b.textContent.replace(/^✓ /, '');
-    if (done[n] && n !== 0) b.textContent = '✓ ' + b.textContent;
+
+    b.toggleAttribute('data-completed',!!done[n]&&n!==0);
   });
 }
 function evDraftFields(){
@@ -10021,16 +10107,25 @@ function evMeetOnlyGuard(){
   return true;
 }
 async function evDraftLoad(){
-  evDraftReady = false;
+  const seq=++draftSeq;
+  evDraftReady=false;
+  await evDraftSaveChain;
+  if(seq!==draftSeq)return;
   try{
     const r = await fetch(API + '/admin/doc/event_draft?x_admin_token=' + ADMIN_TOKEN);
     if(!r.ok)throw new Error('HTTP '+r.status);
     const d = await r.json();
-    evDraftApply((d && d.data) || {});
+    if(seq!==draftSeq)return;
+    agRequire(agObject(d?.data));
+    evDraftApply(d.data);
+    agEl('event-console-setup').inert=false;
     evDraftReady = true;
-    evAnnouncementLoad();evMeetingControls();
+    evAnnouncementLoad();evMeetingControls();liveActionLock();
     document.getElementById('ev-draft-state').textContent='Черновик загружен. Изменения сохраняются автоматически.';
   }catch(e){
+    if(seq!==draftSeq)return;
+    agEl('event-console-setup').inert=false;
+    agEl('event-console-setup').open=true;
     document.getElementById('ev-draft-state').innerHTML='Не удалось загрузить черновик. Сохранение и запуск остановлены, чтобы не потерять настройки. <button class="action-btn" onclick="evDraftLoad()">Повторить загрузку</button>';
   }
 }
@@ -10045,22 +10140,23 @@ function evDraftChanged(){
   }
   const st = document.getElementById('ev-draft-state'); if (st) st.textContent = 'Сохраняю…';
   if (evDraftTimer) clearTimeout(evDraftTimer);
-  evDraftTimer = setTimeout(evDraftSave, 700);
+  ++draftSeq;draftPending=true;evDraftTimer = setTimeout(evDraftSave, 700);
 }
 let evDraftSaveChain=Promise.resolve();
 async function evDraftSave(){
   if(!evDraftReady)return;
+  const version=++draftSeq;draftPending=true;
   const d = evDraftFields(); evDraft = d;
   const previous=evDraftSaveChain;let release;evDraftSaveChain=new Promise(r=>release=r);await previous;
   const st = document.getElementById('ev-draft-state');
   try{
-    const r = await fetch(API + '/admin/doc/event_draft?x_admin_token=' + ADMIN_TOKEN, {
-      method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(d)
-    });
-    if (!r.ok) throw new Error('сервер ответил ' + r.status);
+    const result=await agWrite('admin/doc/event_draft','POST',d);
+    agRequire(result?.ok===true,'Нет подтверждения записи.');
+    if(version!==draftSeq)return false;
+    draftPending=false;
     if (st) st.textContent = 'Черновик сохранён · ' + new Date().toLocaleTimeString('ru', {hour:'2-digit', minute:'2-digit'});
     return true;
-  }catch(e){ if (st) st.textContent = 'Черновик не сохранился: ' + (e.message || e); return false; }finally{release();}
+  }catch(e){ if (st&&version===draftSeq) st.textContent = 'Черновик не сохранился: ' + (e.message || e); return false; }finally{release();}
 }
 /* После старта — цена входа и ссылка телемоста из черновика уезжают в сессию */
 async function evAfterStart(){
@@ -10184,7 +10280,7 @@ async function evMeetupCheck(){
     evMeetupLive=d.meeting;
     evMeetupReady=true;
     if(evMeetupLive)out.textContent=evMeetingReport(d.report||[]);
-    else if(!liveAdminState?.active)renderLiveAdmin();
+    else if(liveAdminState&&!liveAdminState.active)renderLiveAdmin();
   }catch(e){
     if(seq!==evMeetupSeq)return;
     document.getElementById('ev-meetup-refresh').dataset.failed='1';
@@ -10334,17 +10430,21 @@ async function evMeetCall(){
 }
 
 async function loadLiveAdminState(){
+  const seq=++liveStateSeq;
   const box = document.getElementById('live-admin-status');
   try{
     const r = await fetch(API + '/admin/live/state?x_admin_token=' + ADMIN_TOKEN);
     const d = await r.json();
+    if(seq!==liveStateSeq)return;
+    agRequire(r.ok&&typeof d?.active==='boolean');
     liveAdminState = d;
     renderLiveAdmin();
     if(eventControlState)eventControlRender();
-    loadLiveHero();   // состояние изменилось — обновляем и кнопку на главной
+    loadLiveHero(d);
   }catch(e){
-    box.innerHTML = '<div class="pay-meta" style="color:#e8614a">Нет связи с бэкендом: '
-      + (e && e.message || e) + '</div>';
+    if(seq!==liveStateSeq)return;
+    liveAdminState=null;
+    box.textContent='Не удалось проверить видеопоток. Обновите состояние пульта.';
   }
 }
 
@@ -10358,7 +10458,7 @@ function renderLiveAdmin(){
     const last = d.last || {};
     box.innerHTML = '<div class="pay-name">Эфир не идёт</div>'
       + (last.title ? '<div class="pay-meta">Последний: ' + last.title
-          + (last.finished_at ? ' · завершён ' + last.finished_at : '') + '</div>' : '');
+          + (last.finished_at ? ' · завершён ' + elEsc(last.finished_at) : '') + '</div>' : '');
     startBox.style.display = 'block';
     runBox.style.display = 'none';
     evMarkStrip(d);
@@ -10374,13 +10474,13 @@ function renderLiveAdmin(){
   const free = s.free_open
     ? '<span class="badge badge-ok">бесплатная часть открыта</span>'
     : '<span class="badge badge-err">только для участников</span>';
-  box.innerHTML = '<div class="pay-name">' + (s.title || 'Эфир') + '</div>'
+  box.innerHTML = '<div class="pay-name">' + elEsc((s.title || 'Эфир')) + '</div>'
     + '<div style="margin:6px 0">' + streaming + ' ' + free + '</div>'
     + '<div class="pay-meta">Начат: ' + (s.started_at || '—')
-    + (s.stream_status ? ' · статус Kinescope: ' + s.stream_status : ' · вебхук ещё не приходил')
+    + (s.stream_status ? ' · статус Kinescope: ' + elEsc(s.stream_status) : ' · вебхук ещё не приходил')
     + '</div>'
     + (s.last_error ? '<div class="pay-meta" style="color:#e8614a;margin-top:6px">Последняя ошибка: '
-        + s.last_error + '</div>' : '');
+        + elEsc(s.last_error) + '</div>' : '');
 
   startBox.style.display = 'none';
   runBox.style.display = 'block';
@@ -10397,9 +10497,9 @@ function renderLiveAdmin(){
     el.innerHTML = rs.map(function(r){
       return '<label class="pay-item" style="cursor:pointer">'
         + '<input type="checkbox" ' + (r.open ? 'checked' : '') + (r.killed ? ' disabled' : '')
-        + ' onchange="liveToggleOpen()" data-rid="' + r.id + '" style="flex-shrink:0">'
+        + ' onchange="liveToggleOpen()" data-rid="' + elEsc(r.id) + '" style="flex-shrink:0">'
         + '<div style="flex:1;min-width:0">'
-        + '<div class="pay-name">' + (r.name || r.url || r.id) + '</div>'
+        + '<div class="pay-name">' + elEsc((r.name || r.url || r.id)) + '</div>'
         + '<div class="pay-meta">' + (r.killed ? 'погашена' : 'работает') + '</div>'
         + '</div></label>';
     }).join('');
@@ -10423,73 +10523,98 @@ async function checkTelegramLink(){
    У Kinescope живое событие и его запись — РАЗНЫЕ сущности со своими кодами.
    После эфира плеер живого события пуст, поэтому запись надо найти в
    библиотеке и привязать к сессии. */
-async function findRecordVideos(){
-  const box = document.getElementById('record-list');
-  box.innerHTML = '<div class="pay-meta">Спрашиваю Kinescope…</div>';
-  try{
-    const r = await fetch(API + '/admin/kinescope/recent-videos?x_admin_token=' + ADMIN_TOKEN);
-    const d = await r.json();
-    if (!d.ok){
-      // Показываем НАСТОЯЩИЕ ответы Kinescope, а не «не получилось»: по ним
-      // видно, какой адрес их API принимает
-      box.innerHTML = '<div class="pay-meta" style="color:#e8614a">' + escapeHtmlAdm(d.hint || 'Не отдал список') + '</div>'
-        + '<div class="pay-meta" style="white-space:pre-wrap;font-size:11px">' + escapeHtmlAdm(JSON.stringify(d.attempts || [], null, 1)) + '</div>';
-      return;
-    }
-    box.innerHTML = (d.videos || []).length ? d.videos.map(function(v){
-      return '<div class="pay-item">'
-        + '<div style="flex:1;min-width:0"><div class="pay-name">' + escapeHtmlAdm(v.title) + '</div>'
-        + '<div class="pay-meta">' + escapeHtmlAdm(v.created_at || '') + ' · код: ' + escapeHtmlAdm(v.code) + '</div></div>'
-        + '<button class="action-btn" onclick="pickRecord(\'' + v.code + '\')">Это она</button>'
-        + '</div>';
-    }).join('') : '<div class="pay-meta">Библиотека пуста.</div>';
-  }catch(e){
-    box.innerHTML = '<div class="pay-meta" style="color:#e8614a">Нет связи: ' + (e && e.message || e) + '</div>';
+let recordVersion=0,recordSearch=0,recordBusy=false,recordTarget=null;
+function recordControls(){
+  for(const id of ['record-code','record-free','record-attach','record-clear','record-find']){
+    agEl(id).disabled=recordBusy||!recordTarget;
   }
 }
-
-function pickRecord(code){
-  document.getElementById('record-code').value = code;
-  saveRecordCode();
+function recordReset(){
+  ++recordVersion;++recordSearch;
+  recordTarget=null;evRecordSessionId=null;
+  agEl('record-code').value='';agEl('record-free').value='';
+  agEl('record-list').replaceChildren();recordControls();
 }
-
-async function saveRecordCode(){
-  const code = (document.getElementById('record-code').value || '').trim();
-  await sendRecordCode(code);
+function recordText(text){
+  const box=agEl('record-state');
+  box.textContent=text;box.scrollIntoView({block:'nearest'});
 }
-/* «12:30», «1:05:00» или просто минуты «12» → секунды. Пусто — null (сервер
-   посчитает сам по моменту закрытия бесплатной части), «0» — гостям ничего */
-function recordFreeSec(){
-  var v = (document.getElementById('record-free').value || '').trim();
-  if (!v) return null;
-  var p = v.split(':').map(function(x){ return Number(x) || 0; });
-  if (p.length === 1) return p[0] * 60;
-  if (p.length === 2) return p[0] * 60 + p[1];
-  return p[0] * 3600 + p[1] * 60 + p[2];
+function recordDuration(text){
+  const v=text.trim();
+  if(!v)return null;
+  const parts=v.split(':');
+  agRequire(parts.length<=3&&parts.every((s,i)=>/^\d+$/.test(s)&&(!i||s.length<=2&&Number(s)<60)),
+    'Укажите минуты, мин:сек или ч:мин:сек. Для закрытой записи введите 0.');
+  const sec=parts.length===1?Number(v)*60:parts.reduce((n,x)=>n*60+Number(x),0);
+  agRequire(Number.isSafeInteger(sec)&&sec<=2147483647,'Проверьте длительность бесплатной части.');
+  return sec;
 }
-
-async function clearRecordCode(){
-  if (!confirm('Убрать запись? Участники перестанут её видеть.')) return;
-  document.getElementById('record-code').value = '';
-  await sendRecordCode('');
-}
-
-async function sendRecordCode(code){
-  const box = document.getElementById('record-state');
-  if(!evRecordSessionId){box.textContent='Сначала дождись загрузки последнего завершённого эфира.';return;}
+function recordFreeSec(){return recordDuration(agEl('record-free').value)}
+function recordCode(text){
+  const v=text.trim();
+  if(/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,119}$/.test(v))return v;
   try{
-    const r = await fetch(API + '/admin/live/record?x_admin_token=' + ADMIN_TOKEN, {
-      method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ code: code, session_id: evRecordSessionId, free_sec: recordFreeSec(), notify: false })
-    });
-    const d = await r.json();
-    if (!r.ok){ box.textContent = d.detail || 'Не получилось'; return; }
-    var fs = d.free_sec, free = fs === -1 ? 'гостям запись открыта целиком'
-      : (fs > 0 ? 'гостям бесплатно первые ' + Math.floor(fs/60) + ' мин ' + (fs%60) + ' с' : 'гостям запись закрыта');
-    box.textContent = d.record_code
-      ? ('Привязана к эфиру «' + (d.title || '') + '», код ' + d.record_code + ' · ' + free)
-      : 'Запись не привязана — участники её не увидят.';
-  }catch(e){ box.textContent = 'Нет связи с бэкендом: ' + (e && e.message || e); }
+    const url=new URL(/^kinescope\.io\//i.test(v)?'https://'+v:v);
+    const code=url.pathname.replace(/\/+$/,'').split('/').pop();
+    if(['https:','http:'].includes(url.protocol)&&/^(?:[a-z0-9-]+\.)*kinescope\.io$/i.test(url.hostname)&&
+       /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,119}$/.test(code)&&code!=='embed')return code;
+  }catch{}
+  throw Error('Выберите запись или укажите код либо ссылку Kinescope.');
+}
+async function findRecordVideos(){
+  if(!recordTarget||recordBusy||evStage!==6)return;
+  const n=++recordSearch,box=agEl('record-list');
+  box.textContent='Ищем записи…';
+  try{
+    const d=await agRead('admin/kinescope/recent-videos');
+    if(n!==recordSearch)return;
+    agRequire(d?.ok&&Array.isArray(d.videos),d?.hint||'Не удалось получить список. Повторите поиск.');
+    box.replaceChildren();
+    if(!d.videos.length)box.textContent='В библиотеке нет записей.';
+    for(const video of d.videos){
+      const row=rewardNode('div','','ag-stack ag-item');
+      row.append(rewardNode('strong',video.title||'Без названия'),
+        rewardNode('div',[video.created_at,video.code].filter(Boolean).join(' · ')));
+      if(video.code)row.append(rewardButton('Выбрать',()=>pickRecord(video.code)));
+      box.append(row);
+    }
+  }catch(err){if(n===recordSearch)box.textContent=err.message}
+}
+function pickRecord(code){
+  if(recordBusy||!recordTarget)return;
+  agEl('record-code').value=code;
+  agEl('record-code').focus();
+}
+function saveRecordCode(){return sendRecordCode(agEl('record-code').value)}
+function clearRecordCode(){
+  if(!recordBusy&&recordTarget&&confirm('Убрать запись эфира «'+recordTarget.title+'»? Участники перестанут её видеть.'))
+    return sendRecordCode('',true);
+}
+async function sendRecordCode(raw,remove=false){
+  if(recordBusy||!recordTarget||!evRecordSessionId||evStage!==6)return;
+  const id=evRecordSessionId;
+  let sent=false;
+  try{
+    const code=remove?'':recordCode(raw),free=remove?null:recordFreeSec();
+    recordBusy=true;recordControls();++recordSearch;
+    recordText('Проверяем эфир «'+recordTarget.title+'»…');
+    const fresh=await agRead('admin/live/state');
+    if(fresh?.last?.id!==id){
+      recordTarget=null;evRecordSessionId=null;
+      throw Error('Последний эфир изменился. Откройте «Записи» заново.');
+    }
+    const result=await agWrite('admin/live/record','POST',{code,session_id:id,free_sec:free,notify:false});
+    sent=true;
+    agRequire(result?.ok===true&&result.session_id===id&&result.record_code===code&&
+      (remove||Number.isInteger(result.free_sec)&&(free===null||result.free_sec===free)));
+    const sec=result.free_sec;
+    const label=sec===-1?'гостям открыта вся запись':sec>0?'гостям доступно '+Math.floor(sec/60)+' мин '+sec%60+' с':'гостям доступ закрыт';
+    recordText(remove?'Запись отвязана от эфира «'+recordTarget.title+'».':'Запись '+code+' привязана к эфиру «'+recordTarget.title+'», '+label+'.');
+    if(remove){agEl('record-code').value='';agEl('record-free').value=''}
+  }catch(err){
+    if(sent){recordTarget=null;evRecordSessionId=null}
+    recordText(sent?'Результат не подтверждён. Откройте «Записи» заново и проверьте эфир.':err.message);
+  }finally{recordBusy=false;recordControls()}
 }
 
 /* ── Раздаточный файл эфира ──────────────────────────────────────────────
@@ -11034,13 +11159,16 @@ const TARGET_LINK_LABELS = {
 let targetsCache = [];
 
 async function loadTargets(){
+  const visit=liveVisit;
   try{
     const r = await fetch(API + '/admin/broadcast/targets?x_admin_token=' + ADMIN_TOKEN);
     const d = await r.json();
+    if(visit!==liveVisit)return;
     targetsCache = d.targets || [];
     renderAnnounceTargets();
     renderTargetsList(d.tokens || {});
   }catch(e){
+    if(visit!==liveVisit)return;
     const box = document.getElementById('live-announce-targets');
     if (box) box.innerHTML = '<div class="pay-meta" style="color:#e8614a">Не смог прочитать площадки: '
       + (e && e.message || e) + '</div>';
@@ -11574,6 +11702,7 @@ async function loadChatAdmin(incremental){
     const btn = document.getElementById('chat-toggle-btn');
     if (btn) btn.textContent = d.chat_open ? 'Закрыть чат' : 'Открыть чат';
   }catch(e){
+    if(generation!==chatAdminGeneration)return;
     if (!incremental){
       box.innerHTML = '<div class="pay-meta" style="color:#e8614a">Не загрузился: ' + (e && e.message || e) + '</div>';
     }
@@ -11888,47 +12017,43 @@ async function liveWebhookList(){
 let kinescopeEvents = [];
 let kinescopeLoadError = '';
 
+let agKineSeq=0;
+function agOptions(select,keep,code=''){
+  const consoleMode=select.id==='live-admin-event';
+  select.replaceChildren(new Option(consoleMode?'Выберите трансляцию Kinescope':'Без трансляции',''));
+  for(const event of kinescopeEvents){
+    const opt=new Option((event.name||'Без названия')+(event.stream_status==='started'?' · идёт':''),event.id);
+    opt.dataset.code=event.play_code||'';select.add(opt);
+  }
+  if(!consoleMode&&keep&&![...select.options].some(o=>o.value===keep)){
+    const opt=new Option('Сохранённая трансляция · '+keep,keep);
+    opt.dataset.code=code;select.add(opt);
+  }
+  select.value=keep||'';
+  if(select.selectedIndex<0)select.selectedIndex=0;
+}
 async function loadKinescopeEvents(){
-  // Список пульта эфира наполняется ТЕМ ЖЕ загрузчиком. Раньше он копировал
-  // варианты из соседнего селекта по таймеру — и это была гонка: успел ответ
-  // Kinescope за 900мс, список есть; не успел — пусто. Ровно те же грабли, что
-  // с каталогом карточек. Правильно: один источник данных, никаких таймеров
-  const sels = ['sched-event-live', 'sched-rule-live', 'live-admin-event'];
+  const seq=++agKineSeq;
   try{
-    const r = await fetch(API + '/admin/kinescope/events?x_admin_token=' + ADMIN_TOKEN);
-    const d = await r.json();
-    if (!d.ok){
-      kinescopeLoadError = d.error || 'не удалось получить список';
-      kinescopeEvents = [];
-    } else {
-      kinescopeEvents = d.events || [];
-      kinescopeLoadError = '';
-    }
-  } catch(e){
-    kinescopeLoadError = 'нет связи с бэкендом: ' + (e && e.message || e);
-    kinescopeEvents = [];
+    const d=await agRead('admin/kinescope/events');
+    if(seq!==agKineSeq)return;
+    agRequire(d?.ok===true&&Array.isArray(d.events)&&d.events.every(e=>typeof e?.id==='string'&&e.id),
+      'Список трансляций недоступен.');
+    kinescopeEvents=d.events;kinescopeLoadError='';
+  }catch{
+    if(seq!==agKineSeq)return;
+    kinescopeEvents=[];kinescopeLoadError='Не удалось загрузить список трансляций.';
   }
-  sels.forEach(function(id){
-    const el = document.getElementById(id);
-    if (!el) return;
-    const keep = el.value;
-    let html = id === 'live-admin-event'
-      ? '<option value="">Выбери трансляцию Kinescope</option>'
-      : '<option value="">Без трансляции — обычное событие</option>';
-    kinescopeEvents.forEach(function(ev){
-      const mark = ev.stream_status === 'started' ? ' • идёт' : '';
-      html += '<option value="' + ev.id + '" data-code="' + ev.play_code + '">'
-            + (ev.name || 'Без названия') + mark + '</option>';
-    });
-    el.innerHTML = html;
-    el.value = keep;
-  });
+  for(const k of ['event','rule']){
+    const el=agField(k,'live'),hint=agField(k,'live-hint');
+    agOptions(el,el.value,pickedPlayCode(el.id));
+    hint.replaceChildren();
+    if(kinescopeLoadError)hint.append(rewardButton('Повторить загрузку Kinescope',loadKinescopeEvents));
+  }
+  const sel=agEl('live-admin-event');
+  agOptions(sel,sel.value);
   liveApplyDefaultEvent();
-  const hint = document.getElementById('sched-event-live-hint');
-  if (hint && kinescopeLoadError){
-    hint.innerHTML = '<span style="color:#e8614a">Не получилось загрузить список трансляций: '
-      + kinescopeLoadError + '</span><br>Проверь KINESCOPE_TOKEN на Railway. Подробности — кнопка «Связь с Kinescope» ниже.';
-  }
+  if(kinescopeLoadError)agEl('live-default-line').append(rewardButton('Повторить загрузку',loadKinescopeEvents));
 }
 
 /* Код плеера берём из выбранного пункта, а не просим Denis'а его искать */
@@ -11954,220 +12079,143 @@ async function checkKinescopeHealth(){
   }
 }
 
-function editOneOffEvent(e){
-  editingScheduleEventId=e.id;
-  document.getElementById('sched-event-date').value=e.event_date;
-  document.getElementById('sched-event-time').value=e.event_time||'';
-  document.getElementById('sched-event-title').value=e.title;
-  document.getElementById('sched-event-desc').value=e.description||'';
-  document.getElementById('sched-event-link').value=e.link||'';
-  document.getElementById('sched-event-category').value=e.category||'';
-  document.getElementById('sched-event-live').value=e.live_event_id||'';
-  document.getElementById('sched-event-duration').value=e.duration_min||120;
-  document.getElementById('sched-event-submit-btn').textContent='Сохранить изменения';
+const agFields={
+  event:['date','time','title','desc','link','category','live','duration'],
+  rule:['weekday','time','title','desc','link','category','live','duration','active'],
+  teaser:['title','desc','link']
+};
+const agKeys={date:'event_date',time:'event_time',desc:'description',live:'live_event_id',duration:'duration_min'};
+const agSubmit={event:'Добавить событие',rule:'Добавить еженедельную встречу',teaser:'Добавить анонс'};
+function agValues(k){
+  return agFields[k].map(f=>f==='active'?agField(k,f).checked:agField(k,f).value);
 }
-
-function editTeaser(e){
-  editingTeaserId=e.id;
-  document.getElementById('sched-teaser-title').value=e.title;
-  document.getElementById('sched-teaser-desc').value=e.description||'';
-  document.getElementById('sched-teaser-link').value=e.link||'';
-  document.getElementById('sched-teaser-submit-btn').textContent='Сохранить изменения';
+function agDirty(k){
+  const draft=agDraft[k];
+  return !!draft&&(draft.unknown||agValues(k).some((v,i)=>draft.initial[i]!==v));
 }
-
-function resetOneOffForm(){
-  editingScheduleEventId=null;
-  document.getElementById('sched-event-date').value='';
-  document.getElementById('sched-event-time').value='';
-  document.getElementById('sched-event-title').value='';
-  document.getElementById('sched-event-desc').value='';
-  document.getElementById('sched-event-link').value='';
-  document.getElementById('sched-event-category').value='';
-  document.getElementById('sched-event-live').value='';
-  document.getElementById('sched-event-duration').value='';
-  document.getElementById('sched-event-submit-btn').textContent='Добавить событие';
-}
-
-function resetTeaserForm(){
-  editingTeaserId=null;
-  document.getElementById('sched-teaser-title').value='';
-  document.getElementById('sched-teaser-desc').value='';
-  document.getElementById('sched-teaser-link').value='';
-  document.getElementById('sched-teaser-submit-btn').textContent='Добавить анонс';
-}
-
-function scheduleTimeValue(id){
-  const el=document.getElementById(id);
-  const raw=el.value.trim();
-  if(!raw) return '';
-  const match=raw.match(/^(\d{1,2})[:.](\d{2})$/);
-  if(!match || Number(match[1])>23 || Number(match[2])>59){
-    alert('Введи время в формате ЧЧ:ММ от 00:00 до 23:59, например 19:30. Время московское.');
-    el.focus(); return null;
+function agFill(k,row,focus=true){
+  editingScheduleEventId=k==='event'?row?.id||null:editingScheduleEventId;
+  editingScheduleRuleId=k==='rule'?row?.id||null:editingScheduleRuleId;
+  editingTeaserId=k==='teaser'?row?.id||null:editingTeaserId;
+  for(const field of agFields[k]){
+    const el=agField(k,field),value=row?.[agKeys[field]||field];
+    if(field==='active')el.checked=value??true;
+    else if(field==='live')agOptions(el,value,row?.live_play_code);
+    else el.value=value??(field==='weekday'?'0':'');
   }
-  return el.value=match[1].padStart(2,'0')+':'+match[2];
+  agDraft[k]={row,initial:agValues(k)};
+  agStatus(k,'');
+  const submit=agField(k,'submit-btn'),cancel=agEl('ag-'+k+'-cancel');
+  submit.textContent=row?'Сохранить изменения':agSubmit[k];
+  submit.disabled=agPanel.busy;
+  cancel.hidden=!row;
+  cancel.onclick=()=>agEdit(k,null);
+  if(focus){
+    const first=agField(k,agFields[k][0]);
+    first.focus({preventScroll:true});first.scrollIntoView({block:'center'});
+  }
 }
-
-async function verifyScheduleTime(kind,id,time){
-  const response=await fetch(API+'/schedule/'+kind,{cache:'no-store'});
-  if(!response.ok) throw new Error('Не удалось проверить сохранение. Введённые данные оставлены в форме.');
-  const rows=await response.json();
-  const saved=rows.find(row=>String(row.id)===String(id));
-  if(!saved || (saved.event_time||'')!==time) throw new Error('Сервер не подтвердил сохранение времени. Введённые данные оставлены в форме.');
+function agEdit(k,row){
+  if(agPanel.busy||!agPanel.ready)return;
+  if(agDirty(k)&&!confirm('Сбросить несохранённые изменения формы?'))return;
+  agFill(k,row);
 }
-
-async function saveOneOffEvent(){
-  const event_date=document.getElementById('sched-event-date').value;
-  const event_time=scheduleTimeValue('sched-event-time');
-  if(event_time === null) return;
-  const title=document.getElementById('sched-event-title').value.trim();
-  const description=document.getElementById('sched-event-desc').value.trim();
-  const link=document.getElementById('sched-event-link').value.trim();
-  const category=document.getElementById('sched-event-category').value.trim();
-  const live_event_id=document.getElementById('sched-event-live').value.trim();
-  const live_play_code=pickedPlayCode('sched-event-live');
-  const duration_min=parseInt(document.getElementById('sched-event-duration').value)||120;
-  if(!event_date || !title){ alert('Заполни дату и название'); return; }
-  if(live_event_id && !event_time){ alert('У эфира нужно время начала — иначе апп не поймёт, когда показывать блок'); return; }
-  const isEdit=!!editingScheduleEventId;
+function editOneOffEvent(row){agEdit('event',row)}
+function editScheduleRule(row){agEdit('rule',row)}
+function editTeaser(row){agEdit('teaser',row)}
+function resetOneOffForm(){agEdit('event',null)}
+function resetScheduleRuleForm(){agEdit('rule',null)}
+function resetTeaserForm(){agEdit('teaser',null)}
+function scheduleTimeValue(id){
+  const el=agEl(id),raw=el.value.trim();
+  if(!raw)return '';
+  const m=raw.match(/^(\d{1,2})[:.](\d{2})$/);
+  agRequire(m&&+m[1]<24&&+m[2]<60,'Введите время от 00:00 до 23:59 по Москве.');
+  return el.value=m[1].padStart(2,'0')+':'+m[2];
+}
+function agBody(k){
+  const val=f=>agField(k,f).value.trim();
+  const data={title:val('title'),description:val('desc'),link:val('link')};
+  agRequire(data.title,'Укажите название.');
+  if(k==='teaser')return {...data,event_date:null};
+  if(k==='event'){
+    data.event_date=val('date');
+    agRequire(/^\d{4}-\d{2}-\d{2}$/.test(data.event_date),'Укажите дату встречи.');
+  }else{
+    data.weekday=Number(val('weekday'));data.active=agField(k,'active').checked;
+  }
+  data.event_time=scheduleTimeValue('sched-'+k+'-time');
+  const duration=agField(k,'duration');
+  data.duration_min=Number(val('duration')||120);
+  agRequire(duration.validity.valid&&Number.isInteger(data.duration_min)&&data.duration_min>=10&&data.duration_min<=600,
+    'Длительность встречи — целое число от 10 до 600 минут.');
+  data.category=val('category');
+  const old=agDraft[k].row;
+  data.live_event_id=val('live');
+  data.live_play_code=data.live_event_id===old?.live_event_id?old.live_play_code:pickedPlayCode('sched-'+k+'-live');
+  agRequire(!data.live_event_id||data.event_time,'Укажите время начала эфира по Москве.');
+  agRequire(!data.live_event_id||data.live_play_code||data.live_event_id===old?.live_event_id,'У трансляции нет кода плеера. Обновите список.');
+  return data;
+}
+function agMatches(row,body){
+  return !!row&&Object.entries(body).every(([key,v])=>row[key]===v||(v===''&&row[key]===null));
+}
+function verifyScheduleTime(rows,id,body){
+  return rows.some(row=>row.id===id&&agMatches(row,body));
+}
+async function agSave(k){
+  const draft=agDraft[k];
+  if(!agPanel.ready||agPanel.busy||draft.unknown)return;
+  const kind=agKind(k),old=draft.row;
+  let sent=false;
   try{
-    const r=await fetch(API+'/schedule/events'+(isEdit?'/'+editingScheduleEventId:'')+'?x_admin_token='+ADMIN_TOKEN,{
-      method:isEdit?'PUT':'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({event_date,event_time,title,description,link,category,live_event_id,live_play_code,duration_min})
-    });
-    if(!r.ok){ alert('Не удалось сохранить изменения (код '+r.status+'). Данные оставлены в форме.'); return; }
-    const result=await r.json();
-    if(!isEdit) editingScheduleEventId=result.id;
-    await verifyScheduleTime('events',editingScheduleEventId,event_time);
-    resetOneOffForm();
-    await loadScheduleEvents();
-    await loadAdminCalendarMonth();
-    alert('Изменения сохранены'+(event_time?' · '+event_time+' МСК':''));
-  }catch(e){ alert(e.message || 'Ошибка соединения. Данные оставлены в форме.'); }
+    const body=agBody(k);
+    agLock(true);agStatus(k,'Проверяем расписание…');
+    const before=await agGetRows(kind);
+    if(old)agRequire(verifyScheduleTime(before,old.id,old),'Запись изменилась. Откройте расписание заново и сравните данные.');
+    const reply=await agWrite('schedule/'+kind+(old?'/'+old.id:''),old?'PUT':'POST',body);
+    sent=true;
+    const rows=await agGetRows(kind);
+    agApply(kind,rows);
+    const id=old?.id||reply?.id;
+    agRequire(agId(id)&&(old||!before.some(r=>r.id===id))&&verifyScheduleTime(rows,id,body)&&
+      (reply?.status==='ok'||(old&&!agMatches(old,body))),
+      'Сервер не подтвердил все поля.');
+    agFill(k,null,false);
+    agStatus(k,'Сохранено: '+body.title+(body.event_time?' · '+body.event_time+' МСК':''));
+    if(k!=='teaser'){loadAdminCalendarMonth();loadNbInvite()}
+  }catch(err){
+    if(sent&&!old){
+      draft.unknown=true;
+      const cancel=agEl('ag-'+k+'-cancel');cancel.hidden=false;
+      agStatus(k,'Создание не подтверждено. Проверьте список перед повтором. Данные оставлены в форме.');
+    }else agStatus(k,err.message||'Не удалось сохранить изменения.');
+  }finally{if(agPanel.busy)agLock(false)}
 }
-
-async function saveTeaser(){
-  const title=document.getElementById('sched-teaser-title').value.trim();
-  const description=document.getElementById('sched-teaser-desc').value.trim();
-  const link=document.getElementById('sched-teaser-link').value.trim();
-  if(!title){ alert('Заполни название анонса'); return; }
-  const isEdit=!!editingTeaserId;
+function saveOneOffEvent(){return agSave('event')}
+function saveScheduleRule(){return agSave('rule')}
+function saveTeaser(){return agSave('teaser')}
+async function agDelete(k,id){
+  const row=agRows(k)?.find(r=>r.id===id),kind=agKind(k);
+  if(!agPanel.ready||agPanel.busy||!row||!agId(id))return;
+  const editing=agDraft[k].row?.id===id;
+  const when=k==='rule'?'Каждую неделю, '+WEEKDAY_NAMES[row.weekday]:row.event_date||'Анонс без даты';
+  if(!confirm('Удалить «'+row.title+'»? '+when+' '+(row.event_time||'')+(editing&&agDirty(k)?' Несохранённые правки будут потеряны.':'')))return;
+  agLock(true);
   try{
-    const r=await fetch(API+'/schedule/events'+(isEdit?'/'+editingTeaserId:'')+'?x_admin_token='+ADMIN_TOKEN,{
-      method:isEdit?'PUT':'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({event_date:null,title,description,link})
-    });
-    if(!r.ok){ alert('Ошибка сохранения'); return; }
-    resetTeaserForm();
-    loadScheduleEvents();
-  }catch(e){ alert('Ошибка соединения'); }
+    const current=await agGetRows(kind);
+    agRequire(verifyScheduleTime(current,id,row),'Запись изменилась. Откройте расписание заново.');
+    await agWrite('schedule/'+kind+'/'+id,'DELETE');
+    const rows=await agGetRows(kind);agApply(kind,rows);
+    agRequire(!rows.some(item=>item.id===id),'Удаление не подтверждено. Запись осталась в списке.');
+    if(editing)agFill(k,null,false);
+    agStatus(k,'Удалено: '+row.title);
+    if(k!=='teaser')loadAdminCalendarMonth();
+  }catch(err){agStatus(k,'Не удалось подтвердить удаление. '+err.message)}
+  finally{agLock(false)}
 }
-
-async function deleteScheduleEvent(id){
-  if(!confirm('Удалить эту запись?')) return;
-  try{
-    await fetch(API+'/schedule/events/'+id+'?x_admin_token='+ADMIN_TOKEN,{method:'DELETE'});
-    loadScheduleEvents();
-    loadAdminCalendarMonth();
-  }catch(e){ alert('Ошибка соединения'); }
-}
-
-async function loadScheduleRules(){
-  const el=document.getElementById('sched-rules-list');
-  el.innerHTML='<div class="loading">Загрузка...</div>';
-  try{
-    scheduleRules=await fetch(API+'/schedule/rules?x_admin_token='+encodeURIComponent(ADMIN_TOKEN)).then(r=>r.json());
-    renderScheduleRulesList();
-    loadNbInvite();   // v131
-    updateCategoryDatalist();
-  }catch(e){ el.innerHTML='<div class="pay-meta">Ошибка загрузки</div>'; }
-}
-
-function renderScheduleRulesList(){
-  const el=document.getElementById('sched-rules-list');
-  if(!scheduleRules.length){ el.innerHTML='<div class="pay-meta">Повторяющихся правил пока нет</div>'; return; }
-  el.innerHTML=scheduleRules.map(r=>`
-    <div class="pay-item">
-      <div style="flex:1;min-width:0">
-        <div class="pay-name">${escapeHtmlAdm(r.title)} <span class="badge ${r.active?'badge-ok':'badge-err'}">${r.active?'активно':'выкл'}</span>${categoryBadge(r.category)}</div>
-        <div class="pay-meta">Каждый ${WEEKDAY_NAMES[r.weekday]}${r.event_time?' · '+r.event_time:''}</div>
-      </div>
-      ${nbInviteChip('rule:'+r.id)}
-      <button class="action-btn" style="flex-shrink:0" onclick="editScheduleRule(JSON.parse(${jsArg(JSON.stringify(r))}))">Изм.</button>
-      <button class="action-btn danger" style="flex-shrink:0" onclick="deleteScheduleRule(${r.id})">Удл.</button>
-    </div>`).join('');
-}
-
-function editScheduleRule(r){
-  editingScheduleRuleId=r.id;
-  document.getElementById('sched-rule-weekday').value=r.weekday;
-  document.getElementById('sched-rule-time').value=r.event_time||'';
-  document.getElementById('sched-rule-title').value=r.title;
-  document.getElementById('sched-rule-desc').value=r.description||'';
-  document.getElementById('sched-rule-link').value=r.link||'';
-  document.getElementById('sched-rule-category').value=r.category||'';
-  document.getElementById('sched-rule-live').value=r.live_event_id||'';
-  document.getElementById('sched-rule-duration').value=r.duration_min||120;
-  document.getElementById('sched-rule-active').checked=r.active;
-  document.getElementById('sched-rule-submit-btn').textContent='Сохранить изменения';
-}
-
-function resetScheduleRuleForm(){
-  editingScheduleRuleId=null;
-  document.getElementById('sched-rule-weekday').value='0';
-  document.getElementById('sched-rule-time').value='';
-  document.getElementById('sched-rule-title').value='';
-  document.getElementById('sched-rule-desc').value='';
-  document.getElementById('sched-rule-link').value='';
-  document.getElementById('sched-rule-category').value='';
-  document.getElementById('sched-rule-live').value='';
-  document.getElementById('sched-rule-duration').value='';
-  document.getElementById('sched-rule-active').checked=true;
-  document.getElementById('sched-rule-submit-btn').textContent='Добавить правило';
-}
-
-async function saveScheduleRule(){
-  const weekday=parseInt(document.getElementById('sched-rule-weekday').value);
-  const event_time=scheduleTimeValue('sched-rule-time');
-  if(event_time === null) return;
-  const title=document.getElementById('sched-rule-title').value.trim();
-  const description=document.getElementById('sched-rule-desc').value.trim();
-  const link=document.getElementById('sched-rule-link').value.trim();
-  const category=document.getElementById('sched-rule-category').value.trim();
-  const live_event_id=document.getElementById('sched-rule-live').value.trim();
-  const live_play_code=pickedPlayCode('sched-rule-live');
-  const duration_min=parseInt(document.getElementById('sched-rule-duration').value)||120;
-  const active=document.getElementById('sched-rule-active').checked;
-  if(!title){ alert('Заполни название'); return; }
-  if(live_event_id && !event_time){ alert('У эфира нужно время начала — иначе апп не поймёт, когда показывать блок'); return; }
-  const isEdit=!!editingScheduleRuleId;
-  try{
-    const r=await fetch(API+'/schedule/rules'+(isEdit?'/'+editingScheduleRuleId:'')+'?x_admin_token='+ADMIN_TOKEN,{
-      method:isEdit?'PUT':'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({weekday,event_time,title,description,link,category,live_event_id,live_play_code,duration_min,active})
-    });
-    if(!r.ok){ alert('Не удалось сохранить изменения (код '+r.status+'). Данные оставлены в форме.'); return; }
-    const result=await r.json();
-    if(!isEdit) editingScheduleRuleId=result.id;
-    await verifyScheduleTime('rules',editingScheduleRuleId,event_time);
-    resetScheduleRuleForm();
-    await loadScheduleRules();
-    await loadAdminCalendarMonth();
-    alert('Изменения сохранены'+(event_time?' · '+event_time+' МСК':''));
-  }catch(e){ alert(e.message || 'Ошибка соединения. Данные оставлены в форме.'); }
-}
-
-async function deleteScheduleRule(id){
-  if(!confirm('Удалить это правило?')) return;
-  try{
-    await fetch(API+'/schedule/rules/'+id+'?x_admin_token='+ADMIN_TOKEN,{method:'DELETE'});
-    loadScheduleRules();
-    loadAdminCalendarMonth();
-  }catch(e){ alert('Ошибка соединения'); }
-}
+function deleteScheduleEvent(id){return agDelete(scheduleEvents?.find(e=>e.id===id)?.event_date?'event':'teaser',id)}
+function deleteScheduleRule(id){return agDelete('rule',id)}
 
 function openManualUserPopup(){
   const box=document.getElementById('manual-invite-box'); if(box) box.style.display='none';
@@ -28747,14 +28795,39 @@ async function evLiveInvite(preview){
 </script><script>
 let evRecordSessionId=null;
 async function evLoadRecordState(){
- const box=document.getElementById('record-state');evRecordSessionId=null;box.textContent='Проверяю последнюю запись…';
- try{await loadLiveAdminState();const last=liveAdminState?.last;if(!last?.id){box.textContent='Завершённых эфиров пока нет.';return;}evRecordSessionId=last.id;
- const r=await fetch(API+'/live/entry?x_admin_token='+encodeURIComponent(ADMIN_TOKEN));if(!r.ok)throw Error('HTTP '+r.status);const d=await r.json();
- box.textContent='Последний завершённый эфир: '+last.title+' · '+last.finished_at+'. ';
- if(d.state==='record'){box.textContent+='Запись доступна в приложении.';const link=document.createElement('a');link.textContent=' Открыть запись Kinescope';link.href=d.play_url;link.target='_blank';link.rel='noopener';box.append(link);}
- else box.textContent+='Ниже можно выбрать или заменить запись. Текущий вход в эфир: '+({live:'идёт трансляция',upcoming:'анонс ближайшего занятия',none:'записи пока нет'}[d.state]||d.state)+'.';
- }catch(e){box.textContent='Не удалось проверить запись: '+e.message;}
+  if(recordBusy)return;
+  const box=agEl('record-state'),old=evRecordSessionId;
+  const version=++recordVersion;
+  recordTarget=null;evRecordSessionId=null;recordControls();
+  box.textContent='Проверяем последнюю запись…';
+  try{
+    const d=await agRead('admin/live/state');
+    if(version!==recordVersion)return;
+    agRequire(agObject(d?.last),'Не удалось проверить последний эфир.');
+    const last=d.last;
+    if(old!==last.id){
+      agEl('record-code').value='';agEl('record-free').value='';
+      ++recordSearch;agEl('record-list').replaceChildren();
+    }
+    if(!Object.keys(last).length){box.textContent='Завершённых эфиров пока нет.';return}
+    agRequire(agId(last.id),'Не удалось определить эфир.');
+    agRequire(last.finished_at&&last.title,'Данные последнего эфира неполны.');
+    const entry=await agRead('live/entry');
+    if(version!==recordVersion)return;
+    agRequire(typeof entry?.state==='string','Не удалось проверить вход в эфир.');
+    box.textContent='Последний завершённый эфир — «'+last.title+'», '+last.finished_at+' МСК.';
+    if(entry.state==='record'){
+      const code=recordCode(entry.play_url||'');
+      const link=rewardNode('a','Открыть доступную запись');
+      link.href='https://kinescope.io/'+code;link.target='_blank';link.rel='noopener';
+      box.append(link);
+    }else box.append(' '+({live:'Сейчас идёт эфир.',upcoming:'Сейчас показан анонс.',none:'Запись пока не показывается.'}[entry.state]||''));
+    recordTarget=last;evRecordSessionId=last.id;recordControls();
+  }catch(err){
+    if(version===recordVersion)box.replaceChildren(rewardNode('div','Не удалось проверить запись. '+err.message),rewardButton('Повторить',evLoadRecordState));
+  }
 }
+
 </script><script>
 let introEditorConfig=null;
 function openIntroEditor(){
@@ -29495,6 +29568,77 @@ html:not([data-admin-design]) #cards-popup-overlay #cards-tab-packs .action-btn.
 #cards-popup-overlay #cards-tab-packs .pk-layer>button:only-child{grid-column:1/-1}
 #cards-popup-overlay #cards-tab-packs #pst-sel-info a{color:#a33b08;text-decoration-color:currentColor}
 [data-theme=dark] #cards-popup-overlay #cards-tab-packs #pst-sel-info a{color:#ff9a59}
+
+/* Эфиры и расписание */
+:is(#live-popup-overlay,#schedule-popup-overlay){padding:12px;align-items:center;justify-content:center;bottom:var(--bulk-bar-height,0px)}
+:is(#live-popup-overlay,#schedule-popup-overlay) .popup{display:flex;flex-direction:column;position:relative;max-height:min(88dvh,100%);overflow:visible;padding:0;min-width:0}
+:is(#live-popup-overlay,#schedule-popup-overlay) .popup>.popup-close-x{position:absolute!important;float:none;top:14px;right:16px;margin:0}
+#schedule-popup .popup-handle{display:none}
+:is(#live-popup-overlay,#schedule-popup-overlay) .popup>h2{margin:12px 0 0;padding:0 74px 0 18px;min-height:44px;display:flex;align-items:center;font:700 16px/1.45 var(--disp);overflow-wrap:anywhere;flex:none}
+:is(#live-popup-overlay,#schedule-popup-overlay) .popup .popup-body{margin-top:12px;overflow:auto;scroll-padding-block:16px;overscroll-behavior:contain;padding:12px 16px calc(18px + env(safe-area-inset-bottom));overflow-wrap:anywhere;min-width:0}
+#schedule-popup [hidden],#schedule-popup :is([role=status],.ag-stack,[id$="-live-hint"]):empty,#record-list:empty,#admcal-day-details:empty{display:none!important}
+:is(#schedule-popup,#dashboard-events,#live-popup-overlay) .ag-stack,#dashboard-events #admcal-day-details,#record-editor label,#schedule-popup label{display:flex;flex-direction:column;gap:16px;min-width:0;font:500 14px/1.45 var(--body);overflow-wrap:anywhere}
+:is(#schedule-popup,#live-popup-overlay) .ag-line,#live-popup-overlay :is(#ev-strip,.event-console-buttons){display:flex;gap:16px!important;flex-wrap:wrap;min-width:0;overflow:visible}
+:is(#schedule-popup,#live-popup-overlay) .ag-line>*{min-width:0;flex:1 1 152px}
+:is(#schedule-popup,#live-popup-overlay) .ag-line>button{flex-basis:128px}
+:is(#schedule-popup,#live-popup-overlay,#dashboard-events) .ag-item{border:1px solid var(--line);border-left-width:3px;padding:14px;border-radius:14px}
+#schedule-popup .workflow-guide{margin:0}
+#schedule-popup .period-tabs{padding:0;margin:0;background:transparent;box-shadow:none}
+#schedule-popup .period-tabs .ptab{flex:1 1 116px}
+:is(#schedule-popup,#live-popup-overlay #record-editor,#dashboard-events #admcal-day-details,#live-popup-overlay #event-console-actions) :is(button,input,textarea,select):not(.popup-close-x),#live-popup-overlay #ev-strip .ptab,#dashboard-events .section-head button,#dashboard-events .admcal-header button{min-width:0;max-width:100%;margin:0;min-height:46px;padding:10px 12px;font:600 14px/1.45 var(--body);white-space:normal;overflow-wrap:anywhere;box-sizing:border-box}
+#schedule-popup .ag-stack .popup-input,#live-popup-overlay #record-editor .popup-input{width:100%;min-width:0;max-width:100%;font-weight:400;white-space:pre-wrap;line-height:1.45;padding:10px;margin:0}
+#schedule-popup .ag-stack select.popup-input{padding-right:34px;white-space:nowrap}
+#schedule-popup .ag-stack label.ag-check{flex-direction:row;align-items:center;min-height:46px;cursor:pointer}
+#schedule-popup .ag-check input[type=checkbox]{width:24px!important;height:24px!important;min-height:24px;padding:0;flex:none}
+#dashboard-events .section-head{flex-wrap:wrap;gap:16px}
+#dashboard-events .admcal-grid,#dashboard-events .admcal-weekdays{grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin-block:14px}
+#dashboard-events .admcal-grid>.action-btn,#dashboard-events .admcal-grid>.loading{grid-column:1/-1}
+#dashboard-events .admcal-header{gap:16px;margin-bottom:16px}
+#dashboard-events .admcal-month-label{text-align:center;min-width:0;overflow-wrap:anywhere}
+#dashboard-events .admcal-header button{width:46px;flex-shrink:0;font-size:20px}
+#dashboard-events button.admcal-day{appearance:none;min-width:0;min-height:42px;width:100%;border:0;padding:0;cursor:pointer;font:600 13px/1.25 var(--body)}
+#dashboard-events button.admcal-day[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--warm)}
+#dashboard-events #admcal-day-details{margin-top:16px!important}
+:is(#schedule-popup,#dashboard-events,#live-popup-overlay) :is(button,input,textarea,select,a,summary):focus-visible{outline:2px solid var(--warm)!important;outline-offset:3px}
+#dashboard-events button.admcal-day:focus-visible{outline-offset:-3px}
+#live-popup-overlay #live-admin-status :is(.pay-name,.pay-meta),#live-popup-overlay #ev-stage-6 .pay-meta{white-space:normal;overflow-wrap:anywhere;text-overflow:clip;overflow:visible}
+#live-popup-overlay #record-editor>*{margin:0}
+#live-popup-overlay #record-editor{margin-block:18px}
+#live-popup-overlay #ev-stage-6 .meeting-upload-link{box-sizing:border-box;max-width:100%;white-space:normal;overflow-wrap:anywhere;margin-bottom:16px}
+#live-popup-overlay #ev-strip{padding:0!important}
+#live-popup-overlay #ev-strip .ptab{align-self:stretch}
+#live-popup-overlay #ev-strip .ptab[data-completed]::before{content:'';display:inline-block;width:9px;height:5px;border:solid currentColor;border-width:0 0 2px 2px;transform:translateY(-3px) rotate(-45deg);margin-right:10px}
+#live-popup-overlay #record-state a,#live-popup-overlay #live-default-line a{color:#a33b08;text-decoration:underline currentColor;text-underline-offset:3px;display:block;padding:12px 0}
+[data-theme=dark] #live-popup-overlay :is(#record-state,#live-default-line) a{color:#ff9a59}
+#live-popup-overlay #event-console-status{margin-top:16px}
+#live-popup-overlay #ev-stage-0 div[style*="display:flex"],#live-popup-overlay #ev-stage-0 label,#live-popup-overlay #live-announce-targets label{gap:16px!important;flex-wrap:wrap}
+#live-popup-overlay #ev-stage-0 .popup-input{min-width:0;max-width:100%;margin-bottom:16px!important}
+html:not([data-admin-design]) :is(#live-popup-overlay #event-console-actions,#dashboard-events,#schedule-popup,#live-popup-overlay #record-editor) .popup-save,html:not([data-admin-design]) :is(#schedule-popup,#live-popup-overlay #ev-strip) .ptab.active{color:#291f1a!important;background:linear-gradient(135deg,#ff9b5f,#ff7132)!important}
+#live-popup-overlay #event-console-actions{position:static;margin:16px 0}
+#schedule-popup .pay-meta,#schedule-popup .workflow-guide p{font-size:13px;line-height:1.5;color:var(--text-dim)}
+#live-popup-overlay #ev-stage-0 .popup-input{margin-block:2px 16px!important}
+#live-popup-overlay #event-console-setup summary{margin-bottom:6px}
+#live-popup-overlay #ev-stage-0 .popup-input:focus-visible{outline-offset:2px}
+#live-popup-overlay #event-console-setup>summary{margin-bottom:16px!important}
+#live-popup-overlay #ev-running-box>div:has(#chat-toggle-btn){gap:16px!important;margin-block:16px!important}
+#live-popup-overlay #ev-running-box>div:has(#chat-toggle-btn) button{min-height:46px;flex:1 1 152px;margin:0}
+#live-popup-overlay #ev-stage-6>details[open]{display:flex;flex-direction:column;gap:16px}
+#live-popup-overlay #record-service>*{margin:0!important;min-width:0;gap:16px!important;max-width:100%;overflow-wrap:anywhere}
+#live-popup-overlay #ev-stage-6>details[open] button{min-height:46px;white-space:normal;overflow-wrap:anywhere}
+#live-popup-overlay #ev-stage-6>details[open] .popup-input{min-width:0!important;margin:0!important;max-width:100%}
+#live-popup-overlay #record-service>div[style*="display:flex"]>*{flex:1 1 162px!important}
+#live-popup-overlay #ev-kin-box #live-default-line{margin-bottom:16px!important}
+#live-popup-overlay #ev-kin-box #live-default-line a{margin-top:12px}
+#live-popup-overlay #ev-strip .ptab:focus-visible{outline-offset:2px}
+html:not([data-admin-design]) #live-popup-overlay #ev-meetup-start{color:#291f1a!important;background:linear-gradient(135deg,#ff9b5f,#ff7132)!important}
+
+#record-service{margin-top:16px}
+#live-popup-overlay #record-service>div:empty{display:none}
+#live-popup-overlay #record-service button{margin:0!important;min-height:46px;padding:10px 12px}
+#live-popup-overlay #record-service input{min-height:46px}
+#live-popup-overlay #ev-stage-6>details[open]>summary{margin-bottom:16px}
+#live-popup-overlay #live-announce-targets .section-title{margin-block:16px!important}
+#live-popup-overlay #event-console-audience .pay-meta{line-height:1.45}
 
 #godcards-popup-overlay{bottom:var(--bulk-bar-height,0px)}
 #godcards-popup-overlay .popup{position:relative;display:flex;flex-direction:column;overflow:visible;max-height:min(88dvh,100%);padding:0}
