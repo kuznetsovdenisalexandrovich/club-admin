@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v338 -->
+<!-- FILE_VERSION: admin-v339 -->
 <html lang="ru" data-theme="light">
 <head><script src="admin-theme.js?v=2" data-designs="default layers flow terra mono cassette" data-key="theme" data-attribute="theme"></script>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
@@ -1493,6 +1493,7 @@ html[data-theme="light"] #pm-dialog .action-btn.danger{color:#982221!important}
 #live-popup-overlay .ev-stage>.pay-meta{font-size:13px;line-height:1.5;margin:10px 0 16px!important}
 #live-popup-overlay .ev-stage .action-btn,#live-popup-overlay .ev-stage .popup-save{min-height:44px;padding:11px 16px;line-height:1.35;font-size:14px}
 #live-popup-overlay .ev-stage>div[style*="display:flex"]{gap:12px!important;margin-bottom:14px!important}
+#live-popup-overlay .live-lesson-actions{display:flex;flex-wrap:wrap;gap:18px;margin:18px 0}
 #live-popup-overlay .ev-stage>.action-btn,#live-popup-overlay .ev-stage>.popup-save{margin:12px 0}
 #live-popup-overlay .ev-stage .popup-input{font-size:15px;line-height:1.5}
 #live-popup-overlay .html-toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
@@ -3336,7 +3337,7 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
           <div class="pay-meta" style="margin-top:6px">Сам включит трансляцию, создаст площадки ВК и пропишет точки ретрансляции. Название, анонс, баллы и галочка бесплатной части — из вкладки «Подготовка».</div>
           <details class="workflow-advanced"><summary>Трансляция уже запущена вручную</summary><p>Используй только когда видео и площадки уже настроены отдельно. Эта кнопка открывает сессию в приложении, но сама не запускает видеотрансляцию.</p><button class="action-btn" onclick="liveStart()">Подключить готовую трансляцию к приложению</button></details>
         </div>
-        <div style="display:flex;gap:12px;flex-wrap:wrap;margin:14px 0"><button class="action-btn" onclick="evShow(4)">Участники и баллы</button><button class="action-btn" id="ev-practice-shortcut" onclick="evShow(5)">Переход в телемост</button></div>
+        <div class="live-lesson-actions"><button class="action-btn" onclick="evShow(4)">Участники и баллы</button><button class="action-btn" onclick="QuizEditor.live()">Квизы после занятия</button><button class="action-btn" id="ev-practice-shortcut" onclick="evShow(5)">Переход в телемост</button></div>
 <div id="ev-running-box" style="display:none">
 <div class="event-primary-actions">          <button class="action-btn" onclick="evShow(3)">Закрыть только бесплатную часть…</button>
           <button class="popup-save" onclick="liveFinish()" style="background:#e8614a;margin-top:6px">Завершить эфир целиком</button></div>
@@ -3399,7 +3400,7 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
       <!-- ── 5 · ТЕЛЕМОСТ ── -->
       <div class="ev-stage" id="ev-stage-5" style="display:none"><button class="action-btn" onclick="evShow(2)">Вернуться к встрече и чату</button>
         <div class="pay-meta" style="margin:0 2px 8px">Одна кнопка: показать кнопку телемоста поверх эфира у всех зрителей и разослать ссылку в отмеченные места.</div>
-        <button class="action-btn" onclick="QuizEditor.live()" style="margin-bottom:18px">Квизы после занятия</button><input class="popup-input" type="text" id="live-practice-url" placeholder="Ссылка — телемост, страница, что угодно" style="margin-bottom:6px">
+        <input class="popup-input" type="text" id="live-practice-url" placeholder="Ссылка — телемост, страница, что угодно" style="margin-bottom:6px">
         <input class="popup-input" type="text" id="live-practice-label" placeholder="Надпись на кнопке (пусто — «Подключиться к практике»)" style="margin-bottom:6px">
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">
           <button class="action-btn" onclick="livePracticeSave()">Сохранить ссылку</button>
@@ -4288,7 +4289,7 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v338';
+const BUILD_VERSION = 'admin-v339';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -9794,7 +9795,7 @@ async function loadLiveHero(state){
 let liveVisit=0,liveStateSeq=0,controlSeq=0,draftSeq=0,liveFrom=null,draftPending=false;
 const liveVisible=()=>agEl('live-popup-overlay').classList.contains('open');
 function liveKeys(ev){
-  if(ev.isComposing||ev.defaultPrevented||!liveVisible()||
+  if(ev.isComposing||ev.defaultPrevented||!liveVisible()||document.querySelector('dialog.qe-live[open]')||
      document.querySelector('.popup-overlay.open:not(#live-popup-overlay)'))return;
   if(ev.key==='Escape'){ev.preventDefault();closeLivePopup();return}
   if(ev.key!=='Tab')return;
@@ -28487,7 +28488,7 @@ initOverviewConversion();
 if(ADMIN_TOKEN)loadOverviewConversion();
 </script>
 <script src="recovery-admin.js?v=235"></script>
-<script src="telegram-editor.js?v=238" defer></script><script src="quiz-editor.js?v=6"></script><script>QuizEditor.init({base:()=>API,token:()=>ADMIN_TOKEN});
+<script src="telegram-editor.js?v=238" defer></script><script src="quiz-editor.js?v=7"></script><script>QuizEditor.init({base:()=>API,token:()=>ADMIN_TOKEN});
 function openQuizReviewLink(){if(!ADMIN_TOKEN||!window.QuizEditor)return;const match=location.hash.match(/^#quiz-review=([a-f0-9]{32})$/);if(match)QuizEditor.open(match[1]);else if(location.hash==='#quiz-drafts')QuizEditor.open();}
 window.addEventListener('hashchange',openQuizReviewLink);
 openQuizReviewLink();</script>

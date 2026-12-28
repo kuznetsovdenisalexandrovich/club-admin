@@ -2,8 +2,28 @@
 window.QuizEditor=(()=>{
  let cfg,dialog,current,list=[],generation=0,dirty=false,lessons=[],preview=null;
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- async function api(path,method='GET',body){const c=new AbortController(),t=setTimeout(()=>c.abort(),145000);try{const r=await fetch(cfg.base()+'/knowledge-quizzes'+path,{method,headers:{'Content-Type':'application/json','X-Admin-Token':cfg.token()},signal:c.signal,...(body?{body:JSON.stringify(body)}:{})});const d=await r.json();if(!r.ok)throw new Error(typeof d.detail==='string'?d.detail:JSON.stringify(d.detail));return d}finally{clearTimeout(t)}}
- function init(config){cfg=config;const style=document.createElement('style');style.textContent=`.qe{width:min(900px,calc(100% - 24px));max-height:90dvh;border:1px solid #948c8055;border-radius:22px;padding:24px;background:var(--bg,#f2eee8);color:var(--text,#292621);box-sizing:border-box}.qe{outline:none;position:fixed;inset:0;margin:auto}.qe-option textarea{flex:1;min-width:0;margin:6px 0;min-height:110px}.qe header{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto!important}.qe header h2{min-width:0!important;font-size:18px!important}.qe-settings{border:1px solid #948c8055;border-radius:12px;padding:12px}.qe-settings summary{min-height:46px;cursor:pointer;line-height:1.5}.qe-preview button:disabled{opacity:1;cursor:default}.qe-preview h2{font-size:23px;line-height:1.3}.qe-preview p{line-height:1.5}.qe::backdrop{background:#12121288}.qe *{box-sizing:border-box}.qe [hidden]{display:none!important}.qe header{position:sticky;top:-24px;z-index:2;background:var(--bg,#f2eee8);padding:12px 0;border-bottom:1px solid #948c8033}.qe header h2{flex:1;min-width:120px;font-size:20px;margin:0}.qe select{width:100%;min-height:46px;background:var(--bg,#f2eee8);color:inherit;border:1px solid #948c8077;border-radius:12px;padding:12px;margin-top:10px;font:inherit}.qe-review-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.qe-review-tools label{margin:0 auto 0 0}.qe-preview{max-width:620px;margin:auto}.qe-preview .qe-list button[aria-pressed=true]{border-color:#9477b5;background:#9477b522}.qe-preview .qe-list button.is-correct{border:2px solid #9477b5}.qe-progress{height:4px;background:#948c8033;border-radius:4px;overflow:hidden}.qe-progress span{display:block;height:100%;background:#9477b5}.qe header,.qe-actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:20px}.qe button{min-height:46px;border:1px solid #948c8077;border-radius:12px;background:transparent;color:inherit;font:inherit;padding:10px 16px;cursor:pointer}.qe button.primary{background:#8b6eaa;color:white;border:0}.qe button:disabled{opacity:.5;cursor:wait}.qe label{display:block;margin:18px 0 10px;line-height:1.5}.qe input:not([type=checkbox]),.qe textarea{display:block;width:100%;margin-top:10px;min-height:46px;border:1px solid #948c8077;border-radius:12px;background:transparent;color:inherit;padding:12px;font:inherit}.qe textarea{min-height:90px;resize:vertical}.qe input[type=checkbox]{width:20px;height:20px;flex-shrink:0}.qe-question{padding:20px;border:1px solid #948c8055;border-radius:16px;margin:20px 0}.qe-option{display:flex;gap:12px;align-items:center}.qe-option input:not([type=checkbox]){margin:6px 0}.qe-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.qe-status{white-space:pre-wrap;line-height:1.5;margin:16px 0}.qe-list{display:grid;gap:12px;margin:20px 0}.qe-list button{text-align:left}.qe small{display:block;opacity:.7;margin:6px 0}@media(max-width:600px){.qe{padding:18px}.qe-grid{grid-template-columns:1fr}}`;document.head.append(style);dialog=document.createElement('dialog');dialog.className='qe';document.body.append(dialog);dialog.addEventListener('click',click);
+ async function api(path,method='GET',body){const c=new AbortController(),t=setTimeout(()=>c.abort(),145000);try{const r=await fetch(cfg.base()+'/knowledge-quizzes'+path,{method,headers:{'Content-Type':'application/json','X-Admin-Token':cfg.token()},signal:c.signal,...(path.startsWith('/admin-live/')?{cache:'no-store',retryMutation:false}:{}),...(body?{body:JSON.stringify(body)}:{})});const d=await r.json();if(!r.ok)throw new Error(typeof d.detail==='string'?d.detail:JSON.stringify(d.detail));return d}finally{clearTimeout(t)}}
+ function init(config){cfg=config;const style=document.createElement('style');style.textContent=`.qe{width:min(900px,calc(100% - 24px));max-height:90dvh;border:1px solid #948c8055;border-radius:22px;padding:24px;background:var(--bg,#f2eee8);color:var(--text,#292621);box-sizing:border-box}.qe{outline:none;position:fixed;inset:0;margin:auto}.qe-option textarea{flex:1;min-width:0;margin:6px 0;min-height:110px}.qe header{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto!important}.qe header h2{min-width:0!important;font-size:18px!important}.qe-settings{border:1px solid #948c8055;border-radius:12px;padding:12px}.qe-settings summary{min-height:46px;cursor:pointer;line-height:1.5}.qe-preview button:disabled{opacity:1;cursor:default}.qe-preview h2{font-size:23px;line-height:1.3}.qe-preview p{line-height:1.5}.qe::backdrop{background:#12121288}.qe *{box-sizing:border-box}.qe [hidden]{display:none!important}.qe header{position:sticky;top:-24px;z-index:2;background:var(--bg,#f2eee8);padding:12px 0;border-bottom:1px solid #948c8033}.qe header h2{flex:1;min-width:120px;font-size:20px;margin:0}.qe select{width:100%;min-height:46px;background:var(--bg,#f2eee8);color:inherit;border:1px solid #948c8077;border-radius:12px;padding:12px;margin-top:10px;font:inherit}.qe-review-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.qe-review-tools label{margin:0 auto 0 0}.qe-preview{max-width:620px;margin:auto}.qe-preview .qe-list button[aria-pressed=true]{border-color:#9477b5;background:#9477b522}.qe-preview .qe-list button.is-correct{border:2px solid #9477b5}.qe-progress{height:4px;background:#948c8033;border-radius:4px;overflow:hidden}.qe-progress span{display:block;height:100%;background:#9477b5}.qe header,.qe-actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:20px}.qe button{min-height:46px;border:1px solid #948c8077;border-radius:12px;background:transparent;color:inherit;font:inherit;padding:10px 16px;cursor:pointer}.qe button.primary{background:#8b6eaa;color:white;border:0}.qe button:disabled{opacity:.5;cursor:wait}.qe label{display:block;margin:18px 0 10px;line-height:1.5}.qe input:not([type=checkbox]),.qe textarea{display:block;width:100%;margin-top:10px;min-height:46px;border:1px solid #948c8077;border-radius:12px;background:transparent;color:inherit;padding:12px;font:inherit}.qe textarea{min-height:90px;resize:vertical}.qe input[type=checkbox]{width:20px;height:20px;flex-shrink:0}.qe-question{padding:20px;border:1px solid #948c8055;border-radius:16px;margin:20px 0}.qe-option{display:flex;gap:12px;align-items:center}.qe-option input:not([type=checkbox]){margin:6px 0}.qe-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.qe-status{white-space:pre-wrap;line-height:1.5;margin:16px 0}.qe-list{display:grid;gap:12px;margin:20px 0}.qe-list button{text-align:left}.qe small{display:block;opacity:.7;margin:6px 0}@media(max-width:600px){.qe{padding:18px}.qe-grid{grid-template-columns:1fr}}
+dialog.qe.qe-live[open]{display:flex;flex-direction:column;width:min(650px,calc(100% - 24px));padding:20px;overflow-wrap:anywhere;scroll-padding:16px}
+.qe.qe-live header{position:static;flex:none;grid-template-columns:minmax(0,1fr) 46px!important;column-gap:18px;margin:0;padding:0 0 12px}
+.qe-live header button{width:46px;padding:0}
+.qe-live p,.qe-live .qe-status{margin:0 0 16px;line-height:1.55}
+.qe-live .qe-status:empty{display:none}
+.qe-live .qe-status button{display:block;margin-top:16px}
+.qe-live label{margin:0 0 16px}
+.qe-live select{display:block;min-width:0;max-width:100%;margin-top:16px}
+#qe-live-list{display:grid;gap:12px;margin:0 0 16px}
+#qe-live-list:empty{display:none}
+#qe-live-list label{display:flex;align-items:center;gap:18px;margin:0;min-height:44px;min-width:0;cursor:pointer}
+#qe-live-list input[type=checkbox]{width:22px;height:22px;margin:0}
+.qe-live [data-qe=live-save]{min-width:min(100%,170px)}
+.qe-live button:disabled{cursor:default}
+.qe-live :is(input,button,select):focus-visible{outline:2px solid var(--text)!important;outline-offset:3px!important}
+.qe.qe-live header>button{width:46px;min-height:46px;font-size:20px}
+.qe-live [data-qe=live-save]:enabled{background:linear-gradient(125deg,#ff9b59,#ff7c33);color:#281c13;border-color:#f18741;font-weight:700}
+.qe-live .qe-live-body{min-height:0;overflow:auto;scroll-padding:16px;padding:6px 8px 8px;margin:12px -8px -8px}
+.qe-live .qe-live-body>:last-child{margin-bottom:0}
+`;document.head.append(style);dialog=document.createElement('dialog');dialog.className='qe';document.body.append(dialog);dialog.addEventListener('click',click);
  dialog.addEventListener('input',e=>{if(!dialog.querySelector('#qe-title'))return;dirty=true;const section=e.target.closest('.qe-question');if(section&&!e.target.classList.contains('qe-approval'))section.querySelector('.qe-approval').checked=false;status('Есть несохранённые правки. Нажми «Сохранить» вверху.');});
  dialog.addEventListener('cancel',e=>{e.preventDefault();if(canLeave()){dirty=false;dialog.close();}});
  window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
@@ -29,12 +49,142 @@ dialog.addEventListener('change',async e=>{if(e.target.dataset.coverUpload){awai
  function previewQuestion(){const d=current.definition,q=d.questions[preview.index];preview.selected=[];preview.answered=false;dialog.innerHTML=header('Пробное прохождение')+'<div class="qe-preview"><div class="qe-progress"><span style="width:'+Math.round(preview.index/d.questions.length*100)+'%"></span></div><p>Вопрос '+(preview.index+1)+' из '+d.questions.length+' · '+(q.correct.length>1?'Выбери все правильные ответы':'Один правильный ответ')+'</p><h2>'+esc(q.text)+'</h2>'+(q.image_url?'<img style="max-width:100%;border-radius:16px" src="'+esc(q.image_url)+'" alt="Иллюстрация">':'')+'<div class="qe-list">'+q.options.map((o,i)=>'<button data-qe="preview-option" data-index="'+i+'" aria-pressed="false">'+esc(o)+'</button>').join('')+'</div><button data-qe="preview-answer" class="primary" disabled>Ответить</button><div id="qe-feedback" aria-live="polite"></div></div>';previewBack()}
  function previewAnswer(){const q=current.definition.questions[preview.index];if(preview.answered||!preview.selected.length)return;preview.answered=true;const correct=q.correct.length===preview.selected.length&&q.correct.every(i=>preview.selected.includes(i));if(correct)preview.correct++;dialog.querySelectorAll('[data-qe=preview-option]').forEach(b=>{b.disabled=true;if(q.correct.includes(Number(b.dataset.index)))b.classList.add('is-correct')});dialog.querySelector('[data-qe=preview-answer]').remove();dialog.querySelector('#qe-feedback').innerHTML='<h3>'+(correct?'Верно':'Разберём ответ')+'</h3><p>'+esc(q.explanation)+'</p><button data-qe="preview-next" class="primary">'+(preview.index+1===current.definition.questions.length?'Посмотреть результат':'Следующий вопрос')+'</button>'}
  function previewResult(){const d=current.definition,passed=preview.correct*100>=d.pass_percent*d.questions.length;dialog.innerHTML=header('Результат пробного прохождения')+'<div class="qe-preview"><h2>'+(passed?'Квиз пройден':'Попробуй ещё раз')+'</h2><p>Правильных ответов: '+preview.correct+' из '+d.questions.length+'</p><p>Это проба: баллы не начисляются, статистика участников не меняется.</p><button data-qe="preview-again">Пройти ещё раз</button></div>';previewBack()}
- async function live(){if(!dialog.open)dialog.showModal();dialog.innerHTML=header('Квиз после эфира');try{const [events,quizzes]=await Promise.all([api('/admin-events'),api('/admin')]);list=quizzes;dialog.innerHTML=header('Квиз после эфира')+'<p>Выбери событие и квизы. Они откроются после завершения эфира. Уведомление получат только участники с подтверждённым посещением. Черновики до одобрения не выдаются.</p><label>Занятие<select id="qe-live-event" style="width:100%;min-height:46px;margin-top:10px">'+events.map(e=>'<option value="'+e.id+'">'+esc(e.title+' · '+e.date.slice(0,10))+'</option>').join('')+'</select></label><div id="qe-live-list"></div><button data-qe="live-save">Сохранить</button>';dialog.querySelector('#qe-live-event').onchange=()=>liveSelection().catch(e=>status(e.message));await liveSelection()}catch(e){status(e.message)}}
- async function liveSelection(){const id=dialog.querySelector('#qe-live-event').value;if(!id)return;const d=await api('/admin-live/'+id);dialog.querySelector('#qe-live-list').innerHTML=list.map(q=>'<label><input type="checkbox" data-quiz="'+q.id+'" '+(d.quiz_ids.includes(q.id)?'checked':'')+'> '+esc(q.definition.title)+(q.published?'':' — черновик')+'</label>').join('')}
+ // The event picker owns its requests and unsaved selection, independently of the quiz editor.
+ async function live(){
+  if(document.querySelector('dialog.qe-live[open]'))return;
+  const box=document.createElement('dialog');
+  box.className='qe qe-live';
+  box.setAttribute('aria-labelledby','qe-live-title');
+  box.innerHTML=header('Квизы после занятия');
+  box.querySelector('h2').id='qe-live-title';
+  const close=box.querySelector('[data-qe=close]'),notice=box.querySelector('.qe-status');
+  const body=document.createElement('div');body.className='qe-live-body';box.append(body);body.append(notice);
+  close.setAttribute('aria-label','Закрыть');
+  const msg=text=>{notice.textContent=text};
+  let changed=false,writing=false,epoch=0,active='',original=null;
+  const unload=e=>{if(changed||writing){e.preventDefault();e.returnValue=''}};
+  const leave=()=>!changed||confirm('Закрыть без сохранения выбранных квизов?');
+  const dismiss=()=>{if(!writing&&leave())box.close()};
+  close.onclick=dismiss;
+  box.oncancel=e=>{e.preventDefault();dismiss()};
+  const outside=e=>{
+   const r=box.getBoundingClientRect();
+   return e.target===box&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom);
+  };
+  let backdrop=false;
+  box.onpointerdown=e=>{backdrop=outside(e)};
+  box.onclick=e=>{if(backdrop&&outside(e))dismiss();backdrop=false};
+  box.onclose=()=>{window.removeEventListener('beforeunload',unload);box.remove()};
+  document.body.append(box);
+  window.addEventListener('beforeunload',unload);
+  box.showModal();
+  function retry(text,callback){
+   msg(text);
+   const button=document.createElement('button');
+   button.type='button';button.textContent='Повторить загрузку';
+   button.onclick=callback;
+   notice.append(button);
+  }
+  async function load(){
+   msg('Загружаю занятия и квизы…');
+   let events,quizzes;
+   try{
+    [events,quizzes]=await Promise.all([api('/admin-events'),api('/admin')]);
+    if(!box.open)return;
+    if(!Array.isArray(events)||!Array.isArray(quizzes)||
+       events.some(e=>!Number.isSafeInteger(e?.id)||e.id<=0||typeof e.title!=='string')||
+       quizzes.some(q=>typeof q?.id!=='string'||!q.id||typeof q.definition?.title!=='string'||typeof q.published!=='boolean')||
+       new Set(events.map(e=>e.id)).size!==events.length||new Set(quizzes.map(q=>q.id)).size!==quizzes.length)throw Error();
+   }catch{
+    if(box.open)retry('Не удалось загрузить занятия и квизы.',load);
+    return;
+   }
+   if(!events.length)return msg('В расписании пока нет занятий.');
+   if(!quizzes.length)return msg('Пока нет квизов. Создай квиз в разделе «Игры».');
+   const known=new Set(quizzes.map(q=>q.id));
+   body.insertAdjacentHTML('beforeend','<p>После занятия уведомим участников с подтверждённым посещением. Черновики не отправляем.</p>'+
+    '<label>Занятие<select id="qe-live-event"></select></label><div id="qe-live-list"></div>'+
+    '<button data-qe="live-save" disabled>Сохранить</button>');
+   const picker=box.querySelector('select'),rows=box.querySelector('#qe-live-list'),save=box.querySelector('[data-qe=live-save]');
+   const names=events.map(e=>{
+    const date=/^(\d{4})-(\d{2})-(\d{2})/.exec(e.date||'');
+    return (date?date[3]+'.'+date[2]+'.'+date[1]:'Без даты')+' · '+e.title;
+   });
+   events.forEach((e,i)=>picker.add(new Option((names.indexOf(names[i])!==names.lastIndexOf(names[i])?'№'+e.id+' · ':'')+names[i],String(e.id))));
+   const ids=response=>{
+    const values=response?.quiz_ids;
+    if(!Array.isArray(values)||values.some(id=>!known.has(id))||new Set(values).size!==values.length)throw Error();
+    return [...values].sort();
+   };
+   const same=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
+   const selected=()=>Array.from(rows.querySelectorAll('input:checked'),x=>x.dataset.quiz).sort();
+   const read=async id=>ids(await api('/admin-live/'+id));
+   function update(){
+    if(!original||writing)return;
+    const values=selected();
+    changed=!same(values,original);
+    save.disabled=!changed||values.length>10;
+    msg(values.length>10?'Можно выбрать до 10 квизов. Сейчас выбрано '+values.length+'.':changed?'Выбор не сохранён.':'');
+   }
+   async function liveSelection(){
+    const id=picker.value;
+    if(writing){picker.value=active;return}
+    if(changed&&!confirm(id===active?'Загрузить список заново без сохранения твоих правок?':'Перейти к другому занятию без сохранения выбранных квизов?')){picker.value=active;return}
+    const ticket=++epoch;
+    active=id;original=null;changed=false;save.disabled=true;
+    rows.replaceChildren();body.insertBefore(notice,rows);msg('Загружаю выбор…');
+    try{
+     const values=await read(id);
+     if(!box.open||ticket!==epoch)return;
+     original=values;
+     for(const q of quizzes){
+      const label=document.createElement('label'),input=document.createElement('input');
+      input.type='checkbox';input.dataset.quiz=q.id;input.checked=values.includes(q.id);
+      label.append(input,q.definition.title+(q.published?'':' — черновик'));rows.append(label);
+     }
+     body.insertBefore(notice,save);update();
+    }catch{
+     if(box.open&&ticket===epoch)retry('Не удалось проверить список квизов для занятия.',liveSelection);
+    }
+   }
+   picker.onchange=liveSelection;
+   rows.onchange=update;
+   save.onclick=async()=>{
+    if(!original||writing||!changed||active!==picker.value)return;
+    const id=active,values=selected();
+    if(values.length>10||same(values,original))return;
+    if(!values.length&&!confirm('Убрать все квизы у этого занятия?'))return;
+    writing=true;picker.disabled=close.disabled=save.disabled=true;rows.inert=true;
+    msg('Проверяю выбор…');
+    try{
+     const prior=await read(id);
+     if(!same(prior,values)){
+      if(!same(prior,original)){
+       retry('Список изменился в другом окне. Обнови его перед сохранением.',liveSelection);
+       return;
+      }
+      msg('Сохраняю…');
+      let confirmed=false;
+      try{
+       const response=await api('/admin-live/'+id,'PUT',{quiz_ids:values});
+       confirmed=same(ids(response),values);
+      }catch{}
+      if(!confirmed&&!same(await read(id),values))throw Error();
+     }
+     original=values;changed=false;msg('Выбор сохранён.');
+    }catch{msg('Сохранение не подтверждено. Выбор остался в окне.')}
+    finally{
+     writing=false;picker.disabled=close.disabled=rows.inert=false;
+     save.disabled=!changed;notice.scrollIntoView({block:'nearest'});
+    }
+   };
+   await liveSelection();
+  }
+  await load();
+ }
  async function click(e){const b=e.target.closest('[data-qe]');if(!b)return;const action=b.dataset.qe;b.disabled=true;try{
  if(action==='gallery'){await gallery();return}if(action==='gallery-save'){const data={};for(const k of ['ai','god','quizzes'])data[k]=dialog.querySelector('#qe-cover-'+k).value.trim();await api('/admin-gallery','PUT',data);status('Обложки категорий сохранены');return}
  if(action==='links'){await links('kq_'+current.id);return}
- if(action==='live-save'){const id=dialog.querySelector('#qe-live-event').value;if(!id)throw new Error('Выбери занятие');await api('/admin-live/'+id,'PUT',{quiz_ids:[...dialog.querySelectorAll('[data-quiz]:checked')].map(x=>x.dataset.quiz)});status('Квизы привязаны к занятию');return}
  if(action==='close'){if(canLeave()){generation++;dirty=false;dialog.close()}return}if(action==='list'){if(canLeave()){dirty=false;await open()}return}
  if(action==='new'){dirty=true;current={definition:{schema_version:1,title:'',rules:'Ответь на вопросы. Можно попробовать ещё раз.',lecture_slug:'',pass_percent:80,reward_points:50,questions:[question()]},version:0};render();return}
  if(action==='edit'){current=structuredClone(list[Number(b.dataset.index)]);dirty=false;render();return}
