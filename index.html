@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v337 -->
+<!-- FILE_VERSION: admin-v338 -->
 <html lang="ru" data-theme="light">
 <head><script src="admin-theme.js?v=2" data-designs="default layers flow terra mono cassette" data-key="theme" data-attribute="theme"></script>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
@@ -3300,15 +3300,15 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
         <label class="pay-meta" for="ev-ann-phase">Какое сообщение готовим</label>
 <select id="ev-ann-phase" class="popup-input" onchange="evAnnouncementLoad()"><option value="before">До занятия</option><option value="after">После занятия — итоги и запись</option></select>
 <div class="html-toolbar"><button onclick="applyFormat('ev-ann-text','bold')"><b>B</b></button><button onclick="applyFormat('ev-ann-text','italic')"><i>I</i></button><button onclick="applyLinkFormat('ev-ann-text')">Ссылка в тексте</button><button onclick="evAnnouncementHtml()">HTML</button></div>
-<div id="ev-ann-source" hidden><label class="pay-meta" for="ev-ann-html">HTML-код анонса</label><textarea id="ev-ann-html" class="popup-input" rows="5"></textarea><button class="action-btn" onclick="evAnnouncementApplyHtml()">Применить HTML</button></div>
+<div id="ev-ann-source" hidden><label class="pay-meta" for="ev-ann-html">HTML-код анонса</label><textarea id="ev-ann-html" oninput="annReset()" class="popup-input" rows="5"></textarea><button class="action-btn" onclick="evAnnouncementApplyHtml()">Применить HTML</button></div>
 <div id="ev-ann-text" class="popup-input rich-input" role="textbox" aria-label="Текст анонса" aria-multiline="true" style="font-size:15px;line-height:1.5;min-height:120px" contenteditable="true" oninput="evAnnouncementChanged()" data-placeholder="Например: завтра в 14:00 встречаемся в книжном клубе. Ссылку пришлю перед началом."></div>
 <label class="pay-meta" for="ev-ann-file">Картинка анонса · до 5 МБ</label><input id="ev-ann-file" type="file" accept="image/jpeg,image/png,image/webp" onchange="evAnnouncementUpload(this.files[0])">
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button class="action-btn" onclick="evAnnouncementPrevious()">Картинка прошлого занятия этого типа</button><button class="action-btn" onclick="evAnnouncementImage('','')">Убрать картинку</button></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button class="action-btn" onclick="evAnnouncementPrevious()">Картинка прошлого занятия этого типа</button><button class="action-btn" id="ann-remove" onclick="evAnnouncementImage('','')">Убрать картинку</button></div>
 <img id="ev-ann-image" alt="Картинка анонса" hidden style="width:100%;max-height:180px;object-fit:contain;border-radius:12px">
 <div id="ev-ann-status" class="pay-meta" role="status"></div>
 <div id="live-announce-targets"></div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0">
-          <button class="action-btn primary" onclick="evAnnouncementPreview()">Предпросмотр анонса</button>
+          <button class="action-btn" onclick="evAnnouncementPreview()">Предпросмотр анонса</button>
         </div>
 
         <div id="live-announce-out" class="pay-meta" style="margin:0 2px 12px" role="status"></div>
@@ -3327,7 +3327,7 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
           <div id="ev-meetup-out" role="status"></div>
           <div class="event-meeting-actions">
             <button class="popup-save" id="ev-meetup-finish" style="display:none" onclick="evFinishMeetup()">Завершить встречу</button>
-            <button class="action-btn" id="ev-meetup-refresh" onclick="evMeetupCheck()">Обновить состояние</button>
+            <button class="action-btn" id="ev-meetup-refresh" onclick="evMeetingRefresh()">Обновить состояние</button>
           </div>
           <div class="pay-meta" id="ev-meeting-info" hidden>После завершения бот заменит приглашения меню. Встреча завершится автоматически через 3 часа.</div>
         </div>
@@ -3350,10 +3350,10 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
           <div class="section-title" style="margin:14px 0 6px;font-size:13px">Чат эфира</div>
         <div id="live-chat-reacts" class="chat-reacts"></div>
         <div id="live-vip-questions"></div>
-        <div id="live-chat-admin" class="chat-box"></div>
-        <details style="margin-top:18px"><summary onclick="loadLiveArchiveSessions()">История чатов эфиров</summary><div style="display:flex;gap:10px;flex-wrap:wrap;margin:14px 0"><select id="live-archive-session" onchange="loadLiveArchive(false)" style="max-width:100%;min-width:0;flex:1" aria-label="Эфир"></select><button class="btn" onclick="exportLiveArchive()">Скачать TXT</button></div><div id="live-archive-messages" class="chat-box"></div><button class="btn" id="live-archive-more" onclick="loadLiveArchive(true)">Показать ещё</button></details>
+        <div id="live-chat-admin" class="chat-box"></div><div id="chat-notice" class="pay-meta" role="status"></div>
+        <details id="chat-archive"><summary onclick="loadLiveArchiveSessions()">История чатов эфиров</summary><div style="display:flex;gap:10px;flex-wrap:wrap;margin:14px 0"><select id="live-archive-session" onchange="loadLiveArchive(false)" style="max-width:100%;min-width:0;flex:1" aria-label="Эфир"></select><button id="archive-download" class="action-btn" onclick="exportLiveArchive()">Скачать TXT</button></div><div id="live-archive-messages" class="chat-box"></div><button class="action-btn" id="live-archive-more" onclick="loadLiveArchive(true)">Показать ещё</button></details>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
-          <button class="action-btn" onclick="chatSetSlow()">Медленный режим</button>
+          <button class="action-btn" id="chat-slow" onclick="chatSetSlow()">Медленный режим</button>
           <button class="action-btn" id="chat-toggle-btn" onclick="chatToggleOpen()">Закрыть чат</button>
         </div>
         
@@ -4288,7 +4288,7 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v337';
+const BUILD_VERSION = 'admin-v338';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -9811,6 +9811,7 @@ async function openLivePopup(){
   evDraftReady=false;evMeetupReady=false;evMeetupSeq++;
   liveAdminState=eventControlState=null;
   if(!evMeetupSending)agEl('ev-meetup-out').textContent='';
+  annResetVisit();archiveReset();chatReset();targetsReady=false;
   agEl('live-announce-targets').replaceChildren();
   eventConsoleMount();evStage=2;evShow(2);
   agEl('event-console-status').textContent='Проверяем состояние занятия…';
@@ -9838,21 +9839,25 @@ async function openLivePopup(){
   await streams;
 }
 function closeLivePopup(){
-  if(!liveVisible()||eventControlBusy||recordBusy||evMeetupSending)return;
+  if(!liveVisible()||eventControlBusy||recordBusy||evMeetupSending||annSending||chatWriting)return;
+  if(annDirty()&&!confirm('Закрыть без применения правок HTML?'))return;
   if(draftPending&&!confirm('Черновик ещё не сохранён. Закрыть пульт без ожидания?'))return;
   clearTimeout(evDraftTimer);draftPending=false;
   ++liveVisit;++liveStateSeq;++controlSeq;++draftSeq;++evMeetupSeq;
   clearInterval(eventControlTimer);eventControlTimer=null;
-  recordReset();
+  recordReset();annResetVisit();archiveReset();chatReset();
   document.removeEventListener('keydown',liveKeys);
   agEl('live-popup-overlay').classList.remove('open');
   stopChatAdminPoll();
   liveFrom?.focus({preventScroll:true});
 }
 function liveActionLock(){
-  const blocked=eventControlBusy||!eventControlState||!evDraftReady;
+  const blocked=eventControlBusy||annSending||chatWriting||evMeetupSending||!eventControlState||!evDraftReady;
   for(const btn of document.querySelectorAll('#event-console-actions [data-action],#event-console-report button'))btn.disabled=blocked;
-  agEl('event-console-audience').inert=eventControlBusy;
+  agEl('event-console-audience').inert=eventControlBusy||annSending||evMeetupSending||!evDraftReady;
+  agEl('ev-stage-1').inert=eventControlBusy||annSending||evMeetupSending||!evDraftReady;
+  if(evDraftReady)agEl('event-console-setup').inert=eventControlBusy||annSending||evMeetupSending;
+  chatLock();
   agEl('event-console-actions').querySelector('button:not([data-action])').disabled=eventControlBusy;
 }
 
@@ -9905,11 +9910,14 @@ async function eventControlRefresh(){
    const state=await eventControlApi('GET');
    if(seq!==controlSeq||!liveVisible())return;
    agRequire(typeof state?.active==='boolean'&&(!state.active||agId(state.session?.id))&&Array.isArray(state.receipts));
+   if(!state.active||chatAdminState&&chatAdminState.session_id!==state.session.id){
+     ++chatAdminGeneration;chatAdminRequest?.abort();chatAdminRequest=null;chatReset();
+   }
    eventControlState=state;eventControlRender();
    return true;
  }catch{
    if(seq!==controlSeq||!liveVisible())return;
-   eventControlState=null;
+   eventControlState=null;evMeetingControls();
    agEl('event-console-status').textContent='Состояние занятия неизвестно. Нажмите «Обновить».';
    liveActionLock();
    return false;
@@ -9928,6 +9936,7 @@ function eventControlRender(){
  });
  evMeetingControls();
  // Chat and VIP questions belong to the event, including the practice phase.
+ if(!active)agEl('ev-running-box').style.display='none';
  if(active){document.getElementById('ev-running-box').style.display='block';document.getElementById('ev-start-box').style.display='none';document.getElementById('ev-meeting-management').hidden=true;}
  if(active&&s.finished_at)document.getElementById('live-admin-status').textContent=(s.title||'Занятие')+' · видео остановлено, занятие продолжается';
  const out=document.getElementById('event-console-receipts');out.replaceChildren();
@@ -9941,15 +9950,23 @@ function eventControlRender(){
  if(active && !eventControlBusy)loadChatAdmin(true);
 }
 async function eventControlDo(action){
- if(eventControlBusy||!evDraftReady||!eventControlState||!liveVisible())return;
+ if(eventControlBusy||!evDraftReady||!eventControlState||!liveVisible()||annSending||chatWriting||evMeetupSending)return;
  if(action==='start'&&(evIsMeetOnly()||eventControlState.active||liveAdminState?.active))return;
  if(action!=='start'&&!eventControlState.active&&!(action==='finish'&&eventControlState.cleanup_pending))return;
  const d=evDraftFields(),sel=document.getElementById('live-admin-event'),opt=sel.options[sel.selectedIndex],state=eventControlState||{};
- const ids=[...document.querySelectorAll('.ann-t:checked')].map(x=>Number(x.value));
+ let ids=[...document.querySelectorAll('.ann-t:checked')].map(x=>Number(x.value));
  const selected=sel.value,playCode=opt?.dataset.code||'';
  if(action==='start' && (!selected||!playCode||!d.title.trim()||!ids.length)){document.getElementById('event-console-status').textContent='Заполни название, выбери трансляцию и площадки приглашения.';return;}
- if(action==='telemost' && !(d.meet_link||(state.session||{}).practice_url)){document.getElementById('event-console-setup').open=true;document.getElementById('ev-meet-link').focus();document.getElementById('event-console-status').textContent='Нужна ссылка телемоста в подготовке занятия.';return;}
+ let practice=null;
+ if(action==='telemost'){
+   const setup=agEl('event-console-setup'),audience=agEl('event-console-audience');
+   d.meet_link=practiceURL(d.meet_link.trim()||state.session?.practice_url||'');
+   if(!d.meet_link){setup.open=true;agEl('ev-meet-link').focus();alert('Проверь ссылку телемоста в подготовке занятия.');return}
+   try{practice=practiceSelection();ids=practice.ids}
+   catch(e){audience.open=true;audience.scrollIntoView({block:'center'});alert(e.message);return}
+ }
  const prompts={start:'Начать занятие и отправить приглашение в выбранные площадки?',close_free:'Закрыть открытую часть? Участники продолжат смотреть, гостям откроется предложение клуба.',telemost:'Отправить приглашение в телемост? Видео можно остановить до или после.',stop_video:'Остановить видеотрансляцию? Телемост и само занятие останутся открыты.',finish:'Завершить всё занятие? Телемост закроется в приложении, его приглашения будут убраны, боты вернут главное меню.'};
+ if(practice)prompts.telemost=practicePrompt(practice,d.meet_link,false);
  if(prompts[action]&&!confirm(prompts[action]))return;
  ++controlSeq;eventControlBusy=true;agEl('event-console-setup').inert=true;eventControlRender();const status=document.getElementById('event-console-status');status.textContent='Выполняю. Повторно нажимать не нужно…';
  try{
@@ -9966,6 +9983,10 @@ async function eventControlDo(action){
   if(action==='start'&&result.session){eventControlRequest.done=true;try{localStorage.setItem('club_live_start_request',JSON.stringify(eventControlRequest));}catch(_){}liveRememberEvent(selected);}
   await loadLiveAdminState();if(!await eventControlRefresh())return;
   status.textContent=result.ok===false?'Выполнено частично. '+(result.problems||[]).join('; ')+' Подробности в отчёте отправок.':result.note||'Готово. Состояние обновлено.';
+  if(practice){
+    agRequire(eventControlState?.active&&eventControlState.session?.id===state.session.id&&eventControlState.session.practice_on&&result.session?.id===state.session.id&&Array.isArray(result.report)&&result.report.length===ids.length,'Результат телемоста не подтверждён.');
+    status.textContent='Кнопка телемоста открыта. '+(ids.length?result.report.map(r=>r.name+' — '+(r.ok?(r.note||'обработано'):(r.error||'нет подтверждения'))).join(' · '):'Без рассылки.');
+  }
   if(result.ok===false)document.getElementById('event-console-report').open=true;
  }catch(e){
    await eventControlRefresh();
@@ -9982,7 +10003,7 @@ let evDraftReady = false;
 let evDraft = null;        // черновик этапа 0 (admin_doc «event_draft»)
 let evDraftTimer = null;
 function evShow(n){
-  if(recordBusy||eventControlBusy)return;
+  if(recordBusy||eventControlBusy||annSending||evMeetupSending)return;
   if(n!==6){++recordVersion;++recordSearch}
   document.querySelector('#live-popup-overlay .popup-body').scrollTop=0;
   const standalone=n===1&&document.getElementById('ev-stage-2').classList.contains('meeting-only');
@@ -10004,7 +10025,7 @@ function evShow(n){
   if(!standalone && document.getElementById('event-console-actions') && [0,1,5].includes(n)){
     const details=document.getElementById(n===1?'event-console-announcement':'event-console-setup');
     if(details)details.open=true;
-    if(n===1){evAnnouncementLoad();}
+
     n=2;
   }
   evStage = n;
@@ -10120,6 +10141,7 @@ async function evDraftLoad(){
     evDraftApply(d.data);
     agEl('event-console-setup').inert=false;
     evDraftReady = true;
+    if(targetsReady)renderAnnounceTargets();
     evAnnouncementLoad();evMeetingControls();liveActionLock();
     document.getElementById('ev-draft-state').textContent='Черновик загружен. Изменения сохраняются автоматически.';
   }catch(e){
@@ -10131,6 +10153,7 @@ async function evDraftLoad(){
 }
 function evDraftChanged(){
   if(!evDraftReady)return;
+  if(evAnnPreview||evAnnBusy)annReset();
   const panel=document.getElementById('ev-stage-2'), wasOnly=panel.classList.contains('meeting-only');
   evKindApply();
   const changed=wasOnly!==panel.classList.contains('meeting-only');
@@ -10196,14 +10219,15 @@ function evMeetingControls(){
   const byId=id=>document.getElementById(id);
   byId('ev-meetup-box').style.display=own&&!meeting?'':'none';
   byId('ev-meeting-management').hidden=!own&&!meeting;
-  byId('ev-meetup-start').disabled=!evDraftReady||!evMeetupReady||evMeetupSending||meeting;
+  byId('ev-meetup-start').disabled=!eventControlState||annSending||!evDraftReady||!evMeetupReady||evMeetupSending||meeting;
   byId('ev-meetup-finish').style.display=meeting?'':'none';
   byId('ev-meetup-finish').disabled=!evMeetupReady||evMeetupSending;
   byId('ev-meeting-info').hidden=!meeting;
   byId('ev-meeting-state').textContent=meeting?'Идёт встреча · '+evMeetupLive.title:
     evMeetupReady?'':'Проверяю состояние встречи…';
-  byId('ev-meeting-state').hidden=!byId('ev-meeting-state').textContent;
-  byId('ev-meetup-refresh').hidden=evMeetupSending||(!meeting&&evMeetupReady&&!byId('ev-meetup-out').textContent);
+  if(own&&!eventControlState){byId('ev-meeting-state').textContent='Не удалось проверить эфир. Обнови состояние.';byId('ev-meeting-state').hidden=false}
+  else byId('ev-meeting-state').hidden=!byId('ev-meeting-state').textContent;
+  byId('ev-meetup-refresh').hidden=evMeetupSending||(!!eventControlState&&!meeting&&evMeetupReady&&!byId('ev-meetup-out').textContent);
   byId('live-admin-title').placeholder=only?'Название встречи':'Название эфира';
   byId('ev-invite-label').textContent=only?'Приглашение при запуске встречи':'Описание эфира и приглашение при запуске';
   byId('live-admin-desc').placeholder=only?'Ссылка на телемост добавится автоматически':'Текст приглашения';
@@ -10233,39 +10257,40 @@ function evMeetingControls(){
   }
 }
 async function evSendMeetup(){
-  if(!evIsMeetOnly()||evMeetupSending||evMeetupLive||!evDraftReady||!evMeetupReady||eventControlState?.active||liveAdminState?.active)return;
-  const d=evDraftFields(), targets=evMeetingTargets(), out=document.getElementById('ev-meetup-out');
-  if(!d.meet_link.trim()){alert('Вставь ссылку на телемост в подготовке занятия.');return;}
-  if(!targets.length||targets.some(t=>!t)){alert('Выбери получателей в блоке «Куда приглашаем».');return;}
-  const allowed={b_tg_club:'tg_channel',b_vk_club_wall:'vk_wall',b_vk_club_chat:'vk_chat',b_bot_service:'salebot_list'};
-  const blocked=targets.filter(t=>allowed[t.key]!==t.method);
-  if(blocked.length){alert('Сними отметки с площадок вне клуба: '+blocked.map(t=>t.name).join(', '));return;}
-  const book=d.cls==='book', names=targets.map(t=>t.method==='salebot_list'?'Лично через бота · '+(book?'Книжный клуб':'Живые занятия'):t.name);
-  if(!confirm('Начать встречу «'+(d.title||'Встреча')+'» и отправить ссылку?\n\n'+names.join('\n')+'\n\nОтозвать приглашения нельзя.'))return;
+  if(!eventControlState||annSending||!evIsMeetOnly()||evMeetupSending||evMeetupLive||!evDraftReady||!evMeetupReady||eventControlState?.active||liveAdminState?.active)return;
+  const d=evDraftFields(), out=document.getElementById('ev-meetup-out');
+  d.meet_link=practiceURL(d.meet_link);
+  if(!d.meet_link){agEl('event-console-setup').open=true;agEl('ev-meet-link').focus();alert('Проверь ссылку на телемост.');return}
+  let choice;
+  try{choice=practiceSelection();agRequire(!choice.excluded.length,'Сними отметки с площадок вне клуба.');agRequire(choice.ids.length,'Выбери получателей в блоке «Куда приглашаем».')}
+  catch(e){agEl('event-console-audience').open=true;alert(e.message);return}
+  const book=d.cls==='book';
+  choice.names=choice.ids.map(id=>targetsCache.find(t=>t.id===id)).map(t=>t.method==='salebot_list'?'Лично через бота · '+(book?'Книжный клуб':'Живые занятия'):t.name);
+  if(!confirm('Встреча «'+(d.title||'Встреча')+'». '+practicePrompt(choice,d.meet_link,true)+'\nОтозвать приглашения нельзя.'))return;
   const data={list_id:book?2100154:2100153,title:d.title,text:d.desc,link:d.meet_link,label:d.meet_label,
-    points:d.points,target_ids:targets.map(t=>t.id)};
+    points:d.points,target_ids:choice.ids};
   const signature=JSON.stringify(data);
   if(evMeetupPending?.signature!==signature)evMeetupPending={signature,id:crypto.randomUUID()};
-  evMeetupSending=true;evMeetupSeq++;evMeetingControls();
+  evMeetupSending=true;evMeetupSeq++;evMeetingControls();liveActionLock();
   out.textContent='Отправляю приглашения…';
   try{
-    const r=await fetch(API+'/admin/meetup/start?x_admin_token='+encodeURIComponent(ADMIN_TOKEN),{
-      method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,request_id:evMeetupPending.id})});
-    const result=await r.json();
-    if(!r.ok||!Array.isArray(result.report)){
-      out.textContent=r.status===404?'Пульт ещё не обновлён на сервере. Отправка не запущена.':
-        typeof result.detail==='string'?result.detail:'Не удалось подтвердить запуск. Проверь состояние встречи.';
+    clearTimeout(evDraftTimer);
+    if(!await evDraftSave()){out.textContent='Не удалось сохранить подготовку. Встреча не запущена.';return}
+    const result=await agWrite('admin/meetup/start','POST',{...data,request_id:evMeetupPending.id});
+    if(!agId(result?.campaign_id)||!Array.isArray(result.report)){
+      out.textContent='Запуск не подтверждён. Проверь состояние встречи перед повтором.';
     }else{
       out.textContent=evMeetingReport(result.report);
       evMeetupLive={id:result.campaign_id,title:d.title||'Встреча'};
     }
   }catch(e){out.textContent='Связь прервалась. Проверь состояние встречи и площадки перед новой отправкой.';}
   finally{
-    evMeetupSending=false;
+    evMeetupSending=false;liveActionLock();
     await evMeetupCheck();
     out.scrollIntoView({block:'nearest'});
   }
 }
+function evMeetingRefresh(){refreshLiveConsole();evMeetupCheck()}
 async function evMeetupCheck(){
   if(evMeetupSending)return;
   const seq=++evMeetupSeq, out=document.getElementById('ev-meetup-out');
@@ -10274,12 +10299,12 @@ async function evMeetupCheck(){
     const r=await fetch(API+'/admin/meetup/current?x_admin_token='+encodeURIComponent(ADMIN_TOKEN));
     const d=await r.json();
     if(seq!==evMeetupSeq)return;
-    if(!r.ok||!Object.hasOwn(d,'meeting'))throw Error();
+    if(!r.ok||!(d?.meeting===null||agId(d?.meeting?.id)))throw Error();
     document.getElementById('ev-meetup-refresh').dataset.failed='0';
     if(evMeetupLive&&!d.meeting)evMeetupPending=null;
     evMeetupLive=d.meeting;
     evMeetupReady=true;
-    if(evMeetupLive)out.textContent=evMeetingReport(d.report||[]);
+    if(evMeetupLive)out.textContent=evMeetingReport(d.report||[])||'Встреча запущена. Проверь отправки на площадках.';
     else if(liveAdminState&&!liveAdminState.active)renderLiveAdmin();
   }catch(e){
     if(seq!==evMeetupSeq)return;
@@ -10288,18 +10313,50 @@ async function evMeetupCheck(){
   evKindApply();
 
 }
-async function evFinishMeetup(){
-  if (!evMeetupLive) return;
-  if (!confirm('Отметить встречу «' + (evMeetupLive.title || '') + '» завершённой? Вечная ссылка перестанет вести на телемост.')) return;
-  try{
-    const r = await fetch(API + '/campaigns/' + evMeetupLive.id + '/finish-meeting?x_admin_token=' + ADMIN_TOKEN, { method:'POST' });
-    const d = await r.json().catch(function(){ return {}; });
-    if (!r.ok) throw new Error(d.detail || r.status);
-    const out = document.getElementById('ev-meetup-out'); if (out) out.textContent = 'Встреча завершена. Бот вернёт меню в доставленных приглашениях.';
-  }catch(e){ alert('Не получилось: ' + (e.message || e)); }
-  evMeetupCheck();
-  loadCampaigns && loadCampaigns();
+let targetsReady=false,targetRequest=0;
+function practiceAllowed(t){
+ const methods={b_tg_club:'tg_channel',b_vk_club_wall:'vk_wall',b_vk_club_chat:'vk_chat',b_bot_service:'salebot_list'};
+ return !!t?.active&&Object.hasOwn(methods,t.key)&&methods[t.key]===t.method;
 }
+function practiceURL(raw){
+ const value=raw.trim();
+ if(!value||/\s/.test(value))return '';
+ const str=value.includes('://')?value:'https://'+value;
+ try{
+   const url=new URL(str);
+   return /^https?:\/\/[^/]/i.test(str)&&!url.username&&!url.password&&url.hostname.includes('.')&&str.length<=500?str:'';
+ }catch{return ''}
+}
+function practiceSelection(){
+ const chosen=evMeetingTargets(),allowed=chosen.filter(practiceAllowed);
+ agRequire(targetsReady&&!chosen.includes(undefined),'Сначала обнови список площадок.');
+ agRequire(!chosen.length||allowed.length,'Выбери площадку клуба. Чтобы показать только кнопку, сними все отметки.');
+ return {ids:allowed.map(t=>t.id),names:allowed.map(t=>t.name),excluded:chosen.filter(t=>!practiceAllowed(t)).map(t=>t.name)};
+}
+function practicePrompt(choice,url,only){
+ const invite=choice.names.length?'Отправить ссылку участникам?\n'+choice.names.join('\n'):'Показать только кнопку в приложении без рассылки?';
+ const excluded=choice.excluded.length?'\n\nБез отправки в следующие площадки\n'+choice.excluded.join('\n'):'';
+ return (only?'Начать встречу? ':'Открыть телемост? ')+invite+'\n'+url+excluded;
+}
+async function evFinishMeetup(){
+ if(!evMeetupLive||!evMeetupReady||evMeetupSending)return;
+ const id=evMeetupLive.id,out=agEl('ev-meetup-out');
+ if(!confirm('Завершить встречу «'+(evMeetupLive.title||'')+'»? Ссылка перестанет вести на телемост.'))return;
+ evMeetupSending=true;evMeetingControls();liveActionLock();
+ out.textContent='Завершаю встречу…';
+ let confirmed=false;
+ try{
+   const result=await agWrite('campaigns/'+id+'/finish-meeting','POST');
+   confirmed=result?.status==='ok'&&result.campaign?.id===id;
+ }catch(e){out.textContent=e.message}
+ finally{
+   evMeetupSending=false;liveActionLock();await evMeetupCheck();
+   if(!liveVisible())return;
+   if(confirmed&&evMeetupReady&&!evMeetupLive)out.textContent='Встреча завершена.';
+   else if(!evMeetupReady||!evMeetupLive||evMeetupLive.id===id)out.textContent='Завершение не подтверждено. Проверь состояние встречи.';
+ }
+}
+
 /* ── реакции: наборы и порог уровня ── */
 async function evLoadReactions(){
   try{
@@ -10457,7 +10514,7 @@ function renderLiveAdmin(){
   if (!d.active){
     const last = d.last || {};
     box.innerHTML = '<div class="pay-name">Эфир не идёт</div>'
-      + (last.title ? '<div class="pay-meta">Последний: ' + last.title
+      + (last.title ? '<div class="pay-meta">Последний: ' + elEsc(last.title)
           + (last.finished_at ? ' · завершён ' + elEsc(last.finished_at) : '') + '</div>' : '');
     startBox.style.display = 'block';
     runBox.style.display = 'none';
@@ -11159,19 +11216,22 @@ const TARGET_LINK_LABELS = {
 let targetsCache = [];
 
 async function loadTargets(){
-  const visit=liveVisit;
+  const visit=liveVisit,seq=++targetRequest;
+  targetsReady=false;
   try{
-    const r = await fetch(API + '/admin/broadcast/targets?x_admin_token=' + ADMIN_TOKEN);
-    const d = await r.json();
-    if(visit!==liveVisit)return;
+    const d=await agRead('admin/broadcast/targets');
+    if(visit!==liveVisit||seq!==targetRequest)return;
+    agRequire(Array.isArray(d?.targets)&&d.targets.every(t=>agId(t.id)));
+    targetsReady=true;
     targetsCache = d.targets || [];
     renderAnnounceTargets();
     renderTargetsList(d.tokens || {});
   }catch(e){
-    if(visit!==liveVisit)return;
-    const box = document.getElementById('live-announce-targets');
-    if (box) box.innerHTML = '<div class="pay-meta" style="color:#e8614a">Не смог прочитать площадки: '
-      + (e && e.message || e) + '</div>';
+    if(visit!==liveVisit||seq!==targetRequest)return;
+    targetsReady=false;
+    const box=agEl('live-announce-targets');
+    box.replaceChildren(rewardNode('p','Не удалось получить площадки.'),rewardButton('Обновить площадки',loadTargets));
+
   }
 }
 
@@ -11186,6 +11246,7 @@ function activeTargets(){
 }
 
 function renderAnnounceTargets(){
+  if(evAnnPreview||evAnnBusy)annReset();
   const box = document.getElementById('live-announce-targets');
   if (!box) return;
   if (!targetsCache.length){
@@ -11582,21 +11643,129 @@ async function livePointsSave(){
    Привязка к СООБЩЕНИЮ, а не к человеку: за эфир один и тот же участник
    может заслужить не раз, но двойное нажатие на одну строку начислить
    дважды не должно */
-async function chatGift(tid, mid, name){
-  var raw = prompt('Сколько баллов начислить участнику «' + name + '»?', '100');
-  if (raw === null) return;
-  var v = parseInt(raw, 10);
-  if (isNaN(v) || v <= 0){ alert('Нужно положительное число'); return; }
-  try{
-    var r = await fetch(API + '/admin/live/chat/gift?x_admin_token=' + ADMIN_TOKEN, {
-      method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ telegram_id: tid, amount: v, message_id: mid, announce: true })
-    });
-    var d = await r.json();
-    if (!r.ok){ alert(d.detail || 'Не получилось начислить'); return; }
-    if (d.already){ alert('За это сообщение баллы уже начислены'); return; }
-    loadChatAdmin();
-  }catch(e){ alert('Нет связи с бэкендом: ' + (e && e.message || e)); }
+let chatWriting=false,chatHealthy=false;
+function chatCurrent(){
+ return chatHealthy&&eventControlState?.active&&chatAdminState?.active&&chatAdminState.session_id===eventControlState.session?.id;
+}
+function chatLock(){
+ const disabled=!chatCurrent()||chatWriting||eventControlBusy;
+ for(const el of document.querySelectorAll('#live-chat-admin button,#live-vip-questions button,#chat-toggle-btn,#chat-slow')){
+   el.disabled=!!disabled||!!(el.dataset.gift&&eventControlState?.session?.finished_at);
+ }
+}
+function chatReset(){
+ chatHealthy=false;chatAdminState=null;chatAdminLastId=0;chatAdminMuted=[];
+ for(const id of ['live-chat-admin','live-vip-questions','live-chat-reacts','chat-notice'])agEl(id).replaceChildren();
+ agEl('chat-toggle-btn').textContent='Загрузка чата…';agEl('chat-slow').textContent='Медленный режим';
+ chatLock();
+}
+function chatNumber(text,min,max){
+ const v=text.trim();
+ return /^\d+$/.test(v)&&Number(v)>=min&&Number(v)<=max?Number(v):null;
+}
+async function chatWrite(kind,body,verified){
+ if(!chatCurrent()||eventControlBusy||chatWriting||!liveVisible())return;
+ const id=chatAdminState.session_id,focused=document.activeElement;
+ chatWriting=true;chatLock();
+ ++chatAdminGeneration;chatAdminRequest?.abort();chatAdminRequest=null;
+ const note=agEl('chat-notice');note.textContent='Сохраняю…';liveActionLock();
+ try{
+   const fresh=await agRead('admin/live/chat?limit=1&since_id=0');
+   agRequire(fresh.active&&fresh.session_id===id&&chatCurrent(),'Занятие изменилось. Обнови пульт.');
+   if(kind==='settings')agRequire(fresh.chat_open===chatAdminState.chat_open&&fresh.slow_sec===chatAdminState.slow_sec,'Настройки изменились. Проверь их перед повтором.');
+   const result=await agWrite('admin/live/chat/'+kind,'POST',body);
+   agRequire(result?.ok===true&&verified(result),'Сервер не подтвердил действие. Проверь чат перед повтором.');
+   note.textContent=kind==='gift'?(result.already?'За это сообщение баллы уже начислены.':'Начислено баллов — '+result.points_awarded):'';
+ }catch(e){note.textContent=e.message;alert(e.message)}
+ finally{
+   chatWriting=false;chatHealthy=false;
+   await loadChatAdmin(true);liveActionLock();
+   if(focused?.isConnected&&!focused.disabled&&document.activeElement===document.body)focused.focus({preventScroll:true});
+ }
+}
+async function chatGift(tid,mid,name){
+ if(!chatCurrent()||chatWriting||eventControlState.session.finished_at)return;
+ const raw=prompt('Сколько баллов начислить участнику «'+name+'»?','100');
+ if(raw===null)return;
+ const amount=chatNumber(raw,1,100000);
+ if(amount===null){alert('Укажи целое число от 1 до 100 000.');return}
+ return chatWrite('gift',{telegram_id:tid,amount,message_id:mid,announce:true},r=>r.already===true||r.points_awarded===amount);
+}
+async function chatHide(id,on){
+ return chatWrite('hide',{message_id:id,on},r=>r.hidden===on);
+}
+async function chatMute(tid,on){
+ if(on&&!confirm('Заглушить участника до конца эфира? Его сообщения перестанут появляться.'))return;
+ return chatWrite('mute',{telegram_id:tid,on},r=>Array.isArray(r.muted)&&r.muted.includes(tid)===on);
+}
+async function chatSetSlow(){
+ if(!chatCurrent())return;
+ const raw=prompt('Пауза между сообщениями в секундах от 0 до 300. Ноль выключит паузу.',String(chatAdminState.slow_sec||0));
+ if(raw===null)return;
+ const slow_sec=chatNumber(raw,0,300);
+ if(slow_sec===null){alert('Укажи целое число от 0 до 300. Пауза не изменена.');return}
+ return chatWrite('settings',{slow_sec},r=>r.slow_sec===slow_sec);
+}
+async function chatToggleOpen(){
+ if(!chatCurrent())return;
+ const chat_open=!chatAdminState.chat_open;
+ return chatWrite('settings',{chat_open},r=>r.chat_open===chat_open);
+}
+async function answerLiveQuestion(id){
+ return chatWrite('answered',{message_id:id,answered:true},r=>r.answered===true);
+}
+async function loadChatAdmin(incremental){
+ if(chatAdminRequest||chatWriting||!liveVisible()||!eventControlState?.active)return;
+ const id=eventControlState.session.id,generation=chatAdminGeneration;
+ const current=()=>generation===chatAdminGeneration&&eventControlState?.active&&eventControlState.session.id===id;
+ const controller=new AbortController();chatAdminRequest=controller;
+ const deadline=setTimeout(()=>controller.abort(),10000);
+ const box=agEl('live-chat-admin'),note=agEl('chat-notice');
+ try{
+   const r=await fetch(agUrl('admin/live/chat?limit=60&since_id=0'),{signal:controller.signal,cache:'no-store'});
+   const d=await r.json();
+   if(!current())return;
+   agRequire(r.ok&&d?.active&&d.session_id===id&&typeof d.chat_open==='boolean'&&Array.isArray(d.messages)&&Array.isArray(d.muted)&&Array.isArray(d.questions));
+   const previous=chatAdminState;
+   chatAdminState=d;chatHealthy=true;
+   if(note.dataset.retry){note.textContent='';delete note.dataset.retry}
+   if(JSON.stringify(previous?.questions)!==JSON.stringify(d.questions))renderLiveQuestions(d.questions);
+   renderChatReacts(d.reactions,d.reactors);
+   const atBottom=box.scrollHeight-box.scrollTop-box.clientHeight<50,oldTop=box.scrollTop;
+   const ordered=[...new Map(d.messages.map(m=>[Number(m.id),m])).values()].sort((a,b)=>a.id-b.id);
+   if(!previous||JSON.stringify(previous.messages)!==JSON.stringify(d.messages)||JSON.stringify(chatAdminMuted)!==JSON.stringify(d.muted)){
+     const prior=new Map([...box.children].map(row=>[row.id,row]));
+     const anchor=[...prior.values()].find(row=>row.getBoundingClientRect().bottom>box.getBoundingClientRect().top);
+     const offset=anchor?.getBoundingClientRect().top;
+     const keep=new Set();
+     chatAdminMuted=d.muted;
+     let cursor=box.firstElementChild;
+     for(const m of ordered){
+       const key='chatmsg-'+m.id,sig=JSON.stringify([m,d.muted.includes(m.telegram_id)]);
+       let row=prior.get(key);
+       if(row?.dataset.signature!==sig){
+         const tmp=document.createElement('template');tmp.innerHTML=chatMsgHtml(m,chatAdminMuted);
+         const next=tmp.content.firstElementChild;next.dataset.signature=sig;
+         if(row){if(cursor===row)cursor=next;row.replaceWith(next)}
+         row=next;
+       }
+       if(row!==cursor)box.insertBefore(row,cursor);
+       keep.add(row);cursor=row.nextElementSibling;
+     }
+     for(const row of prior.values())if(!keep.has(row))row.remove();
+     if(!ordered.length)box.append(rewardNode('div','Сообщений пока нет','pay-meta'));
+     const same=anchor&&agEl(anchor.id);
+     box.scrollTop=atBottom||!chatAdminLastId?box.scrollHeight:same?box.scrollTop+same.getBoundingClientRect().top-offset:oldTop;
+   }
+   chatAdminLastId=d.last_id||0;
+   agEl('chat-toggle-btn').textContent=d.chat_open?'Закрыть чат':'Открыть чат';
+   agEl('chat-slow').textContent='Медленный режим'+(d.slow_sec?' · '+d.slow_sec+' с':'');
+ }catch(e){
+   if(!current())return;
+   chatHealthy=false;note.dataset.retry='1';note.textContent='Чат не обновился. Повторю автоматически.';
+ }finally{
+   clearTimeout(deadline);if(chatAdminRequest===controller)chatAdminRequest=null;chatLock();
+ }
 }
 
 function livePracticeSave(){
@@ -11629,7 +11798,7 @@ function chatMsgHtml(m, muted){
   const isMuted = (muted || []).indexOf(m.telegram_id) >= 0;
   const lvl = (m.level && m.level > 0)
     ? '<span class="chat-lvl">' + m.level + '</span>' : '';
-  return '<div class="chat-line" id="chatmsg-' + m.id + '"' + (m.hidden ? ' style="opacity:.4"' : '') + '>'
+  return '<div class="chat-line" id="chatmsg-' + m.id + '"' + '>' + (m.hidden ? '<span class="pay-meta">Скрыто</span>' : '')
     + lvl
     + '<b class="chat-name">' + escapeHtmlAdm(m.name) + (m.from_admin ? ' · ты' : '') + '</b>'
     + '<span class="chat-text">' + escapeHtmlAdm(m.text) + '</span>'
@@ -11639,76 +11808,70 @@ function chatMsgHtml(m, muted){
     + (m.telegram_id ? '<button class="chat-ico' + (isMuted ? '' : ' danger') + '" title="'
         + (isMuted ? 'Вернуть голос' : 'Заглушить автора') + '" onclick="chatMute('
         + m.telegram_id + ',' + (!isMuted) + ')">' + ICON_MUTE + '</button>' : '')
-    + (m.telegram_id ? '<button class="chat-ico" title="Начислить баллы автору"'
+    + (m.telegram_id ? '<button class="chat-ico" data-gift="1" title="Начислить баллы автору"'
         + ' onclick="chatGift(' + m.telegram_id + ',' + m.id + ',' + jsArg(m.name || 'Участник') + ')">+</button>' : '')
     + '</div>';
 }
 
 function renderLiveQuestions(rows){
  const box=document.getElementById('live-vip-questions');if(!box)return;
- box.innerHTML=rows.length?'<h3>Вопросы VIP · '+rows.length+'</h3>'+rows.map(m=>'<div class="pay-item"><div style="flex:1;min-width:0;overflow-wrap:anywhere"><b>'+escapeHtmlAdm(m.name)+'</b><p>'+escapeHtmlAdm(m.text)+'</p></div><button class="btn" onclick="answerLiveQuestion('+Number(m.id)+')">Ответил</button></div>').join(''):'';
+ box.innerHTML=rows.length?'<h3>Вопросы VIP · '+rows.length+'</h3>'+rows.map(m=>'<div class="pay-item"><div style="flex:1;min-width:0;overflow-wrap:anywhere"><b>'+escapeHtmlAdm(m.name)+'</b><p>'+escapeHtmlAdm(m.text)+'</p></div><button class="action-btn" onclick="answerLiveQuestion('+Number(m.id)+')">Ответил</button></div>').join(''):'';
 }
-async function answerLiveQuestion(id){
- try{const r=await fetch(API+'/admin/live/chat/answered?x_admin_token='+encodeURIComponent(ADMIN_TOKEN),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message_id:id,answered:true})});if(!r.ok)throw Error('Не удалось сохранить отметку');await loadChatAdmin(true);}catch(e){alert(e.message);}
+let liveArchiveAfter=0,liveArchiveGeneration=0,archiveBusy=false,archiveVisit=0;
+function archiveReset(){
+ ++liveArchiveGeneration;++archiveVisit;archiveBusy=false;liveArchiveAfter=0;
+ agEl('live-archive-session').replaceChildren();agEl('live-archive-messages').replaceChildren();
+ agEl('chat-archive').open=false;agEl('live-archive-more').hidden=true;agEl('archive-download').disabled=true;
 }
-let liveArchiveAfter=0,liveArchiveGeneration=0;
 async function loadLiveArchiveSessions(){
- const picker=document.getElementById('live-archive-session');if(picker.options.length)return;
- try{const r=await fetch(API+'/admin/live/sessions?limit=100&x_admin_token='+encodeURIComponent(ADMIN_TOKEN));if(!r.ok)throw Error('Не удалось загрузить эфиры');const d=await r.json();picker.innerHTML=(d.sessions||[]).map(s=>'<option value="'+Number(s.id)+'">'+escapeHtmlAdm(s.started_at+' · '+s.title)+'</option>').join('');await loadLiveArchive(false);}catch(e){document.getElementById('live-archive-messages').textContent=e.message;}
+ const picker=agEl('live-archive-session'),box=agEl('live-archive-messages');
+ if(agEl('chat-archive').open)return;
+ const visit=++archiveVisit,selected=picker.value;
+ ++liveArchiveGeneration;archiveBusy=false;
+ picker.disabled=true;agEl('archive-download').disabled=true;agEl('live-archive-more').hidden=true;
+ box.textContent='Загружаю список…';
+ try{
+   const d=await agRead('admin/live/sessions?limit=100');
+   if(visit!==archiveVisit)return;
+   agRequire(Array.isArray(d?.sessions));
+   picker.replaceChildren(...d.sessions.map(s=>new Option(s.started_at+' · '+s.title,String(s.id))));
+   if(!d.sessions.length){box.textContent='История пока пуста.';return}
+   if(d.sessions.some(s=>String(s.id)===selected))picker.value=selected;
+   picker.disabled=false;agEl('archive-download').disabled=false;
+   await loadLiveArchive(false);
+ }catch(e){if(visit===archiveVisit){picker.replaceChildren();box.textContent='Список недоступен. Открой историю заново.'}}
 }
 async function loadLiveArchive(more){
- const id=Number(document.getElementById('live-archive-session').value);if(!id)return;
- const generation=++liveArchiveGeneration;if(!more)liveArchiveAfter=0;
- try{const r=await fetch(API+'/admin/live/chat/archive?session_id='+id+'&after_id='+liveArchiveAfter+'&x_admin_token='+encodeURIComponent(ADMIN_TOKEN));if(!r.ok)throw Error('Не удалось загрузить историю');const d=await r.json(),box=document.getElementById('live-archive-messages');if(generation!==liveArchiveGeneration||Number(document.getElementById('live-archive-session').value)!==id)return;if(!more)box.textContent='';for(const m of d.messages){const el=document.createElement('div');el.style.cssText='padding:10px 0;overflow-wrap:anywhere;border-bottom:1px solid var(--border)';el.textContent=(m.created_at?new Date(m.created_at).toLocaleString('ru-RU',{timeZone:'Europe/Moscow'})+' · ':'')+m.name+(m.hidden?' [скрыто]':'')+(m.answered?' [ответил]':'')+' — '+m.text;box.appendChild(el);}liveArchiveAfter=d.next_id||liveArchiveAfter;document.getElementById('live-archive-more').hidden=d.messages.length<200;}catch(e){if(generation===liveArchiveGeneration)alert(e.message);}
+ const picker=agEl('live-archive-session'),id=Number(picker.value),btn=agEl('live-archive-more'),box=agEl('live-archive-messages');
+ if(!agId(id)||(more&&archiveBusy))return;
+ const generation=++liveArchiveGeneration;
+ if(!more){liveArchiveAfter=0;box.textContent='Загружаю историю…';btn.hidden=true}
+ const after=liveArchiveAfter;
+ archiveBusy=true;btn.disabled=true;
+ try{
+   const d=await agRead('admin/live/chat/archive?session_id='+id+'&after_id='+after);
+   if(generation!==liveArchiveGeneration)return;
+   agRequire(d?.session_id===id&&Array.isArray(d.messages)&&d.messages.every((m,i)=>agId(m.id)&&m.id>(i?d.messages[i-1].id:after))&&(!d.messages.length||d.next_id===d.messages.at(-1).id));
+   if(!after)box.replaceChildren();
+   for(const m of d.messages){
+     const text=(m.created_at?new Date(m.created_at).toLocaleString('ru-RU',{timeZone:'Europe/Moscow'})+' · ':'')+m.name+(m.hidden?' [скрыто]':'')+(m.answered?' [ответил]':'')+' — '+m.text;
+     box.append(rewardNode('div',text));
+   }
+   if(!after){box.scrollTop=0;if(!d.messages.length)box.textContent='Сообщений нет.'}
+   liveArchiveAfter=d.next_id||after;
+   btn.hidden=d.messages.length<200;btn.textContent='Показать ещё';
+ }catch(e){
+   if(generation!==liveArchiveGeneration)return;
+   if(!after)box.textContent='История не загружена.';
+   btn.hidden=false;btn.textContent='Повторить загрузку';
+ }finally{if(generation===liveArchiveGeneration){archiveBusy=false;btn.disabled=false}}
 }
+
 async function exportLiveArchive(){
  const id=Number(document.getElementById('live-archive-session').value);if(!id)return;
  try{const r=await fetch(API+'/admin/live/chat/export?session_id='+id+'&x_admin_token='+encodeURIComponent(ADMIN_TOKEN));if(!r.ok)throw Error('Не удалось выгрузить историю');const url=URL.createObjectURL(await r.blob()),a=document.createElement('a');a.href=url;a.download='live-'+id+'-chat.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(e){alert(e.message);}
 }
 
-async function loadChatAdmin(incremental){
-  if(chatAdminRequest)return;
-  const generation=chatAdminGeneration;
-  const controller=new AbortController();chatAdminRequest=controller;
-  const deadline=setTimeout(()=>controller.abort(),10000);
-  const box = document.getElementById('live-chat-admin');
-  if (!box){clearTimeout(deadline);chatAdminRequest=null;return;}
-  try{
-    const since = 0;
-    const r = await fetch(API + '/admin/live/chat?limit=60&since_id=' + since
-                          + '&x_admin_token=' + ADMIN_TOKEN,{signal:controller.signal});
-    if(!r.ok)throw Error('Нет связи с чатом');
-    const d = await r.json();
-    if(generation!==chatAdminGeneration)return;
-    chatAdminState = d;
-    renderLiveQuestions(d.questions || []);
-    if (!d.active){
-      box.innerHTML = '<div class="pay-meta">Эфир не идёт</div>';
-      renderChatReacts(null, 0);
-      chatAdminLastId = 0;
-      return;
-    }
-    chatAdminMuted = d.muted || [];
-    renderChatReacts(d.reactions, d.reactors);
-    const msgs = d.messages || [];
-    // Прокручиваем вниз, только если и так стояли внизу — иначе выдёргивали бы
-    // Denis'а из чтения старых сообщений каждым новым
-    const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 50;
-    const oldTop=box.scrollTop;
-    const ordered=[...new Map(msgs.map(m=>[Number(m.id),m])).values()].sort((a,b)=>Number(a.id)-Number(b.id));
-    box.innerHTML=ordered.map(m=>chatMsgHtml(m,chatAdminMuted)).join('')||'<div class="pay-meta">Сообщений пока нет</div>';
-    box.scrollTop=atBottom||!chatAdminLastId?box.scrollHeight:oldTop;
-    if(d.last_id)chatAdminLastId=Math.max(chatAdminLastId,Number(d.last_id));
-    const btn = document.getElementById('chat-toggle-btn');
-    if (btn) btn.textContent = d.chat_open ? 'Закрыть чат' : 'Открыть чат';
-  }catch(e){
-    if(generation!==chatAdminGeneration)return;
-    if (!incremental){
-      box.innerHTML = '<div class="pay-meta" style="color:#e8614a">Не загрузился: ' + (e && e.message || e) + '</div>';
-    }
-    document.getElementById('event-console-status').textContent='Чат переподключается. История сохранена.';
-  } finally {clearTimeout(deadline);if(chatAdminRequest===controller)chatAdminRequest=null;}
-}
 
 /* v179: реакции эфира в пульте — числа по смайлам и сколько людей жали.
    Едут тем же опросом, что чат (main-v411); старый бэкенд их не шлёт — тогда
@@ -11785,50 +11948,6 @@ function admLocalYmd(d){
   return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
 }
 
-async function chatHide(id, on){
-  try{
-    await fetch(API + '/admin/live/chat/hide?x_admin_token=' + ADMIN_TOKEN, {
-      method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({message_id: id, on: on})
-    });
-    loadChatAdmin();
-  }catch(e){ alert('Ошибка: ' + (e && e.message || e)); }
-}
-
-async function chatMute(tid, on){
-  if (on && !confirm('Заглушить участника до конца эфира? Он не увидит отказа — сообщения просто не будут появляться.')) return;
-  try{
-    await fetch(API + '/admin/live/chat/mute?x_admin_token=' + ADMIN_TOKEN, {
-      method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({telegram_id: tid, on: on})
-    });
-    loadChatAdmin();
-  }catch(e){ alert('Ошибка: ' + (e && e.message || e)); }
-}
-
-async function chatSetSlow(){
-  const cur = (chatAdminState && chatAdminState.slow_sec) || 0;
-  const v = prompt('Пауза между сообщениями, секунд (0 — выключить):', String(cur));
-  if (v === null) return;
-  try{
-    await fetch(API + '/admin/live/chat/settings?x_admin_token=' + ADMIN_TOKEN, {
-      method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({slow_sec: parseInt(v) || 0})
-    });
-    loadChatAdmin();
-  }catch(e){ alert('Ошибка: ' + (e && e.message || e)); }
-}
-
-async function chatToggleOpen(){
-  const open = !(chatAdminState && chatAdminState.chat_open);
-  try{
-    await fetch(API + '/admin/live/chat/settings?x_admin_token=' + ADMIN_TOKEN, {
-      method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({chat_open: open})
-    });
-    loadChatAdmin();
-  }catch(e){ alert('Ошибка: ' + (e && e.message || e)); }
-}
 
 async function liveToggleOpen(){
   const ids = [];
@@ -28723,53 +28842,164 @@ window.loadMemberProfileAdmin=load;window.mpAdminPending=pending;
 <script>
 let evAnnImage='',evAnnImageUrl='',evAnnPreview=null,evAnnBusy=false,evAnnPhase='before';
 function evAnnouncementSpec(){return {phase:document.getElementById('ev-ann-phase').value,cls:document.getElementById('ev-cls').value,title:document.getElementById('live-admin-title').value,message:getRichText('ev-ann-text'),image:evAnnImage,target_ids:[...document.querySelectorAll('#live-announce-targets .ann-t:checked')].map(b=>Number(b.value))};}
+let annLoading=false,annRevision=0,annSending=false,annSourceValue='',annPictureSeq=0;
+function annDirty(){return !agEl('ev-ann-source').hidden&&agEl('ev-ann-html').value!==annSourceValue}
+function annReset(){
+ ++annRevision;evAnnPreview=null;
+ agEl('ev-announce-btn').hidden=true;
+ agEl('live-announce-out').replaceChildren();
+}
+function annResetVisit(){
+ annReset();++annPictureSeq;annLoading=false;evAnnBusy=false;
+ agEl('ev-stage-1').inert=true;
+ agEl('ev-ann-source').hidden=true;agEl('ev-ann-text').inert=false;agEl('ev-ann-file').value='';
+ agEl('ev-ann-text').replaceChildren();evAnnImageUrl=evAnnImage='';evAnnouncementPaintImage();
+}
 function evAnnouncementChanged(){
- if(!evDraftReady)return;evAnnPreview=null;document.getElementById('ev-announce-btn').hidden=true;
- document.getElementById('live-announce-out').replaceChildren();
- evDraft.announcements=Object.assign({},evDraft.announcements,{[evAnnPhase]:{text:getRichText('ev-ann-text'),image:evAnnImage,image_url:evAnnImageUrl}});evDraftChanged();
+ if(!evDraftReady)return;
+ annReset();
+ evDraft.announcements={...evDraft.announcements,[evAnnPhase]:{text:getRichText('ev-ann-text'),image:evAnnImage,image_url:evAnnImageUrl}};
+ evDraftChanged();
 }
 function evAnnouncementLoad(){
- document.getElementById('ev-ann-source').hidden=true;
- document.getElementById('ev-announce-btn').hidden=true;evAnnPreview=null;evAnnPhase=document.getElementById('ev-ann-phase').value;
- const draft=(evDraft?.announcements||{})[evAnnPhase]||{};
- // Stored Telegram HTML is sanitized through the existing rich-text converter on save.
- document.getElementById('ev-ann-text').innerHTML=sanitizeAnnouncementHtml(draft.text||'');
+ const phase=agEl('ev-ann-phase');
+ if(annDirty()&&!confirm('Отменить неприменённые правки HTML?')){phase.value=evAnnPhase;return}
+ annReset();++annPictureSeq;annLoading=false;evAnnBusy=false;
+ agEl('ev-stage-1').inert=!evDraftReady;
+ agEl('ev-ann-source').hidden=true;agEl('ev-ann-text').inert=false;
+ agEl('ev-ann-file').value='';
+ evAnnPhase=phase.value;
+ const draft=evDraft?.announcements?.[evAnnPhase]||{};
+ agEl('ev-ann-text').innerHTML=sanitizeAnnouncementHtml(draft.text||'');
  evAnnImage=draft.image||'';evAnnImageUrl=draft.image_url||'';evAnnouncementPaintImage();
- document.getElementById('ev-ann-status').textContent=evAnnPhase==='before'?'Отправляй за день или за полчаса. Ссылка встречи автоматически не добавляется.':'Итоги, благодарность или ссылка на запись. Это отдельное сообщение после занятия.';
- document.getElementById('live-announce-out').replaceChildren();
+ agEl('ev-ann-status').textContent=evAnnPhase==='before'?'Ссылка на встречу автоматически не добавляется.':'Итоги или ссылка на запись после занятия.';
 }
-function evAnnouncementPaintImage(){const img=document.getElementById('ev-ann-image');img.hidden=!evAnnImageUrl;if(evAnnImageUrl)img.src=evAnnImageUrl;else img.removeAttribute('src');}
-function evAnnouncementImage(value,url){evAnnImage=value;evAnnImageUrl=url;evAnnouncementPaintImage();evAnnouncementChanged();}
-function evAnnouncementHtml(){const panel=document.getElementById('ev-ann-source');panel.hidden=!panel.hidden;if(!panel.hidden){document.getElementById('ev-ann-html').value=getRichText('ev-ann-text');document.getElementById('ev-ann-html').focus();}}
-function evAnnouncementApplyHtml(){document.getElementById('ev-ann-text').innerHTML=sanitizeAnnouncementHtml(document.getElementById('ev-ann-html').value);document.getElementById('ev-ann-source').hidden=true;evAnnouncementChanged();}
-
-function sanitizeAnnouncementHtml(value){const doc=new DOMParser().parseFromString(value,'text/html');doc.querySelectorAll('script,style,iframe,object,img,svg,math').forEach(x=>x.remove());doc.querySelectorAll('*').forEach(el=>{for(const a of [...el.attributes])if(a.name!=='href'||!/^https:\/\//i.test(a.value))el.removeAttribute(a.name);});return doc.body.innerHTML;}
-async function evAnnouncementUpload(file){
- if(!file||evAnnBusy)return;const status=document.getElementById('ev-ann-status');
- if(file.size>5*1024*1024){status.textContent='Картинка должна быть не больше 5 МБ';return;}
- evAnnBusy=true;status.textContent='Загружаю картинку…';
- try{const image_base64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(file);});const r=await fetch(API+'/notifications/image?x_admin_token='+encodeURIComponent(ADMIN_TOKEN),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image_base64})});const d=await r.json();if(!r.ok)throw Error(d.detail||r.status);evAnnouncementImage(d.image,d.url);status.textContent='Картинка готова. ВК-бот получит текст; остальные выбранные площадки — с картинкой. Это будет видно в предпросмотре.';}catch(e){status.textContent=e.message;}finally{evAnnBusy=false;}
+function evAnnouncementPaintImage(){
+ const img=agEl('ev-ann-image');
+ img.hidden=!evAnnImageUrl;
+ if(evAnnImageUrl)img.src=evAnnImageUrl;else img.removeAttribute('src');
+ agEl('ann-remove').hidden=!evAnnImage;
 }
-async function evAnnouncementPrevious(){try{const r=await fetch(API+'/admin/event-announcements/image/'+document.getElementById('ev-cls').value+'?x_admin_token='+encodeURIComponent(ADMIN_TOKEN));const d=await r.json();if(!r.ok)throw Error(d.detail||r.status);if(!d.image)throw Error('Для этого типа занятия ещё нет отправленной картинки');evAnnouncementImage(d.image,d.url);document.getElementById('ev-ann-status').textContent='Картинка из анонса «'+d.title+'»';}catch(e){document.getElementById('ev-ann-status').textContent=e.message;}}
+function evAnnouncementImage(value,url){
+ ++annPictureSeq;annLoading=false;evAnnImage=value;evAnnImageUrl=url;
+ agEl('ev-ann-file').value='';evAnnouncementPaintImage();evAnnouncementChanged();
+ if(!value)agEl('ev-ann-status').textContent='Картинка убрана.';
+}
+function evAnnouncementHtml(){
+ const panel=agEl('ev-ann-source');
+ if(annDirty()&&!confirm('Отменить неприменённые правки HTML?'))return;
+ panel.hidden=!panel.hidden;agEl('ev-ann-text').inert=!panel.hidden;
+ if(!panel.hidden){
+   const el=agEl('ev-ann-html');
+   annSourceValue=el.value=getRichText('ev-ann-text');el.focus();
+ }
+}
+function evAnnouncementApplyHtml(){
+ agEl('ev-ann-text').innerHTML=sanitizeAnnouncementHtml(agEl('ev-ann-html').value);
+ agEl('ev-ann-source').hidden=true;agEl('ev-ann-text').inert=false;agEl('ev-ann-status').textContent='HTML применён.';evAnnouncementChanged();agEl('ev-ann-text').focus();
+}
+function sanitizeAnnouncementHtml(value){
+ const doc=new DOMParser().parseFromString(value,'text/html');
+ doc.querySelectorAll('script,style,iframe,object,img,svg,math').forEach(x=>x.remove());
+ for(const node of [...doc.body.querySelectorAll('*')]){
+   if(!/^(B|STRONG|I|EM|U|S|DEL|STRIKE|BR|DIV|P|A|BLOCKQUOTE)$/.test(node.tagName)){
+     node.replaceWith(...node.childNodes);continue;
+   }
+   for(const a of [...node.attributes])if(node.tagName!=='A'||a.name!=='href'||!/^https:\/\//i.test(a.value))node.removeAttribute(a.name);
+   if(node.tagName==='A'&&!node.hasAttribute('href'))node.replaceWith(...node.childNodes);
+ }
+ return doc.body.innerHTML;
+}
+async function annPicture(file){
+ if(!evDraftReady||annSending)return;
+ const seq=++annPictureSeq,cls=agEl('ev-cls').value,status=agEl('ev-ann-status');
+ const current=()=>seq===annPictureSeq&&liveVisible()&&cls===agEl('ev-cls').value;
+ annReset();agEl('ev-ann-file').value='';
+ annLoading=true;status.textContent='Загружаю картинку…';
+ try{
+   let d;
+   if(file){
+     agRequire(file.size>0&&file.size<=5242880&&['image/jpeg','image/webp','image/png'].includes(file.type),'Выбери JPEG, PNG или WebP до 5 МБ.');
+     const image_base64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(Error('Не удалось прочитать файл.'));r.readAsDataURL(file)});
+     if(!current())return;
+     d=await agWrite('notifications/image','POST',{image_base64});
+   }else d=await agRead('admin/event-announcements/image/'+cls);
+   if(!current())return;
+   agRequire(d?.image&&d.url,file?'Не удалось загрузить картинку.':'Нет предыдущей картинки для этого типа занятия.');
+   evAnnouncementImage(d.image,d.url);
+   status.textContent=file?'Картинка загружена. Проверь предпросмотр.':'Картинка из анонса «'+(d.title||'Прошлое занятие')+'».';
+ }catch(e){if(current())status.textContent=e.message}
+ finally{if(seq===annPictureSeq){++annPictureSeq;annLoading=false;if(cls!==agEl('ev-cls').value)status.textContent='Тип занятия изменился. Выбери картинку заново.'}}
+}
+async function evAnnouncementUpload(file){if(file)await annPicture(file)}
+async function evAnnouncementPrevious(){await annPicture(null)}
+function annItems(spec,items){
+ const ids=new Set();
+ for(const id of spec.target_ids){
+   const t=targetsCache.find(t=>t.active&&t.id===id);
+   if(!t)return false;
+   if(t.method==='salebot_list'){ids.add('bot-tg');ids.add('bot-vk')}else ids.add(String(id));
+ }
+ return Array.isArray(items)&&items.length===ids.size&&items.every(i=>i?.name&&typeof i.text==='string'&&ids.delete(i.id));
+}
 async function evAnnouncementPreview(){
- if(evAnnBusy||!evDraftReady)return;const out=document.getElementById('live-announce-out');evAnnBusy=true;evAnnPreview=null;
- try{evAnnouncementChanged();const spec=evAnnouncementSpec();
- if(!spec.title.trim())throw Error('Введи название занятия.');
- if(!spec.message.trim())throw Error('Напиши текст анонса.');
- if(!spec.target_ids.length)throw Error('Отметь получателей в блоке «Куда приглашаем».');
- const r=await fetch(API+'/admin/event-announcements/preview?x_admin_token='+encodeURIComponent(ADMIN_TOKEN),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(spec)});const d=await r.json();if(!r.ok)throw Error(typeof d.detail==='string'?d.detail:'Проверь название, текст и площадки');evAnnPreview={id:d.preview_id,spec:JSON.stringify(spec)};
- if(JSON.stringify(evAnnouncementSpec())!==evAnnPreview.spec){evAnnPreview=null;out.textContent='Данные изменились. Обнови предпросмотр.';return;}
- document.getElementById('ev-announce-btn').textContent=spec.phase==='before'?'Отправить анонс':'Отправить сообщение';
- document.getElementById('ev-announce-btn').hidden=false;
- out.replaceChildren();for(const item of d.items){const card=document.createElement('section');card.className='card';card.style.cssText='padding:14px;margin:12px 0';const name=document.createElement('strong');name.textContent=item.name+(item.count!==undefined?' · получателей: '+item.count:'');card.append(name);if(item.image){const img=document.createElement('img');img.src=item.image;img.alt='Картинка сообщения';img.style.cssText='display:block;width:100%;max-height:160px;object-fit:contain;margin:8px 0';card.append(img);}const text=document.createElement('div');text.style.cssText='white-space:pre-wrap;margin-top:8px';text.innerHTML=sanitizeAnnouncementHtml(item.text);card.append(text);const note=document.createElement('p');note.textContent=item.note||'Без автоматической кнопки встречи';note.className='pay-meta';card.append(note);out.append(card);}const note=document.createElement('p');note.textContent=d.note+' Предпросмотр действует 15 минут.';out.append(note);out.scrollIntoView({block:'start',behavior:'smooth'});
- }catch(e){out.textContent=e.message;}finally{evAnnBusy=false;}
+ if(evAnnBusy||!evDraftReady||annSending)return;
+ const out=agEl('live-announce-out');
+ annReset();
+ if(annDirty()){out.textContent='Сначала примени изменения HTML.';agEl('ev-ann-html').focus();agEl('ev-ann-status').textContent='Примени HTML перед предпросмотром.';return}
+ if(annLoading){out.textContent='Дождись загрузки картинки.';return}
+ evAnnBusy=true;
+ const rev=annRevision,visit=liveVisit,spec=evAnnouncementSpec();
+ try{
+   agRequire(spec.title.trim(),'Введи название занятия в подготовке.');
+   agRequire(agEl('ev-ann-text').textContent.trim(),'Напиши текст анонса.');
+   agRequire(spec.target_ids.length,'Отметь получателей в блоке «Куда приглашаем».');
+   out.textContent='Готовлю предпросмотр…';
+   const d=await agWrite('admin/event-announcements/preview','POST',spec);
+   if(rev!==annRevision||visit!==liveVisit)return;
+   agRequire(JSON.stringify(evAnnouncementSpec())===JSON.stringify(spec),'Данные изменились. Обнови предпросмотр.');
+   agRequire(/^[a-f0-9]{32}$/.test(d?.preview_id)&&annItems(spec,d.items),'Не удалось проверить все площадки. Обнови предпросмотр.');
+   out.replaceChildren();
+   for(const item of d.items){
+     const card=rewardNode('section','','card ag-stack');
+     card.append(rewardNode('strong',item.name+(item.count!==undefined?' · получателей '+item.count:'')));
+     if(item.image){const img=document.createElement('img');img.src=item.image;img.alt='Картинка сообщения';card.append(img)}
+     const text=document.createElement('div');text.innerHTML=sanitizeAnnouncementHtml(item.text);
+     for(const link of text.querySelectorAll('a')){link.target='_blank';link.rel='noopener noreferrer'}
+     card.append(text);
+     if(item.note)card.append(rewardNode('p',item.note,'pay-meta'));
+     out.append(card);
+   }
+   out.append(rewardNode('p',(d.note||'')+' Предпросмотр действует 15 минут.'));
+   evAnnPreview={id:d.preview_id,spec:JSON.stringify(spec),items:d.items,expires:Date.now()+900000};
+   const btn=agEl('ev-announce-btn');btn.textContent=spec.phase==='before'?'Отправить анонс':'Отправить сообщение';btn.hidden=false;
+   out.scrollIntoView({block:'start'});
+ }catch(e){if(rev===annRevision)out.textContent=e.message}
+ finally{if(visit===liveVisit)evAnnBusy=false}
 }
 async function evAnnouncementSend(){
- if(evAnnBusy)return;const spec=evAnnouncementSpec(),out=document.getElementById('live-announce-out');
- if(!evAnnPreview||evAnnPreview.spec!==JSON.stringify(spec)){await evAnnouncementPreview();return;}
+ if(evAnnBusy||annSending||!evDraftReady)return;
+ const spec=evAnnouncementSpec(),out=agEl('live-announce-out'),prev=evAnnPreview;
+ if(!prev||prev.spec!==JSON.stringify(spec)||prev.expires<=Date.now()||annDirty()||annLoading){
+   annReset();out.textContent='Обнови предпросмотр перед отправкой.';return;
+ }
  if(!confirm('Отправить '+(spec.phase==='before'?'анонс до занятия':'сообщение после занятия')+' на площадки из предпросмотра? Встреча не запустится.'))return;
- evAnnBusy=true;try{const r=await fetch(API+'/admin/event-announcements/send?x_admin_token='+encodeURIComponent(ADMIN_TOKEN),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({preview_id:evAnnPreview.id})});const d=await r.json();if(!r.ok)throw Error(d.detail||r.status);document.getElementById('ev-announce-btn').hidden=true;out.replaceChildren();out.scrollIntoView({block:'center'});for(const row of Object.values(d.results)){const p=document.createElement('p');const statuses={sent:'отправлено',queued:'в очереди бота',sending:'результат не подтверждён; повторная отправка заблокирована',unconfirmed:'результат не подтверждён; проверь площадку'};p.textContent=row.name+': '+(statuses[row.status]||row.status)+(row.queued!==undefined?' '+row.queued+' · пропущено '+row.skipped+' · удержано '+row.held:'')+(row.note?' · '+row.note:'');out.append(p);}}catch(e){out.textContent='Не удалось подтвердить результат: '+e.message+'. Повторное нажатие с этим предпросмотром не создаёт новую рассылку.';}finally{evAnnBusy=false;}
+ annSending=true;liveActionLock();out.textContent='Отправляю…';
+ try{
+   const d=await agWrite('admin/event-announcements/send','POST',{preview_id:prev.id});
+   const lines=prev.items.map(item=>{
+     const row=d?.results?.[item.id];
+     const labels={sent:'отправлено',queued:'в очереди бота',sending:'ожидаем подтверждения',unconfirmed:'нет подтверждения, проверь площадку'};
+     agRequire(row&&Object.hasOwn(labels,row.status));
+     return rewardNode('p',item.name+' · '+labels[row.status]+(row.queued!==undefined?' '+row.queued+' · пропущено '+row.skipped+' · удержано '+row.held:'')+(row.note?' · '+row.note:''));
+   });
+   annReset();out.replaceChildren(...lines);
+ }catch(e){
+   out.textContent='Отправка не подтверждена. Проверь площадки. Повтор с этим предпросмотром не дублирует уже обработанные отправки. '+e.message;
+   agEl('ev-announce-btn').textContent='Проверить и продолжить отправку';
+ }finally{annSending=false;evMeetingControls();liveActionLock();out.scrollIntoView({block:'nearest'})}
 }
+
 
 </script>
 <script>
@@ -29631,6 +29861,55 @@ html:not([data-admin-design]) :is(#live-popup-overlay #event-console-actions,#da
 #live-popup-overlay #ev-kin-box #live-default-line a{margin-top:12px}
 #live-popup-overlay #ev-strip .ptab:focus-visible{outline-offset:2px}
 html:not([data-admin-design]) #live-popup-overlay #ev-meetup-start{color:#291f1a!important;background:linear-gradient(135deg,#ff9b5f,#ff7132)!important}
+
+#live-popup-overlay #ev-stage-1,#live-popup-overlay #ev-ann-source,#live-popup-overlay #live-announce-out,#live-popup-overlay #chat-archive,#live-popup-overlay #live-vip-questions{min-width:0;overflow-wrap:anywhere}
+#live-popup-overlay #ev-stage-1>:not([hidden]):not(:empty),#live-popup-overlay #ev-stage-1>:is(select,input,img,textarea,.rich-input):not([hidden]),#live-popup-overlay #ev-ann-source>*{margin:16px 0!important;max-width:100%;min-width:0}
+#live-popup-overlay #ev-stage-1 .html-toolbar,#live-popup-overlay #ev-stage-1 div[style*="display:flex"],#live-popup-overlay #chat-archive>div:first-of-type{display:flex;flex-wrap:wrap;gap:16px!important}
+#live-popup-overlay :is(#ev-stage-1,#live-vip-questions,#chat-archive,#live-announce-targets,#ev-meeting-management,#ev-meetup-box,#ev-running-box>div:has(#chat-toggle-btn)) :is(button,select,textarea,.rich-input){box-sizing:border-box;min-height:46px;font:600 14px/1.45 var(--body,Manrope,sans-serif);max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;letter-spacing:normal}
+#live-popup-overlay #ev-stage-1 :is(button,select,textarea,.rich-input){margin:0}
+#live-popup-overlay #ev-stage-1 :is(.rich-input,textarea){white-space:pre-wrap;font-weight:400;font-size:15px}
+#live-popup-overlay #ev-stage-1 button:not(.html-toolbar button){flex:1 1 152px;padding:10px 12px}
+#live-popup-overlay #ev-stage-1 .html-toolbar button{min-width:46px}
+#live-popup-overlay #ev-stage-1 #ev-ann-file{white-space:normal;line-height:2;font-size:13px;width:100%}
+#live-popup-overlay #ev-ann-file::file-selector-button{min-height:44px;max-width:100%;font:inherit;background:var(--stat-bg);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:6px 12px}
+#live-popup-overlay #ev-stage-1 :is(#ev-ann-phase,#ev-ann-html,#ev-ann-text){width:100%;padding:12px}
+#live-popup-overlay #ev-stage-1 #ev-ann-phase{padding-right:34px}
+#live-popup-overlay #live-announce-out .card{padding:14px;margin:16px 0;font-size:14px;color:var(--text);white-space:pre-wrap;overflow-wrap:anywhere}
+#live-popup-overlay #live-announce-out img{width:100%;max-height:160px;object-fit:contain}
+#live-popup-overlay #live-announce-out .card>*{margin:0!important;min-width:0}
+#live-popup-overlay #ev-stage-1 a{color:#a33b08;text-decoration:underline currentColor;text-underline-offset:3px}
+[data-theme=dark] #live-popup-overlay #ev-stage-1 a{color:#ff9a59}
+#live-popup-overlay #live-announce-targets .pay-item{flex-wrap:wrap;gap:16px!important;padding-block:14px}
+#live-popup-overlay #live-announce-targets .pay-name{white-space:normal;overflow-wrap:anywhere;overflow:visible}
+#live-popup-overlay #live-announce-targets details .pay-item>div{flex:1 1 180px!important}
+#live-popup-overlay #live-announce-targets .ann-t{width:24px!important;height:24px!important;margin:0}
+#live-popup-overlay #live-announce-targets details .action-btn{flex:1 1 105px;margin:0}
+#live-popup-overlay #live-vip-questions .pay-item{gap:16px;flex-wrap:wrap;margin-block:16px}
+#live-popup-overlay #live-vip-questions .pay-item>div{flex:1 1 180px!important}
+#live-popup-overlay #live-vip-questions :is(p,b),#live-popup-overlay #live-chat-admin :is(.chat-text,.chat-name){font:400 14px/1.45 Manrope,sans-serif;overflow-wrap:anywhere;white-space:pre-wrap}
+#live-popup-overlay #live-vip-questions b,#live-popup-overlay #live-chat-admin .chat-name{font-weight:700;overflow:visible}
+#live-popup-overlay #live-vip-questions p{margin:12px 0 0}
+#live-popup-overlay #live-vip-questions button{flex:1 1 98px;margin:0}
+#live-popup-overlay #live-chat-admin .chat-line{flex:none;padding:14px 0;gap:16px}
+#live-popup-overlay #live-chat-admin .chat-ico{width:44px;height:44px;color:var(--text);background:var(--stat-bg);border:1px solid var(--border)}
+#live-popup-overlay #live-chat-admin .chat-text{order:0}
+#live-popup-overlay #live-chat-admin .chat-name{flex:1 1 150px}
+#live-popup-overlay :is(#live-chat-admin,#live-archive-messages){padding:12px;scroll-padding:14px;margin-block:16px}
+#live-popup-overlay #chat-archive{margin:16px 0}
+#live-popup-overlay #chat-archive>div:first-of-type>*{flex:1 1 155px!important;padding:10px;margin:0}
+#live-popup-overlay #chat-archive #live-archive-session{padding-right:32px;white-space:pre-wrap}
+#live-popup-overlay #live-archive-messages>div{flex:none;padding:12px 0;border-bottom:1px solid var(--border);font:400 14px/1.45 Manrope,sans-serif;overflow-wrap:anywhere}
+#live-popup-overlay .event-meeting-actions{gap:16px!important;align-items:stretch}
+#live-popup-overlay .event-meeting-actions button{margin:0;padding:10px 12px;flex:1 1 160px}
+#live-popup-overlay :is(#ev-meeting-state,#ev-meetup-out,#event-console-status,#chat-notice){overflow-wrap:anywhere}
+#live-popup-overlay #live-chat-reacts{gap:12px;margin-block:16px}
+html:not([data-admin-design]) #live-popup-overlay :is(#ev-stage-1 .popup-save,#ev-stage-1:not(:has(#ev-announce-btn:not([hidden]))) button[onclick="evAnnouncementPreview()"],#ev-meetup-finish){color:#291f1a!important;background:linear-gradient(135deg,#ff9b5f,#ff7132)!important}
+#live-popup-overlay #chat-archive>div:first-of-type{margin-block:18px!important}
+#live-popup-overlay #ev-stage-1 .rich-input a{color:#a33b08!important;text-decoration:underline currentColor!important;text-underline-offset:2px}
+[data-theme=dark] #live-popup-overlay #ev-stage-1 .rich-input a{color:#ff9a59!important}
+#live-popup-overlay #ev-stage-1 .rich-input:focus-visible{outline:2px solid var(--warm);outline-offset:3px}
+#live-popup-overlay #ev-stage-1 #ev-ann-source:not([hidden])+#ev-ann-text{display:none}
+#live-popup-overlay #ev-stage-1 .html-toolbar:has(+ #ev-ann-source:not([hidden])) button:not(:last-child){display:none}
 
 #record-service{margin-top:16px}
 #live-popup-overlay #record-service>div:empty{display:none}
