@@ -89,3 +89,56 @@ test('a different session, a changed award, invalid input and cancelled zero can
     await ctx.livePointsSave();assert.equal(posts.length,0);
   }
 });
+
+function liveTools(overrides={}){
+  const elements={},agEl=id=>elements[id]??={dataset:{},value:'',open:true,addEventListener(){},scrollIntoView(){},
+    querySelectorAll:()=>[],querySelector(){return this},setAttribute(){}};
+  const ctx=vm.createContext({agEl,liveVisible:()=>true,evStage:6,API:'',confirm:()=>false,rewardSignal(){},
+    agRequire(ok){assert.ok(ok)},...overrides});
+  vm.runInContext(section('let serviceWriting=', '/* ⚠️ КНОПКА ЭФИРА')+
+    section('const reactionKeys=', '/* ── 4 · пришедшие')+
+    section('function hookText(', '/* ── Трансляции Kinescope'),ctx);
+  return ctx;
+}
+test('reaction limits match the server and level one survives boolean serialization',()=>{
+  const ctx=liveTools();
+  assert.equal(ctx.reactionValues({}),null);
+  const fields=ctx.reactionValues({live_reactions:'a',live_reactions_pro:'b',live_reactions_pro_level:true});
+  assert.equal(fields[2],'1');assert.equal(ctx.reactionCheck(fields),'');
+  for(const n of ['','0','1.1','10','3e0'])assert.ok(ctx.reactionCheck(['a','b',n]));
+  assert.ok(ctx.reactionCheck(['1;2;3;4;5;6;7;8;9','b','9']));
+  assert.ok(ctx.reactionCheck(['a','z'.repeat(17),'2']));
+  assert.equal(ctx.reactionCheck(['a','𐐀'.repeat(16),'2']),'');
+});
+test('failed or concurrent reaction read cannot blank the settings or discard a draft',async()=>{
+  let data={},posts=0;
+  const ctx=liveTools({admJson:async()=>data,agWrite:async()=>posts++});
+  await ctx.evLoadReactions();await ctx.evSaveReactions();
+  assert.equal(ctx.agEl('ev-react-level').disabled,true);
+  data={live_reactions:'a',live_reactions_pro:'b',live_reactions_pro_level:'2'};
+  await ctx.evSaveReactions();
+  ctx.agEl('ev-react-base').value='x';data.live_reactions='y';
+  await ctx.evSaveReactions();await ctx.evLoadReactions();
+  assert.equal(posts,0);assert.equal(ctx.agEl('ev-react-base').value,'x');
+});
+test('lost reaction response reconciles by reading, no duplicate write',async()=>{
+  const data={live_reactions:'a',live_reactions_pro:'b',live_reactions_pro_level:'3'};
+  let posts=0;
+  const ctx=liveTools({admJson:async()=>data,agWrite:async(path,method,payload)=>{
+    posts++;Object.assign(data,payload);return null;
+  }});
+  await ctx.evLoadReactions();ctx.agEl('ev-react-base').value='changed';
+  await Promise.all([ctx.evSaveReactions(),ctx.evSaveReactions()]);
+  assert.equal(posts,1);assert.equal(ctx.reactionDirty(),false);
+  assert.match(ctx.agEl('ev-react-out').textContent,/сохранены/);
+});
+test('a successful VK start with unconfirmed stop is a warning, webhook replacement requires consent',async()=>{
+  let posts=0;
+  const ctx=liveTools({agWrite:async()=>{posts++;return {ok:true,verdict:'OK',created:[{ok:true,label:'Группа',stopped:false}]}}});
+  await ctx.liveWebhookSetup();assert.equal(posts,0);
+  ctx.confirm=()=>true;ctx.agEl('vk-try-token').value='fixture';
+  await ctx.vkTryToken(true);
+  assert.equal(posts,1);assert.equal(ctx.agEl('vk-try-token').value,'');
+  assert.match(ctx.agEl('vk-try-out').textContent,/Остановка не подтверждена.*Группа/);
+  assert.doesNotMatch(ctx.hookText('{"token":"hidden","url":"https://example.test/a?key=hidden"}'),/hidden/);
+});

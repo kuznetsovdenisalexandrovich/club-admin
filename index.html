@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v340 -->
+<!-- FILE_VERSION: admin-v341 -->
 <html lang="ru" data-theme="light">
 <head><script src="admin-theme.js?v=2" data-designs="default layers flow terra mono cassette" data-key="theme" data-attribute="theme"></script>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
@@ -3437,37 +3437,36 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
             <button id="record-clear" class="action-btn" onclick="clearRecordCode()">Убрать запись</button></div>
           <div class="pay-meta">Сохранение не отправляет анонс. Пригласить зрителей можно отдельно после занятия.</div>
         </div>
-<details><summary>Реакции и обслуживание</summary><div id="record-service" class="ag-stack">        <div class="section-title" style="margin:0 0 6px;font-size:13px">Реакции под эфиром</div>
-        <input class="popup-input" type="text" id="ev-react-base" placeholder="Смайлы всем, через запятую" style="margin-bottom:6px">
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">
-          <input class="popup-input" type="text" id="ev-react-pro" placeholder="Смайлы по уровню, через запятую" style="flex:2;min-width:160px;margin:0">
-          <input class="popup-input" type="number" id="ev-react-level" min="1" max="9" placeholder="Уровень" style="flex:1;min-width:90px;margin:0">
-        </div>
-        <button class="action-btn" onclick="evSaveReactions()">Сохранить реакции</button>
-        <div class="pay-meta" id="ev-react-out" style="margin:4px 2px 12px">До восьми смайлов в каждом наборе. Второй набор виден всем, но нажать его можно с указанного уровня.</div>
+        <details id="record-tools"><summary>Реакции и обслуживание</summary>
+          <div id="record-service" class="ag-stack">
+            <div class="section-title">Реакции под эфиром</div>
+            <div class="pay-meta">До восьми реакций через запятую. Второй набор виден всем, но доступен с указанного уровня.</div>
+            <label><span>Для всех</span><input class="popup-input" id="ev-react-base" disabled></label>
+            <div class="ag-line">
+              <label><span>По уровню</span><input class="popup-input" id="ev-react-pro" disabled></label>
+              <label><span>Уровень от 1 до 9</span><input class="popup-input" type="number" id="ev-react-level" min="1" max="9" step="1" disabled></label>
+            </div>
+            <button class="action-btn" id="ev-react-save" onclick="evSaveReactions()" disabled>Сохранить реакции</button>
+            <div class="pay-meta" id="ev-react-out" role="status"></div>
+            <label><span class="section-title">Проверка ключа ВК</span>
+              <input class="popup-input" type="password" id="vk-try-token" autocomplete="off" placeholder="Вставьте ключ ВК">
+            </label>
+            <div class="pay-meta">Проверка с запуском откроет реальные эфиры в обоих сообществах и попробует сразу их остановить.</div>
+            <div class="ag-line">
+              <button class="action-btn" onclick="vkTryToken(false)">Проверить ключ</button>
+              <button class="action-btn" onclick="vkTryToken(true)">Проверить с запуском</button>
+              <button class="action-btn" onclick="vkTokensKind()">Типы ключей на сервере</button>
+            </div>
+            <div id="vk-try-out" class="pay-meta" role="status"></div>
+            <div class="section-title">Уведомления Kinescope</div>
+            <div class="pay-meta">Вебхук сообщает о начале и конце эфира и готовности записи.</div>
+            <button class="action-btn" onclick="liveWebhookSetup()">Настроить вебхук</button>
+            <button class="action-btn" onclick="liveWebhookList()">Показать вебхуки</button>
+            <button class="action-btn" onclick="liveWebhookLog()">Журнал уведомлений</button>
+            <div class="pay-meta" id="record-hook-status" role="status"></div>
+          </div>
 
-        <div class="section-title" style="margin:16px 0 6px;font-size:13px">Обслуживание</div>
-      <!-- ⚠️ ПЕСОЧНИЦА КЛЮЧЕЙ ВК. Ключ проверяется ЗДЕСЬ, а не подбором через
-           переменные окружения: там каждая попытка стоит пересборки, а
-           результат виден лишь в момент эфира. Введённое никуда не
-           сохраняется — уходит одним запросом и забывается -->
-      <div class="section-title" style="margin:16px 0 6px;font-size:13px">Песочница ключей ВК</div>
-      <input class="popup-input" type="password" id="vk-try-token" autocomplete="off"
-             placeholder="Вставь ключ ВК — он никуда не сохранится" style="margin-bottom:6px">
-      <div style="display:flex;gap:6px;flex-wrap:wrap">
-        <button class="action-btn" onclick="vkTryToken(false)">Проверить ключ</button>
-        <button class="action-btn" onclick="vkTryToken(true)">Проверить с запуском трансляции</button>
-        <button class="action-btn" onclick="vkTokensKind()">Что лежит сейчас</button>
-      </div>
-      <div class="pay-meta" style="margin-top:4px">Вторая кнопка ПО-НАСТОЯЩЕМУ запускает трансляции в обоих сообществах и сразу их гасит — это единственная полная проверка.</div>
-      <div id="vk-try-out" class="pay-meta" style="margin:8px 2px 12px"></div>
-
-      <button class="action-btn" onclick="liveWebhookSetup()">Завести вебхук Kinescope</button>
-      <button class="action-btn" onclick="liveWebhookList()" style="margin-left:6px">Показать вебхуки</button>
-      <button class="action-btn" onclick="liveWebhookLog()" style="margin-left:6px">Что нам присылали</button>
-      <div class="pay-meta" style="margin-top:6px">Вебхук нужен, чтобы апп знал, что поток РЕАЛЬНО пошёл, а не только что по расписанию пора.</div>
-
-      </div></details>
+</details>
       </div>
     </div>
   </div>
@@ -4289,7 +4288,7 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v340';
+const BUILD_VERSION = 'admin-v341';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -9724,45 +9723,79 @@ function liveEventPicked(){
 
 /* Ключ уходит ТЕЛОМ запроса, а не в адресе: адреса оседают в журналах сервера
    и в истории браузера, а это ключ от аккаунта */
-async function vkTryToken(create){
-  const el = document.getElementById('vk-try-token');
-  const out = document.getElementById('vk-try-out');
-  const token = (el.value || '').trim();
-  if (!token){ out.textContent = 'Вставь ключ в поле выше.'; return; }
-  if (create && !confirm('Будут ПО-НАСТОЯЩЕМУ запущены трансляции в обоих сообществах '
-      + 'и сразу остановлены. Продолжить?')) return;
-  out.textContent = 'Проверяю…';
-  try{
-    const r = await fetch(API + '/admin/vk/try-token?x_admin_token=' + ADMIN_TOKEN, {
-      method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ token: token, create: !!create })
-    });
-    const d = await r.json();
-    out.innerHTML = '<div class="pay-name" style="color:' + (d.ok ? 'inherit' : '#e8614a') + '">'
-      + escapeHtmlAdm(d.verdict || '') + '</div>'
-      + (d.steps || []).map(function(x){
-          return '<div class="pay-meta">• ' + escapeHtmlAdm(x) + '</div>'; }).join('');
-  }catch(e){
-    out.innerHTML = '<span style="color:#e8614a">Нет связи с бэкендом: '
-      + escapeHtmlAdm(e && e.message || String(e)) + '</span>';
-  }
+let serviceWriting=false,vkSeq=0,hookSeq=0;
+function serviceOpen(){
+  return liveVisible()&&evStage===6&&agEl('record-tools').open;
 }
-
-async function vkTokensKind(){
-  const out = document.getElementById('vk-try-out');
-  out.textContent = 'Смотрю, что в переменных…';
-  try{
-    const r = await fetch(API + '/admin/vk/tokens-kind?x_admin_token=' + ADMIN_TOKEN);
-    const d = await r.json();
-    out.innerHTML = '<div class="pay-name" style="color:' + (d.ok ? 'inherit' : '#e8614a') + '">'
-      + escapeHtmlAdm(d.verdict || '') + '</div>'
-      + (d.tokens || []).map(function(t){
-          return '<div class="pay-meta">• ' + escapeHtmlAdm(t.name) + ' — ' + escapeHtmlAdm(t.kind)
-            + (t.tail ? ' (' + escapeHtmlAdm(t.tail) + ')' : '')
-            + (t.note ? ': ' + escapeHtmlAdm(t.note) : '') + '</div>'; }).join('');
-  }catch(e){
-    out.innerHTML = '<span style="color:#e8614a">Нет связи: ' + escapeHtmlAdm(e && e.message || String(e)) + '</span>';
+function serviceLeave(reset){
+  ++vkSeq;++hookSeq;++reactionSeq;reactionLoading=false;
+  agEl('record-tools').open=false;
+  agEl('vk-try-token').value='';
+  for(const id of ['vk-try-out','record-hook-status'])agEl(id).textContent='';
+  if(reset){reactionFill(null);agEl('ev-react-out').textContent=''}
+}
+function serviceLock(on){
+  serviceWriting=on;
+  if(on){
+    ++vkSeq;++hookSeq;
+    for(const id of ['vk-try-out','record-hook-status']){
+      if(agEl(id).dataset.pending)serviceReport(id,'');
+    }
   }
+  const panel=agEl('record-tools');
+  for(const el of panel.querySelectorAll('button,input'))el.disabled=on;
+  panel.querySelector('summary').setAttribute('aria-disabled',String(on));
+  reactionLock();
+}
+agEl('record-tools').querySelector('summary').addEventListener('click',ev=>{
+  if(serviceWriting)ev.preventDefault();
+  else if(serviceOpen())agEl('vk-try-token').value='';
+});
+agEl('vk-try-token').addEventListener('input',()=>{
+  ++vkSeq;serviceReport('vk-try-out','');
+});
+function serviceReport(id,text,pending=false){
+  const out=agEl(id);
+  out.dataset.pending=pending?'yes':'';
+  out.textContent=text;
+  if(text)out.scrollIntoView({block:'nearest'});
+}
+async function vkTryToken(create){
+  if(serviceWriting||!serviceOpen())return;
+  const input=agEl('vk-try-token'),token=input.value.trim();
+  if(!token){serviceReport('vk-try-out','Вставьте ключ ВК.');input.focus();return}
+  if(create&&!confirm('Запустить реальные трансляции в обоих сообществах ВК? Если автоматическая остановка не сработает, их придётся остановить вручную.'))return;
+  input.value='';serviceLock(true);
+  serviceReport('vk-try-out','Проверяем ключ…');
+  try{
+    const d=await agWrite('admin/vk/try-token','POST',{token,create:!!create});
+    agRequire(typeof d?.ok==='boolean'&&typeof d.verdict==='string'&&d.verdict.trim());
+    let result=d.verdict;
+    if(create&&(d.ok||d.created)){
+      agRequire(Array.isArray(d.created)&&d.created.length&&d.created.every(row=>typeof row?.ok==='boolean'));
+      const pending=d.created.filter(row=>row.ok&&row.stopped!==true);
+      if(pending.length)result='Остановка не подтверждена. Проверьте и остановите трансляции в ВК вручную. '+pending.map(row=>row.label).join(', ');
+      else if(d.ok){
+        agRequire(d.created.every(row=>row.ok));
+        result='Тестовые трансляции запущены и остановлены.';
+      }
+    }
+    const lines=[result,...(Array.isArray(d.steps)?d.steps:[])];
+    serviceReport('vk-try-out',lines.join('\n').replaceAll(token,'[скрыто]'));
+  }catch{
+    serviceReport('vk-try-out',create?'Результат запуска неизвестен. Проверьте трансляции в обоих сообществах ВК перед повтором.':'Не удалось проверить ключ. Вставьте его ещё раз и повторите проверку.');
+  }finally{serviceLock(false)}
+}
+async function vkTokensKind(){
+  if(serviceWriting||!serviceOpen())return;
+  const seq=++vkSeq;
+  serviceReport('vk-try-out','Проверяем типы ключей…',true);
+  try{
+    const d=await agRead('admin/vk/tokens-kind');
+    agRequire(typeof d?.ok==='boolean'&&Array.isArray(d.tokens)&&d.tokens.length);
+    const lines=d.tokens.map(t=>{agRequire(t.name&&t.kind);return t.name+' — '+t.kind+(t.note?' ('+t.note+')':'')});
+    if(seq===vkSeq)serviceReport('vk-try-out',lines.join('\n'));
+  }catch{if(seq===vkSeq)serviceReport('vk-try-out','Не удалось получить типы ключей. Повторите проверку.')}
 }
 
 /* ⚠️ КНОПКА ЭФИРА НА ГЛАВНОЙ ЗНАЕТ, ИДЁТ ЛИ ЭФИР. Иначе состояние приходится
@@ -9840,10 +9873,12 @@ async function openLivePopup(){
   await streams;
 }
 function closeLivePopup(){
-  if(evAttBusy)return;
+  if(evAttBusy||serviceWriting)return;
   if(!liveVisible()||eventControlBusy||recordBusy||evMeetupSending||annSending||chatWriting)return;
   if(annDirty()&&!confirm('Закрыть без применения правок HTML?'))return;
   if(draftPending&&!confirm('Черновик ещё не сохранён. Закрыть пульт без ожидания?'))return;
+  if(reactionDirty()&&!confirm('Закрыть пульт и потерять несохранённые изменения реакций?'))return;
+  serviceLeave(true);
   clearTimeout(evDraftTimer);draftPending=false;
   ++evAttSeq;evAttData=evAttRate=evAttDraft=null;
   ++liveVisit;++liveStateSeq;++controlSeq;++draftSeq;++evMeetupSeq;
@@ -10006,9 +10041,9 @@ let evDraftReady = false;
 let evDraft = null;        // черновик этапа 0 (admin_doc «event_draft»)
 let evDraftTimer = null;
 function evShow(n){
-  if(evAttBusy)return;
+  if(evAttBusy||serviceWriting)return;
   if(recordBusy||eventControlBusy||annSending||evMeetupSending)return;
-  if(n!==6){++recordVersion;++recordSearch}
+  if(n!==6){if(evStage===6)serviceLeave(false);++recordVersion;++recordSearch}
   document.querySelector('#live-popup-overlay .popup-body').scrollTop=0;
   const standalone=n===1&&document.getElementById('ev-stage-2').classList.contains('meeting-only');
   const editor=document.getElementById('ev-stage-1'), holder=document.getElementById('event-console-announcement');
@@ -10052,7 +10087,7 @@ function evShow(n){
     const opener=agEl('ev-stage-2').querySelector('.live-lesson-actions > button:first-child');
     opener?.focus({preventScroll:true});opener?.scrollIntoView({block:'nearest'});
   }
-  if (n === 6) {evLoadReactions();evLoadRecordState();}
+  if (n === 6) {evLoadRecordState();}
   if (n === 5) evRenderMeetTargets();
   if (n === 1 || n === 2) {
     document.getElementById('event-stage-guide').hidden=standalone||document.getElementById('ev-stage-2').classList.contains('meeting-only');
@@ -10375,29 +10410,92 @@ async function evFinishMeetup(){
 }
 
 /* ── реакции: наборы и порог уровня ── */
+const reactionKeys=['live_reactions','live_reactions_pro','live_reactions_pro_level'];
+const reactionInputs=['ev-react-base','ev-react-pro','ev-react-level'].map(agEl);
+let reactionSaved=null,reactionSeq=0,reactionLoading=false;
+function reactionValues(data){
+  const values=reactionKeys.map(key=>{
+    const v=data?.[key];
+    return typeof v==='boolean'?String(+v):typeof v==='string'||Number.isInteger(v)?String(v):'';
+  });
+  return values.every(Boolean)?values:null;
+}
+function reactionItems(raw){
+  return raw.split(/[,;]/).map(v=>v.trim()).filter(Boolean);
+}
+function reactionCheck(values){
+  if(!/^[1-9]$/.test(values[2]))return 'Укажите целый уровень от 1 до 9.';
+  for(const raw of values.slice(0,2)){
+    const items=reactionItems(raw);
+    if(items.length>8)return 'В одном наборе допускается до восьми реакций.';
+    if(items.some(v=>Array.from(v).length>16))return 'Одна реакция может содержать до 16 символов. Проверьте разделители.';
+  }
+  return '';
+}
+function reactionDirty(){
+  return !!reactionSaved&&reactionInputs.some((el,i)=>el.value!==reactionSaved[i]);
+}
+function reactionFill(values){
+  reactionSaved=values;
+  reactionInputs.forEach((el,i)=>el.value=values?.[i]??'');
+}
+function reactionRead(){
+  return admJson(API+'/settings',{cache:'no-store',signal:rewardSignal()}).then(reactionValues);
+}
+function reactionLock(){
+  const blocked=serviceWriting||reactionLoading;
+  for(const el of reactionInputs)el.disabled=blocked||!reactionSaved;
+  const btn=agEl('ev-react-save');
+  btn.textContent=reactionSaved?'Сохранить реакции':reactionLoading?'Загружаем реакции…':'Загрузить заново';
+  btn.disabled=blocked;
+}
 async function evLoadReactions(){
-  try{
-    const d = await (await fetch(API + '/settings')).json();
-    const set = function(id, v){ const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = v == null ? '' : v; };
-    set('ev-react-base', d.live_reactions || '');
-    set('ev-react-pro', d.live_reactions_pro || '');
-    set('ev-react-level', d.live_reactions_pro_level || 3);
-  }catch(e){}
+  if(!serviceOpen()||reactionLoading||reactionDirty()||serviceWriting)return;
+  const seq=++reactionSeq,out=agEl('ev-react-out');
+  reactionLoading=true;reactionFill(null);reactionLock();out.textContent='';
+  const values=await reactionRead().catch(()=>null);
+  if(seq!==reactionSeq)return;
+  reactionLoading=false;reactionFill(values);reactionLock();
+  if(!values)out.textContent='Не удалось загрузить реакции. Повторите загрузку.';
 }
 async function evSaveReactions(){
-  const out = document.getElementById('ev-react-out');
-  const body = {
-    live_reactions: (document.getElementById('ev-react-base').value || '').trim(),
-    live_reactions_pro: (document.getElementById('ev-react-pro').value || '').trim(),
-    live_reactions_pro_level: String(parseInt(document.getElementById('ev-react-level').value, 10) || 3)
-  };
+  if(!serviceOpen()||serviceWriting||reactionLoading)return;
+  if(!reactionSaved)return evLoadReactions();
+  const out=agEl('ev-react-out'),values=reactionInputs.map(el=>el.value.trim());
+  const problem=reactionCheck(values);
+  if(problem){out.textContent=problem;return}
+  if(!reactionDirty()){out.textContent='Изменений нет.';return}
+  const reset=values.some(v=>!v);
+  if(reset&&!confirm('Пустой набор заменится стандартными реакциями. Продолжить?'))return;
+  const base=reactionItems(values[0]),pro=reactionItems(values[1]);
+  if(pro.some(v=>base.includes(v))&&!confirm('Общие реакции из двух наборов будут доступны всем независимо от уровня. Сохранить?'))return;
+  const matches=d=>d&&values.every((v,i)=>v===d[i]);
+  serviceLock(true);out.textContent='Проверяем настройки…';
   try{
-    const r = await fetch(API + '/settings?x_admin_token=' + ADMIN_TOKEN, {
-      method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
-    if (!r.ok) throw new Error('сервер ответил ' + r.status);
-    if (out) out.textContent = 'Сохранено. У зрителей обновится в течение десяти секунд.';
-  }catch(e){ if (out) out.textContent = 'Не сохранилось: ' + (e.message || e); }
+    const current=await reactionRead().catch(()=>null);
+    if(!current){out.textContent='Не удалось сверить настройки. Изменения не отправлены.';return}
+    if(matches(current)){reactionFill(current);out.textContent='Эти настройки уже сохранены.';return}
+    if(current.some((v,i)=>v!==reactionSaved[i])){
+      if(confirm('Реакции уже изменены в другом окне. Загрузить новые значения и заменить ваш черновик?')){
+        reactionFill(current);out.textContent='Загружены текущие настройки.';
+      }else out.textContent='Черновик оставлен без отправки. На сервере другие настройки.';
+      return;
+    }
+    out.textContent='Сохраняем реакции…';
+    const body=Object.fromEntries(reactionKeys.map((key,i)=>[key,values[i]]));
+    const reply=reactionValues(await agWrite('settings','POST',body));
+    const actual=matches(reply)?reply:await reactionRead().catch(()=>null);
+    if(matches(actual)||(reset&&reply&&actual&&actual.every((v,i)=>v===reply[i]&&(!values[i]||v===values[i])))){
+      reactionFill(actual);out.textContent='Реакции сохранены.';
+    }else out.textContent='Сохранение не подтверждено. Черновик оставлен. При повторе сначала сверим настройки.';
+  }catch{out.textContent='Сервер отклонил изменения. Черновик оставлен.'}
+  finally{serviceLock(false);out.scrollIntoView({block:'nearest'})}
 }
+for(const el of reactionInputs)el.addEventListener('input',()=>{agEl('ev-react-out').textContent=''});
+agEl('record-tools').addEventListener('toggle',()=>{
+  if(serviceOpen())evLoadReactions();
+  else{agEl('vk-try-token').value='';++reactionSeq;reactionLoading=false}
+});
 
 /* ── 4 · пришедшие ── */
 let evAttBusy=false,evAttSeq=0,evAttData=null,evAttRate=null,evAttDraft=null;
@@ -12203,41 +12301,48 @@ async function liveFinish(){
   }catch(e){ alert('Ошибка: ' + (e && e.message || e)); }
 }
 
+function hookText(value){
+  return String(value).replace(/(https?:\/\/[^\s?"#]+)[?#][^\s"]*/gi,'$1')
+    .replace(/("[^"]*(?:token|secret|password|authorization|signature|api_key)[^"]*"\s*:\s*)("[^"]*"?|[^,}\s]+)/gi,'$1"[скрыто]"');
+}
 async function liveWebhookSetup(){
+  if(serviceWriting||!serviceOpen()||!confirm('Заменить вебхук Kinescope? Сначала будут удалены прежние вебхуки club-backend. Если создание не удастся, уведомления могут перестать приходить.'))return;
+  serviceLock(true);serviceReport('record-hook-status','Настраиваем вебхук…');
   try{
-    const r = await fetch(API + '/admin/kinescope/webhook-setup?x_admin_token=' + ADMIN_TOKEN, {method:'POST'});
-    const d = await r.json();
-    if (d.ok){
-      alert('Вебхук заведён на адрес:\n' + d.target);
-    } else {
-      let msg = 'Не получилось завести вебхук. Что пробовали:\n\n';
-      (d.tried || []).forEach(function(t){
-        msg += JSON.stringify(t.body) + '\n→ ' + t.response + '\n\n';
-      });
-      alert(msg);
-    }
-  }catch(e){ alert('Ошибка: ' + (e && e.message || e)); }
+    const d=await agWrite('admin/kinescope/webhook-setup','POST');
+    agRequire(typeof d?.ok==='boolean'&&Array.isArray(d.removed)&&d.target);
+    let result;
+    if(!d.ok)result=(d.removed.some(r=>r.ok)?'Старый вебхук удалён. ':'')+'Создание не подтверждено. Проверьте список вебхуков.';
+    else if(d.removed.some(r=>r.ok!==true))result='Новый вебхук создан. Возможны дубли. Проверьте список вебхуков.';
+    else result='Вебхук создан. '+hookText(d.target);
+    serviceReport('record-hook-status',result);
+  }catch{serviceReport('record-hook-status','Результат настройки неизвестен. Перед повтором проверьте список вебхуков.')}
+  finally{serviceLock(false)}
 }
-
-/* Сырые вебхуки от Kinescope. Нужны, когда пульт говорит «потока нет», а эфир
-   идёт: сразу видно, приходят ли уведомления вообще и какой они формы */
 async function liveWebhookLog(){
+  if(serviceWriting||!serviceOpen())return;
+  const seq=++hookSeq;
+  serviceReport('record-hook-status','Загружаем журнал…',true);
   try{
-    const r = await fetch(API + '/admin/kinescope/webhook-log?limit=10&x_admin_token=' + ADMIN_TOKEN);
-    const d = await r.json();
-    if (!d.count){ alert('Kinescope нам ещё ничего не присылал.\n\n' + (d.hint || '')); return; }
-    alert('Последние ' + d.count + ':\n\n' + (d.items || []).map(function(i){
-      return i.when + '\n' + i.body;
-    }).join('\n\n———\n\n').slice(0, 3000));
-  }catch(e){ alert('Ошибка: ' + (e && e.message || e)); }
+    const d=await agRead('admin/kinescope/webhook-log?limit=10');
+    agRequire(Array.isArray(d.items)&&d.count===d.items.length&&d.items.every(i=>i?.when&&typeof i.body==='string'));
+    if(seq!==hookSeq)return;
+    serviceReport('record-hook-status',d.count?'':'В журнале пока нет уведомлений.');
+    if(d.count)alert(d.items.map(i=>i.when+'\n'+hookText(i.body)).join('\n\n').slice(0,3000));
+  }catch{if(seq===hookSeq)serviceReport('record-hook-status','Не удалось загрузить журнал. Повторите запрос.')}
 }
-
 async function liveWebhookList(){
+  if(serviceWriting||!serviceOpen())return;
+  const seq=++hookSeq;
+  serviceReport('record-hook-status','Загружаем вебхуки…',true);
   try{
-    const r = await fetch(API + '/admin/kinescope/webhooks?x_admin_token=' + ADMIN_TOKEN);
-    const d = await r.json();
-    alert(JSON.stringify(d.data, null, 2).slice(0, 1500));
-  }catch(e){ alert('Ошибка: ' + (e && e.message || e)); }
+    const d=await agRead('admin/kinescope/webhooks');
+    const data=d?.data?.data??d?.data,rows=data?.data??data;
+    agRequire(d?.ok===true&&Array.isArray(rows)&&rows.every(r=>r?.endpoint));
+    if(seq!==hookSeq)return;
+    serviceReport('record-hook-status',rows.length?'':'Вебхуков пока нет.');
+    if(rows.length)alert(hookText(JSON.stringify(rows,['id','name','endpoint','events'],2)).slice(0,3000));
+  }catch{if(seq===hookSeq)serviceReport('record-hook-status','Не удалось загрузить вебхуки. Повторите запрос.')}
 }
 
 /* ── Трансляции Kinescope в редакторе расписания ─────────────────────────
@@ -29969,7 +30074,7 @@ html:not([data-admin-design]) :is(#live-popup-overlay #event-console-actions,#da
 #live-popup-overlay #record-service>*{margin:0!important;min-width:0;gap:16px!important;max-width:100%;overflow-wrap:anywhere}
 #live-popup-overlay #ev-stage-6>details[open] button{min-height:46px;white-space:normal;overflow-wrap:anywhere}
 #live-popup-overlay #ev-stage-6>details[open] .popup-input{min-width:0!important;margin:0!important;max-width:100%}
-#live-popup-overlay #record-service>div[style*="display:flex"]>*{flex:1 1 162px!important}
+
 #live-popup-overlay #ev-kin-box #live-default-line{margin-bottom:16px!important}
 #live-popup-overlay #ev-kin-box #live-default-line a{margin-top:12px}
 #live-popup-overlay #ev-strip .ptab:focus-visible{outline-offset:2px}
@@ -30050,7 +30155,19 @@ html:not([data-admin-design]) #live-popup-overlay #ev-stage-4 #ev-att-all:enable
 #live-popup-overlay #ev-stage-4 #ev-att-list{font-size:14px;line-height:1.45;overflow-wrap:anywhere}
 #live-popup-overlay #ev-stage-4 #ev-att-title{font:500 14px/1.45 var(--body);letter-spacing:normal}
 
-#record-service{margin-top:16px}
+#live-popup-overlay #record-service{margin-top:0;gap:16px}
+#live-popup-overlay #record-service label{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin:0;font:500 14px/1.45 var(--body)}
+#live-popup-overlay #record-service .section-title{font-size:13px;margin:0}
+#live-popup-overlay #record-service .ag-line{align-items:stretch}
+#live-popup-overlay #record-service .ag-line>*{min-width:0;flex:1 1 162px!important}
+#live-popup-overlay #record-service [role=status]{white-space:pre-line}
+#live-popup-overlay #record-service :is(button,input):focus-visible{outline:2px solid var(--warm);outline-offset:2px}
+html:not([data-admin-design]) #live-popup-overlay #record-service #ev-react-save:enabled{color:#301807!important;background:linear-gradient(120deg,#ffad69,#ff782a)!important}
+
+#live-popup-overlay #record-service .ag-line>label{flex-basis:144px!important}
+#live-popup-overlay #record-tools[open]>summary{margin-bottom:0!important}
+#live-popup-overlay #record-service [role=status]{scroll-margin-block:14px}
+
 #live-popup-overlay #record-service>div:empty{display:none}
 #live-popup-overlay #record-service button{margin:0!important;min-height:46px;padding:10px 12px}
 #live-popup-overlay #record-service input{min-height:46px}
