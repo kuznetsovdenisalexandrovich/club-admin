@@ -2,7 +2,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),vm=require(
 const fs=require('node:fs'),path=require('node:path');
 const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
 const code=read('admin-theme.js'),html=read('index.html');
-const choices=['default','layers','flow','terra','mono','cassette'];
+const choices=['default','layers','flow','terra','mono','cassette','haze'];
 const designKey='club-admin-design';
 function dashboard(stored,blocked=false){
  const values=new Map([[designKey,stored]]),events={},ready=[],buttons=choices.map(skin=>({dataset:{skin},setAttribute(k,v){this[k]=v},textContent:skin}));
