@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v349 -->
+<!-- FILE_VERSION: admin-v350 -->
 <html lang="ru" data-theme="light">
 <head><script src="admin-theme.js?v=2" data-designs="default layers flow terra mono cassette" data-key="theme" data-attribute="theme"></script>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
@@ -2599,23 +2599,24 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
 </div>
 
 <div class="popup-overlay popup-centered" id="onbx-overlay" onclick="if(overlayShouldClose(event,this)) closeOnbxPopup()">
-  <div class="popup" style="max-width:680px">
-    <button class="ui-close-control popup-close-x" onclick="closeOnbxPopup()" title="Закрыть" aria-label="Закрыть" type="button"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
-    <div class="popup-body" style="padding-top:20px">
-      <div class="popup-section-title" style="margin-top:0">Знакомство новичка</div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px">
-        <button class="scroll-btn on" id="onbx-btn-stats" onclick="onbxSetTab('stats')">Как идёт</button>
-        <button class="scroll-btn" id="onbx-btn-steps" onclick="onbxSetTab('steps')">Шаги</button>
-        <button class="scroll-btn" id="onbx-btn-nudges" onclick="onbxSetTab('nudges')">Дожимы</button>
-        <button class="scroll-btn" id="onbx-btn-common" onclick="onbxSetTab('common')">Общее</button>
-        <button class="scroll-btn" id="onbx-btn-texts" onclick="onbxSetTab('texts')">Тексты</button>
+  <div class="popup rep-popup" role="dialog" aria-modal="true" aria-labelledby="onbx-title">
+    <div class="popup-section-title" id="onbx-title">Знакомство с приложением</div>
+    <button class="popup-close-x" onclick="closeOnbxPopup()" title="Закрыть" aria-label="Закрыть" type="button"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
+    <div class="rep-controls" id="onbx-tabs">
+        <button class="action-btn on" id="onbx-btn-stats" onclick="onbxSetTab('stats')">Как идёт</button>
+        <button class="action-btn" id="onbx-btn-steps" onclick="onbxSetTab('steps')">Шаги</button>
+        <button class="action-btn" id="onbx-btn-nudges" onclick="onbxSetTab('nudges')">Дожимы</button>
+        <button class="action-btn" id="onbx-btn-common" onclick="onbxSetTab('common')">Общее</button>
+        <button class="action-btn" id="onbx-btn-texts" onclick="onbxSetTab('texts')">Тексты</button>
       </div>
-      <div id="onbx-tab-stats"><div class="loading">Загрузка...</div></div>
-      <div id="onbx-tab-steps" style="display:none"></div>
-      <div id="onbx-tab-nudges" style="display:none"></div>
-      <div id="onbx-tab-common" style="display:none"></div>
-      <div id="onbx-tab-texts" style="display:none"></div>
+    <div class="popup-body">
+      <div class="rep-block" id="onbx-tab-stats" hidden></div>
+      <div class="rep-block" id="onbx-tab-steps" hidden></div>
+      <div class="rep-block" id="onbx-tab-nudges" hidden></div>
+      <div class="rep-block" id="onbx-tab-common" hidden></div>
+      <div class="rep-block" id="onbx-tab-texts" hidden></div>
     </div>
+    <div id="onbx-footer" class="rep-block" hidden></div>
   </div>
 </div>
 
@@ -4288,7 +4289,7 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v349';
+const BUILD_VERSION = 'admin-v350';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -4721,7 +4722,7 @@ function repOpen(id,close){
     if(e.defaultPrevented||e.isComposing)return;
     if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();return}
     if(e.key!=='Tab')return;
-    const controls=[...host.querySelectorAll('button:enabled,input:enabled,select:enabled,summary,[tabindex="0"]')].filter(n=>n.getClientRects().length);
+    const controls=[...host.querySelectorAll('button:enabled,input:enabled,select:enabled,textarea:enabled,summary,[tabindex="0"]')].filter(n=>n.getClientRects().length);
     if(!host.contains(e.target)||e.target===(e.shiftKey?controls[0]:controls.at(-1))){
       e.preventDefault();(e.shiftKey?controls.at(-1):controls[0]).focus();
     }
@@ -28477,241 +28478,370 @@ async function dgOpenPdf(id){
    ⚠️ СОХРАНЯЕМ ТОЛЬКО СВОЁ. Ручка `/onb/admin/config` кладёт присланные ключи
    поверх сохранённого; тексты шлём только отличающиеся от умолчаний — иначе
    новое умолчание из кода у сохранившего навсегда перекрыто бы старым */
-let onbxTab = 'stats', onbxDays = 30, onbxCfg = null, onbxDef = null;
-const ONBX_IN = 'padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:var(--input-bg);color:var(--text);font-size:13px;width:100%;box-sizing:border-box';
-const ONBX_LBL = 'font-size:11px;color:var(--text-faint)';
-
+let onbxTab='stats',onbxDays=30,onbxSession=null;
+const onbxTabs=['stats','steps','nudges','common','texts'];
+const onbxBox=k=>repEl('onbx-tab-'+k);
+const onbxStage=()=>repEl('onbx-overlay').querySelector('.popup-body');
+function onbxVal(id){return repEl(id).value}
+const onbxText=v=>escapeHtmlAdm(v).replace(/"/g,'&quot;');
+function onbxNote(t){return '<p class="rep-note">'+onbxText(t)+'</p>'}
 function openOnbxPopup(){
-  document.getElementById('onbx-overlay').classList.add('open');
+  if(!repOpen('onbx',closeOnbxPopup))return;
+  onbxSession={busy:false,scroll:{},views:{}};
+  for(const k of onbxTabs)onbxBox(k).replaceChildren();
+  repEl('onbx-footer').replaceChildren();
   onbxSetTab(onbxTab);
 }
 function closeOnbxPopup(){
-  document.getElementById('onbx-overlay').classList.remove('open');
+  const session=onbxSession;
+  if(!session||session.busy)return;
+  if(Object.keys(session.views).some(k=>onbxDirty(k))&&!confirm('Закрыть без сохранения правок на всех вкладках знакомства?'))return;
+  onbxSession=null;
+  repClose('onbx');
+  for(const k of onbxTabs)onbxBox(k).replaceChildren();
+  repEl('onbx-footer').replaceChildren();
 }
 function onbxSetTab(tab){
-  onbxTab = tab;
-  ['stats','steps','nudges','common','texts'].forEach(function(t){
-    const el = document.getElementById('onbx-tab-' + t);
-    if (el) el.style.display = (t === tab) ? '' : 'none';
-    const b = document.getElementById('onbx-btn-' + t);
-    if (b) b.classList.toggle('on', t === tab);
-  });
-  if (tab === 'stats') onbxLoadStats();
-  else onbxLoadCfg().then(function(){ onbxRender(tab); });
+  const session=onbxSession;
+  if(!session||session.busy||!onbxTabs.includes(tab))return;
+  const stage=onbxStage();
+  session.scroll[onbxTab]=stage.scrollTop;
+  onbxTab=tab;
+  for(const k of onbxTabs){
+    const button=repEl('onbx-btn-'+k);
+    button.classList.toggle('on',k===tab);
+    button.setAttribute('aria-pressed',String(k===tab));
+    onbxBox(k).hidden=k!==tab;
+  }
+  repEl('onbx-footer').hidden=tab!=='texts';
+  if(tab==='stats')onbxLoadStats();
+  else if(!session.views[tab])onbxLoadCfg(tab);
+  stage.scrollTop=session.scroll[tab]||0;
 }
-async function onbxLoadCfg(force){
-  if (onbxCfg && !force) return;
-  const el = document.getElementById('onbx-tab-' + onbxTab);
-  try {
-    const r = await fetch(API + '/onb/admin/config?x_admin_token=' + encodeURIComponent(ADMIN_TOKEN));
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    const j = await r.json();
-    onbxCfg = j.config || {}; onbxDef = j.defaults || {};
-  } catch(e){
-    if (el) el.innerHTML = '<div class="empty">Не удалось загрузить настройку знакомства</div>';
+function onbxCheckCfg(d){
+  const c=d?.config;
+  agRequire(agObject(c)&&agObject(c.texts)&&agObject(d.defaults?.texts)&&Array.isArray(c.steps)&&c.steps.length&&
+    c.steps.every(s=>typeof s?.k==='string'&&s.k&&Number.isSafeInteger(s.p))&&
+    new Set(c.steps.map(s=>s.k)).size===c.steps.length&&Array.isArray(c.nudges)&&
+    c.nudges.every(n=>repCount(n?.after_min)&&typeof n.title==='string')&&
+    ['new','all','off'].includes(c.mode)&&[0,1].includes(+c.nudge_on)&&repCount(c.nudge_window_days));
+  return d;
+}
+async function onbxLoadAppKeys(){
+  // Only read the synced registry. No evaluation of downloaded application code.
+  const data=await agRead('app-texts/admin');
+  agRequire(Array.isArray(data?.items)&&data.items.every(r=>typeof r?.key==='string')&&data.items.some(r=>r.key.startsWith('nb.')));
+  return new Set(data.items.map(r=>r.key));
+}
+async function onbxLoadCfg(k){
+  const session=onbxSession,box=onbxBox(k);
+  if(!session||session.busy)return;
+  const previous=session.views[k];
+  if(previous&&onbxDirty(k)&&!confirm('Заменить правки этой вкладки текущими настройками сервера?'))return;
+  const current=previous?()=>onbxSession===session:repStart(box);
+  if(previous)onbxBusy(true);
+  try{
+    if(previous||!session.cfg)session.cfg=agRead('onb/admin/config').then(onbxCheckCfg);
+    const [data,keys]=await Promise.all([session.cfg,k==='texts'?onbxLoadAppKeys():null]);
+    if(!current())return;
+    onbxRender(k,data,keys);
+  }catch{
+    if(!current())return;
+    session.cfg=null;
+    const message=k==='texts'?'Не удалось сверить тексты с реестром приложения.':'Не удалось загрузить настройки знакомства.';
+    if(previous)previous.status.textContent=message+' Правки остались в форме.';
+    else repError(box,()=>onbxLoadCfg(k),message);
+  }finally{if(previous&&current())onbxBusy(false)}
+}
+function onbxFormState(k){
+  return JSON.stringify([...onbxBox(k).querySelectorAll('input:not([type=search]),select,textarea')].map(e=>
+    e.type==='checkbox'?e.checked:e.validity.badInput?null:e.value));
+}
+function onbxDirty(k){
+  const view=onbxSession?.views[k];
+  return !!view&&view.initial!==onbxFormState(k);
+}
+function onbxFeedback(k){
+  const view=onbxSession.views[k],dirty=onbxDirty(k);
+  view.save.disabled=onbxSession.busy||!dirty||view.locked;
+  if(!view.locked)view.status.textContent=dirty?'Есть несохранённые изменения.':'';
+}
+function onbxBusy(busy){
+  onbxSession.busy=busy;
+  for(const b of repEl('onbx-overlay').querySelectorAll('input,textarea,select,button:not(.popup-close-x)'))b.disabled=busy;
+  repEl('onbx-overlay').querySelector('.popup-close-x').setAttribute('aria-disabled',String(busy));
+  for(const [k,v] of Object.entries(onbxSession.views))v.save.disabled=busy||v.locked||!onbxDirty(k);
+}
+function onbxRender(k,data,keys){
+  const box=onbxBox(k),view={config:data.config,defaults:data.defaults,keys,locked:false};
+  const query=k==='texts'?repEl('onbx-t-q')?.value||'':'';
+  onbxSession.views[k]=view;
+  const draw={steps:onbxRenderSteps,nudges:onbxRenderNudges,common:onbxRenderCommon,texts:onbxRenderTexts};
+  const submit={steps:onbxSaveSteps,nudges:onbxSaveNudges,common:onbxSaveCommon,texts:onbxSaveTexts};
+  box.innerHTML=draw[k](view);
+  if(k==='nudges')repEl('onbx-list').onclick=e=>{if(e.target.closest('.onbx-remove'))onbxNudgeDel(e.target.closest('.onbx-card'))};
+  const target=k==='texts'?repEl('onbx-footer'):box;
+  if(target!==box)target.replaceChildren();
+  const actions=rewardNode('div','','onbx-actions');
+  if(k==='nudges')actions.append(rewardButton('Ещё сообщение',onbxNudgeAdd));
+  view.save=rewardButton('Сохранить',()=>submit[k](),'onbx-save');
+  view.save.disabled=true;
+  view.status=repText('','rep-msg');view.status.setAttribute('role','status');
+  view.reload=rewardButton('Обновить настройки',()=>onbxLoadCfg(k));view.reload.hidden=true;
+  actions.append(view.save);
+  target.append(actions,view.status,view.reload);
+  if(k==='texts'){
+    repEl('onbx-t-q').value=query;
+    onbxFilterTexts();
+  }
+  view.initial=onbxFormState(k);
+  box.oninput=e=>{
+    if(k==='texts')onbxFilterTexts();
+    if(e.target.type!=='search')onbxFeedback(k);
+  };
+}
+function onbxField(label,id,value,kind='text',rows=2){
+  const v=onbxText(value??'');
+  const field=kind==='area'?'<textarea id="'+id+'" rows="'+rows+'">'+v+'</textarea>':
+    '<input id="'+id+'" type="'+kind+'" value="'+v+'"'+(kind==='number'?' step="1"':'')+'>';
+  return '<label class="rep-field"><span>'+onbxText(label)+'</span>'+field+'</label>';
+}
+function onbxNumber(id,min=0,max=Number.MAX_SAFE_INTEGER){
+  const el=repEl(id),n=Number(el.value);
+  if(!/^-?\d+$/.test(el.value)||!Number.isSafeInteger(n)||n<min||n>max){
+    el.focus();throw Error(max===1?'Укажи 0 или 1.':'Укажи целое число от '+min+'.');
+  }
+  return n;
+}
+
+function onbxSame(a,b){
+  if(a===b)return true;
+  if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return false;
+  const keys=Object.keys(a);
+  return keys.length===Object.keys(b).length&&keys.every(k=>Object.hasOwn(b,k)&&onbxSame(a[k],b[k]));
+}
+function onbxTextsDiff(cur,def){
+  return Object.fromEntries(Object.entries(cur).filter(([k,v])=>v!==def[k]));
+}
+function onbxPrepare(view,changes,fresh){
+  const next=fresh.config,part={},expected={};
+  for(const [key,value] of Object.entries(changes)){
+    if(key==='texts'){
+      const updated={...next.texts};
+      let changed=false;
+      for(const [name,text] of Object.entries(value)){
+        if(text===next.texts[name])continue;
+        if(next.texts[name]!==view.config.texts[name]||fresh.defaults.texts[name]!==view.defaults.texts[name])return null;
+        updated[name]=text;changed=true;
+      }
+      if(changed){
+        part.texts=onbxTextsDiff(updated,fresh.defaults.texts);
+        expected.texts=updated;
+      }
+    }else{
+      if(onbxSame(next[key],value))continue;
+      if(!onbxSame(next[key],view.config[key]))return null;
+      expected[key]=part[key]=value;
+    }
+  }
+  return {part,expected};
+}
+function onbxMatches(config,expected){
+  return agObject(config)&&Object.entries(expected).every(([k,v])=>onbxSame(config[k],v));
+}
+async function onbxSave(k,read){
+  const session=onbxSession,view=session?.views[k];
+  if(!view||view.locked||session.busy||k!==onbxTab||!onbxDirty(k))return;
+  let changes;
+  if(onbxBox(k).querySelector('[aria-invalid=true]')){onbxBox(k).querySelector('[aria-invalid=true]').focus();return}
+  try{changes=read(view)}catch(e){
+    const input=document.activeElement;
+    if(onbxBox(k).contains(input)&&input.matches('input,textarea')){
+      const error=repText(e.message,'rep-msg');
+      error.setAttribute('role','alert');input.setAttribute('aria-invalid','true');
+      input.after(error);input.addEventListener('input',()=>{error.remove();input.removeAttribute('aria-invalid')},{once:true});
+      error.scrollIntoView({block:'nearest'});
+    }else view.status.textContent=e.message;
+    return;
+  }
+  const stage=onbxStage(),top=stage.scrollTop;
+  onbxBusy(true);view.status.textContent='Сверяем настройки…';
+  let writing=false;
+  try{
+    const fresh=onbxCheckCfg(await agRead('onb/admin/config'));
+    const plan=onbxPrepare(view,changes,fresh);
+    if(!plan){
+      view.locked=true;
+      view.status.textContent='Эти настройки уже изменены. Черновик остался в форме. Скопируй правки перед обновлением.';
+      return;
+    }
+    let data=fresh;
+    if(Object.keys(plan.part).length){
+      writing=true;view.status.textContent='Сохраняем изменения…';
+      const result=await agWrite('onb/admin/config','POST',plan.part);
+      if(result?.ok===true&&onbxMatches(result.config,plan.expected)){
+        data=onbxCheckCfg({config:result.config,defaults:fresh.defaults});
+      }else{
+        view.status.textContent='Сверяем результат с сервером…';
+        view.locked=true;
+        data=onbxCheckCfg(await agRead('onb/admin/config'));
+        if(!onbxMatches(data.config,plan.expected))return;
+      }
+    }
+    session.cfg=Promise.resolve(data);
+    onbxRender(k,data,view.keys);
+    const updated=session.views[k];
+    updated.status.textContent=writing?'Сохранено.':'Настройки уже совпадают с сервером.';
+    stage.scrollTop=top;
+    updated.status.scrollIntoView({block:'nearest'});
+  }catch{
+    view.status.textContent=writing?'Не удалось сохранить изменения. Проверь настройки.':'Не удалось проверить настройки. Изменения не отправлены.';
+  }finally{
+    if(session.views[k]===view){
+      if(view.locked){
+        if(writing)view.status.textContent='Сохранение не подтверждено. Повторно не отправляли. Черновик остался в форме.';
+        view.reload.hidden=false;
+      }
+      view.status.scrollIntoView({block:'nearest'});
+    }
+    onbxBusy(false);
   }
 }
-function onbxRender(tab){
-  if (!onbxCfg) return;
-  if (tab === 'steps') onbxRenderSteps();
-  if (tab === 'nudges') onbxRenderNudges();
-  if (tab === 'common') onbxRenderCommon();
-  if (tab === 'texts') onbxRenderTexts();
+
+function onbxLoadStats(){
+  const target=onbxBox('stats');
+  if(!repEl('onbx-summary')){
+    const controls=rewardNode('div','','rep-controls');
+    for(const n of [7,30,90]){
+      const button=rewardButton(n+' дней',()=>{onbxDays=n;onbxLoadStats()});
+      button.dataset.period=n;controls.append(button);
+    }
+    const summary=repText('','rep-block'),questions=repText('','rep-block');
+    summary.id='onbx-summary';questions.id='onbx-questions';
+    target.replaceChildren(controls,summary,questions);
+  }
+  repSelected('#onbx-tab-stats [data-period]',onbxDays,'period');
+  onbxSummary(onbxDays);onbxQuestions(onbxDays);
 }
-async function onbxSave(part, btn){
-  if (btn){ btn.disabled = true; btn.textContent = 'Сохраняю…'; }
-  try {
-    const r = await fetch(API + '/onb/admin/config?x_admin_token=' + encodeURIComponent(ADMIN_TOKEN), {
-      method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(part)
+function onbxSummary(days){
+  return repRead('onbx-summary','onb/admin/stats?days='+days,(box,s)=>{
+    agRequire(s?.days===days&&repFields(s,['started','level1','level2','level1_within_day','calendar_people','questions','test_rows'])&&
+      s.level2<=s.level1&&s.level1<=s.started&&Array.isArray(s.steps)&&s.steps.every(r=>repCount(r?.people)&&r.people<=s.started&&typeof r.n==='string'));
+    const pct=n=>s.started?Math.round(n*100/s.started)+'%':'Нет начавших';
+    const note=(d,names)=>Object.entries(d).map(([k,v])=>{
+      agRequire(repCount(v));return (Object.hasOwn(names,k)?names[k]:k)+' — '+v;
+    }).join(' · ');
+    const places=note(s.by_place,{app:'в приложении',bot:'в боте',manual:'переводом',unknown:'неизвестно'});
+    const cal=note(s.cal_page,{webcal:'Подписаться',safari:'Открыть в Safari',google:'Google Календарь',file:'Файлом',copy:'Скопировать ссылку'});
+    const kinds=note(s.questions_by_kind,{app:'про приложение',sales:'про продажи',start:'с чего начать'});
+    const tiles='<div class="kpi-grid">'+retKpi('Начали знакомство',s.started,s.test_rows?'Исключено тестовых записей — '+s.test_rows:'')+
+      retKpi('Достигли уровня 1',s.level1,pct(s.level1)+' · за первые сутки — '+s.level1_within_day)+
+      retKpi('Достигли уровня 2',s.level2,pct(s.level2))+retKpi('Добавили встречу в календарь',s.calendar_people,'Все участники за период')+'</div>';
+    const steps=s.steps.map(r=>'<div class="onbx-progress"><div class="pay-name">'+onbxText(r.n)+
+      (r.mand?' · обязательно':'')+(r.day>1?' · день '+onbxText(r.day):'')+'</div><div class="pay-meta">'+r.people+(s.started?' · '+pct(r.people):'')+'</div>'+
+      (s.started?'<div class="rep-track"><i style="width:'+pct(r.people)+'"></i></div>':'')+'</div>').join('');
+    const n=s.nudges;
+    let reminders='Не удалось получить статистику напоминаний.';
+    if(!n?.error&&repFields(n,['sent','people','closed_after'])&&agObject(n.by_try)){
+      const tries=Object.keys(n.by_try).sort((a,b)=>a-b).map(k=>k+' — '+n.by_try[k]).join(', ');
+      reminders='Отправлено сообщений — '+n.sent+(tries?'. По попыткам — '+tries:'')+
+        '. Получателей — '+n.people+'. Из них сейчас выполнили обязательные шаги — '+n.closed_after+'.';
+    }
+    const title=t=>'<div class="rep-title">'+onbxText(t)+'</div>';
+    box.innerHTML=tiles+(places?onbxNote('Где купили — '+places):'')+
+      (s.started?title('Шаги начавших знакомство')+steps:onbxNote('За этот период знакомство никто не начал.'))+
+      title('Напоминания об обязательных шагах')+onbxNote(reminders)+title('Кнопки календаря ВК')+onbxNote(cal||'За период нет зарегистрированных нажатий.')+
+      title('Вопросы помощнику — '+s.questions)+(kinds?onbxNote(kinds):'');
+  },()=>onbxSummary(onbxDays));
+}
+function onbxQuestions(days){
+  return repRead('onbx-questions','onb/admin/questions?days='+days,(box,data)=>{
+    agRequire(data?.days===days&&Array.isArray(data.items));
+    const kinds={app:'приложение',sales:'продажи',start:'с чего начать'};
+    const rows=data.items.map(row=>{
+      agRequire(typeof row?.q==='string'&&Array.isArray(row.picked));
+      const kind=row.kind||'sales';
+      const meta=[retWhen(row.at),Object.hasOwn(kinds,kind)?kinds[kind]:kind,row.picked.length?'Нашлось — '+row.picked.join(', '):''].filter(Boolean);
+      return '<div class="onbx-card"><div class="pay-name">'+onbxText(row.q)+'</div>'+onbxNote(meta.join(' · '))+'</div>';
     });
-    const j = await r.json().catch(function(){ return {}; });
-    if (!r.ok){ alert(j.detail || 'Не сохранилось'); return false; }
-    onbxCfg = j.config || onbxCfg;
-    if (btn){ btn.textContent = 'Сохранено'; setTimeout(function(){ btn.textContent = 'Сохранить'; btn.disabled = false; }, 1500); }
-    return true;
-  } catch(e){ alert('Ошибка соединения'); return false; }
-  finally { if (btn && btn.textContent === 'Сохраняю…'){ btn.textContent = 'Сохранить'; btn.disabled = false; } }
-}
-function onbxField(label, id, value, opts){
-  opts = opts || {};
-  const v = escapeHtmlAdm(value == null ? '' : String(value));
-  const inp = opts.area
-    ? '<textarea id="' + id + '" rows="' + (opts.rows || 3) + '" style="' + ONBX_IN + ';resize:vertical;font-family:inherit">' + v + '</textarea>'
-    : '<input id="' + id + '" type="' + (opts.type || 'text') + '" value="' + v + '" style="' + ONBX_IN + '">';
-  return '<label style="display:flex;flex-direction:column;gap:3px;flex:' + (opts.flex || 1) + ';min-width:' + (opts.min || 120) + 'px">'
-    + '<span style="' + ONBX_LBL + '">' + escapeHtmlAdm(label) + '</span>' + inp + '</label>';
-}
-function onbxVal(id){ const el = document.getElementById(id); return el ? el.value : ''; }
-function onbxNote(t){ return '<div style="font-size:11.5px;color:var(--text-faint);margin:0 0 12px;line-height:1.5">' + t + '</div>'; }
-
-/* ── Как идёт ── */
-async function onbxLoadStats(){
-  const el = document.getElementById('onbx-tab-stats');
-  el.innerHTML = '<div class="loading">Загрузка...</div>';
-  let s, q;
-  try {
-    const t = encodeURIComponent(ADMIN_TOKEN);
-    const rs = await Promise.all([
-      fetch(API + '/onb/admin/stats?days=' + onbxDays + '&x_admin_token=' + t),
-      fetch(API + '/onb/admin/questions?days=' + onbxDays + '&x_admin_token=' + t)
-    ]);
-    if (!rs[0].ok) throw new Error('HTTP ' + rs[0].status);
-    s = await rs[0].json();
-    q = rs[1].ok ? await rs[1].json() : {items: []};
-  } catch(e){ el.innerHTML = '<div class="empty">Не удалось загрузить цифры</div>'; return; }
-  const pct = function(n){ return s.started ? Math.round(100 * n / s.started) + '%' : '—'; };
-  let h = '<div style="display:flex;gap:6px;margin-bottom:12px">'
-    + [7, 30, 90].map(function(d){
-        return '<button class="scroll-btn' + (d === onbxDays ? ' on' : '') + '" onclick="onbxDays=' + d + ';onbxLoadStats()">' + d + ' дней</button>';
-      }).join('') + '</div>';
-  h += '<div class="kpi-grid">'
-    + retKpi('Начали знакомство', s.started, s.test_rows ? ('без ' + s.test_rows + ' тестовых') : '')
-    + retKpi('Уровень 1', s.level1, pct(s.level1) + ' · за сутки ' + (s.level1_within_day || 0))
-    + retKpi('Уровень 2', s.level2, pct(s.level2))
-    + retKpi('Встречи в календаре', s.calendar_people || 0, pct(s.calendar_people || 0))
-    + '</div>';
-  /* admin-v133: где купили начавшие знакомство (сервер пишет с main-v336) */
-  const bp = s.by_place || {};
-  const BPN = {app: 'в приложении', bot: 'в боте', manual: 'переводом', unknown: 'неизвестно (до 01.10)'};
-  const bpk = Object.keys(bp);
-  if (bpk.length) h += '<div style="font-size:12.5px;color:var(--text-faint);margin:-4px 0 12px">Где купили: '
-    + bpk.map(function(k){ return escapeHtmlAdm(BPN[k] || k) + ' — ' + bp[k]; }).join(' · ') + '</div>';
-  h += '<div class="section-title" style="margin:6px 0 8px;font-size:12px">Шаги — сколько людей сделали</div>';
-  (s.steps || []).forEach(function(st){
-    const w = s.started ? Math.round(100 * st.people / s.started) : 0;
-    h += '<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">'
-      + '<div style="flex:1;min-width:0;font-size:13px;color:var(--text)">' + escapeHtmlAdm(st.n)
-      + (st.mand ? ' <span style="font-size:10.5px;color:var(--accent,#9b82ff)">обязательно</span>' : '')
-      + (st.day > 1 ? ' <span style="font-size:10.5px;color:var(--text-faint)">день ' + st.day + '</span>' : '') + '</div>'
-      + '<div style="flex:0 0 38%;height:8px;border-radius:6px;background:var(--input-bg);overflow:hidden">'
-      + '<div style="height:100%;width:' + w + '%;background:var(--accent,#9b82ff)"></div></div>'
-      + '<div style="flex:0 0 64px;text-align:right;font-size:12px;color:var(--text-faint)">' + st.people + ' · ' + w + '%</div></div>';
-  });
-  const n = s.nudges || {};
-  const tries = Object.keys(n.by_try || {}).sort().map(function(k){ return k + '-я: ' + n.by_try[k]; }).join(' · ');
-  h += '<div class="section-title" style="margin:16px 0 6px;font-size:12px">Дожимы обязательных шагов</div>'
-    + '<div style="font-size:13px;color:var(--text);line-height:1.6">'
-    + (n.error ? escapeHtmlAdm(n.error)
-       : ('Ушло сообщений: ' + (n.sent || 0) + (tries ? ' (' + tries + ')' : '') + '<br>'
-          + 'Получили: ' + (n.people || 0) + ' · из них потом вступили: ' + (n.closed_after || 0)))
-    + '</div>';
-  const cp = s.cal_page || {};
-  const CPN = {webcal: 'Подписаться', safari: 'Открыть в Safari', google: 'Google Календарь', file: 'Файлом', copy: 'Скопировать ссылку'};
-  const cpk = Object.keys(cp);
-  h += '<div class="section-title" style="margin:16px 0 6px;font-size:12px">Страница календаря (ВК) — что нажимают</div>'
-    + '<div style="font-size:13px;color:var(--text)">' + (cpk.length
-        ? cpk.map(function(k){ return escapeHtmlAdm(CPN[k] || k) + ': ' + cp[k]; }).join(' · ')
-        : 'Пока никто не открывал') + '</div>';
-  const kinds = s.questions_by_kind || {};
-  h += '<div class="section-title" style="margin:16px 0 6px;font-size:12px">Вопросы ИИ-помощнику: ' + (s.questions || 0)
-    + ' <span style="font-weight:400;color:var(--text-faint)">· про продажи ' + (kinds.sales || 0)
-    + ' · про приложение ' + (kinds.app || 0) + ' · «с чего начать» ' + (kinds.start || 0) + '</span></div>';
-  const KN = {sales: 'продажи', app: 'приложение', start: 'с чего начать'};
-  const items = (q.items || []).slice(0, 60);
-  h += items.length ? items.map(function(it){
-      const picks = (it.picked || []).join(', ');
-      return '<div style="padding:8px 0;border-bottom:1px solid var(--border)">'
-        + '<div style="font-size:13px;color:var(--text)">' + escapeHtmlAdm(it.q || '') + '</div>'
-        + '<div style="font-size:11px;color:var(--text-faint);margin-top:2px">' + retWhen(it.at) + ' · ' + escapeHtmlAdm(KN[it.kind] || it.kind)
-        + (picks ? ' · нашлось: ' + escapeHtmlAdm(picks) : (it.kind === 'sales' ? ' · ничего не нашлось' : '')) + '</div></div>';
-    }).join('') : '<div class="empty">Вопросов за период нет</div>';
-  el.innerHTML = h;
+    box.innerHTML=rows.length?'<div class="rep-title">Последние вопросы · '+rows.length+'</div>'+rows.join(''):onbxNote('Вопросов за период нет.');
+  },()=>onbxQuestions(onbxDays));
 }
 
-/* ── Шаги ── */
-function onbxRenderSteps(){
-  const el = document.getElementById('onbx-tab-steps');
-  const steps = onbxCfg.steps || [];
-  /* ⚠️ НАЗВАНИЕ И «ЗАЧЕМ» ШАГА В АППЕ БЕРУТСЯ ИЗ РЕЕСТРА ТЕКСТОВ АППА
-     (nb.step.* / nb.why.*), серверные — только запасные. Править их здесь
-     значило бы завести вторую ручку, которая ничего не меняет на экране */
-  let h = onbxNote('Здесь — очки за шаг и «Сообщение бота»: текст напоминания (у канала и чата его шлют дожимы). '
-    + 'Названия и пояснения шагов, которые видит человек, — в «Текстах приложения», раздел «Онбординг» (ключи nb.step… и nb.why…). '
-    + 'Набор и порядок шагов здесь не меняются.');
-  steps.forEach(function(st, i){
-    const id = 'onbx-s' + i + '-';
-    const flags = [st.mand ? 'обязательный' : '', st.hero ? 'главный' : '', 'уровень ' + (st.lvl || 1), 'день ' + (st.day || 1)]
-      .filter(Boolean).join(' · ');
-    h += '<div style="border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:8px">'
-      + '<div style="font-size:11px;color:var(--text-faint);margin-bottom:6px">' + escapeHtmlAdm(st.k) + ' · ' + flags + '</div>'
-      + '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:6px">'
-      + '<div style="flex:3;min-width:180px;font-size:14px;font-weight:500;color:var(--text);padding-bottom:8px">' + escapeHtmlAdm(st.n || st.k) + '</div>'
-      + onbxField('Очки', id + 'p', st.p, {type: 'number', min: 70})
-      + '</div>'
-      + (st.k === 'paid' || st.k === 'return' ? '' :
-          onbxField('Сообщение бота' + (st.k === 'channel' || st.k === 'chat' ? ' (Telegram)' : ''), id + 'bot', st.bot, {area: true, rows: 2})
-          + (st.k === 'channel' || st.k === 'chat'
-              ? '<div style="height:6px"></div>' + onbxField('Сообщение бота (ВКонтакте)', id + 'bot_vk', st.bot_vk, {area: true, rows: 2})
-              : ''))
-      + '</div>';
-  });
-  h += '<button class="action-btn" style="width:100%" onclick="onbxSaveSteps(this)">Сохранить</button>';
-  el.innerHTML = h;
+function onbxRenderSteps({config}){
+  return onbxNote('Очки и сообщения бота. Названия и пояснения для участников меняются в «Текстах интерфейса» в разделе «Онбординг».')+
+    config.steps.map((s,i)=>{
+      const prefix='onbx-s'+i+'-',linked=['channel','chat'].includes(s.k);
+      const flags=[s.mand?'Обязательно':'',s.hero?'Главный шаг':'','Уровень '+(s.lvl||1),'День '+(s.day||1)].filter(Boolean);
+      return '<div class="onbx-card"><div class="onbx-step"><div class="rep-block"><div class="pay-name">'+onbxText(s.n||s.k)+'</div>'+
+        onbxNote(flags.join(' · '))+'</div>'+onbxField('Очки',prefix+'p',s.p,'number')+'</div>'+
+        (['paid','return'].includes(s.k)?'':onbxField(linked?'Сообщение бота в Telegram':'Сообщение бота',prefix+'bot',s.bot,'area'))+
+        (linked?onbxField('Сообщение бота во ВКонтакте',prefix+'bot_vk',s.bot_vk,'area'):'')+'</div>';
+    }).join('');
 }
-async function onbxSaveSteps(btn){
-  const steps = JSON.parse(JSON.stringify(onbxCfg.steps || []));
-  steps.forEach(function(st, i){
-    const id = 'onbx-s' + i + '-';
-    const p = document.getElementById(id + 'p'); if (p) st.p = parseInt(p.value, 10) || 0;
-    ['bot', 'bot_vk'].forEach(function(f){ const e = document.getElementById(id + f); if (e) st[f] = e.value.trim(); });
-  });
-  await onbxSave({steps: steps}, btn);
+function onbxSaveSteps(){
+  return onbxSave('steps',({config})=>({steps:config.steps.map((s,i)=>{
+    const prefix='onbx-s'+i+'-',step={...s,p:onbxNumber(prefix+'p')};
+    for(const k of ['bot','bot_vk']){
+      const el=repEl(prefix+k);
+      if(el&&el.value!==el.defaultValue)step[k]=el.value;
+    }
+    return step;
+  })}));
 }
-
-/* ── Дожимы ── */
-function onbxRenderNudges(){
-  const el = document.getElementById('onbx-tab-nudges');
-  const list = onbxCfg.nudges || [];
-  let h = onbxNote('Если новичок не вступил в канал или чат — бот напоминает. Минуты считаются от первого открытия приложения. '
-    + 'Текст сообщения — «Сообщение бота» у шага (вкладка «Шаги»), здесь заголовок каждой попытки. '
-    + 'Перед отправкой сервер сам проверяет, не вступил ли человек. Ночью не пишем — сдвигаем на 10 утра по его времени.');
-  h += '<label style="display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:13px;color:var(--text)">'
-    + '<input type="checkbox" id="onbx-n-on"' + (parseInt(onbxCfg.nudge_on, 10) ? ' checked' : '') + '> Дожимы включены</label>';
-  h += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">'
-    + onbxField('Новичком считаем дней', 'onbx-n-win', onbxCfg.nudge_window_days, {type: 'number', min: 140})
-    + onbxField('Надпись на кнопке', 'onbx-n-btn', (onbxCfg.texts || {})['nudge.btn'], {min: 160, flex: 2})
-    + '</div>';
-  list.forEach(function(x, i){
-    h += '<div style="display:flex;gap:8px;align-items:flex-end;margin-bottom:8px">'
-      + onbxField('Через, минут', 'onbx-n' + i + '-m', x.after_min, {type: 'number', min: 90})
-      + onbxField('Заголовок ' + (i + 1) + '-го сообщения', 'onbx-n' + i + '-t', x.title, {flex: 4, min: 180})
-      + '<label style="flex-shrink:0;font-size:11px;color:var(--text-faint);display:flex;align-items:center;gap:4px;padding-bottom:8px">'
-      + '<input type="checkbox" id="onbx-n' + i + '-off"' + (x.off ? ' checked' : '') + '> пропустить</label>'
-      + '<button class="scroll-btn" style="flex-shrink:0;margin-bottom:2px" onclick="onbxNudgeDel(' + i + ')">✕</button>'
-      + '</div>';
-  });
-  h += '<div style="display:flex;gap:8px;margin-top:6px">'
-    + '<button class="scroll-btn" onclick="onbxNudgeAdd()">+ Ещё сообщение</button>'
-    + '<button class="action-btn" style="flex:1" onclick="onbxSaveNudges(this)">Сохранить</button></div>';
-  el.innerHTML = h;
+function onbxReminder(x,i){
+  const prefix='onbx-n'+i+'-';
+  return '<div class="onbx-card"><div class="onbx-pair">'+onbxField('Через сколько минут',prefix+'m',x.after_min,'number')+
+    onbxField('Заголовок сообщения '+(i+1),prefix+'t',x.title)+'</div><div class="onbx-pair">'+
+    '<label class="onbx-check"><input type="checkbox" id="'+prefix+'off"'+(x.off?' checked':'')+'><span>Пропустить</span></label>'+
+    '<button type="button" class="action-btn onbx-remove" aria-label="Убрать сообщение '+(i+1)+'">Убрать</button></div></div>';
+}
+function onbxRenderNudges({config:c}){
+  return onbxNote('Если канал или чат ещё не подключён, бот напомнит об этом. Время считается от начала знакомства. Текст сообщения меняется в «Шагах».')+
+    '<label class="onbx-check"><input id="onbx-n-on" type="checkbox"'+(Number(c.nudge_on)?' checked':'')+'><span>Напоминания включены</span></label>'+
+    '<div class="onbx-pair">'+onbxField('Сколько дней напоминать','onbx-n-win',c.nudge_window_days,'number')+
+    onbxField('Надпись на кнопке','onbx-n-btn',c.texts['nudge.btn'])+'</div>'+
+    '<div id="onbx-list" class="rep-block">'+c.nudges.map(onbxReminder).join('')+'</div>';
 }
 function onbxNudgeRead(){
-  return (onbxCfg.nudges || []).map(function(x, i){
-    return {after_min: parseInt(onbxVal('onbx-n' + i + '-m'), 10) || 0, title: onbxVal('onbx-n' + i + '-t').trim(),
-            off: document.getElementById('onbx-n' + i + '-off') && document.getElementById('onbx-n' + i + '-off').checked ? 1 : 0};
-  });
+  return [...repEl('onbx-list').children].map((row,i)=>{
+    const prefix='onbx-n'+i+'-',title=onbxVal(prefix+'t');
+    if([...title].length>200){repEl(prefix+'t').focus();throw Error('Сократи заголовок до 200 символов.')}
+    return {after_min:onbxNumber(prefix+'m'),title,off:repEl(prefix+'off').checked?1:0};
+  }).sort((a,b)=>a.after_min-b.after_min);
 }
 function onbxNudgeAdd(){
-  const list = onbxNudgeRead();
-  const last = list.length ? list[list.length - 1].after_min : 0;
-  list.push({after_min: last + 1440, title: '', off: 0});
-  onbxCfg.nudges = list; onbxRenderNudges();
+  const list=repEl('onbx-list'),i=list.children.length;
+  const last=i?Number(onbxVal('onbx-n'+(i-1)+'-m')):0;
+  list.insertAdjacentHTML('beforeend',onbxReminder({after_min:(Number.isSafeInteger(last)&&last>=0?last:0)+1440,title:''},i));
+  onbxFeedback('nudges');
+  repEl('onbx-n'+i+'-m').focus();
 }
-function onbxNudgeDel(i){
-  const list = onbxNudgeRead(); list.splice(i, 1);
-  onbxCfg.nudges = list; onbxRenderNudges();
+function onbxNudgeDel(row){
+  const list=repEl('onbx-list'),pos=[...list.children].indexOf(row);
+  if(pos<0)return;
+  row.remove();
+  [...list.children].forEach((el,i)=>{
+    for(const input of el.querySelectorAll('input'))input.id=input.id.replace(/^onbx-n\d+-/,'onbx-n'+i+'-');
+    el.querySelectorAll('label span')[1].textContent='Заголовок сообщения '+(i+1);
+    el.querySelector('button').setAttribute('aria-label','Убрать сообщение '+(i+1));
+  });
+  onbxFeedback('nudges');
+  (list.children[Math.min(pos,list.children.length-1)]?.querySelector('input')||onbxBox('nudges').querySelector('.onbx-actions button')).focus();
 }
-async function onbxSaveNudges(btn){
-  const texts = onbxTextsDiff();
-  const b = onbxVal('onbx-n-btn').trim();
-  if (b) texts['nudge.btn'] = b;
-  await onbxSave({nudge_on: document.getElementById('onbx-n-on').checked ? 1 : 0,
-                  nudge_window_days: parseInt(onbxVal('onbx-n-win'), 10) || 3,
-                  nudges: onbxNudgeRead(), texts: texts}, btn);
-  onbxRenderNudges();
+function onbxSaveNudges(){
+  return onbxSave('nudges',({config,defaults})=>{
+    const data={nudge_on:repEl('onbx-n-on').checked?1:0,nudge_window_days:onbxNumber('onbx-n-win',1),nudges:onbxNudgeRead()};
+    const result={};
+    for(const k of Object.keys(data)){
+      const old=k==='nudges'?config.nudges.map(n=>({...n,off:n.off?1:0})):Number(config[k]);
+      if(!onbxSame(data[k],old))result[k]=data[k];
+    }
+    const label=repEl('onbx-n-btn');
+    if(label.value!==label.defaultValue)result.texts={'nudge.btn':label.value.trim()||defaults.texts['nudge.btn']};
+    return result;
+  });
 }
-
-/* ── Общее ── */
 const ONBX_COMMON = [
   ['Кому включено', [
     ['mode', 'Режим', 'select', [['new', 'новым участникам'], ['all', 'всем участникам'], ['off', 'выключено (кроме теста)']]],
@@ -28728,95 +28858,57 @@ const ONBX_COMMON = [
     ['ask_prompt', 'Промпт разбора вопроса ({help} — список статей справки)', 'area'],
     ['search_prompt', 'Промпт поиска занятий ({kb} — база занятий)', 'area']]],
 ];
-function onbxRenderCommon(){
-  const el = document.getElementById('onbx-tab-common');
-  let h = '';
-  ONBX_COMMON.forEach(function(g){
-    h += '<div class="section-title" style="margin:12px 0 6px;font-size:12px">' + g[0] + '</div><div style="display:flex;gap:8px;flex-wrap:wrap">';
-    g[1].forEach(function(f){
-      const id = 'onbx-c-' + f[0], v = onbxCfg[f[0]];
-      if (f[2] === 'select'){
-        h += '<label style="display:flex;flex-direction:column;gap:3px;flex:1;min-width:200px"><span style="' + ONBX_LBL + '">' + escapeHtmlAdm(f[1]) + '</span>'
-          + '<select id="' + id + '" style="' + ONBX_IN + '">' + f[3].map(function(o){
-              return '<option value="' + o[0] + '"' + (String(v) === o[0] ? ' selected' : '') + '>' + escapeHtmlAdm(o[1]) + '</option>';
-            }).join('') + '</select></label>';
-      } else if (f[2] === 'area'){
-        h += '<div style="flex:1 1 100%">' + onbxField(f[1], id, v, {area: true, rows: 7}) + '</div>';
-      } else {
-        h += onbxField(f[1], id, v, {type: f[2], min: 200});
-      }
-    });
-    h += '</div>';
+function onbxRenderCommon({config}){
+  return ONBX_COMMON.map(([name,fields])=>'<div class="onbx-card"><div class="rep-title">'+onbxText(name)+'</div><div class="onbx-common">'+
+    fields.map(([key,label,type,choices])=>{
+      const id='onbx-c-'+key,value=config[key];
+      if(type==='select')return '<label class="rep-field"><span>'+onbxText(label)+'</span><select id="'+id+'">'+
+        choices.map(([v,t])=>'<option value="'+v+'"'+(v===value?' selected':'')+'>'+onbxText(t)+'</option>').join('')+'</select></label>';
+      return onbxField(label,id,value,key==='launch_date'?'date':type,7);
+    }).join('')+'</div></div>').join('');
+}
+function onbxSaveCommon(){
+  return onbxSave('common',({config})=>{
+    const patch={};
+    for(const [,fields] of ONBX_COMMON)for(const [key,,type] of fields){
+      const id='onbx-c-'+key,el=repEl(id);
+      if(el.value===(type==='select'?config[key]:el.defaultValue)&&!el.validity.badInput)continue;
+      if(key==='launch_date'&&!metricDay(el.value)){el.focus();throw Error('Укажи существующую дату начала.')}
+      patch[key]=type==='number'?onbxNumber(id,0,key==='search_on'?1:undefined):el.value;
+    }
+    return patch;
   });
-  h += '<button class="action-btn" style="width:100%;margin-top:14px" onclick="onbxSaveCommon(this)">Сохранить</button>';
-  el.innerHTML = h;
 }
-async function onbxSaveCommon(btn){
-  const part = {};
-  ONBX_COMMON.forEach(function(g){ g[1].forEach(function(f){
-    const raw = onbxVal('onbx-c-' + f[0]);
-    part[f[0]] = f[2] === 'number' ? (parseInt(raw, 10) || 0) : raw;
-  }); });
-  await onbxSave(part, btn);
-}
-
-/* ── Тексты ── */
-function onbxTextsDiff(){
-  const cur = onbxCfg.texts || {}, def = (onbxDef && onbxDef.texts) || {}, out = {};
-  Object.keys(cur).forEach(function(k){ if (cur[k] !== def[k]) out[k] = cur[k]; });
-  return out;
-}
-/* Ключи реестра аппа: серверный текст с таким же ключом (nb.<ключ>) апп не
-   показывает — его перекрывает реестр. Такие здесь прячем, чтобы не было двух
-   ручек у одного текста. Не достали реестр — показываем всё */
-let onbxAppKeys = null;
-async function onbxLoadAppKeys(){
-  if (onbxAppKeys) return;
-  try {
-    const html = await fetch(APP_SOURCE_URL + '?x=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; });
-    const a = html.indexOf('const APP_TEXTS = {'), b = a < 0 ? -1 : html.indexOf('\n};', a);
-    if (a < 0 || b < 0) return;
-    const reg = (new Function('return ' + html.slice(a + 'const APP_TEXTS = '.length, b + 2).replace(/;\s*$/, '')))();
-    onbxAppKeys = {}; Object.keys(reg).forEach(function(k){ onbxAppKeys[k] = 1; });
-  } catch(e){}
-}
-async function onbxRenderTexts(){
-  const el = document.getElementById('onbx-tab-texts');
-  await onbxLoadAppKeys();
-  const t = onbxCfg.texts || {}, def = (onbxDef && onbxDef.texts) || {};
-  const keys = Object.keys(t).sort();
-  let h = onbxNote('Тексты, которые показывает сам сервер: страница календаря для ВК (cal.page_…), кнопка дожима и запасные строки. '
-    + 'Всё, что на экранах приложения (шкала, окно обязательных шагов, ответ ИИ), — в «Текстах приложения», раздел «Онбординг». '
-    + 'Пустое поле — вернуть как было.')
-    + '<input id="onbx-t-q" placeholder="Найти текст или ключ" oninput="onbxFilterTexts()" style="' + ONBX_IN + ';margin-bottom:10px">';
-  keys.forEach(function(k, i){
-    if (onbxAppKeys && onbxAppKeys['nb.' + k]) return;
-    const changed = def[k] !== undefined && t[k] !== def[k];
-    h += '<div class="onbx-trow" data-s="' + escapeHtmlAdm((k + ' ' + t[k]).toLowerCase()) + '" style="margin-bottom:8px">'
-      + onbxField(k + (changed ? ' · изменён' : ''), 'onbx-t' + i, t[k], {area: true, rows: String(t[k] || '').length > 90 ? 3 : 1})
-      + '</div>';
-  });
-  h += '<button class="action-btn" style="width:100%;position:sticky;bottom:0" onclick="onbxSaveTexts(this)">Сохранить</button>';
-  el.innerHTML = h;
+function onbxRenderTexts(view){
+  const {config,defaults,keys}=view;
+  view.names=Object.keys(config.texts).filter(k=>k!=='nudge.btn'&&!keys.has('nb.'+k)).sort();
+  return onbxNote('Здесь меняются серверные тексты. Кнопка напоминания — в «Дожимах». Пустое поле возвращает стандартный текст, если он есть.')+
+    '<input type="search" id="onbx-t-q" aria-label="Найти текст или ключ" placeholder="Найти текст или ключ">'+
+    '<div id="onbx-empty" class="rep-note" hidden>По этому запросу ничего не найдено.</div>'+
+    view.names.map((key,i)=>{
+      const v=config.texts[key];
+      return '<div class="onbx-trow">'+onbxField(key+(v!==defaults.texts[key]?' · изменён':''),'onbx-t'+i,v,'area',v.length>95?4:v.length>26?2:1)+'</div>';
+    }).join('');
 }
 function onbxFilterTexts(){
-  const q = onbxVal('onbx-t-q').toLowerCase().trim();
-  document.querySelectorAll('.onbx-trow').forEach(function(r){
-    r.style.display = !q || r.getAttribute('data-s').indexOf(q) >= 0 ? '' : 'none';
-  });
+  const q=onbxVal('onbx-t-q').toLowerCase().trim();
+  let total=0;
+  for(const row of onbxBox('texts').querySelectorAll('.onbx-trow')){
+    const input=row.querySelector('textarea');
+    row.hidden=!!q&&!(row.querySelector('span').textContent+' '+input.defaultValue+' '+input.value).toLowerCase().includes(q);
+    if(!row.hidden)total++;
+  }
+  repEl('onbx-empty').hidden=!!total;
 }
-async function onbxSaveTexts(btn){
-  const t = onbxCfg.texts || {}, def = (onbxDef && onbxDef.texts) || {};
-  const keys = Object.keys(t).sort(), out = {};
-  keys.forEach(function(k, i){
-    if (!document.getElementById('onbx-t' + i)){ if (t[k] !== def[k]) out[k] = t[k]; return; }   // спрятанный — как был
-    const v = onbxVal('onbx-t' + i);
-    const val = v.trim() === '' && def[k] !== undefined ? def[k] : v;
-    if (val !== def[k]) out[k] = val;
+function onbxSaveTexts(){
+  return onbxSave('texts',view=>{
+    const texts=Object.create(null);
+    view.names.forEach((key,i)=>{
+      const el=repEl('onbx-t'+i);
+      if(el.value!==el.defaultValue)texts[key]=!el.value.trim()&&Object.hasOwn(view.defaults.texts,key)?view.defaults.texts[key]:el.value;
+    });
+    return {texts};
   });
-  /* ⚠️ Ручка кладёт `texts` целиком на место сохранённых — поэтому шлём все
-     изменённые разом, а вернувшиеся к умолчанию просто не попадают в набор */
-  if (await onbxSave({texts: out}, btn)) onbxRenderTexts();
 }
 </script>
 
@@ -31157,6 +31249,69 @@ html body .popup-overlay .rep-popup .popup-body .action-btn.on[aria-pressed=true
 }
 @media(max-width:365px){
  #retention-overlay .rep-popup .popup-body .rep-controls:has(.ret-ev-aud){grid-template-columns:1fr 1.4fr .85fr}
+}
+
+#onbx-overlay{bottom:var(--bulk-bar-height,0px);padding:12px;box-sizing:border-box}
+#onbx-overlay>.popup{width:100%;max-width:760px!important;max-height:min(90dvh,100%);box-sizing:border-box;grid-template-rows:auto auto minmax(0,1fr)}
+#onbx-overlay .popup-body{padding-inline:16px}
+#onbx-overlay #onbx-footer{grid-column:1/-1;padding:0 16px 16px}
+#onbx-overlay #onbx-footer:empty{display:none}
+#onbx-overlay .popup:has(#onbx-footer:not([hidden]):not(:empty)){grid-template-rows:auto auto minmax(0,1fr) auto}
+#onbx-overlay .popup:has(#onbx-footer:not([hidden]):not(:empty)) .popup-body{padding-bottom:6px}
+#onbx-overlay :is(.onbx-card,.onbx-actions,.onbx-pair,.onbx-common,.onbx-step,.rep-field,.onbx-progress){display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0;margin:0}
+#onbx-overlay :is(.onbx-card,.onbx-progress){border-top:1px solid var(--border);padding-top:16px}
+#onbx-overlay .onbx-step{grid-template-columns:minmax(0,1fr) 76px;align-items:center}
+#onbx-overlay .onbx-step .rep-block{gap:10px}
+#onbx-overlay .onbx-progress{grid-template-columns:minmax(0,1fr) auto;gap:12px 16px;align-items:center}
+#onbx-overlay .rep-track{grid-column:1/-1}
+#onbx-overlay .pay-name{font:600 14px/1.4 var(--body);color:var(--text);white-space:normal;overflow-wrap:anywhere;min-width:0}
+#onbx-overlay .onbx-check{display:flex;align-items:center;gap:16px;font:600 14px/1.4 var(--body);min-height:46px;cursor:pointer}
+#onbx-overlay .onbx-check input{flex:0 0 22px;width:22px;height:22px;min-height:22px!important;padding:0}
+#onbx-overlay :is(input:not([type=checkbox]),textarea,select){background-color:var(--input-bg);color:var(--text);border:1px solid var(--border);border-radius:14px}
+#onbx-overlay textarea{box-sizing:border-box;resize:vertical;min-height:66px;display:block;width:100%;padding:11px 10px;font:500 14px/1.45 var(--body);margin:0;scroll-margin-block:16px}
+#onbx-overlay textarea:focus-visible{outline:2px solid var(--warm);outline-offset:2px}
+#onbx-overlay select{padding-right:30px}
+#onbx-overlay .onbx-common label:has(textarea){grid-column:1/-1}
+#onbx-overlay .rep-controls{grid-template-columns:repeat(3,minmax(0,1fr))}
+#onbx-overlay .rep-controls button{padding-inline:3px}
+#onbx-overlay :is(.onbx-pair,.onbx-actions):has(button){grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+#onbx-overlay #onbx-footer button{font:600 14px/1.35 var(--body);min-height:46px;width:100%;margin:0}
+#onbx-overlay .onbx-actions button:only-child{grid-column:1/-1}
+#onbx-overlay .onbx-save:disabled{opacity:.55}
+html:not([data-admin-design]) #onbx-overlay .onbx-save:enabled{border:1px solid var(--warm)!important;box-shadow:0 0 0 1px var(--warm),0 0 10px #f8843440!important}
+#onbx-overlay .onbx-trow[hidden],#onbx-overlay [hidden],#onbx-overlay #onbx-list:empty{display:none!important}
+@media(min-width:570px){
+ #onbx-overlay #onbx-tabs{grid-template-columns:repeat(5,minmax(0,1fr))}
+ #onbx-overlay .onbx-pair,#onbx-overlay .onbx-common{grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}
+ #onbx-overlay #onbx-list .onbx-card{grid-template-columns:minmax(0,1fr) 205px;align-items:end}
+ #onbx-overlay #onbx-list .onbx-pair:first-child{grid-template-columns:132px minmax(0,1fr)}
+}
+@media(max-width:569px){
+ #onbx-overlay #onbx-tabs{grid-template-columns:repeat(6,minmax(0,1fr))}
+ #onbx-overlay #onbx-tabs button{grid-column:span 2}
+ #onbx-overlay #onbx-tabs button:nth-last-child(-n+2){grid-column:span 3}
+}
+@media(max-width:374px){
+ #onbx-overlay .rep-controls button{font-size:13px;padding-inline:1px}
+ #onbx-overlay .onbx-actions:has(button){grid-template-columns:minmax(0,1fr)}
+}
+
+#onbx-overlay #onbx-tabs{grid-column:1/-1;margin:0 16px}
+#onbx-overlay #onbx-tabs button{font:600 14px/1.35 var(--body);min-height:46px!important;min-width:0;margin:0;width:100%;padding:10px 3px;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:374px){#onbx-overlay #onbx-tabs button{font-size:13px;padding-inline:1px}}
+@media(max-height:560px){
+ #onbx-overlay #onbx-tabs{display:flex;overflow-x:auto;padding:5px;margin:0 11px}
+ #onbx-overlay #onbx-tabs button{width:auto;padding-inline:10px;flex-shrink:0}
+ #onbx-overlay>.popup{row-gap:10px;max-height:100%}
+ #onbx-overlay #onbx-footer{max-height:32dvh;overflow-y:auto;padding-top:5px}
+}
+html body #onbx-overlay #onbx-tabs button.on[aria-pressed=true]{border:1px solid var(--warm)!important;box-shadow:0 0 0 1px var(--warm),0 0 10px #f8843440!important;color:var(--text)!important}
+#onbx-overlay #onbx-list .onbx-pair:has(button){grid-template-columns:minmax(124px,1fr) minmax(84px,1fr)}
+#onbx-overlay #onbx-list .onbx-check{gap:12px}
+#onbx-overlay .onbx-trow textarea[rows="1"]{min-height:46px}
+@media(min-width:570px){
+ #onbx-overlay #onbx-list .onbx-card{grid-template-columns:minmax(0,1fr) 238px}
+ #onbx-overlay #onbx-list .onbx-pair:has(button){grid-template-columns:130px minmax(0,1fr)}
 }
 
 #dashboard-settings .dashboard-tool p{margin-top:16px}
