@@ -18,6 +18,9 @@ async function request(path,method='GET'){
   let d;try{d=await r.json();}catch(e){throw Error('Сервер вернул нечитаемый ответ (HTTP '+r.status+').');}
   if(r.status===401||r.status===403){adminTokenExpired();throw Error('Войдите по PIN и обновите журнал. Действие автоматически не повторяется.');}
   if(!r.ok)throw Error(typeof d.detail==='string'?d.detail:'HTTP '+r.status);
+  if(path==='' && (!d?.replication||!['journal','outbox','bot_repairs'].every(k=>Array.isArray(d[k]))))
+    throw Error('Не получены данные о состоянии сервера.');
+  if(path.startsWith('/callbacks?') && !Array.isArray(d?.groups))throw Error('Список недоступен.');
   return d;
  }catch(e){if(e.name==='AbortError')throw Error('Сервер не ответил вовремя. Результат действия неизвестен: обновите журнал перед повтором.');throw e;}
  finally{clearTimeout(timer);}
@@ -32,7 +35,7 @@ function render(){
  for(const x of rows){const row=text('div','','recovery-row');row.append(text('strong',x.title),text('div',(statuses[x.status]||x.status||'Колбек')+(x.at?' · '+stamp(x.at):''),'pay-meta'));if(x.error)row.append(text('p',x.error));row.append(button('Открыть',()=>openDetail(x)));list.append(row);}
 }
 async function refresh(){
- if(busy)return;const g=++generation;detail=null;$('detail').replaceChildren();message('Загружаю '+label().toLocaleLowerCase()+'…');$('list').replaceChildren();items=[];
+ if(busy)return;const g=++generation;detail=null;$('detail').replaceChildren();$('health').textContent='';message('Загружаю '+label().toLocaleLowerCase()+'…');$('list').replaceChildren();items=[];
  const results=await Promise.allSettled([request(''),request('/callbacks?limit=200')]);if(g!==generation)return;
  const failures=[];const a=results[0];
  if(a.status==='fulfilled'){
