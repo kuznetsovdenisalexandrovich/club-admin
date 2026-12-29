@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v354 -->
+<!-- FILE_VERSION: admin-v355 -->
 <html lang="ru" data-theme="light">
 <head><script src="admin-theme.js?v=2" data-designs="default layers flow terra mono cassette" data-key="theme" data-attribute="theme"></script>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
@@ -4274,7 +4274,7 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v354';
+const BUILD_VERSION = 'admin-v355';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -27153,20 +27153,28 @@ let dgEvents = [];
 let dgEditingId = null;
 
 function openDigestPopup(){
-  document.getElementById('digest-overlay').classList.add('open');
+  if(!repOpen('digest',()=>dgSession?dgEditorClose():closeDigestPopup()))return;
+  repEl('dg-issues').replaceChildren(dgeNode('Загружаю выпуски…'));
   /* admin-v195: открываемся на выпусках — с них начинается работа над номером */
   dgTab('issues');
   dgLoadTypes().then(dgLoadFeed);
   dgLoadThemes().then(dgLoadIssues);
   dgLoadAccess();
 }
-function closeDigestPopup(){ document.getElementById('digest-overlay').classList.remove('open'); }
+function closeDigestPopup(){
+  if(!dgeExit())return;
+  ++dgListTicket;repClose('digest');
+}
 
 function dgTab(name){
+  if(name!=='issues'&&dgSession){
+    if(!dgeExit())return;
+    dgLoadIssues();
+  }
   ['feed','types','build','issues'].forEach(function(t){
     document.getElementById('dg-pane-'+t).style.display = (t === name ? '' : 'none');
     var b = document.getElementById('dg-tab-'+t);
-    if(b) b.classList.toggle('on', t === name);
+    if(b){b.classList.toggle('on',t===name);b.setAttribute('aria-pressed',String(t===name))}
   });
 }
 
@@ -27533,10 +27541,13 @@ function dgPreviewIssue(id){
 }
 
 async function dgLoadIssues(){
+  if(!repEl('digest-overlay').classList.contains('open'))return;
+  const ticket=++dgListTicket;
   dgThemeRulesLoad();
   var box = document.getElementById('dg-issues');
   try{
-    var rows = await fetch(API+'/admin/digest/issues?x_admin_token='+ADMIN_TOKEN).then(function(r){return r.json();});
+    var rows=dgeIssues(await agRead('admin/digest/issues'));
+    if(ticket!==dgListTicket)return;
     /* Держим последний ответ: смена темы шлёт выпуск ЦЕЛИКОМ, и поля надо
        откуда-то взять — иначе половинчатая посылка обнулит колонку и период */
     DG_LAST_ISSUES = rows;
@@ -27555,11 +27566,11 @@ async function dgLoadIssues(){
       var статус = опубликован
         ? '<span style="font-size:11px;padding:3px 9px;border-radius:999px;background:rgba(120,200,140,.18);color:#8fd6a3;white-space:nowrap">выпущен</span>'
         : '<span style="font-size:11px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.08);opacity:.8;white-space:nowrap">черновик</span>';
-      return '<div style="border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;background:var(--stat-bg)">'
+      return '<div class="dge-issue" style="border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;background:var(--stat-bg)">'
         + '<div style="display:flex;align-items:center;gap:10px;justify-content:space-between">'
-        +   '<div style="font-weight:700;font-size:15px;min-width:0">'+escapeHtmlAdm(r.title||dgMonthWords(r.slug))+'</div>' + статус
+        +   '<div class="dge-title" style="min-width:0">'+escapeHtmlAdm(r.title||dgMonthWords(r.slug))+'</div>' + статус
         + '</div>'
-        + '<div style="font-size:12px;opacity:.65;margin:4px 0 12px">'+dgPeriodWords(r.from, r.to)
+        + '<div class="dge-meta">'+dgPeriodWords(r.from, r.to)
         +   (опубликован ? ' · полос '+r.pages : '')
         +   (r.has_column ? ' · колонка есть' : ' · колонки нет') + '</div>'
         /* admin-v200: выход по расписанию */
@@ -27567,20 +27578,20 @@ async function dgLoadIssues(){
             ? '<div style="font-size:13px;margin:-6px 0 12px;color:#4f9a68;font-weight:600">Выйдет ' + dgMskWhen(r.schedule.at)
               + (r.schedule.announce ? ', сразу с анонсом' : ', без анонса')
               + ' · <span class="dg-ed-link" style="margin:0" onclick="dgScheduleSet('+r.id+',\'\')">отменить</span></div>' : '')
-        + '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px">'
-        +   '<button class="action-btn" style="margin:0;background:#e8834a !important;color:#fff !important;border-color:transparent !important" onclick="dgEditorOpen('+r.id+')">Править номер</button>'
+        + '<div style="display:flex;flex-wrap:wrap;gap:16px">'
+        +   '<button class="action-btn" style="margin:0" onclick="dgEditorOpen('+r.id+')">Править номер</button>'
         +   '<button '+кн+' onclick="dgEditColumn('+r.id+')">Колонка</button>'
         +   '<button '+кн+' onclick="dgPublish('+r.id+','+(опубликован?'false':'true')+')">'+(опубликован?'Снять с публикации':'Выпустить сейчас')+'</button>'
         +   (опубликован ? '' : '<button '+кн+' onclick="dgScheduleForm('+r.id+')">Выпустить по расписанию</button>')
         +   '<button '+кн+' onclick="dgAnnounceOpen('+r.id+')">Анонс</button>'
         + '</div>'
         + '<div id="dg-sched-'+r.id+'" style="display:none;margin-bottom:10px"></div>'
-        + '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;opacity:.85">'
+        + '<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center">'
         /* ⚠️ ТЕМА МЕНЯЕТ ТОЛЬКО ВИД ПОЛОС, НЕ ИХ СОСТАВ — её можно переключать
            у готового номера: содержание не поедет */
         +   '<select class="popup-input" style="margin:0;width:auto;max-width:170px" onchange="dgSetTheme('+r.id+',this.value)">'
         +     DG_THEMES.map(function(t){
-                return '<option value="'+t.key+'"'+((r.theme||'')===t.key?' selected':'')+'>'+t.title+'</option>';
+                return '<option value="'+escapeHtmlAdm(t.key).replace(/"/g,'&quot;')+'"'+((r.theme||'')===t.key?' selected':'')+'>'+escapeHtmlAdm(t.title)+'</option>';
               }).join('')
         +   '</select>'
         +   '<button '+кн+' onclick="dgOpenPdf('+r.id+')">PDF</button>'
@@ -27590,7 +27601,11 @@ async function dgLoadIssues(){
         + '</div>'
         + '</div>';
     }).join('');
-  }catch(e){ box.innerHTML = '<div style="opacity:.6">Не удалось загрузить: '+e+'</div>'; }
+  }catch{
+    if(ticket!==dgListTicket)return;
+    DG_LAST_ISSUES=[];
+    box.replaceChildren(dgeNode('Не удалось загрузить выпуски.'),rewardButton('Повторить',dgLoadIssues));
+  }
 }
 
 /* v136: ссылка на конкретный номер — для анонса в канале и наружу. Ведёт в
@@ -28476,19 +28491,12 @@ async function dgCreateIssue(){
 
 /* ⚠️ КОЛОНКА — ЕДИНСТВЕННОЕ, ЧЕГО МАШИНА НЕ СОБИРАЕТ. Из-за неё публикация
    осмысленно ручная: состав готов сам, ждём только живой голос. */
-async function dgEditColumn(id){
-  /* v129: прежний текст подставляется в окно — раньше каждое открытие
-     начиналось с пустоты, и правка одного слова означала набрать всё заново */
-  var был = ((DG_LAST_ISSUES || []).find(function(x){ return x.id === id; }) || {}).column_text || '';
-  var текст = prompt('Колонка ведущего — своими словами о прошедшем месяце.\nПустая строка делит абзацы.', был);
-  if(текст === null) return;
-  try{
-    var r = await fetch(API+'/admin/digest/issues/'+id+'?x_admin_token='+ADMIN_TOKEN, {method:'PUT',
-      headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({column_title:'От ведущего', column_text:текст})});
-    if(!r.ok) throw new Error('сервер ответил '+r.status);
-    dgLoadIssues();
-  }catch(e){ alert('Не сохранилось: '+e.message); }
+async function dgEditColumn(id,button){
+  if(!button){
+    await dgEditorOpen(id);
+    button=repEl('dge-column-open');
+  }
+  if(button&&dgSession?.id===id)dgeColumn(button);
 }
 
 async function dgPublish(id, выпустить){
@@ -28590,157 +28598,426 @@ const DG_ED_HINTS = {
 };
 function dgEdQ(x){ return JSON.stringify(x).replace(/"/g,'&quot;'); }
 
+let dgSession=null,dgListTicket=0;
+const dgeBox=()=>repEl('dg-editor');
+const dgeStage=()=>repEl('digest-overlay').querySelector('.popup-body');
+const dgeNode=(str,cls='dge-text')=>rewardNode('div',str,cls);
+function dgeStatus(text,at,focus=false){
+  const n=at||repEl('dg-decor-state');
+  if(!n)return;
+  n.textContent=text;
+  if(focus)n.scrollIntoView({block:'center'});
+}
+function dgeStatusNode(){
+  const n=dgeNode('','dge-status');n.setAttribute('role','status');return n;
+}
+function dgeIssues(rows){
+  agRequire(Array.isArray(rows)&&rows.every(r=>agId(r?.id)&&typeof r.title==='string'&&typeof r.slug==='string'&&
+    ['draft','published'].includes(r.status)&&agObject(r.decor)&&typeof r.column_text==='string'&&typeof r.column_title==='string')&&
+    new Set(rows.map(r=>r.id)).size===rows.length);
+  return rows;
+}
+function dgeData(d){
+  const seen=new Set();
+  agRequire(Array.isArray(d?.pages)&&d.pages[0]?.layout==='cover'&&Array.isArray(d.hidden_pages));
+  for(const p of [...d.pages,...d.hidden_pages]){
+    agRequire(typeof p?.slot==='string'&&p.slot.trim()&&!seen.has(p.slot));
+    seen.add(p.slot);
+  }
+  for(const p of d.pages)agRequire(typeof p.layout==='string'&&(!p.items||Array.isArray(p.items)&&p.items.every(agObject))&&
+      (p.note==null||typeof p.note==='string'));
+  return d;
+}
+async function dgeRead(id){
+  const rows=dgeIssues(await agRead('admin/digest/issues'));
+  const r=rows.find(x=>x.id===id);
+  agRequire(r);
+  const d=dgeData(await agRead('admin/digest/preview?issue_id='+id));
+  return {r,d};
+}
+function dgeTake(s,{r,d}){
+  s.row=r;dgEdPages=d.pages;dgEdHidden=d.hidden_pages;
+  const i=DG_LAST_ISSUES.findIndex(x=>x.id===s.id);
+  if(i>=0)DG_LAST_ISSUES[i]=r;
+}
+function dgeDirty(s){
+  return s.edit?.changed()||[...s.notes.values()].some(n=>n.value.trim()!==n.saved);
+}
+function dgeClearWait(s){
+  if(s!==dgSession||s.busy||s.notesBusy||!s.waiting)return;
+  s.waiting=false;
+  if(repEl('dg-decor-state').textContent==='Дождись окончания сохранения.')dgeStatus('');
+}
+function dgeExit(){
+  const s=dgSession;
+  if(!s)return true;
+  if(s.busy||s.notesBusy){s.waiting=true;dgeStatus('Дождись окончания сохранения.',null,true);return false}
+  if((s.pending||dgeDirty(s)||s.upload)&&!confirm('Закрыть номер? Несохранённые правки и незавершённая загрузка будут потеряны.'))return false;
+  s.upload?.abort();
+  dgSession=null;dgEdId=null;dgDecorIssue=null;dgUpResult='';
+  dgEdPages=[];dgEdHidden=[];
+  dgeBox().replaceChildren();dgeBox().style.display='none';
+  repEl('dg-issues-home').style.display='';
+  repEl('digest-overlay').classList.remove('dge-active');
+  return true;
+}
 async function dgEditorOpen(id){
-  dgEdId = id; dgDecorIssue = id;
-  document.getElementById('dg-issues-home').style.display = 'none';
-  const box = document.getElementById('dg-editor');
-  box.style.display = 'block';
-  if (!dgEdPages.length) box.innerHTML = '<div class="loading">Собираю номер…</div>';
+  const host=repEl('digest-overlay');
+  if(!agId(id)||!host.classList.contains('open')||!dgeExit())return;
+  const s=dgSession={id,top:dgeStage().scrollTop,notes:new Map(),origin:document.activeElement};
+  dgEdId=dgDecorIssue=id;
+  repEl('dg-issues-home').style.display='none';host.classList.add('dge-active');
+  dgeBox().style.display='';dgeStage().scrollTop=0;
+  await dgeLoad(s);
+}
+function dgeBack(){
+  const b=rewardButton('Все выпуски',()=>dgEditorClose());
+  b.id='dge-back';return b;
+}
+async function dgeLoad(s){
+  if(s!==dgSession||s.loading)return;
+  s.loading=true;
+  const back=dgeBack();
+  dgeBox().replaceChildren(back,dgeNode('Собираю номер…'));
+  back.focus({preventScroll:true});
   try{
-    const d = await fetch(API+'/admin/digest/preview?issue_id='+id+'&x_admin_token='+ADMIN_TOKEN).then(function(r){return r.json();});
-    dgEdPages = d.pages || [];
-    dgEdHidden = d.hidden_pages || [];
-    dgEditorRender();
-  }catch(e){ box.innerHTML = '<div style="opacity:.6">Номер не собрался: '+escapeHtmlAdm(e.message||String(e))+'</div>'; }
+    const data=await dgeRead(s.id);
+    if(s!==dgSession)return;
+    dgeTake(s,data);dgEditorRender();
+    repEl('dge-back').focus({preventScroll:true});
+  }catch{
+    if(s===dgSession)dgeBox().replaceChildren(back,dgeNode('Не удалось собрать выпуск.'),rewardButton('Повторить',()=>dgeLoad(s)));
+  }finally{s.loading=false}
 }
-function dgEditorClose(){
-  dgUpResult = '';
-  dgEdId = null; dgEdPages = []; dgEdHidden = [];
-  document.getElementById('dg-editor').style.display = 'none';
-  document.getElementById('dg-issues-home').style.display = '';
-  dgLoadIssues();
+async function dgEditorClose(){
+  const s=dgSession;
+  if(!s||!dgeExit())return;
+  const restore=()=>{
+    if(dgSession||!repEl('digest-overlay').classList.contains('open'))return;
+    dgeStage().scrollTop=s.top;
+    const node=[...repEl('dg-issues').querySelectorAll('button')].find(n=>n.getAttribute('onclick')==='dgEditorOpen('+s.id+')')||s.origin;
+    node?.focus({preventScroll:true});
+  };
+  restore();
+  if(s.updated){await dgLoadIssues();restore()}
 }
+function dgeEditable(s){
+  if(!s||s.loading||s.busy||s.pending||s.upload)return false;
+  if(s.edit?.changed()){s.edit.warn('Сохрани или отмени правку перед следующим действием.');return false}
+  return true;
+}
+function dgeBusy(s,on){
+  s.busy=on;
+  dgeBox().querySelectorAll('button,textarea,input').forEach(n=>{
+    if(on&&!n.disabled){n.disabled=true;n.dataset.lock='1'}
+    if(!on&&n.dataset.lock){n.disabled=false;delete n.dataset.lock}
+  });
+}
+function dgeMovable(pages){return pages.filter(p=>p.layout!=='cover'&&p.layout!=='toc').map(p=>p.slot)}
+function dgePageAt(slot){return [...dgeBox().querySelectorAll('[data-slot]')].find(n=>n.dataset.slot===slot)}
+function dgeJump(slot){
+  const target=dgePageAt(slot)||repEl('dg-decor-state');
+  target?.scrollIntoView({block:'center'});
+}
+function dgeImage(src,big=false){
+  const img=new Image();img.className='dge-img'+(big?' dge-photo':'');img.alt='Иллюстрация полосы';
+  img.referrerPolicy='no-referrer';
+  img.onerror=()=>img.replaceWith(dgeNode('Не удалось показать картинку.','dge-meta'));
+  if(/^https:\/\//i.test(src))img.src=src;else return dgeNode('Картинка недоступна.','dge-meta');
+  return img;
+}
+function dgeAction(label,action,cls=''){return rewardButton(label,action,cls)}
+function dgeGroup(...controls){const el=dgeNode('','dge-actions');el.append(...controls);return el}
 function dgEdSummary(p){
-  if (p.layout === 'photo') return p.image_url
-      ? '<img src="'+escapeHtmlAdm(p.image_url)+'" style="width:100%;max-height:220px;object-fit:cover;border-radius:12px;display:block">' : '';
-  if (p.layout === 'cover') return escapeHtmlAdm(p.title || '');
-  if (p.layout === 'idea') return '<div style="font-family:Georgia,serif;font-size:14px;line-height:1.45">'+escapeHtmlAdm(p.text || p.title || '')+'</div>'
-      + (p.lecture ? '<div class="pay-meta" style="margin-top:4px">из занятия «'+escapeHtmlAdm(p.lecture)+'»</div>' : '')
-      + (p.event_id ? '<div><span class="dg-ed-link" onclick="dgEdItemEdit('+p.event_id+')">править текст мысли</span></div><div id="dg-ed-it-'+p.event_id+'"></div>' : '');
-  if (p.layout === 'lesson') return escapeHtmlAdm(p.title || '') + ' · ' + ((p.items||[]).length) + ' мысл.';
-  if (p.layout === 'toc') return (p.items||[]).map(function(r){ return escapeHtmlAdm(r.rubric); }).join(' · ');
-  if (p.layout === 'final') return escapeHtmlAdm(p.title || '');
-  if (p.layout === 'column') return escapeHtmlAdm(String(p.text||'').slice(0,160)) + ' <span class="dg-ed-link" onclick="dgEditColumn('+dgEdId+')">править колонку</span>';
-  return (p.items||[]).map(function(it){
-    return '<div style="padding:6px 0;border-top:1px solid var(--line)">'
-      + '<div style="font-weight:600;font-size:13px">'+escapeHtmlAdm(it.title || '(без заголовка)')+'</div>'
-      + (it.text ? '<div class="pay-meta">'+escapeHtmlAdm(String(it.text).slice(0,140))+(String(it.text).length>140?'…':'')+'</div>' : '')
-      + (it.id && it.type !== 'schedule' ? '<span class="dg-ed-link" onclick="dgEdItemEdit('+it.id+')">править</span>' : '')
-      + '<div id="dg-ed-it-'+it.id+'"></div></div>';
-  }).join('');
+  const box=dgeNode('','dge-stack');
+  function item(id,title,text){
+    const row=dgeNode('','dge-stack dge-entry');
+    if(title)row.append(dgeNode(title,'dge-title'));
+    if(text)row.append(dgeNode(text.length>180?text.slice(0,180)+'…':text));
+    if(agId(id)){
+      const b=dgeAction(p.layout==='idea'?'Править текст мысли':'Править запись',()=>dgEdItemEdit(id,b),'dge-link');
+      b.dataset.edit=id;row.append(b);
+    }
+    box.append(row);
+  }
+  if(p.layout==='photo'){if(p.image_url)box.append(dgeImage(p.image_url,true))}
+  else if(p.layout==='idea'){
+    box.append(dgeNode(p.text||p.title||''));
+    if(p.lecture)box.append(dgeNode('Из занятия «'+p.lecture+'»','dge-meta'));
+    if(p.event_id)item(p.event_id);
+  }else if(p.layout==='lesson')box.append(dgeNode(p.title||''),dgeNode('Мыслей в выжимке — '+(p.items||[]).length,'dge-meta'));
+  else if(p.layout==='toc')box.append(dgeNode((p.items||[]).map(r=>r.rubric).join(' · ')));
+  else if(p.layout==='column'){
+    const b=dgeAction('Править колонку',()=>dgEditColumn(dgEdId,b),'dge-link');
+    box.append(dgeNode(p.text||''),b);
+  }else if(['cover','final'].includes(p.layout))box.append(dgeNode(p.title||''));
+  else for(const it of p.items||[])item(it.type==='schedule'?null:it.id,it.title||'Без заголовка',it.text);
+  return box;
 }
 function dgEditorRender(){
-  const box = document.getElementById('dg-editor');
-  const r = (DG_LAST_ISSUES || []).find(function(x){ return x.id === dgEdId; }) || {};
-  const decor = r.decor || {};
-  const кн = 'class="action-btn" style="margin:0;padding:6px 10px;font-size:12px"';
-  let html = '<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">'
-    + '<button class="action-btn" style="margin:0" onclick="dgEditorClose()">← Все выпуски</button>'
-    + '<div style="font-weight:700;font-size:15px;min-width:0">'+escapeHtmlAdm(r.title || dgMonthWords(r.slug) || '')+'</div></div>'
-    + '<div style="font-size:12.5px;opacity:.7;line-height:1.5;margin:6px 0 12px">Номер полосами, сверху вниз — как его будут листать. '
-    + 'У любой полосы можно написать слово от себя: оно встанет в её вёрстку. Не написал — полоса останется как есть. '
-    + 'Свой лист с фото — «+ Фото-полоса после» у нужной полосы. Картинки можно грузить любые: телефон сам уменьшит их перед загрузкой. '
-    + 'Посмотреть, как выглядит, — кнопка «PDF».</div>'
-    + '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px">'
-    +   '<button '+кн+' onclick="dgOpenPdf('+dgEdId+')">PDF</button>'
-    +   '<button '+кн+' onclick="dgEdRename()">Название</button>'
-    +   '<button '+кн+' onclick="dgEditColumn('+dgEdId+')">Колонка</button>'
-    +   '<button '+кн+' title="Если переставлял полосы — вернуть, как собрал сервер" onclick="dgEdPage(\'\',\'reset_order\')">Исходный порядок</button>'
-    + '</div>'
-    + '<div id="dg-decor-state" class="pay-meta" style="margin:-6px 0 10px;color:#4f9a68;font-weight:600">'+escapeHtmlAdm(dgUpResult)+'</div>';
-  html += dgEdPages.map(function(p, i){
-    const slot = p.slot || '';
-    const имя = DG_ED_NAMES[p.layout] || p.rubric || p.layout;
-    const подвижна = p.layout !== 'cover' && p.layout !== 'toc';
-    const url = decor[slot] || '';
-    return '<div style="border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px;background:var(--stat-bg)">'
-      + '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">'
-      +   '<div style="font-weight:700;opacity:.5;width:26px">'+String(p.num||i+1).padStart(2,'0')+'</div>'
-      +   '<div style="font-weight:700;flex:1;min-width:0">'+escapeHtmlAdm(имя)+'</div>'
-      +   (подвижна ? '<button '+кн+' title="Выше" onclick="dgEdPage('+dgEdQ(slot)+',\'up\')">↑</button>'
-                     + '<button '+кн+' title="Ниже" onclick="dgEdPage('+dgEdQ(slot)+',\'down\')">↓</button>' : '')
-      + '</div>'
-      + '<div style="font-size:13px;opacity:.85;margin-bottom:8px">'+dgEdSummary(p)+'</div>'
-      + '<textarea rows="'+(p.note ? setRows(p.note) : 2)+'" placeholder="'+escapeHtmlAdm(DG_ED_HINTS[p.layout] || 'Слово от себя к этой полосе — необязательно')+'" '
-      +   'style="width:100%;box-sizing:border-box;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--input-bg,transparent);color:var(--text);font-family:inherit;font-size:13px;line-height:1.5;resize:vertical" '
-      +   'oninput="setGrow(this)" onchange="dgEdPage('+dgEdQ(slot)+',\'note\',this.value,this)">'+escapeHtmlAdm(p.note || '')+'</textarea>'
-      + '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px">'
-      +   (p.layout === 'photo'
-            ? '<button '+кн+' onclick="dgDecorPick('+dgEdQ(slot)+',\'photo_url\')">Заменить фото</button>'
-              + '<button '+кн+' onclick="if(confirm(\'Удалить фото-полосу из номера?\')) dgEdPage('+dgEdQ(slot)+',\'hide\')">Удалить фото-полосу</button>'
-            : (url ? '<img src="'+escapeHtmlAdm(url)+'" style="width:54px;height:40px;object-fit:cover;border-radius:8px">' : '')
-              + '<button '+кн+' onclick="dgDecorPick('+dgEdQ(slot)+')">'+(url ? 'Заменить картинку' : 'Своя картинка')+'</button>'
-              + (url ? '<button '+кн+' onclick="dgDecorSet('+dgEdQ(slot)+',\'\')">Убрать картинку</button>' : '')
-              + (p.layout !== 'cover' ? '<button '+кн+' onclick="dgEdPage('+dgEdQ(slot)+',\'hide\')">Убрать полосу из номера</button>' : ''))
-      +   (p.layout !== 'final' ? '<button '+кн+' title="Вставить лист с одним фото сразу после этой полосы" onclick="dgDecorPick('+dgEdQ(slot)+',\'photo_add\')">+ Фото-полоса после</button>' : '')
-      +   '<span class="set-ok" id="dg-ed-ok-'+i+'" style="font-size:12px;opacity:.7"></span>'
-      + '</div></div>';
-  }).join('');
-  if (dgEdHidden.length){
-    html += '<div style="font-weight:700;font-size:13px;margin:16px 0 6px;opacity:.75">Убранные полосы</div>'
-      + dgEdHidden.map(function(h){
-          return '<div class="pay-item" style="align-items:center"><div style="flex:1">'+escapeHtmlAdm(h.label || h.slot)+'</div>'
-            + '<button class="action-btn" style="margin:0" onclick="dgEdPage('+dgEdQ(h.slot)+',\'show\')">Вернуть</button></div>';
-        }).join('');
-  }
-  box.innerHTML = html;
-}
-async function dgEdRename(){
-  const r = (DG_LAST_ISSUES || []).find(function(x){ return x.id === dgEdId; }) || {};
-  const имя = prompt('Название номера — так он подписан на обложке и в списке:', r.title || '');
-  if (имя === null || !имя.trim()) return;
-  try{
-    const resp = await fetch(API+'/admin/digest/issues/'+dgEdId+'?x_admin_token='+ADMIN_TOKEN, {
-      method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify({title: имя.trim()})});
-    if (!resp.ok) throw new Error('сервер ответил ' + resp.status);
-    await dgLoadIssues();
-    dgEditorOpen(dgEdId);
-  }catch(e){ alert('Не сохранилось: ' + (e.message || e)); }
-}
-async function dgEdPage(slot, action, text, el){
-  try{
-    const r = await fetch(API+'/admin/digest/issues/'+dgEdId+'/page?x_admin_token='+ADMIN_TOKEN, {
-      method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({slot: slot, action: action, text: text || ''})});
-    const d = await r.json();
-    if (!r.ok) throw new Error(d.detail || ('сервер ответил ' + r.status));
-    if (action === 'note'){
-      /* слово сохраняем без перерисовки — иначе курсор прыгает, пока пишешь дальше */
-      const p = dgEdPages.find(function(x){ return x.slot === slot; });
-      if (p) p.note = (text || '').trim();
-      if (el){ el.style.borderColor = '#6fbf87'; setTimeout(function(){ el.style.borderColor = ''; }, 1200); }
-      return;
+  const s=dgSession,r=s.row,box=dgeBox(),moves=dgeMovable(dgEdPages);
+  s.notes.clear();s.edit=null;
+  const info=dgeStatusNode();info.id='dg-decor-state';
+  const rename=dgeAction('Название',()=>dgEdRename(rename));
+  const column=dgeAction('Колонка',()=>dgEditColumn(s.id,column));
+  column.id='dge-column-open';
+  const reset=dgeAction('Исходный порядок',()=>dgEdPage('','reset_order'));
+  const pdf=dgeAction('PDF',()=>dgOpenPdf(s.id));
+  const head=dgeNode('','dge-stack');
+  head.append(dgeBack(),dgeNode(r.title||dgMonthWords(r.slug),'dge-title'),
+    dgeNode((r.status==='published'?'Опубликован. ':'Черновик. ')+'Слово от себя сохраняется при выходе из поля. До 3000 символов.','dge-meta'),
+    dgeGroup(pdf,rename,column,reset),info);
+  box.replaceChildren(head);
+  for(const [i,p]of dgEdPages.entries()){
+    const k=p.slot,card=dgeNode('','dge-stack dge-card'),pos=moves.indexOf(k);
+    card.dataset.slot=k;
+    const h=dgeNode(String(i+1).padStart(2,'0')+' · '+(DG_ED_NAMES[p.layout]||p.rubric||p.layout),'dge-title');
+    card.append(h);
+    if(pos>=0&&moves.length>1){
+      const up=dgeAction('Выше',()=>dgEdPage(k,'up')),down=dgeAction('Ниже',()=>dgEdPage(k,'down'));
+      up.disabled=pos===0;down.disabled=pos===moves.length-1;
+      card.append(dgeGroup(up,down));
     }
-    dgEditorOpen(dgEdId);
-  }catch(e){ alert('Не сохранилось: ' + (e.message || e)); }
-}
-function dgEdFindItem(id){
-  for (const p of dgEdPages){
-    if (p.layout === 'idea' && p.event_id === id) return {title: p.title || '', text: p.text || ''};
-    for (const it of (p.items || [])) if (it.id === id) return {title: it.title || '', text: it.text || ''};
+    const note=rewardNode('textarea','','dg-note'),caption=rewardNode('label','Слово от себя','dge-label');
+    note.id='dge-note-'+i;caption.htmlFor=note.id;
+    note.placeholder=DG_ED_HINTS[p.layout]||'Комментарий к полосе';
+    note.rows=p.note?setRows(p.note):2;
+    note.value=p.note||'';note.saved=note.value.trim();note.notice=dgeStatusNode();
+    note.oninput=()=>{setGrow(note);note.notice.textContent=[...note.value.trim()].length>3000?'Сократи текст до 3000 символов.':'Есть изменения.'};
+    note.onchange=()=>dgEdPage(k,'note',note.value,note);
+    s.notes.set(k,note);
+    card.append(dgEdSummary(p),caption,note,note.notice);
+    const url=r.decor[k];
+    const actions=[];
+    if(p.layout==='photo'){
+      actions.push(dgeAction('Заменить фото',()=>dgDecorPick(k,'photo_url')),
+        dgeAction('Удалить фото-полосу',()=>{if(confirm('Удалить фото-полосу вместе с подписью? Вернуть её будет нельзя.'))dgEdPage(k,'hide')},'danger'));
+    }else{
+      if(url)card.append(dgeImage(url));
+      actions.push(dgeAction(url?'Заменить картинку':'Своя картинка',()=>dgDecorPick(k)));
+      if(url)actions.push(dgeAction('Убрать картинку',()=>dgDecorSet(k,'')));
+      if(p.layout!=='cover')actions.push(dgeAction('Убрать полосу',()=>dgEdPage(k,'hide')));
+    }
+    if(p.layout!=='final')actions.push(dgeAction('Фото-полоса после',()=>dgDecorPick(k,'photo_add')));
+    card.append(dgeGroup(...actions),dgeStatusNode());box.append(card);
   }
-  return {title:'', text:''};
+  if(dgEdHidden.length){
+    box.append(dgeNode('Убранные полосы','dge-title'));
+    for(const h of dgEdHidden){
+      const row=dgeNode('','dge-stack dge-card');
+      row.append(dgeNode(h.label||h.slot),dgeAction('Вернуть',()=>dgEdPage(h.slot,'show')));box.append(row);
+    }
+  }
 }
-function dgEdItemEdit(id){
-  const box = document.getElementById('dg-ed-it-' + id);
-  if (!box) return;
-  if (box.innerHTML){ box.innerHTML = ''; return; }
-  const it = dgEdFindItem(id);
-  const поле = 'width:100%;box-sizing:border-box;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--input-bg,transparent);color:var(--text);font-family:inherit;font-size:13px;margin-top:6px';
-  box.innerHTML = '<input id="dg-ed-t-'+id+'" style="'+поле+'" value="'+escapeHtmlAdm(it.title)+'" placeholder="Заголовок">'
-    + '<textarea id="dg-ed-x-'+id+'" rows="'+setRows(it.text)+'" style="'+поле+';resize:vertical;line-height:1.5" placeholder="Текст">'+escapeHtmlAdm(it.text)+'</textarea>'
-    + '<div style="font-size:11.5px;opacity:.6;margin-top:4px">Правка меняет саму запись — она так же будет выглядеть и в других выпусках.</div>'
-    + '<button class="action-btn" style="margin-top:6px" onclick="dgEdItemSave('+id+')">Сохранить</button>';
+function dgEdFindItem(id,pages=dgEdPages){
+  for(const p of pages){
+    if(p.layout==='idea'&&p.event_id===id)return {title:p.title||'',text:p.text||''};
+    const it=(p.items||[]).find(x=>x.id===id&&x.type!=='schedule');
+    if(it)return {title:it.title||'',text:it.text||''};
+  }
+  return null;
+}
+function dgeForm(key,button,fields,save){
+  const s=dgSession;
+  if(!s||s.busy||s.pending||s.upload)return;
+  if(s.edit){
+    if(s.edit.changed()&&!confirm('Отменить несохранённую правку?'))return;
+    const same=s.edit.key===key;
+    s.edit.close();if(same)return;
+  }
+  dgeStatus('');
+  const card=button.closest('[data-slot]');
+  if(card)dgeStatus('',card.lastElementChild);
+  const area=dgeNode('','dge-stack dge-form'),msg=dgeStatusNode(),controls=[];
+  const cancel=()=>{area.remove();s.edit=null;button.focus()};
+  for(const [id,label,text,short]of fields){
+    const el=rewardNode(short?'input':'textarea'),caption=rewardNode('label',label,'dge-label');
+    caption.htmlFor=el.id=id;el.value=text;
+    if(!short){el.rows=setRows(text);el.oninput=()=>setGrow(el)}
+    area.append(caption,el);controls.push({el,initial:el.value});
+  }
+  if(typeof key==='number')area.append(dgeNode('Правка этой записи отразится и в других выпусках.','dge-meta'));
+  const ok=dgeAction('Сохранить',()=>save(controls.map(c=>c.el.value)),'dge-primary');
+  ok.id='dg-ed-save-'+key;
+  const changed=()=>controls.some(c=>c.initial!==c.el.value);
+  const warn=text=>dgeStatus(text,msg,true);
+  s.edit={key,changed,warn,close:cancel,values:()=>controls.map(c=>c.el.value)};
+  area.append(msg,dgeGroup(ok,dgeAction('Отмена',()=>{if(!changed()||confirm('Отменить правку?'))cancel()})));
+  const group=button.closest('.dge-actions')||button;
+  group.after(area);
+  controls[0].el.focus();
+}
+function dgEdRename(button){
+  const s=dgSession;
+  dgeForm('title',button,[['dge-title','Название выпуска',s.row.title,true]],([value])=>{
+    const title=value.trim();
+    if(!title||[...title].length>200)return s.edit.warn('Укажи название до 200 символов.');
+    return dgeWrite({kind:'issue',body:{title}});
+  });
+}
+function dgeColumn(button){
+  const s=dgSession;
+  dgeForm('column',button,[['dge-column','Колонка ведущего',s.row.column_text]],([column_text])=>
+    dgeWrite({kind:'issue',slot:button.closest('[data-slot]')?.dataset.slot,body:{column_text}}));
+}
+function dgEdItemEdit(id,button){
+  const it=dgEdFindItem(id);
+  if(it)dgeForm(id,button,[['dg-ed-t-'+id,'Заголовок',it.title,true],['dg-ed-x-'+id,'Текст',it.text]],()=>dgEdItemSave(id));
 }
 async function dgEdItemSave(id){
+  const title=repEl('dg-ed-t-'+id).value.trim(),text=repEl('dg-ed-x-'+id).value.trim();
+  if([...title].length>300)return dgSession.edit.warn('Сократи заголовок до 300 символов.');
+  const slot=repEl('dg-ed-t-'+id).closest('[data-slot]').dataset.slot;
+  return dgeWrite({kind:'event',id,slot,body:{title,text}});
+}
+function dgeNoteError(s,k,n,message){
+  if(s!==dgSession)return;
+  n.notice.replaceChildren(message,rewardButton('Повторить сохранение',()=>dgEdPage(k,'note',n.value,n)),
+    rewardButton('Вернуть сохранённый текст',()=>{n.value=n.saved;n.notice.textContent='';setGrow(n);n.focus()}));
+}
+async function dgeSaveNote(s,k,n){
+  if(s!==dgSession||s.notes.get(k)!==n)return;
+  const text=n.value.trim();
+  if(text===n.saved){n.notice.textContent='';return}
+  if([...text].length>3000){
+    dgeNoteError(s,k,n,'Сократи текст до 3000 символов. Изменения не отправлены.');return;
+  }
+  n.notice.textContent='Сохраняю…';
+  let ok=false;
   try{
-    const r = await fetch(API+'/admin/digest/events/'+id+'/text?x_admin_token='+ADMIN_TOKEN, {
-      method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({title: document.getElementById('dg-ed-t-'+id).value,
-                            text: document.getElementById('dg-ed-x-'+id).value})});
-    if (!r.ok) throw new Error('сервер ответил ' + r.status);
-    dgEditorOpen(dgEdId);
-  }catch(e){ alert('Не сохранилось: ' + (e.message || e)); }
+    const reply=await agWrite('admin/digest/issues/'+s.id+'/page','POST',{slot:k,action:'note',text});
+    const notes=reply?.edits?.notes;
+    ok=reply?.status==='ok'&&agObject(notes)&&(notes[k]??'')===text;
+    if(!ok){
+      const {d}=await dgeRead(s.id),p=d.pages.find(x=>x.slot===k);
+      ok=!!p&&(p.note||'')===text;
+    }
+  }catch{}
+  if(s!==dgSession)return;
+  if(ok){
+    n.saved=text;
+    const p=dgEdPages.find(x=>x.slot===k);if(p)p.note=text;
+    s.updated=true;
+  }
+  if(text!==n.value.trim()){n.notice.textContent='Есть изменения.';return}
+  if(ok)n.notice.textContent='Сохранено.';
+  else dgeNoteError(s,k,n,'Не удалось подтвердить сохранение. Текст остался в поле.');
+}
+async function dgEdPage(slot,action,text,el){
+  const s=dgSession;
+  if(!s||s.busy||s.pending)return;
+  if(action==='note'){
+    // Serialize blur saves, reading the latest text when the field reaches the queue.
+    const task=(s.notesBusy||Promise.resolve()).then(()=>dgeSaveNote(s,slot,el));
+    s.notesBusy=task;
+    try{await task}finally{if(s.notesBusy===task){s.notesBusy=null;dgeClearWait(s)}}
+    return;
+  }
+  if(!dgeEditable(s))return;
+  if(action==='reset_order'&&!confirm('Вернуть исходный порядок полос?'))return;
+  return dgeWrite({kind:'page',slot,body:{slot,action}});
+}
+function dgeNoteBlock(s){
+  for(const n of s.notes.values())if(n.saved!==n.value.trim()){
+    n.focus();n.scrollIntoView({block:'center'});return true;
+  }
+  return false;
+}
+function dgeEqualItem(a,b){return !!a&&!!b&&a.title===b.title&&a.text===b.text}
+function dgeCurrent(s,op,{r,d}){
+  if(s.row.status!==r.status||s.row.slug!==r.slug)return false;
+  if(op.kind==='issue')return Object.keys(op.body).every(k=>s.row[k]===r[k]);
+  if(op.kind==='event')return dgeEqualItem(dgEdFindItem(op.id),dgEdFindItem(op.id,d.pages));
+  if(op.body.action==='show')return d.hidden_pages.some(h=>h.slot===op.slot);
+  const old=dgEdPages.find(p=>p.slot===op.slot),now=d.pages.find(p=>p.slot===op.slot);
+  if(op.slot&&(!old||!now||old.layout!==now.layout||(old.note||'')!==(now.note||'')))return false;
+  if(op.kind==='decor')return s.row.decor[op.slot]===r.decor[op.slot];
+  if(old?.layout==='photo'&&old.image_url!==now.image_url)return false;
+  return JSON.stringify(dgEdPages.map(p=>p.slot))===JSON.stringify(d.pages.map(p=>p.slot));
+}
+function dgeConfirmed(op,{r,d}){
+  if(op.kind==='issue')return Object.keys(op.body).every(k=>r[k]===op.body[k]);
+  if(op.kind==='event')return dgeEqualItem(dgEdFindItem(op.id,d.pages),op.body);
+  const {slot,action,url}=op.body;
+  if(op.kind==='decor')return (r.decor[slot]||'')===url;
+  const page=d.pages.find(p=>p.slot===slot);
+  if(action==='hide')return !page&&(slot.startsWith('photo:')||d.hidden_pages.some(p=>p.slot===slot));
+  if(action==='show')return !!page&&!d.hidden_pages.some(p=>p.slot===slot);
+  if(action==='photo_url')return page?.image_url===url;
+  if(action==='add_photo')return d.pages.some(p=>p.layout==='photo'&&p.image_url===url&&!op.before.includes(p.slot));
+  if(action==='reset_order')return op.reply?.status==='ok'&&agObject(op.reply.edits)&&!op.reply.edits.order;
+  if(!['up','down'].includes(action))return false;
+  const order=op.before.slice(),i=order.indexOf(slot),j=i+(action==='up'?-1:1);
+  if(i<0||j<0||j>=order.length)return false;
+  [order[i],order[j]]=[order[j],order[i]];
+  return JSON.stringify(order)===JSON.stringify(dgeMovable(d.pages));
+}
+function dgeUncertain(s,op){
+  s.pending=op;
+  const box=repEl('dg-decor-state');
+  box.replaceChildren('Результат не подтверждён. Повторно не отправляю.',
+    rewardButton('Проверить результат',()=>dgeWrite(op,true)),
+    rewardButton('К правкам',()=>{s.pending=null;dgeBusy(s,false);box.textContent='Перед повтором сверь изменения в номере.'}));
+  box.scrollIntoView({block:'center'});
+}
+async function dgeWrite(op,check=false){
+  const s=dgSession;
+  if(!s||s.busy||s.loading||(s.pending?s.pending!==op:check))return false;
+  if(s.notesBusy){
+    const edit=s.edit;
+    await s.notesBusy;
+    if(s!==dgSession||s.notesBusy||s.edit!==edit)return false;
+    if(op.kind==='page'||op.kind==='decor'){
+      if(s.edit?.changed()){s.edit.warn('Сохрани или отмени правку перед следующим действием.');return false}
+    }
+    if(edit&&['event','issue'].includes(op.kind)&&!check){
+      const values=edit.values();
+      const expected=op.kind==='event'?[op.body.title,op.body.text]:Object.values(op.body);
+      if(values.some((v,i)=>(edit.key==='column'?v:v.trim())!==expected[i])){
+        edit.warn('Текст изменился. Проверь его и нажми «Сохранить».');return false;
+      }
+    }
+  }
+  if(s!==dgSession||s.busy||dgeNoteBlock(s))return false;
+  const id=s.id;
+  const card=dgePageAt(op.slot),y=card?.getBoundingClientRect().top;
+  s.pending=null;dgeBusy(s,true);
+  try{
+    if(!check){
+      dgeStatus('Сверяю выпуск…',card?.lastElementChild);
+      const current=await dgeRead(id).catch(()=>null);
+      if(s!==dgSession)return false;
+      if(!current){dgeStatus('Не удалось сверить выпуск. Правки не отправлены.',card?.lastElementChild,true);return false}
+      if(!dgeCurrent(s,op,current)){
+        dgeStatus('Выпуск изменился. Правки не отправлены. Скопируй текст и открой номер заново.',card?.lastElementChild,true);return false;
+      }
+      op.before=dgeMovable(current.d.pages);
+      const path=op.kind==='event'?'events/'+op.id+'/text':'issues/'+id+(op.kind==='issue'?'':'/'+op.kind);
+      dgeStatus('Сохраняю…',card?.lastElementChild);
+      op.reply=await agWrite('admin/digest/'+path,op.kind==='issue'?'PUT':'POST',op.body);
+      s.updated=true;
+    }
+    const result=await dgeRead(id).catch(()=>null);
+    if(s!==dgSession)return false;
+    if(!result||!dgeConfirmed(op,result)){dgeUncertain(s,op);return false}
+    dgeTake(s,result);dgEditorRender();
+    const row=dgePageAt(op.slot);
+    if(row&&Number.isFinite(y))dgeStage().scrollTop+=row.getBoundingClientRect().top-y;
+    dgeStatus('Сохранено.',row?.lastElementChild);
+    if(!row)dgeJump(op.slot);
+    return true;
+  }catch{
+    if(s!==dgSession)return false;
+    dgeStatus('Не удалось сохранить. Проверь данные и повтори.',card?.lastElementChild,true);
+    return false;
+  }finally{
+    s.busy=false;
+    if(s===dgSession){
+      dgeClearWait(s);
+      if(!s.pending)dgeBusy(s,false);
+      else repEl('dge-back').disabled=false;
+    }
+  }
 }
 
 async function dgDecorOpen(id){
@@ -28784,6 +29061,8 @@ var dgUpMode = 'decor';
    загрузилось ли и сжалось ли [stated Denis 13.10] */
 var dgUpResult = '';
 function dgDecorPick(slot, mode){
+  if(dgImageUploadBusy||dgSession&&(!dgeEditable(dgSession)||dgeNoteBlock(dgSession)))return;
+  repEl('dg-decor-file').dgSession=dgSession;
   dgDecorSlot = slot;
   dgUpMode = mode || 'decor';
   const f = document.getElementById('dg-decor-file');
@@ -28831,49 +29110,71 @@ var dgImageUploadBusy = false;
 async function dgDecorFile(input){
   const file = input.files && input.files[0];
   if (!file || !dgDecorIssue || dgImageUploadBusy) return;
+  const session=input.dgSession;
+  if(session&&session!==dgSession)return;
+  const controller=new AbortController();
+  if(session)session.upload=controller;
   const ctx = {issue: dgDecorIssue, editor: dgEdId, slot: dgDecorSlot, mode: dgUpMode};
-  const current = () => dgDecorIssue === ctx.issue && dgEdId === ctx.editor && dgDecorSlot === ctx.slot && dgUpMode === ctx.mode;
-  const скажи = function(t, вид){ const el = document.getElementById('dg-decor-state'); if (el && current()) el.textContent = t; dgToast(t, вид); };
+  const current = () => !controller.signal.aborted && dgDecorIssue === ctx.issue && dgEdId === ctx.editor && dgDecorSlot === ctx.slot && dgUpMode === ctx.mode;
+  const скажи = function(t,вид){
+    if(!current())return;
+    if(session){
+      if(session.pending)return;
+      const row=dgePageAt(ctx.slot);
+      dgeStatus(t,row?.lastElementChild);
+    }else dgToast(t,вид);
+  };
   dgImageUploadBusy = true;
+  const timer=setTimeout(()=>controller.abort(),90000);
   try{
     скажи('уменьшаю…');
     const сжатый = await dgShrinkImage(file);
     скажи('заливаю ' + dgKb(сжатый.blob.size) + (сжатый.blob !== file ? ' (было ' + dgKb(file.size) + ')' : '') + '…');
-    const meta = await retPost('/admin/audio-upload-url', { slug: 'dg' + ctx.issue + '-' + Date.now().toString(36), kind: 'digest_decor', ext: сжатый.ext });
-    const put = await fetch(meta.upload_url, { method:'PUT', headers:{ 'Content-Type': meta.content_type }, body: сжатый.blob });
+    if(!current())return;
+    const meta=await agWrite('admin/audio-upload-url','POST',{slug:'dg'+ctx.issue+'-'+crypto.randomUUID(),kind:'digest_decor',ext:сжатый.ext});
+    if(!current())return;
+    if(!stWeb(meta?.public_url)||!stWeb(meta.upload_url)||meta.public_url.length>500||
+        !['image/png','image/jpeg','image/webp'].includes(meta.content_type))throw Error('не получен адрес изображения');
+    const put = await fetch(meta.upload_url, { method:'PUT', redirect:'error',signal:controller.signal,headers:{ 'Content-Type': meta.content_type }, body: сжатый.blob });
     if (!put.ok) throw new Error('хранилище ответило ' + put.status);
-    if (!current()){ dgToast('Редактор переключён — картинка не добавлена.', 'bad'); return; }
+    if(!current())return;
+    clearTimeout(timer);
     const saved = ctx.mode === 'photo_add' || ctx.mode === 'photo_url'
       ? await dgEdPhoto(ctx.slot, ctx.mode === 'photo_add' ? 'add_photo' : 'photo_url', meta.public_url, ctx)
       : await dgDecorSet(ctx.slot, meta.public_url, ctx);
     if (!saved) throw new Error('файл загружен, но изменения выпуска не сохранены');
     dgUpResult = 'Сохранено: ' + dgKb(сжатый.blob.size)
       + (сжатый.blob !== file ? ' — сжато из ' + dgKb(file.size) : ' — файл и так лёгкий, не пересжимали');
-    dgToast(dgUpResult, 'ok');
+    скажи(dgUpResult,'ok');
   }catch(e){ dgUpResult = ''; скажи('Не сохранилось: ' + (e.message || e), 'bad'); }
-  finally{ dgImageUploadBusy = false; }
+  finally{
+    clearTimeout(timer);dgImageUploadBusy=false;
+    if(session&&session.upload===controller){
+      session.upload=null;
+      if(controller.signal.aborted&&session===dgSession)dgeStatus('Загрузка прервана. Выбери файл ещё раз.',dgePageAt(ctx.slot)?.lastElementChild);
+    }
+  }
 }
-async function dgEdPhoto(slot, action, url, ctx){
-  const id = ctx ? ctx.editor : dgEdId;
-  const r = await fetch(API+'/admin/digest/issues/'+id+'/page?x_admin_token='+ADMIN_TOKEN, {
-    method:'POST', headers:{'Content-Type':'application/json'},
-    body: JSON.stringify({slot: slot, action: action, url: url})});
-  const d = await r.json().catch(function(){ return {}; });
-  if (!r.ok) throw new Error(d.detail || ('сервер ответил ' + r.status));
-  if (dgEdId === id) dgEditorOpen(id);
-  return true;
+async function dgEdPhoto(slot,action,url,ctx){
+  const id=ctx?ctx.editor:dgEdId;
+  if(!id||id!==dgEdId)return false;
+  // The backend inserts the contents page after photos have been positioned.
+  const anchor=action==='add_photo'&&slot==='toc'?dgEdPages[dgEdPages.findIndex(p=>p.slot==='toc')-1]?.slot:slot;
+  if(!anchor)return false;
+  return dgeWrite({kind:'page',slot,body:{slot:anchor,action,url}});
 }
-async function dgDecorSet(slot, url, ctx){
-  const id = ctx ? ctx.issue : dgDecorIssue, editor = ctx ? ctx.editor : dgEdId;
+async function dgDecorSet(slot,url,ctx){
+  const id=ctx?ctx.issue:dgDecorIssue,editor=ctx?ctx.editor:dgEdId;
+  if(!id||id!==dgDecorIssue||editor!==dgEdId)return false;
+  if(editor&&!ctx&&!dgeEditable(dgSession))return false;
+  if(editor)return dgeWrite({kind:'decor',slot,body:{slot,url}});
   try{
-    const r = await fetch(API+'/admin/digest/issues/'+id+'/decor?x_admin_token='+ADMIN_TOKEN, {
-      method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ slot: slot, url: url })});
-    const d = await r.json();
-    if (!r.ok) throw new Error(d.detail || ('сервер ответил ' + r.status));
+    const result=await agWrite('admin/digest/issues/'+id+'/decor','POST',{slot,url});
+    if(!result?.ok||!result.decor||(result.decor[slot]||'')!==url)throw Error();
     await dgLoadIssues();
-    if (dgDecorIssue === id && dgEdId === editor){ if (editor) dgEditorOpen(id); else dgDecorOpen(id); }
+    if(dgDecorIssue===id&&!dgEdId)dgDecorOpen(id);
     return true;
-  }catch(e){ if (!ctx) alert('Не сохранилось: ' + (e.message || e)); return false; }
+  }catch{if(!ctx)alert('Не удалось сохранить оформление.');return false}
 }
 
 async function dgSetTheme(id, key){
@@ -28956,6 +29257,15 @@ async function dgDownloadHtml(id){
 }
 
 async function dgOpenPdf(id){
+  const s=dgSession;
+  if(s){
+    if(!dgeEditable(s)||s.pdf)return;
+    if(s.notesBusy)await s.notesBusy;
+    if(s!==dgSession||dgeNoteBlock(s))return;
+    if(s.pdf||!dgeEditable(s))return;
+    s.pdf=true;
+    if(repEl('dg-decor-state').textContent.startsWith('PDF не открылся'))dgeStatus('');
+  }
   const w = window.open('', '_blank');
   /* admin-v196: пустое окно about:blank пугало — пишем, что идёт сборка */
   try { if (w) w.document.write('<meta name="viewport" content="width=device-width,initial-scale=1"><body style="font-family:-apple-system,system-ui,sans-serif;padding:40px 24px;color:#555">Собираю PDF номера — до минуты…</body>'); } catch(_){}
@@ -28963,14 +29273,17 @@ async function dgOpenPdf(id){
     const r = await fetch(API+'/admin/digest/issues/'+id+'/pdf?x_admin_token='+encodeURIComponent(ADMIN_TOKEN));
     if (!r.ok){ const d = await r.json().catch(function(){ return {}; }); throw new Error(d.detail || ('сервер ответил ' + r.status)); }
     const blob = await r.blob();
+    if(await blob.slice(0,5).text()!=='%PDF-')throw Error('сервер не вернул PDF');
+    if(w?.closed)return;
     const url = URL.createObjectURL(blob);
     if (w) w.location = url;
     else { const a = document.createElement('a'); a.href = url; a.download = 'digest-' + id + '.pdf'; document.body.appendChild(a); a.click(); a.remove(); }
     setTimeout(function(){ URL.revokeObjectURL(url); }, 60000);
   } catch(e){
     if (w) w.close();
-    alert('PDF не открылся: ' + (e.message || e));
-  }
+    if(s&&dgSession===s)dgeStatus('PDF не открылся. Попробуй ещё раз.',null,true);
+    else if(!s)alert('PDF не открылся: ' + (e.message || e));
+  }finally{if(s)s.pdf=false}
 }
 
 </script>
@@ -29128,12 +29441,12 @@ async function dgOpenPdf(id){
 </div>
 
 <div class="popup-overlay popup-centered" id="digest-overlay" onclick="if(overlayShouldClose(event,this)) closeDigestPopup()">
-  <div class="popup" style="max-width:760px">
-    <button class="ui-close-control popup-close-x" onclick="closeDigestPopup()" title="Закрыть" aria-label="Закрыть" type="button"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
-    <div class="popup-body" style="padding-top:20px">
-      <div class="popup-section-title" style="margin-top:0">Дайджест</div>
+  <div class="popup" role="dialog" aria-modal="true" aria-labelledby="dge-heading" style="max-width:760px">
+    <div class="popup-section-title" id="dge-heading">Дайджест</div>
+    <button class="popup-close-x" onclick="closeDigestPopup()" title="Закрыть" aria-label="Закрыть" type="button"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
+    <div class="popup-body">
 
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
+      <div class="dge-nav">
         <button class="scroll-btn on" id="dg-tab-issues" onclick="dgTab('issues')">Выпуски</button>
         <button class="scroll-btn" id="dg-tab-feed" onclick="dgTab('feed')">Все записи</button>
         <button class="scroll-btn" id="dg-tab-build" onclick="dgTab('build')">Пульт сборки</button>
@@ -29190,7 +29503,7 @@ async function dgOpenPdf(id){
         <!-- admin-v195: РЕДАКТОР НОМЕРА открывается вместо списка -->
         <div id="dg-editor" style="display:none"></div>
         <div id="dg-issues-home">
-        <div style="font-size:12.5px;opacity:.7;line-height:1.5;margin-bottom:10px">Номер собирается сам из жизни клуба за период. «Править номер» — открыть его полосами и дописать слово от себя, поменять картинки, убрать или переставить полосы.</div>
+        <div class="dge-meta">Открой выпуск, чтобы изменить текст, картинки и порядок полос.</div>
         <button class="action-btn" onclick="dgNewIssueForm()" style="margin-bottom:10px">Завести новый номер</button>
         <div id="dg-new-issue" style="display:none;margin-bottom:12px"></div>
         <div id="dg-issues"><div class="loading">Загрузка...</div></div>
@@ -32207,6 +32520,59 @@ html body #magazine-popup .popup-body .action-btn.popup-save{background:linear-g
 #magazine-popup .mag-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px}
 html body #magazine-popup #magazine-jump{color:#ffac72!important;text-decoration:underline currentColor;text-underline-offset:3px;background:transparent!important;box-shadow:none!important;border:none!important;padding-inline:3px;width:auto}
 html[data-theme=light] body #magazine-popup #magazine-jump{color:#963706!important}
+
+#digest-overlay{bottom:var(--bulk-bar-height,0px);padding:12px;box-sizing:border-box}
+#digest-overlay>.popup{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);align-items:center;gap:14px 16px;padding:14px 0 0;width:100%;max-height:min(90dvh,100%);box-sizing:border-box}
+#digest-overlay .popup-close-x{position:static!important;margin:0 16px 0 0;float:none;min-width:42px;min-height:42px}
+#digest-overlay .popup-body{grid-column:1/-1;min-height:0;align-self:stretch;overflow:auto;overscroll-behavior:contain;padding:4px 16px calc(22px + env(safe-area-inset-bottom));scroll-padding-block:16px;overflow-wrap:anywhere}
+#digest-overlay :is(#dge-heading,.dge-title){font:700 16px/1.35 var(--body);letter-spacing:normal;color:var(--text);text-transform:none;margin:0;min-width:0;overflow-wrap:anywhere}
+#digest-overlay #dge-heading{margin-left:18px}
+#digest-overlay :where(.dge-nav,.dge-stack,.dge-actions,.dge-status,#dg-editor,#dg-issues,#dg-issues-home,.dge-issue){display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0;align-content:start;margin:0}
+#digest-overlay :is(.dge-status,.dge-stack,.dge-text):empty,#digest-overlay:has(#dg-tab-issues.on,#dg-tab-types.on) #dg-days,#digest-overlay.dge-active :is(#dg-announce,#dg-decor){display:none!important}
+#digest-overlay :is(.dge-meta,.dge-text,.dge-status,.dge-label){font:500 14px/1.45 var(--body);color:var(--text);white-space:pre-wrap;overflow-wrap:anywhere;min-width:0;margin:0}
+#digest-overlay :is(.dge-meta,.dge-status){font-size:13px;color:var(--text-dim)}
+#digest-overlay :is(.dge-text,.dge-title,.dge-label){letter-spacing:normal}
+#digest-overlay .dge-label{font-weight:600}
+#digest-overlay .dge-card,#digest-overlay .dge-issue{border:1px solid var(--border)!important;background:var(--stat-bg);padding:14px;box-sizing:border-box;border-radius:16px;margin:0!important}
+#digest-overlay .dge-issue>div{min-width:0;overflow-wrap:anywhere;gap:16px!important;flex-wrap:wrap}
+#digest-overlay .dge-issue>div:first-child span{color:var(--text)!important;opacity:1!important}
+#digest-overlay .dge-issue>div>button{flex:1 1 124px}
+#digest-overlay .dge-issue select{flex:1 1 100%;min-width:0;max-width:100%!important}
+#digest-overlay :is(.dge-nav,#dg-editor,#dg-issues) :is(button,input,textarea,select),#digest-overlay #dg-issues-home>button{box-sizing:border-box;width:100%;min-width:0;max-width:100%;min-height:46px!important;height:auto;margin:0!important;padding:11px 8px 9px;font:600 14px/1.35 var(--body);border-radius:14px;white-space:normal;overflow-wrap:anywhere}
+#digest-overlay :is(.dge-nav,#dg-editor,#dg-issues) :is(button,input,textarea,select):focus-visible,#digest-overlay #dg-issues-home>button:focus-visible{outline:2px solid var(--warm)!important;outline-offset:2px!important}
+#digest-overlay #dg-editor :is(input,textarea){font:500 16px/1.45 var(--body);color:var(--text);border:1px solid var(--border);background:var(--input-bg);resize:vertical;white-space:pre-wrap;padding:10px}
+#digest-overlay #dg-editor button:disabled{opacity:.55}
+#digest-overlay #dg-editor .dge-link{background:transparent!important;box-shadow:none!important;border:none!important;text-decoration:underline currentColor;text-underline-offset:3px;color:#ffad70!important;justify-self:start;width:auto;text-align:left;padding-inline:0}
+html[data-theme=light] #digest-overlay #dg-editor .dge-link{color:#953706!important}
+#digest-overlay .dge-img{width:72px;height:54px;border-radius:10px;display:block;object-fit:cover}
+#digest-overlay .dge-photo{width:100%;height:auto;max-height:260px;object-fit:contain}
+#digest-overlay .dge-entry+.dge-entry{border-top:1px solid var(--border);padding-top:16px}
+#digest-overlay :is(#dg-editor,#dg-issues) .danger{color:#ffaaa6!important}
+html[data-theme=light] #digest-overlay :is(#dg-editor,#dg-issues) .danger{color:#982221!important}
+html body #digest-overlay :is(#dg-editor .dge-primary,#dg-issues button[onclick^="dgEditorOpen"]){background:linear-gradient(110deg,#ff9d59,#fa762c)!important;color:#301a0f!important;border:1px solid #fc8941!important}
+html body #digest-overlay .dge-nav button.on{background:var(--input-bg)!important;color:var(--text)!important;border:1px solid var(--warm)!important;box-shadow:0 0 8px #f8843430!important}
+#digest-overlay #dg-issues-home>details{margin:0!important}
+#digest-overlay .popup-body .dge-nav{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:16px}
+#digest-overlay .popup-body .dge-nav button{padding-inline:3px!important;font-size:13px!important}
+#digest-overlay .popup-body .dge-actions{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+#digest-overlay .dge-actions button:last-child:nth-child(odd){grid-column:1/-1}
+#digest-overlay .popup-body #dg-editor .dge-actions button{padding-inline:2px;font-size:13px;hyphens:auto}
+#digest-overlay #dg-editor .dge-actions:has(.dge-primary){grid-template-columns:1.2fr 1fr}
+#digest-overlay .popup-body .dge-issue{padding:12px!important;margin-bottom:0!important}
+#digest-overlay .popup-body .dge-issue>div>button{flex-basis:108px;padding-inline:5px;font-size:13px}
+@media(min-width:660px){
+ #digest-overlay .popup-body .dge-nav,#digest-overlay .popup-body .dge-actions:has(button:nth-child(4)){grid-template-columns:repeat(4,minmax(0,1fr))}
+ #digest-overlay .popup-body .dge-actions:has(button:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+ #digest-overlay .dge-actions button:last-child:nth-child(3){grid-column:auto}
+}
+html body #digest-overlay .dge-nav button:not(.on){color:var(--text)!important;background:var(--stat-bg)!important;border:1px solid var(--border)!important}
+#digest-overlay :is(#dg-pane-feed>div:has(>#dg-filter),#dg-pane-build>div:first-child,#dg-pane-build>div:nth-child(2)){gap:16px!important;margin-bottom:16px!important}
+#digest-overlay #dg-pane-build>div:first-child{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#digest-overlay #dg-pane-build>div:first-child label{display:flex;flex-direction:column;gap:14px;justify-content:space-between;opacity:1!important;min-width:0}
+#digest-overlay #dg-pane-build>div:first-child .popup-input{margin:0;min-width:0;width:100%;min-height:46px}
+#digest-overlay :is(#dg-pane-feed>div:has(>#dg-filter)>button,#dg-filter,#dg-pane-types>button,#dg-pane-build>.popup-save,#dg-s-issue){min-height:46px!important}
+#digest-overlay :is(#dg-pane-types,#dg-pane-feed)>div:first-child{margin-bottom:16px!important}
+#digest-overlay #dg-pane-build>.popup-save{margin-top:16px;color:#301a0f!important}
 
 #dashboard-settings .dashboard-tool p{margin-top:16px}
 #balances-overlay{bottom:var(--bulk-bar-height,0px)}
