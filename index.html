@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v342 -->
+<!-- FILE_VERSION: admin-v343 -->
 <html lang="ru" data-theme="light">
 <head><script src="admin-theme.js?v=2" data-designs="default layers flow terra mono cassette" data-key="theme" data-attribute="theme"></script>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
@@ -3065,33 +3065,25 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
      renderScreens / openScreenEditor работают без правок. -->
 
 <div class="popup-overlay" id="news-popup-overlay">
-  <div class="popup" id="news-popup">
+  <div class="popup" id="news-popup" role="dialog" aria-modal="true" aria-labelledby="news-heading">
+    <div id="news-heading" class="popup-section-title">Новости</div>
     <button class="ui-close-control popup-close-x" onclick="closeNewsPopup()" title="Закрыть" aria-label="Закрыть" type="button"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
-    <div class="popup-handle"></div>
-    <div class="popup-body" style="padding-top:0">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
-      <div class="popup-section-title" style="margin-top:0;margin-bottom:0">Новости</div>
-    </div>
-    <div style="display:flex;flex-direction:column;gap:8px">
-      <div class="html-toolbar">
-        <button type="button" onclick="applyFormat('news-common','bold')"><b>B</b></button>
-        <button type="button" onclick="applyFormat('news-common','italic')"><i>I</i></button>
-        <button type="button" onclick="applyFormat('news-common','underline')"><u>U</u></button>
-        <button type="button" onclick="applyLinkFormat('news-common')">🔗</button>
-        <button type="button" onclick="insertNewsAppLink('news-common')">В приложение</button>
+    <div class="popup-body">
+      <div class="pay-meta">Сохранение заменит текущую новость в приложении и меню бота. Рассылки не будет.</div>
+      <div id="news-status" class="pay-meta" role="status" tabindex="-1"></div>
+      <button class="action-btn" id="news-reload" onclick="loadNewsIntoPopup()" hidden>Повторить загрузку</button>
+      <div id="news-fields" inert>
+        <div class="pay-name">Общий текст для всех</div>
+        <div id="news-common-tools" class="html-toolbar"></div>
+        <div id="news-common" class="popup-input rich-input" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Общий текст для всех" data-placeholder="Текст новости"></div>
+        <label><input type="checkbox" id="news-urgent"><span>Срочная новость. Общий текст увидят и на экране входа до авторизации.</span></label>
+        <div class="pay-name">Для подписчиков отдельных списков</div>
+        <div id="news-targeted-list"></div>
+        <button class="action-btn" id="news-add" onclick="addNewsTargeted()">Добавить блок для списка</button>
+        <button class="popup-save" id="news-publish" onclick="publishNews()">Сохранить новости</button>
+        <button id="news-delete" class="action-btn danger" onclick="deleteAllNews()">Удалить все новости</button>
+        <button id="news-unflag" class="action-btn" onclick="clearUrgentNews()">Снять срочность со всех новостей</button>
       </div>
-      <div id="news-common" class="popup-input rich-input" contenteditable="true" data-placeholder="Общий текст для всех участников..."></div>
-      <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-dim);padding:2px 2px 4px">
-        <input type="checkbox" id="news-urgent" style="width:16px;height:16px"> Срочная — показать первой в ленте и на экране входа даже неавторизованным
-      </label>
-      <div class="pay-meta">Дополнительные блоки — только для тех, кто состоит в конкретном списке уведомлений</div>
-      <div id="news-targeted-list"></div>
-      <div style="font-size:11px;color:var(--text-faint);line-height:1.45;padding:2px 2px 6px">Здесь текущее состояние новостей. Сохранение публикует всё, что в форме — то, что не менял, останется как есть. Чтобы убрать новость списка, удали её блок крестиком и сохрани.</div>
-      <button class="action-btn" onclick="addNewsTargeted()">+ Добавить блок для списка</button>
-      <button class="popup-save" onclick="publishNews()">Сохранить новости</button>
-      <button class="action-btn danger" onclick="deleteAllNews()">Удалить все новости</button>
-      <button class="action-btn" onclick="clearUrgentNews()">Снять флаг "срочная" со всех новостей</button>
-    </div>
     </div>
   </div>
 </div>
@@ -4285,7 +4277,7 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v342';
+const BUILD_VERSION = 'admin-v343';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -9050,111 +9042,290 @@ document.getElementById('popup').addEventListener('keydown',e=>{
 function openCampaignsPopup(){ document.getElementById('campaigns-popup-overlay').classList.add('open'); }
 function closeCampaignsPopup(){ document.getElementById('campaigns-popup-overlay').classList.remove('open'); }
 
-let newsTargeted=[];
-let newsReady=false;
-
+let newsTargeted=[],newsLists=[],newsReady=false,newsBusy=false,newsSeq=0;
+let newsSaved=null,newsInitial='',newsOrigin=null,newsPending=null;
+const newsEl=id=>document.getElementById('news-'+id);
+const newsOpen=()=>newsEl('popup-overlay').classList.contains('open');
+function newsMessage(text,after){
+  const node=newsEl('status');
+  if(after)after.after(node);else newsEl('reload').before(node);
+  node.textContent=text;
+  if(text)node.scrollIntoView({block:'nearest'});
+}
+function newsLock(){
+  const blocked=!newsReady||newsBusy;
+  newsEl('fields').inert=blocked;
+  const waiting=newsPending&&newsAction(newsPending.path);
+  for(const node of newsEl('fields').children){
+    if(node!==newsEl('status'))node.inert=!!waiting&&node!==waiting;
+  }
+  for(const key of ['publish','delete','unflag']){
+    const b=newsEl(key);
+    b.dataset.label??=b.textContent;
+    b.disabled=blocked||!!waiting&&waiting!==b;
+    b.textContent=b===waiting?'Проверить результат':b.dataset.label;
+  }
+  newsEl('popup').querySelector('.popup-close-x').disabled=newsBusy;
+  newsEl('reload').disabled=newsBusy;
+}
+function newsKeys(e){
+  if(e.isComposing||e.defaultPrevented)return;
+  if(e.key==='Escape'){e.preventDefault();if(!e.repeat)closeNewsPopup();return}
+  if(e.key!=='Tab')return;
+  const items=[...newsEl('popup').querySelectorAll('button:enabled,input:enabled,select:enabled,[contenteditable=true]')]
+    .filter(n=>n.getClientRects().length&&!n.closest('[inert]'));
+  if(!items.length){e.preventDefault();return}
+  if(e.target===(e.shiftKey?items[0]:items.at(-1))){
+    e.preventDefault();(e.shiftKey?items.at(-1):items[0]).focus();
+  }
+}
+function newsRows(data){
+  agRequire(Array.isArray(data)&&data.every(r=>agId(r?.list_id)&&typeof r.name==='string'&&r.name.trim()));
+  agRequire(new Set(data.map(r=>r.list_id)).size===data.length);
+  return data.map(r=>({list_id:r.list_id,name:r.name}));
+}
+function newsSnapshot(d){
+  agRequire(typeof d?.common_text==='string'&&typeof d.urgent==='boolean'&&Array.isArray(d.targeted));
+  agRequire(agId(d.news_id)||(d.news_id==null&&!d.common_text&&!d.targeted.length&&!d.urgent));
+  agRequire(d.targeted.every(t=>agId(t?.list_id)&&typeof t.text==='string'));
+  return {news_id:d.news_id??null,common_text:d.common_text,urgent:d.urgent,
+    targeted:d.targeted.map(t=>({list_id:t.list_id,text:t.text}))};
+}
+function newsRead(path='news/latest'){
+  return admJson(API+'/'+path,{cache:'no-store',signal:rewardSignal()});
+}
+function newsLatest(){return newsRead().then(newsSnapshot)}
+function newsEqual(a,b){return JSON.stringify(a)===JSON.stringify(b)}
+function newsBody(d){return {common_text:d.common_text,urgent:d.urgent,targeted:d.targeted}}
+function newsUrl(raw){
+  try{
+    const url=new URL(raw);
+    return ['https:','http:','tg:','mailto:','tel:'].includes(url.protocol)&&!url.username&&!url.password;
+  }catch{return false}
+}
+function newsMarkup(value){
+  const t=document.createElement('template');t.innerHTML=value;
+  t.content.querySelectorAll('script,style,iframe,object,img,svg,math,template').forEach(n=>n.remove());
+  for(const node of [...t.content.querySelectorAll('*')]){
+    if(!/^(B|STRONG|I|EM|U|S|DEL|STRIKE|BR|DIV|P|A|BLOCKQUOTE|CODE|PRE|UL|OL|LI)$/.test(node.tagName)){
+      node.replaceWith(...node.childNodes);continue;
+    }
+    for(const a of [...node.attributes])if(node.tagName!=='A'||a.name!=='href'||!newsUrl(a.value))node.removeAttribute(a.name);
+    if(node.tagName==='A'&&!node.hasAttribute('href'))node.replaceWith(...node.childNodes);
+  }
+  return t.content.textContent.replace(/[\u200B-\u200D\uFEFF]/g,'').trim()?t.innerHTML.trim():'';
+}
+// Keep accepted markup in untouched blocks, including links generated by the digest.
+function newsOriginal(value,original){
+  return value&&original&&value===newsMarkup(original)?original:value;
+}
+function newsDraft(){
+  return {common_text:newsMarkup(newsEl('common').innerHTML),urgent:newsEl('urgent').checked,
+    targeted:newsTargeted.map((t,i)=>({list_id:t.list_id,text:newsMarkup(newsEl('target-'+i).innerHTML)}))};
+}
+function newsDirty(){return !!newsInitial&&newsInitial!==JSON.stringify(newsDraft())}
 async function openNewsPopup(){
-  document.getElementById('news-popup-overlay').classList.add('open');
+  if(newsOpen())return;
+  newsOrigin=document.activeElement;newsEl('popup-overlay').classList.add('open');
+  document.addEventListener('keydown',newsKeys);
+  newsEl('popup').querySelector('.popup-close-x').focus({preventScroll:true});
+  newsEl('popup').querySelector('.popup-body').scrollTop=0;
   await loadNewsIntoPopup();
 }
-
-// Показываем ТЕКУЩЕЕ состояние новостей, а не пустую форму. Иначе при сохранении
-// в новую запись уходит только то, что набрано сейчас, и блоки по спискам
-// (например книжный клуб) перестают показываться в приложении
-async function loadNewsIntoPopup(){
-  newsReady=false;
-  const listEl = document.getElementById('news-targeted-list');
-  listEl.innerHTML = '<div class="loading">Загрузка...</div>';
-  if(!notificationLists.length){ try{ await loadNotificationLists(); }catch(e){} }
-  try{
-    const response=await fetch(API+'/news/latest');
-    if(!response.ok)throw new Error('HTTP '+response.status);
-    const news=await response.json();
-    document.getElementById('news-common').innerHTML = news.common_text || '';
-    document.getElementById('news-urgent').checked = !!news.urgent;
-    newsTargeted = (news.targeted || []).map(t => ({ list_id: t.list_id, text: t.text || '' }));
-    newsReady=true;
-  }catch(e){
-    listEl.innerHTML='<div class="workflow-guide">Новости не загрузились. Сохранение остановлено, чтобы не затереть существующие блоки. <button class="action-btn" onclick="loadNewsIntoPopup()">Повторить загрузку</button></div>';
-    return;
-  }
-  renderNewsTargeted();
+function closeNewsPopup(){
+  if(!newsOpen()||newsBusy)return;
+  if(newsDirty()&&!confirm('Закрыть редактор и потерять несохранённые изменения?'))return;
+  ++newsSeq;newsReady=false;newsInitial='';newsPending=null;
+  document.removeEventListener('keydown',newsKeys);
+  newsEl('popup-overlay').classList.remove('open');newsOrigin?.focus({preventScroll:true});
 }
-function closeNewsPopup(){ document.getElementById('news-popup-overlay').classList.remove('open'); }
-
+function newsFill(data){
+  newsSaved=data;newsTargeted=data.targeted.map(t=>({...t,original:t.text}));
+  newsEl('common').innerHTML=newsMarkup(data.common_text);
+  newsEl('urgent').checked=data.urgent;
+  renderNewsTargeted();newsInitial=JSON.stringify(newsDraft());
+  newsReady=true;newsPending=null;newsEl('reload').hidden=true;newsLock();
+}
+async function loadNewsIntoPopup(){
+  if(!newsOpen()||newsBusy)return;
+  if(newsDirty()&&!confirm('Загрузить текущую новость с сервера и заменить ваш черновик?'))return;
+  const keepDraft=newsReady;
+  const seq=++newsSeq;
+  newsReady=false;
+  newsEl('reload').textContent='Повторить загрузку';
+  newsEl('fields').hidden=true;newsEl('reload').hidden=true;newsLock();
+  newsMessage('Загружаем новость и списки…');
+  try{
+    const [data,lists]=await Promise.all([newsLatest(),newsRead('notification-lists').then(newsRows)]);
+    if(seq!==newsSeq)return;
+    newsLists=lists;newsMessage('');newsEl('fields').hidden=false;newsFill(data);
+    newsEl('popup').querySelector('.popup-body').scrollTop=0;
+  }catch{
+    if(seq!==newsSeq)return;
+    newsReady=keepDraft;newsEl('fields').hidden=!keepDraft;newsLock();newsEl('reload').hidden=false;
+    newsMessage('Не удалось загрузить новость или списки. Повторите загрузку.');
+  }
+}
+function newsToolbar(tools,field){
+  tools.replaceChildren();
+  const button=(name,text,fn)=>{
+    const b=document.createElement('button');b.type='button';b.textContent=text;b.title=name;
+    b.setAttribute('aria-label',name);b.onmousedown=e=>e.preventDefault();
+    b.onclick=()=>{if(newsReady&&!newsBusy)fn()};tools.append(b);return b;
+  };
+  button('Полужирный','B',()=>applyFormat(field,'bold')).style.fontWeight='800';
+  button('Курсив','I',()=>applyFormat(field,'italic')).style.fontStyle='italic';
+  if(field==='news-common')button('Подчёркнутый','U',()=>applyFormat(field,'underline')).style.textDecoration='underline';
+  button('Вставить ссылку','Ссылка',()=>newsInsertLink(field));
+  button('Ссылка в приложение','В приложение',()=>insertNewsAppLink(field));
+}
+function newsInsertLink(field){
+  const el=document.getElementById(field),sel=window.getSelection();
+  const range=sel.rangeCount&&el.contains(sel.anchorNode)&&el.contains(sel.focusNode)?sel.getRangeAt(0).cloneRange():null;
+  const value=prompt('Вставьте адрес ссылки')?.trim();
+  if(!value)return;
+  if(!newsUrl(value)){alert('Проверьте адрес ссылки.');return}
+  const a=document.createElement('a');a.href=value;a.textContent=range?.toString()||value;
+  el.focus();
+  if(range){range.deleteContents();range.insertNode(a)}else el.append(a);
+  el.dispatchEvent(new Event('input',{bubbles:true}));
+}
 function addNewsTargeted(){
-  // Подставляем список, для которого блока ещё нет — иначе легко случайно
-  // завести два блока на один и тот же список
-  const used = new Set(newsTargeted.map(t => t.list_id));
-  const free = notificationLists.find(l => !used.has(l.list_id));
-  newsTargeted.push({ list_id: (free || notificationLists[0] || {}).list_id || 0, text: '' });
-  renderNewsTargeted();
+  if(!newsReady||newsBusy||!newsLists.length)return;
+  const used=new Set(newsTargeted.map(t=>t.list_id));
+  const free=newsLists.find(l=>!used.has(l.list_id));
+  newsTargeted.push({list_id:free?.list_id||0,text:''});
+  renderNewsTargeted();newsMessage('');
+  newsEl('targeted-list').lastElementChild.querySelector('select').focus();
 }
 function removeNewsTargeted(i){
-  newsTargeted.splice(i,1);
-  renderNewsTargeted();
+  if(!newsReady||newsBusy||!newsTargeted[i])return;
+  if(newsMarkup(newsTargeted[i].text)&&!confirm('Убрать блок из черновика? На экране участников он исчезнет после сохранения.'))return;
+  newsTargeted.splice(i,1);renderNewsTargeted();newsMessage('');newsEl('add').focus();
 }
 function renderNewsTargeted(){
-  const el=document.getElementById('news-targeted-list');
-  el.innerHTML=newsTargeted.map((t,i)=>`
-    <div style="display:flex;flex-direction:column;gap:6px;padding:10px;border:1px solid var(--line);border-radius:12px;margin-bottom:6px">
-      <div style="display:flex;gap:6px">
-        <select style="flex:1;font-size:12px;border-radius:10px;border:1px solid var(--line);background:var(--input-bg);color:var(--text)" onchange="newsTargeted[${i}].list_id=parseInt(this.value)">
-          ${notificationLists.map(l=>`<option value="${l.list_id}" ${l.list_id===t.list_id?'selected':''}>${l.name}</option>`).join('')}
-        </select>
-        <button class="action-btn danger" style="flex:0 0 auto" onclick="removeNewsTargeted(${i})">✕</button>
-      </div>
-      <div class="html-toolbar">
-        <button type="button" onclick="applyFormat('news-target-${i}','bold')"><b>B</b></button>
-        <button type="button" onclick="applyFormat('news-target-${i}','italic')"><i>I</i></button>
-        <button type="button" onclick="applyLinkFormat('news-target-${i}')">🔗</button>
-        <button type="button" onclick="insertNewsAppLink('news-target-${i}')">В приложение</button>
-      </div>
-      <div id="news-target-${i}" class="popup-input rich-input" style="min-height:50px" contenteditable="true" data-placeholder="Текст для этого списка..." oninput="newsTargeted[${i}].text=this.innerHTML">${t.text}</div>
-    </div>`).join('');
+  const list=newsEl('targeted-list');list.replaceChildren();
+  newsEl('add').disabled=!newsLists.length;
+  newsEl('add').textContent=newsLists.length?'Добавить блок для списка':'Нет доступных списков';
+  newsTargeted.forEach((t,i)=>{
+    const card=document.createElement('article'),id='news-target-'+i;
+    card.innerHTML='<header><select aria-label="Список уведомлений"></select><button class="action-btn danger" type="button" aria-label="Убрать блок"></button></header>'
+      +'<div class="html-toolbar"></div><div class="popup-input rich-input" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="Текст для списка"></div>';
+    const sel=card.querySelector('select'),editor=card.querySelector('.rich-input'),remove=card.querySelector('button');
+    remove.append(newsEl('popup').querySelector('.popup-close-x svg').cloneNode(true));
+    remove.onclick=()=>removeNewsTargeted(i);
+    if(!newsLists.some(l=>l.list_id===t.list_id))sel.add(new Option(t.list_id?'Список недоступен · '+t.list_id:'Выберите список',t.list_id));
+    for(const l of newsLists)sel.add(new Option(l.name,l.list_id));
+    sel.value=String(t.list_id);
+    const sync=()=>{
+      t.list_id=Number(sel.value);sel.title=sel.selectedOptions[0].textContent;
+      editor.setAttribute('aria-label','Текст для списка '+sel.title);
+    };
+    sel.onchange=sync;sync();editor.id=id;editor.innerHTML=newsMarkup(t.text);
+    editor.oninput=()=>{t.text=editor.innerHTML};
+    newsToolbar(card.querySelector('.html-toolbar'),id);
+    list.append(card);
+  });
 }
-
-async function publishNews(){
-  if(!newsReady){alert("Сначала загрузи текущие новости — нажми «Повторить загрузку».");return;}
-  const common_text = document.getElementById('news-common').innerHTML.trim();
-  const targeted = newsTargeted.filter(t => (t.text||'').trim());
-  // Общий текст больше не обязателен — иначе нельзя обновить новость только
-  // для книжного клуба, не трогая общую
-  if(!common_text && !targeted.length){
-    alert('Нечего сохранять — напиши общий текст или текст хотя бы для одного списка');
+function newsConflict(){
+  newsPending=null;newsEl('reload').hidden=false;
+  newsMessage('Новость или списки уже изменились. Ваш черновик остался в форме. Сверьте его перед загрузкой новой версии.');
+  newsEl('reload').textContent='Загрузить текущую версию';
+}
+function newsAction(path){
+  return newsEl(path==='news'?'publish':path==='news/all'?'delete':'unflag');
+}
+async function newsCheckResult(){
+  const {path,body,receipt}=newsPending;
+  const current=await newsLatest().catch(()=>null);
+  const action=newsAction(path);
+  const old=newsSaved;
+  if(current&&path==='news'&&current.news_id&&current.news_id!==old.news_id&&newsEqual(newsBody(current),body)
+    &&(!receipt?.id||receipt.id===current.news_id)){
+    newsFill(current);
+    newsMessage(receipt?.status==='ok'&&receipt.id===current.news_id?'Новость сохранена.':'На сервере уже опубликована эта версия.',action);return;
+  }
+  if(current&&path!=='news'&&!current.urgent){
+    const urgent=await newsRead('news/urgent').catch(()=>null);
+    if(urgent?.text===null){
+      if(path==='news/all'&&!current.news_id){
+        newsFill(current);newsMessage('Новости удалены.',action);return;
+      }
+      if(path==='news/urgent'&&newsEqual({...old,urgent:false},current)){
+        newsSaved=current;newsEl('urgent').checked=false;
+        newsInitial=JSON.stringify({...JSON.parse(newsInitial),urgent:false});
+        newsPending=null;newsEl('reload').hidden=true;newsMessage('Срочность снята. Тексты сохранены в форме.',action);return;
+      }
+    }
+  }
+  if(current&&!newsEqual(current,old)){newsConflict();return}
+  if(!current||receipt?.status==='ok'){
+    newsEl('reload').hidden=false;newsEl('reload').textContent='Загрузить текущую версию';
+    newsMessage('Не удалось подтвердить результат. Следующее нажатие только проверит состояние без повторной отправки.',action);
     return;
   }
-  if(!confirm('Сохранить новости? В приложении покажется всё, что сейчас в форме.')) return;
-  try{
-    const r=await fetch(API+'/news?x_admin_token='+ADMIN_TOKEN,{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({common_text, targeted, urgent:document.getElementById('news-urgent').checked})
-    });
-    if(!r.ok){ alert('Ошибка сохранения'); return; }
-    // Не чистим форму, а перечитываем — видно, что реально записалось
-    await loadNewsIntoPopup();
-    alert('Сохранено');
-  }catch(e){ alert('Ошибка соединения'); }
+  newsPending=null;newsEl('reload').hidden=true;
+  newsMessage('Изменение не подтверждено. На сервере прежняя версия. Перед повтором проверьте данные.',action);
 }
-
+async function newsWrite(path,body,question){
+  if(!newsReady||newsBusy||!newsOpen())return;
+  if(!newsPending&&!confirm(question))return;
+  const action=newsAction(path);
+  newsBusy=true;newsLock();
+  try{
+    if(newsPending){await newsCheckResult();return}
+    const [current,lists]=await Promise.all([newsLatest(),path==='news'?newsRead('notification-lists').then(newsRows):null]).catch(()=>[]);
+    if(!current){newsMessage('Не удалось сверить текущие данные. Изменения не отправлены.',action);return}
+    if(!newsEqual(newsSaved,current)||(lists&&!newsEqual(lists,newsLists))){newsConflict();return}
+    const receipt=await agWrite(path,body?'POST':'DELETE',body);
+    newsPending={path,body,receipt};
+    await newsCheckResult();
+  }catch{
+    newsMessage(newsPending?'Не удалось проверить результат. Повторите проверку.':'Сервер отклонил запрос. Проверьте данные перед повтором.',action);
+  }finally{
+    newsBusy=false;newsLock();
+    if(document.activeElement===document.body)action.focus({preventScroll:true});
+  }
+}
+async function publishNews(){
+  if(!newsReady||newsBusy)return;
+  if(newsPending)return newsWrite('news');
+  const body=newsDraft(),action=newsEl('publish');
+  if(body.targeted.some(t=>!t.text||!newsLists.some(l=>l.list_id===t.list_id))){
+    newsMessage('Выберите доступный список и заполните текст каждого блока или уберите ненужный блок.',action);return;
+  }
+  if(!body.common_text&&!body.targeted.length){newsMessage('Введите общий текст или добавьте блок для списка.',action);return}
+  if(!newsDirty()){newsMessage('Изменений нет.',action);return}
+  const duplicate=new Set(body.targeted.map(t=>t.list_id)).size!==body.targeted.length;
+  const warnings=[];
+  if(duplicate)warnings.push('У одного списка несколько блоков.');
+  if(body.urgent)warnings.push(body.common_text?'Общий текст увидят и до авторизации.':'Общий текст пуст. Срочная новость не покажет текст на экране входа.');
+  else if(newsSaved.urgent)warnings.push('У прежних новостей срочность останется. Её можно снять отдельной кнопкой.');
+  if(newsSaved.common_text&&!body.common_text)warnings.push('Общий текст исчезнет.');
+  body.common_text=newsOriginal(body.common_text,newsSaved.common_text);
+  body.targeted.forEach((t,i)=>{t.text=newsOriginal(t.text,newsTargeted[i].original)});
+  await newsWrite('news',body,[...warnings,'Заменить текущую новость содержимым формы без рассылки?'].join(' '));
+}
 async function clearUrgentNews(){
-  if(!confirm('Снять флаг "срочная" со всех новостей? Сами новости не удаляются.')) return;
-  try{
-    const r=await fetch(API+'/news/urgent?x_admin_token='+ADMIN_TOKEN,{method:'DELETE'});
-    if(!r.ok){ alert('Ошибка'); return; }
-    alert('Флаг "срочная" снят со всех новостей');
-  }catch(e){ alert('Ошибка соединения'); }
+  await newsWrite('news/urgent',null,'Снять срочность со всех новостей? Текст новости и черновика останется.');
 }
-
 async function deleteAllNews(){
-  if(!confirm('Удалить ВСЕ новости без возможности восстановить?')) return;
-  try{
-    const r=await fetch(API+'/news/all?x_admin_token='+ADMIN_TOKEN,{method:'DELETE'});
-    if(!r.ok){ alert('Ошибка удаления'); return; }
-    alert('Все новости удалены');
-  }catch(e){ alert('Ошибка соединения'); }
+  await newsWrite('news/all',null,'Удалить ВСЕ новости без возможности восстановления?'+(newsDirty()?' Несохранённые правки тоже будут удалены.':''));
 }
+newsToolbar(newsEl('common-tools'),'news-common');
+newsEl('popup-overlay').addEventListener('click',e=>{
+  if(overlayShouldClose(e,newsEl('popup-overlay')))closeNewsPopup();
+});
+newsEl('fields').addEventListener('input',()=>{
+  if(!newsPending&&newsEl('reload').hidden)newsMessage('');
+});
+newsEl('fields').addEventListener('paste',e=>{
+  if(!e.target.closest('.rich-input'))return;
+  e.preventDefault();
+  const html=e.clipboardData?.getData('text/html');
+  if(html)document.execCommand('insertHTML',false,newsMarkup(html));
+  else document.execCommand('insertText',false,e.clipboardData?.getData('text/plain')||'');
+});
 
 function openStreamsPopup(){
   document.getElementById('streams-popup-overlay').classList.add('open');
@@ -28779,7 +28950,7 @@ function initDashboardNavigation(){
  const schedule=document.querySelector('#sched-tab-oneoff').closest('.popup-body');
  dashboardGuide(schedule,'Как добавить встречу','Разовая встреча: укажи дату, время по Москве и название, затем сохрани. Для еженедельного занятия выбери «Каждую неделю». Запись в календаре сама не запускает трансляцию и не отправляет рассылку. Для этого открой пульт эфира.');
  dashboardGuide(document.querySelector('#campaigns-popup .popup-body'),'Отправка разового сообщения','1. Выбери аудиторию. 2. Укажи текст и ссылку. 3. Проверь список получателей и подтверди отправку. Кнопка создания сразу отправляет сообщение. Для проведения эфира используй раздел «Эфиры и расписание».');
- dashboardGuide(document.getElementById('news-popup-overlay')?.querySelector('.popup-body'),'Новость на главном экране','Общий текст видят все. Тематические блоки видны подписчикам выбранных уведомлений. Добавляй ссылки на лекции, игры и дайджест через «Ссылки в приложение». Сохранение новости обновляет экран, отдельную рассылку создавай в «Разовой рассылке».');
+
  dashboardGuide(document.getElementById('manual-section')?.querySelector('.card'),'Учёт переводов','Сначала получи перевод, затем выдай «Ссылку за перевод» в разделе участников. При продлении нажми «Оплатил» только после получения денег. Подписки Prodamus обновляются автоматически.');
  // Persistent labels distinguish the two controls even when both are selects.
  [['ev-cls','Вид занятия'],['ev-kind','Формат встречи'],['live-admin-event','Трансляция Kinescope'],['camp-list','Кому отправить'],['camp-flow','Что отправить']].forEach(([id,label])=>{
@@ -30318,6 +30489,37 @@ html:not([data-admin-design]) #live-popup-overlay #ev-stage-4 #ev-att-all:enable
 #live-popup-overlay #ev-stage-4 .att-actions #ev-att-all:disabled{background:var(--line)!important;color:inherit!important}
 #live-popup-overlay #ev-stage-4 #ev-att-list{font-size:14px;line-height:1.45;overflow-wrap:anywhere}
 #live-popup-overlay #ev-stage-4 #ev-att-title{font:500 14px/1.45 var(--body);letter-spacing:normal}
+
+#news-popup-overlay #news-popup{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);align-items:center;gap:14px 16px;padding:14px 0 0}
+#news-popup-overlay #news-popup .popup-close-x{position:static!important;margin:0 16px 0 0;float:none;min-width:42px;min-height:42px}
+#news-popup #news-heading{font:700 16px/1.35 var(--body);letter-spacing:normal;color:var(--text);text-transform:none;margin:0 0 0 18px}
+#news-popup .popup-body{grid-column:1/-1;min-height:0;align-self:stretch;overflow:auto;overscroll-behavior:contain;padding:4px 18px calc(22px + env(safe-area-inset-bottom));scroll-padding-block:12px}
+#news-popup :is(.popup-body,#news-fields,#news-targeted-list,article){display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:max-content;align-content:start;gap:16px;min-width:0;overflow-wrap:anywhere}
+#news-popup .popup-body :is(.pay-meta,.pay-name){margin:0;white-space:normal;overflow:visible;font:500 14px/1.45 var(--body);color:var(--text-dim)}
+#news-popup .popup-body .pay-name{font-weight:700;color:var(--text)}
+#news-popup .popup-body :is(button,select,.rich-input){margin:0!important;min-width:0;max-width:100%;min-height:46px;font:600 14px/1.35 var(--body);white-space:normal;overflow-wrap:anywhere;padding:10px 12px}
+#news-popup .popup-body .rich-input{height:auto;min-height:68px;max-height:42vh;overflow:auto;white-space:pre-wrap;font:400 14px/1.5 var(--body);resize:vertical}
+#news-popup .rich-input a{color:var(--warm)!important;text-decoration:underline currentColor!important;text-underline-offset:3px}
+html[data-theme="light"]:not([data-admin-design]) #news-popup .rich-input a{color:#a33b08!important}
+html[data-theme="dark"]:not([data-admin-design]) #news-popup .rich-input a{color:#ff9a59!important}
+#news-popup :is(button,input,select,.rich-input):focus-visible{outline:2px solid var(--warm);outline-offset:2px}
+#news-popup article{padding:14px;border:1px solid var(--border);border-radius:16px}
+#news-popup :is(.html-toolbar,header,label){display:flex;align-items:center;gap:16px;margin:0;min-width:0}
+#news-popup .html-toolbar{flex-wrap:wrap}
+#news-popup .html-toolbar button,#news-popup header button{display:grid;place-items:center;min-width:44px;min-height:46px;padding:8px 10px}
+#news-popup header button{flex:none}
+#news-popup header select{flex:1;background:var(--input-bg);color:var(--text);border:1px solid var(--border);border-radius:12px;padding-right:24px}
+#news-popup label{min-height:46px;font:500 14px/1.45 var(--body);cursor:pointer}
+#news-popup label input{height:22px;width:22px;flex:none;margin:0 4px;accent-color:var(--warm)}
+#news-popup .popup-body :is(#news-targeted-list:empty,#news-status:empty,[hidden]){display:none!important}
+#news-popup #news-fields[inert]{opacity:.64}
+#news-popup #news-status{color:var(--text)}
+html:not([data-admin-design]) #news-popup #news-publish:enabled{color:#301807!important;background:linear-gradient(120deg,#ffad69,#ff782a)!important}
+#news-popup article header{padding:0;align-items:flex-start}
+#news-popup article header select{height:auto!important;min-height:46px!important}
+#news-popup .popup-body :is(header,.html-toolbar) button{min-width:44px;padding:8px 10px}
+#news-popup .popup-body [inert] button{cursor:default}
+#news-popup .popup-body #news-publish:disabled{background:var(--stat-bg)!important;color:var(--text)!important}
 
 #cl-popup-overlay .popup{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);align-items:center;gap:14px 16px;max-width:620px;padding:14px 0 0}
 #cl-popup-overlay .popup .popup-close-x{position:static!important;margin:0 16px 0 0;float:none;width:42px;height:42px}
