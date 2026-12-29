@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v343 -->
+<!-- FILE_VERSION: admin-v344 -->
 <html lang="ru" data-theme="light">
 <head><script src="admin-theme.js?v=2" data-designs="default layers flow terra mono cassette" data-key="theme" data-attribute="theme"></script>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
@@ -3165,21 +3165,27 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
 </div>
 
 <div class="popup-overlay" id="streams-popup-overlay">
-  <div class="popup" id="streams-popup">
+  <div class="popup" id="streams-popup" role="dialog" aria-modal="true" aria-labelledby="stream-heading">
+    <div id="stream-heading" class="popup-section-title">Потоки лекций</div>
     <button class="ui-close-control popup-close-x" onclick="closeStreamsPopup()" title="Закрыть" aria-label="Закрыть" type="button"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
-    <div class="popup-handle"></div>
-    <div class="popup-body" style="padding-top:0">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
-      <div class="popup-section-title" style="margin-top:0;margin-bottom:0">Потоки</div>
-    </div>
-    <div style="display:flex;flex-direction:column;gap:8px">
-      <input class="popup-input" type="text" id="stream-key" placeholder="Ключ потока (напр. sales_p03) — совпадает с началом slug лекций" style="margin-bottom:0">
-      <input class="popup-input" type="text" id="stream-title" placeholder="Название потока" style="margin-bottom:0">
-      <textarea class="popup-input" id="stream-description" rows="2" placeholder="Общее описание потока..." style="margin-bottom:0;resize:vertical"></textarea>
-      <input class="popup-input" type="text" id="stream-image" placeholder="Ссылка на обложку (картинка)" style="margin-bottom:0">
-      <button class="popup-save" onclick="saveStream()">Сохранить поток</button>
-    </div>
-    <div id="streams-list" style="margin-top:14px"></div>
+    <div class="popup-body">
+      <div id="stream-fields" hidden>
+        <label><span>Ключ · начало адреса лекций</span>
+          <input class="popup-input" id="stream-key" type="text" placeholder="Например, sales_p03" spellcheck="false" autocapitalize="off"></label>
+        <label><span>Название потока</span>
+          <input class="popup-input" id="stream-title" type="text"></label>
+        <label><span>Описание</span>
+          <textarea class="popup-input" id="stream-description" rows="2"></textarea></label>
+        <label><span>Ссылка на обложку</span>
+          <input class="popup-input" id="stream-image" type="text" inputmode="url" spellcheck="false" autocapitalize="off"></label>
+        <div id="stream-actions">
+          <button class="popup-save" id="stream-save" onclick="saveStream()">Создать поток</button>
+          <button class="action-btn" id="stream-cancel" hidden>Отменить</button>
+        </div>
+      </div>
+      <div id="stream-status" class="pay-meta" role="status" tabindex="-1"></div>
+      <button class="action-btn" id="stream-retry" hidden>Повторить загрузку</button>
+      <div id="streams-list"></div>
     </div>
   </div>
 </div>
@@ -4277,7 +4283,7 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v343';
+const BUILD_VERSION = 'admin-v344';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -9327,68 +9333,226 @@ newsEl('fields').addEventListener('paste',e=>{
   else document.execCommand('insertText',false,e.clipboardData?.getData('text/plain')||'');
 });
 
+const streamEl=name=>document.getElementById('stream-'+name);
+const streamOverlay=document.getElementById('streams-popup-overlay');
+const streamList=document.getElementById('streams-list');
+const streamFields={stream_key:'key',title:'title',description:'description',image_url:'image'};
+let streamRows=null,streamEditing=null,streamInitial={},streamOrigin=null;
+let streamSeq=0,streamBusy=false,streamPending=null;
+const streamsOpen=()=>streamOverlay.classList.contains('open');
+const streamReady=()=>streamsOpen()&&streamRows&&!streamBusy&&!streamPending;
+function streamValues(){
+  return Object.fromEntries(Object.entries(streamFields).map(([field,id])=>[field,streamEl(id).value]));
+}
+function streamDirty(){
+  const values=streamValues();
+  return Object.keys(streamFields).some(key=>values[key]!==streamInitial[key]);
+}
+function streamDiscard(){
+  return !streamDirty()||confirm('Сбросить несохранённые изменения потока?');
+}
+function streamForm(row){
+  streamEditing=row;
+  for(const [field,id] of Object.entries(streamFields))streamEl(id).value=row?.[field]??'';
+  // Store the actual field values. Textareas normalize newlines on assignment.
+  streamInitial=streamValues();
+  streamEl('key').disabled=!!row;
+  streamEl('save').textContent=row?'Сохранить изменения':'Создать поток';
+  streamEl('cancel').hidden=!row;
+}
+function streamNotice(text){
+  const node=streamEl('status');node.textContent=text;
+  if(text)node.scrollIntoView({block:'nearest'});
+}
+function streamLock(){
+  const blocked=!!streamPending||streamBusy;
+  streamEl('fields').hidden=!streamRows;
+  streamEl('save').disabled=!streamReady();
+  streamEl('cancel').disabled=blocked;
+  for(const id of Object.values(streamFields))streamEl(id).readOnly=blocked;
+  for(const button of streamList.querySelectorAll('button'))button.disabled=blocked;
+  streamOverlay.querySelector('.popup-close-x').disabled=streamBusy;
+  streamEl('retry').disabled=streamBusy;
+}
+function streamKeys(e){
+  if(e.defaultPrevented||e.isComposing)return;
+  if(e.key==='Escape'){e.preventDefault();if(!e.repeat)closeStreamsPopup();return}
+  if(e.key!=='Tab')return;
+  const items=[...streamOverlay.querySelectorAll('button:enabled,input:enabled,textarea:enabled')].filter(n=>n.getClientRects().length);
+  if(!items.length){e.preventDefault();return}
+  if(e.target===(e.shiftKey?items[0]:items.at(-1))){
+    e.preventDefault();(e.shiftKey?items.at(-1):items[0]).focus();
+  }
+}
 function openStreamsPopup(){
-  document.getElementById('streams-popup-overlay').classList.add('open');
+  if(streamsOpen())return;
+  streamOrigin=document.activeElement;streamPending=streamRows=null;streamForm(null);
+  streamList.replaceChildren();streamOverlay.classList.add('open');
+  document.addEventListener('keydown',streamKeys);
+  streamOverlay.querySelector('.popup-body').scrollTop=0;
+  streamOverlay.querySelector('.popup-close-x').focus({preventScroll:true});
   loadStreamsList();
 }
-function closeStreamsPopup(){ document.getElementById('streams-popup-overlay').classList.remove('open'); }
-
+function closeStreamsPopup(){
+  if(!streamsOpen()||streamBusy||!streamDiscard())return;
+  ++streamSeq;document.removeEventListener('keydown',streamKeys);
+  streamOverlay.classList.remove('open');streamOrigin?.focus({preventScroll:true});
+}
+function streamCatalogue(items){
+  agRequire(Array.isArray(items));
+  const seen=new Set();
+  return items.map(row=>{
+    agRequire(typeof row?.stream_key==='string'&&row.stream_key.trim()&&!seen.has(row.stream_key)
+      &&typeof row.title==='string'&&['description','image_url'].every(k=>row[k]===null||typeof row[k]==='string'));
+    seen.add(row.stream_key);
+    return {stream_key:row.stream_key,title:row.title,description:row.description??'',image_url:row.image_url??''};
+  });
+}
+function streamRead(){
+  return admJson(API+'/streams',{cache:'no-store',signal:rewardSignal()}).then(streamCatalogue);
+}
+function streamRender(rows){
+  streamRows=rows;streamList.replaceChildren();
+  if(!rows.length)streamList.textContent='Потоков пока нет.';
+  for(const row of rows){
+    const card=document.createElement('div');card.className='pay-item';
+    card.innerHTML='<div class="pay-name"></div><div class="pay-meta"></div><div><button class="action-btn">Изменить</button><button class="action-btn danger">Удалить</button></div>';
+    card.children[0].textContent=row.title;card.children[1].textContent=row.stream_key;
+    const [edit,remove]=card.querySelectorAll('button');
+    edit.onclick=()=>editStream(row);remove.onclick=()=>deleteStream(row.stream_key);
+    for(const b of [edit,remove])b.setAttribute('aria-label',b.textContent+' · '+row.title+' · '+row.stream_key);
+    streamList.append(card);
+  }
+  streamLock();
+}
 async function loadStreamsList(){
-  const el=document.getElementById('streams-list');
-  el.innerHTML='<div class="loading">Загрузка...</div>';
+  if(!streamsOpen()||streamBusy)return;
+  const seq=++streamSeq;
+  streamEl('retry').hidden=true;streamLock();
+  streamNotice(streamPending?'Проверяем результат…':'Загружаем потоки…');
+  const rows=await streamRead().catch(()=>null);
+  if(seq!==streamSeq)return;
+  if(!rows){
+    const retry=streamEl('retry');
+    retry.hidden=false;retry.textContent=streamPending?'Проверить результат':'Повторить загрузку';
+    streamNotice(streamPending?'Результат не подтверждён. Проверка не повторит отправку.':'Не удалось загрузить список потоков.');
+    return;
+  }
+  if(streamPending){streamReconcile(rows);return}
+  streamNotice('');streamRender(rows);
+}
+function editStream(row){
+  if(!streamReady()||!streamRows.includes(row))return;
+  if(row!==streamEditing){
+    if(!streamDiscard())return;
+    streamForm(row);
+  }
+  streamNotice('');streamEl('title').focus();streamOverlay.querySelector('.popup-body').scrollTop=0;
+}
+function streamValidPath(key){
+  return !!key&&key!=='.'&&key!=='..'&&!/[\/\\\u0000-\u001f]/.test(key);
+}
+function streamPatch(input,initial,editing){
+  const patch={};
+  for(const field of Object.keys(streamFields)){
+    if(editing&&(field==='stream_key'||input[field]===initial[field]))continue;
+    const value=input[field].trim();
+    if(!editing||value!==initial[field])patch[field]=value;
+  }
+  return patch;
+}
+function streamProblem(patch){
+  if('stream_key' in patch&&(!streamValidPath(patch.stream_key)||patch.stream_key.includes('%')||Array.from(patch.stream_key).length>50))
+    return 'Укажите ключ до 50 символов без косых черт и знака процента. Например, sales_p03.';
+  if('title' in patch&&(!patch.title||Array.from(patch.title).length>300))return 'Укажите название от 1 до 300 символов.';
+  if(patch.image_url){
+    const url=patch.image_url;
+    if(/^data:image\/[a-z0-9.+-]+;base64,[a-z0-9+/=\s]+$/i.test(url)||/^(?:\/(?!\/)|(?:\.\/)?images\/)\S+/.test(url))return '';
+    try{if(/^https?:\/\//i.test(url)&&new URL(url).hostname)return ''}catch{}
+    return 'Проверьте ссылку на обложку или оставьте поле пустым.';
+  }
+  return '';
+}
+function streamMatches(row,patch){
+  return !!row&&Object.keys(patch).every(k=>row[k]===patch[k]);
+}
+function streamConflict(action,current){
+  const {method,original,patch}=action;
+  if(method==='POST')return current?'Такой ключ уже есть. Выберите другой или откройте существующий поток.':'';
+  if(!current)return 'Потока больше нет. Список обновлён.';
+  const fields=method==='DELETE'?Object.keys(original):Object.keys(patch);
+  if(fields.some(k=>current[k]!==original[k]))return 'Поток изменён в другом окне. Проверьте обновлённый список. Изменения не отправлены.';
+  return '';
+}
+function streamReconcile(rows){
+  const {method,key,patch,original}=streamPending;
+  const current=rows.find(r=>r.stream_key===key);
+  const deleting=method==='DELETE';
+  const ok=deleting?!current:streamMatches(current,patch);
+  streamPending=null;
+  if(ok&&(!deleting||streamEditing?.stream_key===key))streamForm(null);
+  streamRender(rows);
+  if(!ok){
+    streamNotice('Изменение не подтверждено. Проверьте обновлённый список перед повтором.');
+    return;
+  }
+  streamNotice(deleting?'Поток «'+original.title+'» удалён. Лекции остались в библиотеке.':
+    (method==='POST'?'Поток создан. ':'Изменения сохранены. ')+current.title);
+}
+async function streamWrite(action){
+  if(!streamReady())return;
+  const {key,method,patch}=action;
+  if(!streamValidPath(key)){streamNotice('Не удалось определить адрес потока. Изменения не отправлены.');return}
+  streamBusy=true;streamLock();streamNotice('Сверяем список потоков…');
   try{
-    const streams=await fetch(API+'/streams').then(r=>r.json());
-    if(!streams.length){ el.innerHTML='<div class="pay-meta">Потоков пока нет</div>'; return; }
-    el.innerHTML=streams.map(s=>`
-      <div class="pay-item">
-        <div style="flex:1">
-          <div class="pay-name">${s.title}</div>
-          <div class="pay-meta">${s.stream_key}</div>
-        </div>
-        <button class="action-btn" onclick="editStream(JSON.parse(${jsArg(JSON.stringify(s))}))">Изм.</button>
-        <button class="action-btn danger" onclick="deleteStream('${s.stream_key}')">Удл.</button>
-      </div>`).join('');
-  }catch(e){ el.innerHTML='<div class="pay-meta">Ошибка загрузки</div>'; }
+    const rows=await streamRead().catch(()=>null);
+    if(!rows){streamNotice('Не удалось сверить список. Изменения не отправлены.');return}
+    const current=rows.find(r=>r.stream_key===key);
+    const conflict=streamConflict(action,current);
+    if(conflict){streamRender(rows);streamNotice(conflict);return}
+    streamNotice(method==='DELETE'?'Удаляем поток…':'Сохраняем поток…');
+    const path=method==='POST'?'streams':'streams/'+encodeURIComponent(key);
+    await agWrite(path,method,patch);
+    // The write endpoint has no record in its response. Verify once by key, even after a lost reply.
+    streamPending=action;
+    const actual=await streamRead().catch(()=>null);
+    if(actual)streamReconcile(actual);
+    else{
+      streamEl('retry').hidden=false;streamEl('retry').textContent='Проверить результат';
+      streamNotice('Результат не подтверждён. Проверьте состояние без повторной отправки.');
+    }
+  }catch{
+    streamNotice(method==='DELETE'?'Сервер отклонил удаление.':'Сервер отклонил сохранение. Черновик остался в форме.');
+  }finally{
+    streamBusy=false;streamLock();
+    if(document.activeElement===document.body)(streamPending?streamEl('retry'):streamEl('status')).focus({preventScroll:true});
+  }
 }
-
-function editStream(s){
-  document.getElementById('stream-key').value=s.stream_key;
-  document.getElementById('stream-key').disabled=true;
-  document.getElementById('stream-title').value=s.title;
-  document.getElementById('stream-description').value=s.description||'';
-  document.getElementById('stream-image').value=s.image_url||'';
-}
-
 async function saveStream(){
-  const stream_key=document.getElementById('stream-key').value.trim();
-  const title=document.getElementById('stream-title').value.trim();
-  const description=document.getElementById('stream-description').value.trim();
-  const image_url=document.getElementById('stream-image').value.trim();
-  if(!stream_key || !title){ alert('Заполни ключ и название'); return; }
-  const isEdit=document.getElementById('stream-key').disabled;
-  try{
-    const r=await fetch(API+'/streams'+(isEdit?'/'+stream_key:'')+'?x_admin_token='+ADMIN_TOKEN,{
-      method:isEdit?'PUT':'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify(isEdit?{title,description,image_url}:{stream_key,title,description,image_url})
-    });
-    if(!r.ok){ alert('Ошибка сохранения'); return; }
-    document.getElementById('stream-key').value='';
-    document.getElementById('stream-key').disabled=false;
-    document.getElementById('stream-title').value='';
-    document.getElementById('stream-description').value='';
-    document.getElementById('stream-image').value='';
-    loadStreamsList();
-  }catch(e){ alert('Ошибка соединения'); }
+  if(!streamReady())return;
+  const patch=streamPatch(streamValues(),streamInitial,!!streamEditing);
+  const problem=streamProblem(patch);
+  if(problem){streamNotice(problem);return}
+  if(!Object.keys(patch).length){streamNotice('Изменений нет.');return}
+  await streamWrite({method:streamEditing?'PUT':'POST',key:streamEditing?.stream_key??patch.stream_key,original:streamEditing,patch});
 }
-
 async function deleteStream(key){
-  if(!confirm('Удалить поток "'+key+'"? Сами лекции не удалятся.')) return;
-  try{
-    await fetch(API+'/streams/'+key+'?x_admin_token='+ADMIN_TOKEN,{method:'DELETE'});
-    loadStreamsList();
-  }catch(e){ alert('Ошибка соединения'); }
+  if(!streamReady())return;
+  const original=streamRows.find(s=>s.stream_key===key);
+  if(!original)return;
+  const draft=key===streamEditing?.stream_key&&streamDirty()?' Несохранённые правки этого потока будут потеряны.':'';
+  if(!confirm('Удалить поток «'+original.title+'» ('+key+')? Сами лекции останутся.'+draft))return;
+  await streamWrite({method:'DELETE',original,key});
 }
+streamEl('retry').onclick=loadStreamsList;
+streamEl('cancel').onclick=()=>{
+  if(!streamReady()||!streamDiscard())return;
+  const index=streamRows.findIndex(r=>r.stream_key===streamEditing?.stream_key);
+  streamForm(null);streamNotice('');
+  (streamList.children[index]?.querySelector('button')||streamEl('key')).focus();
+};
+streamEl('fields').addEventListener('input',()=>{if(streamReady())streamNotice('')});
+streamOverlay.addEventListener('click',e=>{if(overlayShouldClose(e,streamOverlay))closeStreamsPopup()});
 
 /* ── Журнал ──
    Карточки выпусков и обложки. Сама вёрстка выпуска (десятки файлов из экспорта
@@ -28914,7 +29078,7 @@ function initDashboardNavigation(){
   openClPopup:['events','Ссылки на занятия','Постоянные ссылки на встречи для публикаций.'],
   openCampaignsPopup:['messages','Разовая рассылка','Отправка анонса или материала выбранному списку.'],
   openNewsPopup:['content','Новости приложения и бота','Текст на главном экране и в главном меню бота.'],
-  openStreamsPopup:['content','Библиотека лекций','Разделы библиотеки, лекции и учебные материалы.'],
+  openStreamsPopup:['content','Библиотека лекций','Названия, описания и обложки потоков лекций.'],
   openMagazinePopup:['content','Выпуски журнала','Редактирование выпусков и материалов журнала.'],
   openListNotifPopup:['messages','Аудитории уведомлений','Списки подписчиков и темы уведомлений.']
  };
@@ -30489,6 +30653,33 @@ html:not([data-admin-design]) #live-popup-overlay #ev-stage-4 #ev-att-all:enable
 #live-popup-overlay #ev-stage-4 .att-actions #ev-att-all:disabled{background:var(--line)!important;color:inherit!important}
 #live-popup-overlay #ev-stage-4 #ev-att-list{font-size:14px;line-height:1.45;overflow-wrap:anywhere}
 #live-popup-overlay #ev-stage-4 #ev-att-title{font:500 14px/1.45 var(--body);letter-spacing:normal}
+
+#streams-popup-overlay #streams-popup{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);align-items:center;gap:14px 16px;padding:14px 0 0}
+#streams-popup-overlay #streams-popup .popup-close-x{position:static!important;margin:0 16px 0 0;float:none;min-width:42px;min-height:42px}
+#streams-popup #stream-heading{font:700 16px/1.35 var(--body);letter-spacing:normal;color:var(--text);text-transform:none;margin:0 0 0 18px}
+#streams-popup .popup-body{grid-column:1/-1;min-height:0;align-self:stretch;overflow:auto;overscroll-behavior:contain;padding:4px 18px calc(22px + env(safe-area-inset-bottom));scroll-padding-block:16px}
+#streams-popup :is(.popup-body,#stream-fields,label,#streams-list){display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:max-content;align-content:start;gap:16px;min-width:0;overflow-wrap:anywhere}
+#streams-popup .popup-body :is(.pay-meta,.pay-name,label){margin:0;white-space:normal;overflow:visible;font:500 14px/1.45 var(--body);color:var(--text)}
+#streams-popup .popup-body .pay-name{font-weight:700}
+#streams-popup .popup-body .pay-item .pay-meta{color:var(--text-dim)}
+#streams-popup .popup-body :is(button,input,textarea){margin:0!important;min-width:0;max-width:100%;min-height:46px;font:600 14px/1.35 var(--body);white-space:normal;overflow-wrap:anywhere;padding:10px 12px}
+#streams-popup .popup-body input{font-weight:400;white-space:nowrap}
+#streams-popup .popup-body textarea{font-weight:400;white-space:pre-wrap;resize:vertical}
+#streams-popup :is(button,input,textarea):focus-visible{outline:2px solid var(--warm);outline-offset:2px}
+#streams-popup #stream-actions,#streams-popup .pay-item>div:last-child{display:flex;gap:16px;flex-wrap:wrap}
+#streams-popup .popup-body #stream-actions button{width:auto;flex:1 1 124px}
+#streams-popup #stream-actions #stream-save{flex:2 1 190px}
+#streams-popup .pay-item{padding:16px 0 0;border:0;border-top:1px solid var(--border);align-items:start}
+#streams-popup .pay-item button{flex:1 1 112px}
+#streams-popup .popup-body :is(#stream-status:empty,#streams-list:empty,[hidden]){display:none!important}
+#streams-popup .popup-body :disabled{opacity:.64;cursor:default}
+html:not([data-admin-design]) #streams-popup #stream-save:enabled{color:#301807!important;background:linear-gradient(120deg,#ffad69,#ff782a)!important}
+#streams-popup #stream-save:disabled{background:var(--stat-bg)!important;color:var(--text)!important;box-shadow:none!important}
+#streams-popup .popup-body .pay-item{display:flex;flex-wrap:wrap;align-items:center;gap:16px}
+#streams-popup .pay-item .pay-name{flex:1 1 152px;min-width:0;overflow-wrap:anywhere}
+#streams-popup .pay-item .pay-meta{min-width:0;max-width:100%;overflow-wrap:anywhere}
+#streams-popup .pay-item>div:last-child{flex:1 0 100%;min-width:0}
+#streams-popup .popup-body label{gap:15px}
 
 #news-popup-overlay #news-popup{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);align-items:center;gap:14px 16px;padding:14px 0 0}
 #news-popup-overlay #news-popup .popup-close-x{position:static!important;margin:0 16px 0 0;float:none;min-width:42px;min-height:42px}
