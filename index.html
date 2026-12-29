@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v347 -->
+<!-- FILE_VERSION: admin-v348 -->
 <html lang="ru" data-theme="light">
 <head><script src="admin-theme.js?v=2" data-designs="default layers flow terra mono cassette" data-key="theme" data-attribute="theme"></script>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
@@ -4074,12 +4074,13 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
 </div>
 
 <div class="popup-overlay" id="reg-report-overlay" onclick="if(overlayShouldClose(event,this)) closeRegistrationReport()">
-  <div class="popup" style="max-width:480px">
+  <div class="popup rep-popup" role="dialog" aria-modal="true" aria-labelledby="reg-report-title">
+    <div class="popup-section-title" id="reg-report-title">Прохождение регистрации</div>
     <button class="ui-close-control popup-close-x" onclick="closeRegistrationReport()" title="Закрыть" aria-label="Закрыть" type="button"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
-    <div class="popup-handle"></div>
     <div class="popup-body">
-    <div class="popup-section-title" style="margin-top:0">Статистика — воронка регистрации</div>
-    <div id="reg-report-body"><div class="loading">Загрузка...</div></div>
+    <div id="reg-report-body" class="rep-block"></div>
+    <div class="popup-section-title">Заявки на отмену</div>
+    <div id="reg-win" class="rep-block"></div>
 
     </div>
   </div>
@@ -4098,16 +4099,15 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
 </div>
 
 <div class="popup-overlay" id="metrics-overlay" onclick="if(overlayShouldClose(event,this)) closeMetrics()">
-  <div class="popup" style="max-width:560px">
+  <div class="popup rep-popup" role="dialog" aria-modal="true" aria-labelledby="metrics-title">
+    <div class="popup-section-title" id="metrics-title">Показатели по дням</div>
     <button class="ui-close-control popup-close-x" onclick="closeMetrics()" title="Закрыть" aria-label="Закрыть" type="button"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
-    <div class="popup-handle"></div>
     <div class="popup-body">
-      <div class="popup-section-title" style="margin-top:0">Метрики по дням</div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
-        <button class="scroll-btn mgrain on" data-grain="day" onclick="setMetricGrain('day')">По дням</button>
-        <button class="scroll-btn mgrain" data-grain="week" onclick="setMetricGrain('week')">По неделям</button>
-        <button class="scroll-btn mgrain" data-grain="month" onclick="setMetricGrain('month')">По месяцам</button>
-        <select id="metrics-days" onchange="loadMetrics()" style="max-width:140px">
+      <div class="rep-controls">
+        <button class="action-btn mgrain on" data-grain="day" onclick="setMetricGrain('day')">По дням</button>
+        <button class="action-btn mgrain" data-grain="week" onclick="setMetricGrain('week')">По неделям</button>
+        <button class="action-btn mgrain" data-grain="month" onclick="setMetricGrain('month')">По месяцам</button>
+        <select id="metrics-days" onchange="loadMetrics()" aria-label="Период отчёта">
           <option value="30">30 дней</option>
           <option value="60">60 дней</option>
           <option value="90">90 дней</option>
@@ -4115,11 +4115,13 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
           <option value="365">год</option>
         </select>
       </div>
-      <div id="metrics-body"><div class="loading">Загрузка...</div></div>
-      <div class="popup-section-title">Обслуживание</div>
-      <div style="font-size:12px;opacity:.7;line-height:1.5" id="metrics-raw">—</div>
-      <button class="popup-save" style="background:transparent;border:1px solid var(--border);color:var(--text)"
-              onclick="rollupLeads()">Свернуть сырые лиды в дневные итоги</button>
+      <div class="rep-block" id="metrics-body"><div class="loading">Загрузка...</div></div>
+      <div class="rep-block" id="metrics-tools" hidden>
+        <div class="popup-section-title">Обслуживание</div>
+        <div class="rep-note" id="metrics-raw"></div>
+        <button class="action-btn" id="metrics-roll" onclick="rollupLeads()">Свернуть старые старты в дневные итоги</button>
+      </div>
+      <div class="rep-msg" role="status" id="metrics-result"></div>
     </div>
   </div>
 </div>
@@ -4139,69 +4141,67 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
 </div>
 
 <div class="popup-overlay" id="retention-overlay" onclick="if(overlayShouldClose(event,this)) closeRetentionPopup()">
-  <div class="popup" style="max-width:600px">
+  <div class="popup rep-popup" role="dialog" aria-modal="true" aria-labelledby="retention-title">
+    <div class="popup-section-title" id="retention-title">Удержание участников</div>
     <button class="ui-close-control popup-close-x" onclick="closeRetentionPopup()" title="Закрыть" aria-label="Закрыть" type="button"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
-    <div class="popup-handle"></div>
     <div class="popup-body">
-      <div class="popup-section-title" style="margin-top:0">Воронка и удержание</div>
-      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px">
-        <button class="scroll-btn rtab on" data-tab="cohorts" onclick="setRetTab('cohorts')">Когорты</button>
-        <button class="scroll-btn rtab" data-tab="events" onclick="setRetTab('events')">События</button>
-        <button class="scroll-btn rtab" data-tab="onboard" onclick="setRetTab('onboard')">Первые сутки</button>
-        <button class="scroll-btn rtab" data-tab="diag" onclick="setRetTab('diag')">Служебное</button>
+      <div class="rep-controls">
+        <button class="action-btn rtab on" data-tab="cohorts" onclick="setRetTab('cohorts')">Когорты</button>
+        <button class="action-btn rtab" data-tab="events" onclick="setRetTab('events')">События</button>
+        <button class="action-btn rtab" data-tab="onboard" onclick="setRetTab('onboard')">Знакомство</button>
+        <button class="action-btn rtab" data-tab="diag" onclick="setRetTab('diag')">Служебное</button>
       </div>
 
-      <div id="ret-tab-cohorts">
-        <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
-          <select id="ret-months" onchange="document.getElementById('ret-start').value='';document.getElementById('ret-end').value='';loadRetention()" style="max-width:160px">
-            <option value="3">3 месяца</option>
+      <div id="ret-tab-cohorts" class="rep-block">
+        <div class="rep-controls">
+          <select id="ret-months" onchange="document.getElementById('ret-start').value='';document.getElementById('ret-end').value='';loadRetention()" aria-label="Период оплаты">
+            <option value="" hidden disabled>Свои даты</option><option value="3">3 месяца</option>
             <option value="6" selected>полгода</option>
             <option value="12">год</option>
             <option value="24">два года</option>
           </select>
-          <span class="pay-meta">платившие в выбранный период</span>
+          <span class="pay-meta" id="rep-month-note">платившие за период</span>
         </div>
-        <form class="funnel-filters" onsubmit="event.preventDefault();loadRetention()"><label>С · МСК<input id="ret-start" type="date"></label><label>По · МСК<input id="ret-end" type="date"></label><button class="action-btn" type="submit">Показать период</button></form><div id="ret-body"><div class="loading">Загрузка...</div></div>
+        <form class="rep-controls" onsubmit="event.preventDefault();loadRetention()"><label><span class="rep-field">С · МСК</span><input id="ret-start" oninput="repPeriodEdit()" type="date"></label><label><span class="rep-field">По · МСК</span><input id="ret-end" oninput="repPeriodEdit()" type="date"></label><button class="action-btn" type="submit">Показать период</button></form><div id="ret-body" class="rep-block"><div class="loading">Загрузка...</div></div>
       </div>
 
-      <div id="ret-tab-events" style="display:none">
-        <div style="display:flex;gap:12px;margin-bottom:8px">
-          <button class="scroll-btn ret-ev-days" data-v="7" onclick="setRetEventsDays(7)">7 дней</button>
-          <button class="scroll-btn ret-ev-days on" data-v="30" onclick="setRetEventsDays(30)">30 дней</button>
-          <button class="scroll-btn ret-ev-days" data-v="90" onclick="setRetEventsDays(90)">90 дней</button>
+      <div id="ret-tab-events" class="rep-block" style="display:none">
+        <div class="rep-controls">
+          <button class="action-btn ret-ev-days" data-v="7" onclick="setRetEventsDays(7)">7 дней</button>
+          <button class="action-btn ret-ev-days on" data-v="30" onclick="setRetEventsDays(30)">30 дней</button>
+          <button class="action-btn ret-ev-days" data-v="90" onclick="setRetEventsDays(90)">90 дней</button>
         </div>
-        <div style="display:flex;gap:12px;margin-bottom:10px">
-          <button class="scroll-btn ret-ev-aud on" data-v="guests" onclick="setRetEventsAudience('guests')">Гости</button>
-          <button class="scroll-btn ret-ev-aud" data-v="members" onclick="setRetEventsAudience('members')">Участники</button>
-          <button class="scroll-btn ret-ev-aud" data-v="all" onclick="setRetEventsAudience('all')">Все</button>
+        <div class="rep-controls">
+          <button class="action-btn ret-ev-aud on" data-v="guests" onclick="setRetEventsAudience('guests')">Гости</button>
+          <button class="action-btn ret-ev-aud" data-v="members" onclick="setRetEventsAudience('members')">Участники</button>
+          <button class="action-btn ret-ev-aud" data-v="all" onclick="setRetEventsAudience('all')">Все</button>
         </div>
-        <div class="pay-meta" style="margin-bottom:8px">Сколько ЛЮДЕЙ сделали каждое действие за период. Дата справа — с какого числа событие вообще пишется: у молодых событий цифры маленькие не потому, что шаг плохой.</div>
-        <div id="ret-events-body"><div class="loading">Загрузка...</div></div>
+        <div class="rep-note">Считаем людей за период. Дата показывает, когда впервые записали событие.</div>
+        <div id="ret-events-body" class="rep-block"><div class="loading">Загрузка...</div></div>
       </div>
 
-      <div id="ret-tab-onboard" style="display:none">
-        <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
-          <select id="ret-onboard-days" onchange="loadOnboardStats()" style="max-width:160px">
+      <div id="ret-tab-onboard" class="rep-block" style="display:none">
+        <div class="rep-controls">
+          <select id="ret-onboard-days" onchange="loadOnboardStats()" aria-label="Период знакомства">
             <option value="7">7 дней</option>
             <option value="30" selected>30 дней</option>
             <option value="90">90 дней</option>
           </select>
-          <span class="pay-meta">знакомство с приложением</span>
+          <span class="pay-meta">шаги знакомства</span>
         </div>
-        <div id="ret-onboard-body"><div class="loading">Загрузка...</div></div>
+        <div id="ret-onboard-body" class="rep-block"><div class="loading">Загрузка...</div></div>
       </div>
 
-      <div id="ret-tab-diag" style="display:none">
-        <div class="pay-meta" style="margin-bottom:8px">Ручки, у которых до этого не было окна. Каждая кнопка — один вопрос серверу.</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:10px">
+      <div id="ret-tab-diag" class="rep-block" style="display:none">
+        <div class="rep-controls">
           <button class="action-btn" onclick="retDiag('live')">История эфиров</button>
           <button class="action-btn" onclick="retDiag('ctmap')">Площадки в пушах</button>
-          <button class="action-btn" onclick="retDiag('mixups')">ВК-путаницы</button>
-          <button class="action-btn" onclick="retDiag('invite')">Бот в канале и чате</button>
-          <button class="action-btn" onclick="retDiag('soften-dry')">Сигилы: посмотреть</button>
-          <button class="action-btn" onclick="retDiag('soften')">Сигилы: притушить</button>
+          <button class="action-btn" onclick="retDiag('mixups')">Проверка ID ВК</button>
+          <button class="action-btn" onclick="retDiag('invite')">Проверить приглашения бота</button>
+          <button class="action-btn" onclick="retDiag('soften-dry')">Проверить сигилы</button>
+          <button class="action-btn" onclick="retDiag('soften')">Притушить сигилы</button>
         </div>
-        <div id="ret-diag-body" class="pay-meta">—</div>
+        <div id="ret-diag-body" class="rep-block" aria-live="polite"></div>
       </div>
     </div>
   </div>
@@ -4288,7 +4288,7 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v347';
+const BUILD_VERSION = 'admin-v348';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -4698,68 +4698,148 @@ function renderDupes(d){
   }catch(e){dupeError()}
 }
 
-function openRegistrationReport(){
-  document.getElementById('reg-report-overlay').classList.add('open');
-  loadRegistrationReport();
+const repEl=id=>document.getElementById(id);
+const repCount=v=>Number.isSafeInteger(v)&&v>=0;
+const repFields=(d,fields)=>fields.every(k=>repCount(d?.[k]));
+const repText=(text,cls='rep-note')=>rewardNode('div',text,cls);
+function repSelected(group,value,key){
+  for(const btn of document.querySelectorAll(group)){
+    const selected=btn.dataset[key]===String(value);
+    btn.classList.toggle('on',selected);
+    btn.setAttribute('aria-pressed',String(selected));
+  }
 }
-function closeRegistrationReport(){ document.getElementById('reg-report-overlay').classList.remove('open'); }
-
-async function loadRegistrationReport(){
-  const el = document.getElementById('reg-report-body');
-  el.innerHTML = '<div class="loading">Загрузка...</div>';
+function repOpen(id,close){
+  const host=repEl(id+'-overlay');
+  if(host.classList.contains('open'))return false;
+  host.repFrom=document.activeElement;
+  host.classList.add('open');
+  host.querySelector('.popup-body').scrollTop=0;
+  host.querySelector('.popup-close-x').focus({preventScroll:true});
+  host.repWatch={root:host};watchBulkPointsBar(host.repWatch);
+  host.repKey=e=>{
+    if(e.defaultPrevented||e.isComposing)return;
+    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();return}
+    if(e.key!=='Tab')return;
+    const controls=[...host.querySelectorAll('button:enabled,input:enabled,select:enabled,summary,[tabindex="0"]')].filter(n=>n.getClientRects().length);
+    if(!host.contains(e.target)||e.target===(e.shiftKey?controls[0]:controls.at(-1))){
+      e.preventDefault();(e.shiftKey?controls.at(-1):controls[0]).focus();
+    }
+  };
+  document.addEventListener('keydown',host.repKey,true);
+  return true;
+}
+function repClose(id,restore=true){
+  const host=repEl(id+'-overlay');
+  if(!host.classList.contains('open'))return;
+  host.querySelectorAll('[data-report-request]').forEach(n=>delete n.repRequest);
+  document.removeEventListener('keydown',host.repKey,true);
+  host.repWatch?.stopWatching?.();
+  host.classList.remove('open');
+  if(restore)host.repFrom?.focus({preventScroll:true});
+}
+function repStart(box){
+  const ticket={};
+  box.repRequest=ticket;box.dataset.reportRequest='';
+  box.replaceChildren(repText('Загружаем…','rep-msg'));
+  return ()=>box.repRequest===ticket;
+}
+function repError(box,retry,message='Не удалось загрузить данные.'){
+  box.replaceChildren(repText(message,'rep-msg'),rewardButton('Повторить загрузку',()=>retry()));
+}
+async function repRead(id,path,render,retry){
+  const box=repEl(id),current=repStart(box);
   try{
-    const [d, w] = await Promise.all([
-      fetch(API+'/admin/registration-report?days=7&x_admin_token='+ADMIN_TOKEN).then(r=>r.json()),
-      fetch(API+'/admin/winback-stats?x_admin_token='+ADMIN_TOKEN).then(r=>r.json()),
-    ]);
-    const rows = d.stuck_people.map(p=>{
-      const badge = '<span class="badge badge-warn">вход требует сверки</span>';
-      const mark=(current,ever)=>current?'вход записан':ever?'вступал ранее':'нет отметки';
-      const platforms=p.platforms||[p.platform];
-      const parts=[];
-      if(platforms.includes('tg'))parts.push(`Telegram · канал: ${mark(p.channel_joined,p.channel_ever_joined)} · чат: ${mark(p.chat_joined,p.chat_ever_joined)}`);
-      if(platforms.includes('vk'))parts.push('ВК: '+(p.vk_access_granted?'доступ записан':'нет отметки входа'));
-      const steps=parts.join(' · ')||'Площадка не определена';
-      const linked=p.linked_accounts_count>1?` · связанных карточек: ${Number(p.linked_accounts_count)}`:'';
-      return `<div class="pay-item" onclick="closeRegistrationReport();openPopup(${p.user_id})" style="cursor:pointer">
-        <div class="pay-info">
-          <div class="pay-name" style="display:flex;flex-wrap:wrap;gap:10px;white-space:normal;overflow:visible">${escapeHtmlAdm(p.name||'—')} ${badge}</div>
-          <div class="pay-meta">${Math.floor((p.hours_since_activation||0)/24)} дн. с активации · ${steps}${linked}</div>
-        </div>
-      </div>`;
-    }).join('');
-
-    const reasonRows = (w.by_reason||[]).sort((a,b)=>b.attempts-a.attempts).map(r => {
-      const kept = r.attempts - r.declined;
-      const choicesText = Object.entries(r.choices).filter(([k])=>k!=='decline_forever')
-        .sort((a,b)=>b[1]-a[1]).map(([k,c])=>`${k}: ${c}`).join(', ');
-      return `<div class="pay-item">
-        <div class="pay-info">
-          <div class="pay-name">${r.label}</div>
-          <div class="pay-meta">${r.attempts} заходов · удержано ${kept} · ушло ${r.declined}${choicesText ? ' · '+choicesText : ''}</div>
-        </div>
-      </div>`;
-    }).join('');
-
-    el.innerHTML = `
-      <div class="popup-stats-row" style="display:flex;gap:10px;margin-bottom:14px">
-        <div class="popup-stat"><div class="popup-stat-label">Начали вход · 7 дн.</div><div class="popup-stat-val">${d.activated_total}</div></div>
-        <div class="popup-stat"><div class="popup-stat-label">Вход пройден</div><div class="popup-stat-val">${d.completed_total}</div></div>
-        <div class="popup-stat"><div class="popup-stat-label">Без отметки</div><div class="popup-stat-val">${d.stuck_soft_now + d.stuck_hard_now}</div></div>
-      </div>
-      <p class="muted" style="font-size:13px;line-height:1.55;margin:0 0 16px">${escapeHtmlAdm(d.evidence_note||'Вход учитывается по всем связанным аккаунтам.')}</p>
-      ${rows || '<div class="empty">Нет участников без подтверждённого входа</div>'}
-
-      <div class="popup-section-title" style="margin-top:18px">Воронка удержания</div>
-      <div class="popup-stats-row" style="display:flex;gap:10px;margin-bottom:14px">
-        <div class="popup-stat"><div class="popup-stat-label">Хотели уйти</div><div class="popup-stat-val">${w.total_cancel_requests}</div></div>
-        <div class="popup-stat"><div class="popup-stat-label">Удержано</div><div class="popup-stat-val">${w.total_saved}</div></div>
-        <div class="popup-stat"><div class="popup-stat-label">Ушли</div><div class="popup-stat-val">${w.total_cancelled}</div></div>
-      </div>
-      ${reasonRows || '<div class="empty">Пока никто не проходил воронку удержания</div>'}
-    `;
-  }catch(e){ el.innerHTML = '<div class="empty">Не удалось загрузить</div>'; }
+    const d=await agRead(path);
+    if(current())render(box,d);
+  }catch{if(current())repError(box,retry)}
 }
+let regReportReturn=null;
+function openRegistrationReport(){
+  if(repOpen('reg-report',closeRegistrationReport))loadRegistrationReport();
+}
+function closeRegistrationReport(){repClose('reg-report')}
+function resumeRegReport(){
+  const state=regReportReturn;regReportReturn=null;
+  const host=repEl('reg-report-overlay');
+  repOpen('reg-report',closeRegistrationReport);
+  host.repFrom=state.from;
+  if(state.pending)loadRegWin();
+  host.querySelector('.popup-body').scrollTop=state.top;
+  state.row.focus({preventScroll:true});
+}
+async function regMember(id,row){
+  const host=repEl('reg-report-overlay'),box=repEl('reg-report-body');
+  if(box.opening||!row.isConnected)return;
+  const token=box.repRequest;
+  box.opening=token;
+  const info=row.querySelector('.rep-msg');
+  try{
+    if(!allUsers.some(u=>u.id===id)){
+      info.textContent='Ищем карточку…';
+      await loadUsers();
+    }
+    if(!row.isConnected||box.repRequest!==token||!host.classList.contains('open'))return;
+    if(!allUsers.some(u=>u.id===id)){info.textContent='Карточка недоступна. Нажми ещё раз для повтора.';return}
+    info.textContent='';
+    regReportReturn={from:host.repFrom,top:host.querySelector('.popup-body').scrollTop,row,pending:repEl('reg-win').textContent==='Загружаем…'};
+    repClose('reg-report',false);
+    openPopup(id);
+  }catch{
+    if(regReportReturn?.row===row)resumeRegReport();
+    info.textContent='Не удалось открыть карточку. Повтори попытку.';
+  }finally{if(box.opening===token)box.opening=null}
+}
+function regTotals(values){
+  const stats=repText('','popup-stats-row');
+  for(const [label,n] of values){
+    const tile=repText('','popup-stat');
+    tile.append(repText(label,'popup-stat-label'),repText(String(n),'popup-stat-val'));
+    stats.append(tile);
+  }
+  return stats;
+}
+function loadRegPeople(){
+  const box=repEl('reg-report-body');box.opening=null;
+  return repRead(box.id,'admin/registration-report?days=7',(el,d)=>{
+    agRequire(d?.period_days===7&&repFields(d,['activated_total','completed_total','stuck_soft_now','stuck_hard_now'])&&Array.isArray(d.stuck_people)&&d.completed_total<=d.activated_total);
+    const count=d.stuck_soft_now+d.stuck_hard_now;
+    agRequire(count===d.stuck_people.length);
+    const rows=d.stuck_people.map(p=>{
+      agRequire(agId(p?.user_id)&&Array.isArray(p.platforms)&&Number.isFinite(p.hours_since_activation));
+      const row=rewardButton('',()=>regMember(p.user_id,row),'pay-item');
+      const parts=[],mark=value=>value?'есть отметка':'нет отметки';
+      if(p.platforms.includes('tg'))parts.push('Telegram · канал — '+mark(p.channel_joined||p.channel_ever_joined)+', чат — '+mark(p.chat_joined||p.chat_ever_joined));
+      if(p.platforms.includes('vk'))parts.push('ВК · '+mark(p.vk_access_granted));
+      if(p.linked_accounts_count>1)parts.push('Связанных карточек — '+p.linked_accounts_count);
+      const h=Math.floor(p.hours_since_activation);
+      row.append(repText((p.name||'Участник')+' · №'+p.user_id,'pay-name'),
+        repText('С активации '+(h<24?h+' ч':Math.floor(h/24)+' дн.')+' · '+(parts.join(' · ')||'Площадка неизвестна'),'pay-meta'),
+        repText('','rep-msg'));
+      return row;
+    });
+    el.replaceChildren(regTotals([['Начали за 7 дней',d.activated_total],['Из них вошли',d.completed_total],['Без отметки сейчас',count]]),
+      repText(d.evidence_note||'Вход учитывается по всем связанным аккаунтам.'),
+      repText(rows.length?'Проверить вход по карточке':'Сейчас нет участников для проверки',rows.length?'rep-title':'rep-note'),...rows);
+  },loadRegPeople);
+}
+function loadRegWin(){
+  return repRead('reg-win','admin/winback-stats',(el,d)=>{
+    agRequire(repFields(d,['total_cancel_requests','total_saved','total_cancelled'])&&Array.isArray(d.by_reason));
+    const rows=d.by_reason.sort((a,b)=>b.attempts-a.attempts).map(r=>{
+      agRequire(repFields(r,['attempts','declined'])&&agObject(r.choices)&&r.attempts>=r.declined&&Object.values(r.choices).every(repCount));
+      const choices=Object.entries(r.choices).filter(([k])=>k!=='decline_forever').sort((a,b)=>b[1]-a[1]).map(([k,n])=>k+' — '+n);
+      const row=repText('','pay-item');
+      row.append(repText(r.label||r.reason_key||'Без причины','pay-name'),repText(['Попыток — '+r.attempts,'Без отказа — '+(r.attempts-r.declined),'Отказов — '+r.declined,...choices].join(' · '),'pay-meta'));
+      return row;
+    });
+    el.replaceChildren(regTotals([['Просили отмену',d.total_cancel_requests],['Разница',d.total_saved],['Статус «Отменена»',d.total_cancelled]]),
+      repText('По всей базе. Разница между числом запросивших отмену и числом отменённых подписок не подтверждает продление.'),
+      ...(rows.length?rows:[repText('Причин отмены пока нет.')]));
+  },loadRegWin);
+}
+function loadRegistrationReport(){return Promise.all([loadRegPeople(),loadRegWin()])}
+
 
 function supportDate(value){
   const date=admUtcDate(value);
@@ -8025,41 +8105,139 @@ let lectureStatsMode = 'all';
    Лиды (старты воронки) и клиенты (оплаты) — РАЗНЫЕ величины, в одном столбце
    их не смешиваем. Разрезы по неделям и месяцам считаются здесь из дневного
    ряда: вторая серверная ручка ради группировки только разошлась бы с первой. */
-let metricsData = null, metricGrain = 'day';
-
+let metricsData=null,metricGrain='day',metricsWriting=false;
 function openMetrics(){
-  document.getElementById('metrics-overlay').classList.add('open');
-  loadMetrics();
+  if(!repOpen('metrics',closeMetrics))return;
+  repEl('metrics-result').textContent='';
+  setMetricGrain(metricGrain);loadMetrics();
 }
-function closeMetrics(){ document.getElementById('metrics-overlay').classList.remove('open'); }
+function closeMetrics(){
+  if(metricsWriting)return;
+  metricsData=null;repClose('metrics');
+}
 function setMetricGrain(g){
-  metricGrain = g;
-  document.querySelectorAll('.mgrain').forEach(b => b.classList.toggle('on', b.dataset.grain === g));
-  renderMetrics();
+  metricGrain=g;
+  repSelected('.mgrain',g,'grain');
+  if(metricsData)renderMetrics();
 }
-let metricsSeq = 0;   // v114: быстрые переключения периода — рисуем только последний
+function metricDay(v){
+  return typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
+}
 async function loadMetrics(){
-  const box = document.getElementById('metrics-body');
-  box.innerHTML = '<div class="loading">Загрузка...</div>';
-  const my = ++metricsSeq;
-  try{
-    const days = document.getElementById('metrics-days').value || '30';
-    const md = await fetch(API+'/admin/metrics?days='+days+'&x_admin_token='+ADMIN_TOKEN).then(r=>r.json());
-    if (my !== metricsSeq) return;
-    metricsData = md;
-    renderMetrics();
-    document.getElementById('metrics-raw').textContent =
-      'Сырых стартов ждут свёртки: ' + (metricsData['сырых_ждут_свёртки'] || 0)
-      + '. Свёртка идёт сама раз в сутки, старше двух недель.';
-  }catch(e){ box.innerHTML = '<div style="opacity:.6">Не удалось загрузить: '+e+'</div>'; }
+  metricsData=null;
+  const tools=repEl('metrics-tools'),days=Number(repEl('metrics-days').value);
+  tools.hidden=true;
+  return repRead('metrics-body','admin/metrics?days='+days,(_,d)=>{
+    agRequire(metricDay(d?.с)&&metricDay(d.по)&&(Date.parse(d.по)-Date.parse(d.с))/86400000===days-1&&repCount(d.сырых_ждут_свёртки));
+    for(const key of ['лиды','продажи','приток','отток']){
+      agRequire(Array.isArray(d[key])&&d[key].every(r=>metricDay(r?.день)&&r.день>=d.с&&r.день<=d.по&&repCount(r.сколько)
+        &&(key!=='продажи'||Number.isFinite(r.сумма))));
+    }
+    metricsData=d;renderMetrics();
+    repEl('metrics-raw').textContent='Отдельных стартов — '+d.сырых_ждут_свёртки+'. Раз в сутки старты старше 14 дней объединяются автоматически.';
+    repEl('metrics-roll').disabled=!d.сырых_ждут_свёртки;
+    tools.hidden=false;
+  },loadMetrics);
 }
 async function rollupLeads(){
-  if(!confirm('Свернуть сырые старты в дневные итоги? Итоги пишутся до удаления, лиды не потеряются.')) return;
-  const d = await fetch(API+'/admin/leads/rollup?x_admin_token='+ADMIN_TOKEN,
-    {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'}).then(r=>r.json());
-  alert('Свёрнуто дней: '+(d['свёрнуто_дней']||0)+', убрано строк: '+(d['удалено_строк']||0));
-  loadMetrics();
+  if(metricsWriting||!metricsData?.сырых_ждут_свёртки||!confirm('Объединить старты старше 14 дней? Сохранятся дневные итоги, отдельные строки будут удалены.'))return;
+  const status=repEl('metrics-result'),btn=repEl('metrics-roll');
+  metricsWriting=true;btn.disabled=true;repEl('metrics-days').disabled=true;
+  status.textContent='Ждём подтверждения…';
+  try{
+    const d=await agWrite('admin/leads/rollup','POST',{});
+    if(!repFields(d,['свёрнуто_дней','удалено_строк'])){
+      status.textContent='Результат не подтверждён. Перед повтором заново открой отчёт.';
+    }else{
+      status.textContent='Обработано дней — '+d.свёрнуто_дней+'. Удалено строк — '+d.удалено_строк+'.';
+      loadMetrics();
+    }
+  }catch{status.textContent='Сервер отклонил запрос. Сверни старты позже.';btn.disabled=false}
+  finally{metricsWriting=false;repEl('metrics-days').disabled=false;status.scrollIntoView({block:'nearest'})}
 }
+function metricBucket(day){
+  if(metricGrain==='month')return day.slice(0,7);
+  if(metricGrain!=='week')return day;
+  // The key already denotes a Moscow calendar day. Do arithmetic in one zone.
+  const d=new Date(day+'T00:00:00Z');
+  d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);
+  return d.toISOString().slice(0,10);
+}
+function bucketLabel(key){
+  return key.length===7?retMonthLabel(key):key.slice(8)+'.'+key.slice(5,7);
+}
+function groupBy(rows,valueKey){
+  const result=Object.create(null);
+  for(const r of rows){
+    const k=metricBucket(r.день);
+    result[k]=(result[k]||0)+r[valueKey];
+  }
+  return result;
+}
+function barChart(title,series,colors){
+  const keys=[...new Set(series.flatMap(s=>Object.keys(s.data)))].sort();
+  const heading='<div class="rep-title">'+escapeHtmlAdm(title)+'</div>';
+  if(!keys.length)return '<section class="rep-block">'+heading+'<div class="rep-note">Нет данных за период.</div></section>';
+  const max=Math.max(1,...series.map(s=>Math.max(0,...Object.values(s.data))));
+  const color=i=>colors[i]||'hsl('+Math.round(i*137.508%360)+' 57% 51%)';
+  const legend=series.map((s,i)=>'<span><i style="background:'+color(i)+'"></i><span>'+escapeHtmlAdm(s.name)+' · '+Object.values(s.data).reduce((a,b)=>a+b,0)+'</span></span>').join('');
+  const width=Math.max(keys.length<=4?78:12,series.length*6+4);
+  const step=Math.ceil((metricGrain==='month'?76:58)/width);
+  const cols=keys.map((k,i)=>{
+    const text=series.map(s=>s.name+' — '+(s.data[k]||0)).join(', ');
+    const bars=series.map((s,j)=>{
+      const v=s.data[k]||0;
+      return '<i style="background:'+color(j)+';height:'+(v?Math.max(3,Math.round(v/max*96)):0)+'px"></i>';
+    }).join('');
+    const caption=escapeHtmlAdm(bucketLabel(k)+' · '+text).replace(/"/g,'&quot;');
+    return '<div class="rep-col" title="'+caption+'" aria-label="'+caption+'" role="img"><div>'+bars+'</div>'
+      +((keys.length-i-1)%step===0?'<span class="rep-tick">'+bucketLabel(k)+'</span>':'')+'</div>';
+  }).join('');
+  return '<section class="rep-block">'+heading+'<div class="rep-legend">'+legend+'</div>'
+    +'<div class="rep-scroll rep-plot" tabindex="0" role="region" aria-label="'+escapeHtmlAdm(title)+', прокрутка по горизонтали">'
+    +'<div class="rep-axis" data-step="'+step+'" style="--column:'+width+'px">'+cols+'</div></div></section>';
+}
+function renderMetrics(){
+  const d=metricsData;if(!d)return;
+  const colors=['#f47830','#7296cf','#79a76a','#b48ace','#d6a440','#8a8a8a'];
+  const collect=(rows,key,fallback)=>{
+    const map=new Map();
+    for(const r of rows){
+      const k=String(r[key]||fallback);
+      if(!map.has(k))map.set(k,[]);
+      map.get(k).push(r);
+    }
+    return map;
+  };
+  const series=map=>[...map.keys()].sort().map(name=>({name,data:groupBy(map.get(name),'сколько')}));
+  const sources=collect(d.лиды,'источник','без метки');
+  const leads=[...sources].map(([name,rows])=>({name,rows,count:rows.reduce((n,r)=>n+r.сколько,0)})).sort((a,b)=>b.count-a.count);
+  const top=leads.slice(0,5);
+  if(leads.length>5)top.push({name:top.some(x=>x.name==='прочее')?'остальные источники':'прочее',rows:leads.slice(5).flatMap(x=>x.rows)});
+  const money=d.продажи.reduce((v,r)=>v+r.сумма,0);
+  const period=[d.с,d.по].map(k=>k.split('-').reverse().join('.')).join(' – ')+' МСК';
+  repEl('metrics-body').innerHTML='<div class="rep-note">'+period+(metricGrain==='week'?' · недели с понедельника':'')+'</div>'
+    +barChart('Лиды по площадкам',series(collect(d.лиды,'площадка','без площадки')),colors)
+    +barChart('Лиды по источникам',top.map(x=>({name:x.name,data:groupBy(x.rows,'сколько')})),colors)
+    +barChart('Продажи по источникам · '+money.toLocaleString('ru-RU',{maximumFractionDigits:2})+' ₽',series(collect(d.продажи,'источник','без источника')),colors)
+    +barChart('Приток и отток участников',[{name:'Пришли',data:groupBy(d.приток,'сколько')},{name:'Ушли',data:groupBy(d.отток,'сколько')}],['#7fa06a','#c8553d'])
+    +'<div class="rep-note">Отток учитывается в день окончания доступа. После отмены подписки доступ сохраняется до конца оплаченного периода.</div>';
+  for(const plot of repEl('metrics-body').querySelectorAll('.rep-plot')){
+    // Fit whole tick intervals at both ends of a scrollable chart.
+    const axis=plot.firstElementChild,step=Number(axis.dataset.step);
+    const minWidth=parseFloat(axis.style.getPropertyValue('--column'));
+    const extra=step%2===0?1:0;
+    const intervals=Math.floor((plot.clientWidth/minWidth-extra)/step);
+    if(intervals&&plot.scrollWidth>plot.clientWidth){
+      const size=plot.clientWidth/(intervals*step+extra),end=Math.floor(step/2);
+      const start=(end-(axis.childElementCount-1)%step+step)%step;
+      axis.style.setProperty('--column',size+'px');
+      axis.style.paddingInline=start*size+'px '+end*size+'px';
+    }
+    plot.scrollLeft=plot.scrollWidth;
+  }
+}
+
 
 /* ══════════════════════════════════════════════════════════════════════════
    СТОРИЗ (admin-v107, 12.09.2026) — редакция ленты коротких видео на главной.
@@ -8313,345 +8491,189 @@ function retFail(box, e){
   box.innerHTML = '<div style="opacity:.6">Не получилось: ' + escapeHtmlAdm(e && e.message || String(e)) + '</div>';
 }
 
+let repDiagBusy=false,repMonths='6';
 function openRetentionPopup(){
-  document.getElementById('retention-overlay').classList.add('open');
+  if(!repOpen('retention',closeRetentionPopup))return;
+  repEl('ret-diag-body').replaceChildren();
+  repEl('ret-diag-body').dataset.kind='';
   setRetTab(retTab);
 }
 function closeRetentionPopup(){
-  document.getElementById('retention-overlay').classList.remove('open');
+  if(!repDiagBusy)repClose('retention');
 }
-/* Вкладка грузится при каждом переключении: данных мало, а свежесть важнее
-   кэша — экран открывают, чтобы посмотреть «как сейчас» */
 function setRetTab(tab){
-  retTab = tab;
-  document.querySelectorAll('.rtab').forEach(function(b){ b.classList.toggle('on', b.dataset.tab === tab); });
-  ['cohorts','events','onboard','diag'].forEach(function(k){
-    const el = document.getElementById('ret-tab-' + k);
-    if (el) el.style.display = (k === tab) ? '' : 'none';
-  });
-  if (tab === 'cohorts') loadRetention();
-  if (tab === 'events')  loadEventsSummary();
-  if (tab === 'onboard') loadOnboardStats();
+  if(repDiagBusy)return;
+  if(tab!=='diag'&&repEl('ret-diag-body').repRequest)repEl('ret-diag-body').replaceChildren();
+  retTab=tab;repSelected('.rtab',tab,'tab');
+  for(const key of ['cohorts','events','onboard','diag']){
+    const el=repEl('ret-tab-'+key);
+    el.style.display=key===tab?'':'none';
+    if(key!==tab)el.querySelectorAll('[data-report-request]').forEach(n=>delete n.repRequest);
+  }
+  if(tab==='cohorts')loadRetention();
+  if(tab==='events')loadEventsSummary();
+  if(tab==='onboard')loadOnboardStats();
 }
-function setRetEventsDays(d){
-  retEventsDays = d;
-  document.querySelectorAll('.ret-ev-days').forEach(function(b){ b.classList.toggle('on', String(b.dataset.v) === String(d)); });
-  loadEventsSummary();
-}
-function setRetEventsAudience(a){
-  retEventsAudience = a;
-  document.querySelectorAll('.ret-ev-aud').forEach(function(b){ b.classList.toggle('on', b.dataset.v === a); });
-  loadEventsSummary();
-}
-function retKpi(label, val, sub, wide){
-  return '<div class="kpi' + (wide ? ' kpi-wide' : '') + '"><div class="kpi-label">' + escapeHtmlAdm(label) + '</div>'
-    + '<div class="kpi-val">' + escapeHtmlAdm(String(val)) + '</div>'
-    + (sub ? '<div class="kpi-sub">' + escapeHtmlAdm(sub) + '</div>' : '') + '</div>';
+function setRetEventsDays(days){retEventsDays=days;loadEventsSummary()}
+function setRetEventsAudience(audience){retEventsAudience=audience;loadEventsSummary()}
+function retKpi(label,val,sub){
+  return '<div class="kpi"><div class="kpi-label">'+escapeHtmlAdm(label)+'</div><div class="kpi-val">'+escapeHtmlAdm(val)+'</div>'
+    +(sub?'<div class="kpi-sub">'+escapeHtmlAdm(sub)+'</div>':'')+'</div>';
 }
 function retMonthLabel(ym){
-  const m = ['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
-  const i = parseInt(String(ym).slice(5,7), 10) - 1;
-  return (m[i] || ym) + ' ' + String(ym).slice(2,4);
+  const months=['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
+  return months[Number(ym.slice(5,7))-1]+' '+ym.slice(2,4);
 }
 function retWhen(iso){
-  if (!iso) return '';
-  try { return new Date(iso).toLocaleDateString('ru-RU', {day:'numeric', month:'short'}); } catch(e){ return ''; }
+  return admUtcDate(iso)?.toLocaleDateString('ru-RU',{timeZone:'Europe/Moscow',day:'numeric',month:'short',year:'numeric'})||'';
 }
-
-/* ── Когорты ─────────────────────────────────────────────────────────── */
-async function loadRetention(){
-  const box = document.getElementById('ret-body');
-  box.innerHTML = '<div class="loading">Загрузка...</div>';
-  try{
-    const months = document.getElementById('ret-months').value || '6';
-    const d = await retGet('/admin/retention?months=' + months+'&start='+encodeURIComponent(document.getElementById('ret-start').value)+'&end='+encodeURIComponent(document.getElementById('ret-end').value));
-    const ch = d.churn || {};
-    let h = '<div class="kpi-grid">'
-      + retKpi('Платящих', d.payers || 0, (d.payments || 0) + ' платежей за ' + (d.days || 0) + ' дн.')
-      + retKpi('Оплат за известную историю', d.avg_payments || 0, 'в среднем на платившего в периоде')
-      + retKpi('Учтено оплат на клиента', (d.ltv_avg || 0) + ' ₽', 'медиана ' + (d.ltv_median || 0) + ' ₽')
-      + retKpi('Висят с неудачным списанием', d.failing_now || 0, 'ещё участники — их можно вернуть починкой')
-      + '</div>';
-
-    /* ⚠️ Отток — главное на экране: «решил сам» и «не прошло списание» лечатся
-       разными людьми. Первое — продукт и цена, второе — Продамус и напоминания */
-    h += '<div class="section-title" style="margin:6px 0 6px;font-size:13px">Ушедшие из тех, кто платил: ' + (ch.total || 0) + '</div>';
-    const churnRows = [
-      ['Решил сам', ch.by_decision, 'есть просьба остановить; ошибки списания не записаны'],
-      ['Не прошло списание', ch.by_failed_payment, 'есть ошибка списания; просьба остановить не записана'],
-      ['И то и другое', ch.both, 'записаны оба признака; порядок здесь не определяется'],
-      ['Без следа', ch.unknown, 'сняли руками или Salebot — сервер не видел'],
-    ];
-    h += churnRows.map(function(r){
-      const n = r[1] || 0, pct = ch.total ? Math.round(n * 100 / ch.total) : 0;
-      return '<div class="pay-item"><div style="flex:1;min-width:0"><div class="pay-name">' + r[0] + '</div>'
-        + '<div class="pay-meta">' + r[2] + '</div></div>'
-        + '<div class="pay-name" style="flex-shrink:0">' + n + ' · ' + pct + '%</div></div>';
-    }).join('');
-
-    /* Матрица когорт: строка — месяц первого платежа, клетка — доля дошедших
-       до N-го платежа. Цвет — та же доля: глазу быстрее числа */
-    const cohorts = d.cohorts || [];
-    const maxStep = Math.max(1, ...cohorts.map(function(c){ return (c.steps || []).length; }));
-    h += '<div class="section-title" style="margin:16px 0 6px;font-size:13px">Дошли до N-й известной оплаты</div>';
-    if (!cohorts.length){
-      h += '<div class="pay-meta">Пока пусто.</div>';
-    } else {
-      let t = '<div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap">';
-      t += '<tr><th style="text-align:left;padding:4px 6px;opacity:.6;font-weight:600">Первый известный платёж</th><th style="padding:4px 6px;opacity:.6;font-weight:600">Чел.</th>';
-      for (let n = 1; n <= maxStep; n++) t += '<th style="padding:4px 6px;opacity:.6;font-weight:600">' + n + '</th>';
-      t += '</tr>';
-      cohorts.forEach(function(c){
-        const by = {};
-        (c.steps || []).forEach(function(s){ by[s.n] = s; });
-        t += '<tr><td style="padding:4px 6px;font-weight:600">' + escapeHtmlAdm(retMonthLabel(c.month)) + '</td>'
-          + '<td style="padding:4px 6px;text-align:center">' + (c.size || 0) + '</td>';
-        for (let n = 1; n <= maxStep; n++){
-          const s = by[n];
-          if (!s){ t += '<td style="padding:4px 6px;text-align:center;opacity:.25">·</td>'; continue; }
-          const a = (0.12 + s.pct / 100 * 0.55).toFixed(2);
-          t += '<td title="' + s.people + ' чел." style="padding:4px 6px;text-align:center;border-radius:6px;background:rgba(124,108,240,' + a + ')">'
-            + s.pct + '%</td>';
-        }
-        t += '</tr>';
-      });
-      t += '</table></div>';
-      h += t;
-      h += '<div class="pay-meta" style="margin-top:6px">Столбец 1 — все, кто заплатил хоть раз (100%). Платежи, а не месяцы календаря: списание с задержкой не сдвигает человека в другую клетку.</div>';
-    }
-
-    h += renderPaymentFrequency(d);
-    box.innerHTML = h;
-  }catch(e){ retFail(box, e); }
+function repPeriodEdit(){
+  const target=repEl('ret-body');
+  repEl('ret-months').value=repEl('ret-start').value||repEl('ret-end').value?'':repMonths;
+  repEl('rep-month-note').textContent='Выбор по датам';
+  delete target.repRequest;
+  target.replaceChildren(repText('Нажми «Показать период», чтобы обновить отчёт.'));
 }
-
-/* ── События ─────────────────────────────────────────────────────────── */
-async function loadEventsSummary(){
-  const box = document.getElementById('ret-events-body');
-  box.innerHTML = '<div class="loading">Загрузка...</div>';
-  try{
-    const d = await retGet('/admin/events/summary?days=' + retEventsDays + '&audience=' + retEventsAudience);
-    const steps = d.steps || [];
-    if (!steps.length){ box.innerHTML = '<div class="pay-meta">За период событий нет.</div>'; return; }
-    const max = Math.max(1, ...steps.map(function(s){ return s.people || 0; }));
-    box.innerHTML = steps.map(function(s){
-      const w = Math.max(2, Math.round((s.people || 0) / max * 100));
-      return '<div class="pay-item" style="flex-direction:column;align-items:stretch;gap:4px">'
-        + '<div style="display:flex;justify-content:space-between;gap:10px">'
-        + '<div class="pay-name" style="flex:1;min-width:0">' + escapeHtmlAdm(s.label || s.event) + '</div>'
-        + '<div class="pay-name" style="flex-shrink:0">' + (s.people || 0) + ' чел.</div></div>'
-        + '<div style="display:flex;align-items:center;gap:8px">'
-        + '<div style="flex:1;height:5px;border-radius:3px;background:var(--line)"><div style="width:' + w + '%;height:5px;border-radius:3px;background:var(--lav-deep,#7c6cf0)"></div></div>'
-        + '<div class="pay-meta" style="flex-shrink:0;font-size:10px">' + escapeHtmlAdm(s.event) + (s.since ? ' · с ' + retWhen(s.since) : '') + '</div>'
-        + '</div></div>';
-    }).join('');
-  }catch(e){ retFail(box, e); }
-}
-
-/* ── Первые сутки ────────────────────────────────────────────────────── */
-async function loadOnboardStats(){
-  const box = document.getElementById('ret-onboard-body');
-  box.innerHTML = '<div class="loading">Загрузка...</div>';
-  try{
-    const days = document.getElementById('ret-onboard-days').value || '30';
-    const d = await retGet('/admin/onboard/stats?days=' + days);
-    let h = '<div class="kpi-grid">'
-      + retKpi('Начали знакомство', d.started || 0, 'за ' + (d.days || days) + ' дн.')
-      + retKpi('Прошли до конца', d.finished || 0, 'пропустили: ' + (d.self_serve || 0))
-      + '</div>';
-    const steps = d.steps || [];
-    if (!steps.length){
-      h += '<div class="pay-meta">Шагов за период нет.</div>';
-    } else {
-      h += '<div class="pay-meta" style="margin-bottom:6px">Показан → попробовал → сделал. Люди, не события.</div>';
-      h += steps.map(function(s){
-        return '<div class="pay-item"><div style="flex:1;min-width:0"><div class="pay-name">' + escapeHtmlAdm(s.step) + '</div>'
-          + '<div class="pay-meta">показан ' + (s.shown || 0) + ' · попробовал ' + (s.tried || 0) + ' · пропустил ' + (s.skipped || 0) + '</div></div>'
-          + '<div class="pay-name" style="flex-shrink:0">сделал ' + (s.done || 0) + '</div></div>';
-      }).join('');
-    }
-    box.innerHTML = h;
-  }catch(e){ retFail(box, e); }
-}
-
-/* ── Служебное ───────────────────────────────────────────────────────── */
-/* Любой ответ сервера — читаемыми строками, без JSON-скобок. Вложенность
-   даётся отступом; списки словарей — как строки таблицы */
-function retRenderAny(v, depth){
-  depth = depth || 0;
-  const pad = 'padding-left:' + (depth * 12) + 'px';
-  if (v === null || v === undefined) return '<div style="' + pad + ';opacity:.5">—</div>';
-  if (Array.isArray(v)){
-    if (!v.length) return '<div style="' + pad + ';opacity:.5">пусто</div>';
-    return v.map(function(x, i){
-      if (x && typeof x === 'object' && !Array.isArray(x)){
-        return '<div style="' + pad + ';margin:6px 0 2px;font-weight:600">' + (i + 1) + '.</div>' + retRenderAny(x, depth + 1);
-      }
-      return '<div style="' + pad + '">· ' + escapeHtmlAdm(String(x)) + '</div>';
-    }).join('');
+function loadRetention(){
+  const start=repEl('ret-start').value,end=repEl('ret-end').value,menu=repEl('ret-months');
+  if(menu.value)repMonths=menu.value;
+  repEl('rep-month-note').textContent=start||end?'Выбор по датам':'Платили за последние '+(Number(repMonths)*31)+' дн.';
+  const box=repEl('ret-body');
+  if(start&&end&&start>end){
+    delete box.repRequest;box.replaceChildren(repText('Дата начала позже даты окончания. Исправь период.','rep-msg'));return;
   }
-  if (typeof v === 'object'){
-    return Object.keys(v).map(function(k){
-      const x = v[k];
-      if (x && typeof x === 'object'){
-        return '<div style="' + pad + ';margin-top:4px;font-weight:600">' + escapeHtmlAdm(k) + '</div>' + retRenderAny(x, depth + 1);
-      }
-      const val = (x === true) ? 'да' : (x === false) ? 'нет' : (x === null || x === undefined || x === '') ? '—' : String(x);
-      return '<div style="' + pad + ';display:flex;gap:8px"><span style="opacity:.6;flex-shrink:0">' + escapeHtmlAdm(k) + '</span><span style="word-break:break-word">' + escapeHtmlAdm(val) + '</span></div>';
+  const qs=new URLSearchParams({months:repMonths,start,end});
+  return repRead('ret-body','admin/retention?'+qs,(el,d)=>{
+    const ch=d?.churn,parts=['by_decision','by_failed_payment','both','unknown'];
+    agRequire(repFields(d,['payers','payments','failing_now'])&&[d.avg_payments,d.ltv_avg,d.ltv_median].every(Number.isFinite)
+      &&repCount(ch?.total)&&parts.every(k=>repCount(ch[k]??0))&&parts.reduce((s,k)=>s+(ch[k]||0),0)===ch.total
+      &&Array.isArray(d.cohorts)&&Array.isArray(d.repeat)&&Array.isArray(d.lifetime));
+    const rate=v=>v===null||(Number.isFinite(v)&&v>=0&&v<=100);
+    agRequire(d.lifetime.every(r=>repCount(r?.people)&&rate(r.pct))&&d.repeat.every(r=>repFields(r,['n','base','previous','people'])&&rate(r.pct)&&rate(r.step_pct)));
+    let h='<div class="kpi-grid">'+retKpi('Платили за период',d.payers,'Платежей за период — '+d.payments)
+      +retKpi('Оплат на человека',d.avg_payments,'За известную историю')
+      +retKpi('В среднем на человека',d.ltv_avg+' ₽','Медиана — '+d.ltv_median+' ₽')
+      +retKpi('Не прошло списание',d.failing_now,'Среди всех действующих участников сейчас')+'</div>';
+    h+='<div class="rep-title">Ушли из числа плативших — '+ch.total+'</div>';
+    const reasons=['Просили остановить подписку','Не прошло списание','Оба признака','Причина неизвестна'];
+    if(ch.total)h+=parts.map((k,i)=>{
+      const n=ch[k]||0;
+      return '<div class="pay-item"><div class="pay-name">'+reasons[i]+'</div><div class="pay-meta">'+n+' · '+Math.round(n*100/ch.total)+'%</div></div>';
     }).join('');
-  }
-  return '<div style="' + pad + '">' + escapeHtmlAdm(String(v)) + '</div>';
+    if(!d.cohorts.length){
+      agRequire(!d.payers);
+      el.innerHTML=h+'<div class="rep-note">За этот период платежей нет.</div>';return;
+    }
+    const max=Math.max(...d.cohorts.map(c=>c.steps.length));
+    agRequire(max>0&&max<=12&&d.cohorts.reduce((v,c)=>v+c.size,0)===d.payers);
+    h+='<div class="rep-title">Дошли до очередной оплаты</div><div class="rep-note">Строка — месяц первого известного платежа. Номер столбца — какая это оплата по счёту.</div>';
+    h+='<div class="funnel-table-scroll" tabindex="0" role="region" aria-label="Оплаты по группам, прокрутка по горизонтали"><table><thead><tr><th>Месяц</th><th>Людей</th>';
+    for(let n=1;n<=max;n++)h+='<th>'+n+'</th>';
+    h+='</tr></thead><tbody>';
+    for(const c of d.cohorts){
+      agRequire(agId(c.size)&&metricDay(c.month+'-01')&&c.steps.every((s,i)=>s.n===i+1&&repCount(s.people)&&s.people<=c.size&&Number.isFinite(s.pct)&&rate(s.pct)));
+      h+='<tr><td>'+retMonthLabel(c.month)+'</td><td>'+c.size+'</td>';
+      for(let n=0;n<max;n++){
+        const s=c.steps[n];
+        h+=s?'<td style="background:rgba(124,108,240,'+(.10+s.pct*.0035)+')">'+s.pct+'%<br>'+s.people+' чел.</td>':'<td>—</td>';
+      }
+      h+='</tr>';
+    }
+    el.innerHTML=h+'</tbody></table></div>'+renderPaymentFrequency(d);
+  },loadRetention);
+}
+function loadEventsSummary(){
+  const days=retEventsDays,audience=retEventsAudience;
+  repSelected('.ret-ev-days',days,'v');repSelected('.ret-ev-aud',audience,'v');
+  return repRead('ret-events-body','admin/events/summary?days='+days+'&audience='+audience,(el,d)=>{
+    agRequire(d?.days===days&&d.audience===audience&&Array.isArray(d.steps)&&d.steps.every(s=>typeof s?.event==='string'&&repCount(s.people)));
+    const max=Math.max(1,...d.steps.map(s=>s.people));
+    const rows=d.steps.map(s=>{
+      const row=repText('','pay-item'),track=repText('','rep-track');
+      const fill=rewardNode('i');
+      fill.style.width=(s.people?Math.max(1,s.people/max*100):0)+'%';track.append(fill);
+      row.append(repText(s.label||s.event,'pay-name'),repText(s.people+' чел.','pay-meta'),track,
+        repText(s.event+(retWhen(s.since)?' · с '+retWhen(s.since):''),'pay-meta'));
+      return row;
+    });
+    el.replaceChildren(...(rows.length?rows:[repText('За период событий нет.')]));
+  },loadEventsSummary);
+}
+function loadOnboardStats(){
+  const days=Number(repEl('ret-onboard-days').value);
+  return repRead('ret-onboard-body','admin/onboard/stats?days='+days,(el,d)=>{
+    agRequire(d?.days===days&&repFields(d,['started','finished','self_serve'])&&Array.isArray(d.steps));
+    let h='<div class="kpi-grid">'+retKpi('Начали знакомство',d.started,'За '+days+' дн.')
+      +retKpi('Прошли до конца',d.finished,'Пропустили — '+d.self_serve)+'</div>';
+    for(const s of d.steps){
+      agRequire(typeof s?.step==='string'&&repFields(s,['shown','tried','done','skipped']));
+      h+='<div class="pay-item"><div class="pay-name">'+escapeHtmlAdm(s.step)+'</div><div class="pay-meta">Сделали — '+s.done+'</div>'
+        +'<div class="rep-note">Увидели — '+s.shown+' · Попробовали — '+s.tried+' · Пропустили — '+s.skipped+'</div></div>';
+    }
+    el.innerHTML=h+(d.steps.length?'':'<div class="rep-note">За период шагов нет.</div>');
+  },loadOnboardStats);
+}
+function retRenderAny(v,depth=0){
+  if(v===null||v===undefined||v==='')return '—';
+  if(typeof v!=='object')return escapeHtmlAdm(v===true?'да':v===false?'нет':String(v).replace(/[\p{Extended_Pictographic}\uFE0F]/gu,''));
+  const items=Object.entries(v);
+  if(!items.length)return 'Нет данных';
+  return '<div class="rep-diag-group">'+items.map(([k,x])=>'<div class="rep-diag-row"><b>'
+    +escapeHtmlAdm(Array.isArray(v)?String(Number(k)+1)+'.':k.replaceAll('_',' '))+'</b><div>'+retRenderAny(x,depth+1)+'</div></div>').join('')+'</div>';
 }
 async function retDiag(kind){
-  const box = document.getElementById('ret-diag-body');
-  box.innerHTML = '<div class="loading">Спрашиваю...</div>';
+  if(repDiagBusy||!['live','ctmap','mixups','invite','soften-dry','soften'].includes(kind))return;
+  const box=repEl('ret-diag-body');
+  const manual=kind==='invite'||kind==='soften'||kind==='soften-dry';
+  if(kind==='invite'&&!confirm('Проверить права бота? В Telegram будут созданы тестовые приглашения в канал и чат.'))return;
+  if(kind==='soften'&&!confirm('Создать приглушённые копии сигилов в хранилище? Оригиналы сохранятся.'))return;
+  const current=repStart(box);
+  const buttons=repEl('retention-overlay').querySelectorAll('.rtab,#ret-tab-diag button');
+  const action=document.activeElement;
+  if(manual){repDiagBusy=true;buttons.forEach(b=>b.disabled=true)}
+  const paths={live:'admin/live/sessions?limit=20',ctmap:'admin/client-type-map',mixups:'admin/vk-mixups',invite:'admin/telegram/invite-check'};
+  const labels={live:'История эфиров',ctmap:'Площадки в пушах',mixups:'Проверка ID ВК',invite:'Приглашения бота','soften-dry':'Проверка сигилов',soften:'Обработка сигилов'};
+  box.dataset.kind=kind;
   try{
-    let d, head = '';
-    if (kind === 'live'){
-      d = await retGet('/admin/live/sessions?limit=20');
-      head = d.verdict || '';
-      const rows = (d.sessions || []).map(function(s){
-        const vk = (s.vk || []).map(function(b){ return b.label + (b.video_id ? ' #' + b.video_id : ''); }).join(', ');
-        return '<div class="pay-item"><div style="flex:1;min-width:0"><div class="pay-name">' + escapeHtmlAdm(s.title || 'Эфир') + '</div>'
-          + '<div class="pay-meta">' + escapeHtmlAdm(s.started_at || '') + ' → ' + escapeHtmlAdm(s.finished_at || '')
-          + ' · ВК: ' + (s.vk_count || 0) + (vk ? ' (' + escapeHtmlAdm(vk) + ')' : '') + ' · точек: ' + (s.restream_count || 0)
-          + (s.announced_at ? ' · анонс ' + escapeHtmlAdm(s.announced_at) : '')
-          + (s.last_error ? '<br><span style="color:#c0392b">' + escapeHtmlAdm(s.last_error) + '</span>' : '') + '</div></div></div>';
-      }).join('') || '<div class="pay-meta">Эфиров не было.</div>';
-      box.innerHTML = (head ? '<div class="pay-meta" style="margin-bottom:8px">' + escapeHtmlAdm(head) + '</div>' : '') + rows;
-      return;
+    const d=Object.hasOwn(paths,kind)?await agRead(paths[kind]):await agWrite('cards/admin/soften-sigils','POST',{dry_run:kind==='soften-dry'});
+    if(!current())return;
+    agRequire(agObject(d)&&Object.keys(d).length>0);
+    const heading=repText(labels[kind],'rep-title');
+    if(kind==='live'){
+      agRequire(d.ok===true&&Array.isArray(d.sessions));
+      const rows=d.sessions.map(s=>{
+        const row=repText('','pay-item');
+        const vk=(s.vk||[]).map(b=>b.label+(b.video_id?' №'+b.video_id:'')).join(', ');
+        row.append(repText(s.title||'Эфир','pay-name'),repText([s.started_at,s.finished_at,'ВК — '+s.vk_count+(vk?' ('+vk+')':''),'Точек — '+s.restream_count,s.announced_at?'Анонс '+s.announced_at:'',s.last_error].filter(Boolean).join(' · '),'pay-meta'));
+        return row;
+      });
+      box.replaceChildren(heading,repText(d.verdict||'Последние эфиры'),...(rows.length?rows:[repText('Эфиров не было.')]));
+    }else{
+      if(kind==='ctmap')agRequire(typeof d.вердикт==='string');
+      if(kind==='mixups')agRequire(repCount(d.похоже_на_путаницу)&&Array.isArray(d.список));
+      if(kind==='invite'){
+        for(const target of Object.values(d)){agRequire(typeof target?.ok==='boolean');delete target.link}
+      }
+      if(kind==='soften-dry')agRequire(repCount(d.к_обработке));
+      if(kind==='soften'){
+        agRequire(repFields(d,['в_этот_заход','осталось','не_вышло'])&&Array.isArray(d.без_альфы_перезалить));
+        if(d.не_вышло||d.без_альфы_перезалить.length){
+          d.режим='Часть файлов не обработана';delete d.дальше;
+        }
+      }
+      box.replaceChildren(heading);
+      box.insertAdjacentHTML('beforeend',retRenderAny(d));
     }
-    if (kind === 'ctmap')  d = await retGet('/admin/client-type-map');
-    if (kind === 'mixups') d = await retGet('/admin/vk-mixups');
-    if (kind === 'invite') d = await retGet('/admin/telegram/invite-check');
-    if (kind === 'soften-dry') d = await retPost('/cards/admin/soften-sigils', {dry_run: true});
-    if (kind === 'soften'){
-      if (!confirm('Притушить сигилы по-настоящему? Файлы в хранилище перезапишутся с прозрачностью 0.22. Сначала стоит нажать «посмотреть».')) { box.textContent = '—'; return; }
-      d = await retPost('/cards/admin/soften-sigils', {dry_run: false});
-    }
-    box.innerHTML = retRenderAny(d);
-  }catch(e){ retFail(box, e); }
-}
-
-/* Ключ корзины: день, понедельник его недели или месяц. Неделю считаем от
-   понедельника — иначе «неделя» у графика и у Denis'а в голове разные. */
-function metricBucket(day){
-  if(metricGrain === 'month') return day.slice(0,7);
-  if(metricGrain === 'week'){
-    const d = new Date(day+'T00:00:00');
-    const shift = (d.getDay() + 6) % 7;
-    d.setDate(d.getDate() - shift);
-    return d.toISOString().slice(0,10);
+  }catch{
+    if(!current())return;
+    if(manual)box.replaceChildren(repText('Результат не подтверждён. Запрос автоматически не повторяли.','rep-msg'));
+    else repError(box,()=>retDiag(kind));
+  }finally{
+    if(current())delete box.repRequest;
+    if(manual){repDiagBusy=false;buttons.forEach(b=>b.disabled=false);if(action?.isConnected)action.focus({preventScroll:true})}
   }
-  return day;
-}
-function bucketLabel(key){
-  if(metricGrain === 'month'){
-    const m = ['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
-    return m[parseInt(key.slice(5,7),10)-1] + ' ' + key.slice(2,4);
-  }
-  const d = new Date(key+'T00:00:00');
-  return d.getDate() + '.' + String(d.getMonth()+1).padStart(2,'0');
-}
-function groupBy(rows, valueKey){
-  const out = {};
-  (rows||[]).forEach(r => {
-    const k = metricBucket(r['день']);
-    out[k] = (out[k] || 0) + (Number(r[valueKey] || 0));
-  });
-  return out;
 }
 
-/* Столбики рисуем разметкой, а не canvas: их десятки, а не тысячи, зато они
-   переживают смену темы и масштабируются вместе со всем остальным. */
-function barChart(title, series, colors){
-  const keys = [...new Set(series.flatMap(s => Object.keys(s.data)))].sort();
-  if(!keys.length) return '<div style="opacity:.6;font-size:13px;margin-bottom:14px">'+title+': пока пусто</div>';
-  const max = Math.max(1, ...keys.map(k => Math.max(...series.map(s => s.data[k] || 0))));
-  const legend = series.map((s,i) =>
-    '<span style="display:inline-flex;align-items:center;gap:5px;margin-right:12px;font-size:12px">'
-    + '<i style="width:9px;height:9px;border-radius:2px;background:'+colors[i]+';display:inline-block"></i>'
-    + escapeHtmlAdm(s.name) + ' · ' + keys.reduce((a,k)=>a+(s.data[k]||0),0) + '</span>').join('');
-  const cols = keys.map(k => {
-    const bars = series.map((s,i) => {
-      const v = s.data[k] || 0;
-      const h = Math.round(v / max * 96);
-      return '<i title="'+escapeHtmlAdm(bucketLabel(k)+': '+v)+'" style="flex:1;min-width:3px;height:'
-        + Math.max(v ? 3 : 0, h) + 'px;background:'+colors[i]+';border-radius:3px 3px 0 0;display:block"></i>';
-    }).join('');
-    return '<div style="flex:1;min-width:8px;display:flex;flex-direction:column;justify-content:flex-end;'
-      + 'align-items:stretch;gap:2px"><div style="display:flex;gap:2px;align-items:flex-end;height:100px">'
-      + bars + '</div></div>';
-  }).join('');
-  /* ⚠️ ПОДПИСЬ НЕ ОБРЕЗАЕМ. Колонка при сорока днях уже 8px, и «18.07» в ней
-     превращалось в «18.». Поэтому подписи РЕДКИЕ, но целые: они вылезают за свою
-     колонку, а не режутся. */
-  const step = Math.max(1, Math.ceil(keys.length / 7));
-  const ticks = keys.map((k,i) =>
-    '<div style="flex:1;min-width:8px;font-size:9px;opacity:.55;white-space:nowrap;position:relative">'
-    + ((i % step === 0)
-        ? '<span style="position:absolute;left:0;transform:translateX(-30%)">'+escapeHtmlAdm(bucketLabel(k))+'</span>'
-        : '')
-    + '</div>').join('');
-  return '<div style="margin-bottom:18px">'
-    + '<div style="font-size:13px;font-weight:600;margin-bottom:6px">'+escapeHtmlAdm(title)+'</div>'
-    + '<div style="margin-bottom:8px">'+legend+'</div>'
-    + '<div style="display:flex;gap:3px;align-items:flex-end">'+cols+'</div>'
-    + '<div style="display:flex;gap:3px;margin-top:4px">'+ticks+'</div></div>';
-}
-
-function renderMetrics(){
-  const d = metricsData; if(!d) return;
-  const box = document.getElementById('metrics-body');
-  const C = ['#e8614a','#6f8fbf','#7fa06a','#b98cc4','#d1a24a','#8a8a8a'];
-
-  /* Лиды по площадкам */
-  const byPlat = {};
-  (d['лиды']||[]).forEach(r => {
-    const p = r['площадка'] || 'без площадки';
-    (byPlat[p] = byPlat[p] || []).push(r);
-  });
-  const platSeries = Object.keys(byPlat).sort().map((p,i) => ({name:p, data:groupBy(byPlat[p],'сколько')}));
-
-  /* Лиды по источникам — только шесть крупнейших, остальные в «прочее»:
-     двадцать цветов на графике не читаются */
-  const bySrcTotal = {};
-  (d['лиды']||[]).forEach(r => {
-    const k = r['источник'] || 'без метки';
-    bySrcTotal[k] = (bySrcTotal[k]||0) + Number(r['сколько']||0);
-  });
-  const top = Object.keys(bySrcTotal).sort((a,b)=>bySrcTotal[b]-bySrcTotal[a]).slice(0,5);
-  const srcRows = {};
-  (d['лиды']||[]).forEach(r => {
-    const k0 = r['источник'] || 'без метки';
-    const k = top.includes(k0) ? k0 : 'прочее';
-    (srcRows[k] = srcRows[k] || []).push(r);
-  });
-  const srcSeries = Object.keys(srcRows)
-    .sort((a,b) => (a === 'прочее') - (b === 'прочее') || (bySrcTotal[b]||0) - (bySrcTotal[a]||0))
-    .map(k => ({name:k, data:groupBy(srcRows[k],'сколько')}));
-
-  /* Продажи по источникам */
-  const saleRows = {};
-  (d['продажи']||[]).forEach(r => {
-    const k = r['источник'] || 'без источника';
-    (saleRows[k] = saleRows[k] || []).push(r);
-  });
-  const saleSeries = Object.keys(saleRows).sort().map(k => ({name:k, data:groupBy(saleRows[k],'сколько')}));
-  const money = (d['продажи']||[]).reduce((a,r)=>a+Number(r['сумма']||0),0);
-
-  const html =
-      barChart('Лиды по площадкам', platSeries, C)
-    + barChart('Лиды по источникам', srcSeries, C)
-    + barChart('Продажи по источникам — всего ' + Math.round(money).toLocaleString('ru-RU') + ' ₽', saleSeries, C)
-    + barChart('Приток и отток участников', [
-        {name:'пришли', data:groupBy(d['приток'],'сколько')},
-        {name:'ушли',   data:groupBy(d['отток'],'сколько')}
-      ], ['#7fa06a','#c8553d'])
-    + '<div style="font-size:11.5px;opacity:.6;line-height:1.5">Отток считается по дню, когда доступ '
-    + 'реально закончился, а не когда человек нажал «отменить»: до конца оплаченного периода он ещё участник.</div>';
-  box.innerHTML = html;
-}
 
 const balancePanel=rewardPanel('balances');
 const balEl=id=>document.getElementById(id);
@@ -9285,6 +9307,7 @@ function closePopup(e,completed=false){
   let target=memberReturnTarget;
   if(target?.dataset?.memberId&&!target.isConnected)target=document.querySelector('#users-list [data-member-id="'+Number(target.dataset.memberId)+'"]');
   memberReturnTarget=null;
+  if(regReportReturn){resumeRegReport();return}
   if(dupeReturn){
     const from=dupeReturn,o=document.getElementById('dupes-overlay');
     dupeReturn=null;o.classList.add('open');
@@ -14483,7 +14506,8 @@ function createRFParallelTransport(config){
       headers.set('Idempotency-Key',root.crypto.randomUUID());
     }
     // A lost draw response must be reconciled by reading the result first.
-    const retry=!(mutation && options.retryMutation===false);
+    // This GET creates real Telegram invitations, even if its response is lost.
+    const retry=u.pathname!=='/admin/telegram/invite-check' && !(mutation && options.retryMutation===false);
     const path=u.pathname+u.search;
     const send=async i=>{if(i===0&&returnBarrier)headers.set('x-rf-min-timeweb',String(returnBarrier));else headers.delete('x-rf-min-timeweb');const r=await timed(endpoints[i]+path,{...options,headers,redirect:'error'},i);remember(r,i);return r;};
     const original=active;
@@ -29316,10 +29340,10 @@ function initDashboardNavigation(){
   openNudgesPopup:['messages','Цепочки и сообщения','Гости, участники, отменившие подписку; ролики, кнопки, акции, согласия и статистика.'],
   openOnbxPopup:['members','Знакомство с приложением','Шаги регистрации новичков, тексты и статистика прохождения.'],
   openAsstPopup:['overview','ИИ-помощница','Обсуждение проекта и технические задачи.'],
-  openMetrics:['analytics','Показатели по дням','Динамика посещений и активности.'],
-  openRetentionPopup:['analytics','Удержание участников','Возвращаются ли люди и как пользуются клубом.'],
+  openMetrics:['analytics','Показатели по дням','Лиды, продажи, приток и отток участников.'],
+  openRetentionPopup:['analytics','Удержание участников','Повторные оплаты и действия участников.'],
   openStoriesPopup:['content','Сториз приложения','Материалы в формате сториз.'],
-  openRegistrationReport:['analytics','Прохождение регистрации','Где участники остановились при входе в клуб.'],
+  openRegistrationReport:['analytics','Прохождение регистрации','Кто вошёл в клуб и у кого стоит проверить доступ.'],
   openLectureStats:['analytics','Популярность лекций','Какие лекции открывают участники.'],
   openBalances:['settings','Балансы сервисов','Остатки средств на внешних сервисах.'],
   openViewLog:['analytics','Глазами участника','Журнал сеансов и отзыв ссылок на просмотр.'],
@@ -30919,6 +30943,84 @@ html:not([data-admin-design]) #live-popup-overlay #ev-stage-4 #ev-att-all:enable
 #live-popup-overlay #ev-stage-4 .att-actions #ev-att-all:disabled{background:var(--line)!important;color:inherit!important}
 #live-popup-overlay #ev-stage-4 #ev-att-list{font-size:14px;line-height:1.45;overflow-wrap:anywhere}
 #live-popup-overlay #ev-stage-4 #ev-att-title{font:500 14px/1.45 var(--body);letter-spacing:normal}
+
+:is(#reg-report-overlay,#metrics-overlay,#retention-overlay){bottom:var(--bulk-bar-height,0px)}
+.popup-overlay .popup.rep-popup{max-width:600px;max-height:min(88dvh,100%);display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);align-items:center;gap:14px 16px;padding:14px 0 0}
+@media(min-width:1000px){.popup-overlay .popup.rep-popup{max-height:100%}}
+#reg-report-overlay .rep-popup{max-width:500px}
+.popup-overlay .rep-popup .popup-close-x{position:static!important;margin:0 16px 0 0;float:none;min-width:42px;min-height:42px}
+.rep-popup .popup-body{grid-column:1/-1;min-height:0;align-self:stretch;overflow:auto;overscroll-behavior:contain;padding:4px 18px calc(22px + env(safe-area-inset-bottom));scroll-padding-block:16px;overflow-wrap:anywhere}
+.rep-popup :is(.popup-body,.rep-block,.funnel-payment-frequency,.funnel-payment-frequency details,.rep-diag-group){display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0;margin:0;align-content:start}
+.rep-popup :is([hidden],.rep-msg:empty,.rep-block:empty){display:none!important}
+.rep-popup :is(.popup-section-title,.rep-title,.funnel-payment-frequency h3){font:700 16px/1.35 var(--body);letter-spacing:normal;color:var(--text);text-transform:none;margin:0}
+.rep-popup>.popup-section-title{margin-left:18px}
+.rep-popup :is(.pay-meta,.rep-msg,.rep-note,.rep-field,.kpi-sub,.rep-legend,.rep-diag-row){font:500 13px/1.45 var(--body);color:var(--text-dim);margin:0;opacity:1;letter-spacing:normal;white-space:normal;min-width:0;overflow-wrap:anywhere}
+.rep-popup :is(.rep-msg,.rep-legend,.rep-diag-row){color:var(--text)}
+.rep-popup .rep-controls,.rep-popup :is(.kpi-grid,.popup-stats-row){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch;margin:0}
+.rep-popup .rep-controls:has(.ret-ev-days),.rep-popup .rep-controls:has(.ret-ev-aud){grid-template-columns:repeat(3,minmax(0,1fr))}
+.rep-popup .rep-controls .pay-meta{align-self:center}
+.rep-popup .rep-controls label{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0}
+.rep-popup form.rep-controls button{grid-column:1/-1}
+.rep-popup .popup-body :is(button,input,select),.rep-popup summary{box-sizing:border-box;min-width:0;max-width:100%;margin:0;width:100%;min-height:46px!important;height:auto;padding:11px 10px 9px;font:600 14px/1.35 var(--body);border-radius:14px;white-space:normal;overflow-wrap:anywhere}
+.rep-popup .popup-body .rep-controls select{padding:10px 27px 10px 8px!important;background-position:right 6px center!important}
+.rep-popup .rep-controls input{border:1px solid var(--border);background:var(--input-bg);color:var(--text);padding:10px 6px}
+.rep-popup .popup-body button.on,.rep-popup button[aria-pressed=true]{border:1px solid var(--warm)!important;box-shadow:0 0 8px #f884342d!important;color:var(--text)!important}
+.rep-popup :is(button,summary,input,select,[tabindex]):focus-visible{outline:2px solid var(--warm)!important;outline-offset:2px}
+.rep-popup .popup-body :is(.kpi,.popup-stat){padding:12px;min-width:0;min-height:0;height:auto;display:flex;flex-direction:column;align-items:flex-start;gap:10px;text-align:left;overflow-wrap:anywhere}
+.rep-popup :is(.kpi-label,.popup-stat-label){font:600 13px/1.4 var(--body);color:var(--text-dim);margin:0;white-space:normal;letter-spacing:normal;text-transform:none}
+.rep-popup :is(.kpi-val,.popup-stat-val){font:700 20px/1.3 var(--body);color:var(--text);letter-spacing:normal;white-space:normal;margin:0;overflow-wrap:anywhere}
+.rep-popup .popup-body .pay-item{display:flex;align-items:center;justify-content:space-between;gap:12px 16px;flex-wrap:wrap;text-align:left;padding:0 0 12px;border-bottom:1px solid var(--border);min-width:0}
+.rep-popup .pay-item .pay-name{font:700 14px/1.4 var(--body);white-space:normal;overflow:visible;min-width:0;overflow-wrap:anywhere;color:var(--text)}
+.rep-popup .popup-body button.pay-item{padding:14px;border:1px solid var(--border);display:grid;grid-template-columns:minmax(0,1fr)}
+.rep-popup .pay-item .rep-note,.rep-popup .rep-track{flex:1 0 100%}
+.rep-track{height:5px;border-radius:4px;background:var(--line)}
+.rep-track i{display:block;height:100%;border-radius:inherit;background:var(--warm)}
+.rep-popup :is(.rep-scroll,.funnel-table-scroll){overflow:auto;overscroll-behavior-x:contain;max-width:100%;min-width:0;margin:0}
+.rep-popup .funnel-table-scroll table{min-width:100%;width:max-content;font:500 13px/1.4 var(--body);color:var(--text)}
+.rep-popup .funnel-table-scroll :is(td,th){min-width:0;max-width:158px;padding:11px 12px}
+.rep-popup .funnel-table-scroll td{white-space:nowrap}
+.rep-popup .funnel-table-scroll th{min-width:64px;color:var(--text)}
+.rep-popup .funnel-payment-frequency summary{cursor:pointer;color:var(--text);padding-inline:0}
+.rep-popup .funnel-payment-frequency details[open] summary{margin-bottom:16px}
+.rep-popup .rep-diag-row{display:flex;flex-wrap:wrap;gap:10px 16px;justify-content:space-between;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.rep-diag-row>b,.rep-diag-row>div{min-width:0;overflow-wrap:anywhere}
+.rep-diag-row>div:has(.rep-diag-group){flex-basis:100%;padding-left:12px}
+.rep-legend{display:flex;gap:10px 16px;flex-wrap:wrap}
+.rep-legend>span{display:flex;align-items:center;gap:10px;min-width:0}
+.rep-legend i{width:10px;height:10px;flex-shrink:0;border-radius:3px}
+.rep-plot{padding-bottom:8px}
+.rep-axis{display:flex;width:max-content;min-width:100%;box-sizing:border-box;padding:0 36px}
+.rep-col{position:relative;flex:1 0 var(--column);min-width:var(--column);padding-bottom:30px}
+.rep-col>div{display:flex;height:96px;align-items:flex-end;justify-content:center;gap:2px}
+.rep-col i{flex:1 1 4px;max-width:34px;border-radius:3px 3px 0 0}
+.rep-col+.rep-col>div{margin-left:4px}
+.rep-tick{position:absolute;bottom:0;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 12px/1.4 var(--body);color:var(--text-dim)}
+@media(min-width:480px){
+ .rep-popup .rep-controls:has(.rtab),.rep-popup .rep-controls:has(.mgrain){grid-template-columns:repeat(4,minmax(0,1fr))}
+ .rep-popup .popup-stats-row{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:479px){
+ .rep-popup .popup-stats-row .popup-stat:last-child{grid-column:1/-1}
+ .rep-popup .popup-body .rep-controls:has(.ret-ev-days) button,.rep-popup .popup-body .rep-controls:has(.ret-ev-aud) button{font-size:13px;padding-inline:3px}
+ .rep-popup form.rep-controls{grid-template-columns:minmax(0,1fr)}
+}
+.popup.rep-popup>.popup-section-title{margin:0 0 0 18px}
+html body .popup-overlay .rep-popup .popup-body .action-btn.on[aria-pressed=true]{border:1px solid var(--warm)!important;box-shadow:0 0 0 1px var(--warm),0 0 10px #f8843440!important;color:var(--text)!important}
+#retention-overlay>.popup.rep-popup{max-width:980px!important;max-height:min(90dvh,100%)}
+#retention-overlay .rep-popup .popup-body{padding:4px 16px calc(22px + env(safe-area-inset-bottom))}
+#retention-overlay .rep-popup>.popup-section-title{font:700 16px/1.35 var(--body)}
+#retention-overlay .rep-popup .rtab{min-height:46px;padding:11px 6px 9px}
+.rep-popup .funnel-payment-frequency details:not([open])>p{display:none}
+.rep-popup .funnel-payment-frequency details[open] summary{margin-bottom:0}
+@media(min-width:740px){
+ #retention-overlay .rep-controls:has(#ret-months){grid-template-columns:170px 1fr}
+ #retention-overlay form.rep-controls{grid-template-columns:repeat(3,minmax(0,1fr));align-items:end}
+ #retention-overlay form.rep-controls button{grid-column:auto}
+ #ret-body>.kpi-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:365px){
+ #retention-overlay .rep-popup .popup-body .rep-controls:has(.ret-ev-aud){grid-template-columns:1fr 1.4fr .85fr}
+}
 
 #dashboard-settings .dashboard-tool p{margin-top:16px}
 #balances-overlay{bottom:var(--bulk-bar-height,0px)}
