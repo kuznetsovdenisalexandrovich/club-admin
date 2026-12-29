@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v351 -->
+<!-- FILE_VERSION: admin-v352 -->
 <html lang="ru" data-theme="light">
 <head><script src="admin-theme.js?v=2" data-designs="default layers flow terra mono cassette" data-key="theme" data-attribute="theme"></script>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
@@ -2386,27 +2386,25 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
      это привычнее, когда правишь много статей подряд — не закрывать и
      открывать заново на каждую ── -->
 <div class="popup-overlay popup-centered" id="help-docs-popup-overlay" onclick="if(overlayShouldClose(event,this)) closeHelpDocsPopup()">
-  <div class="popup" style="max-width:860px">
-    <button class="ui-close-control popup-close-x" onclick="closeHelpDocsPopup()" title="Закрыть" aria-label="Закрыть" type="button"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
-    <div class="popup-body" style="padding-top:20px">
-      <div class="popup-section-title" style="margin-top:0">Справка клуба</div>
-      <div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap">
-
-        <div style="flex:1;min-width:220px;max-width:280px">
-          <div style="display:flex;gap:6px;margin-bottom:10px">
-            <button class="action-btn" style="flex:1" onclick="helpDocsNewArticle()">+ Статья</button>
-            <button class="action-btn" style="flex:0 0 auto" onclick="openHelpSectionsPopup()">Разделы</button>
+  <div class="popup rep-popup hd-popup" role="dialog" aria-modal="true" aria-labelledby="help-docs-title">
+    <div class="popup-section-title" id="help-docs-title">Справка клуба</div>
+    <button class="popup-close-x" onclick="closeHelpDocsPopup()" title="Закрыть" aria-label="Закрыть" type="button"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
+    <div class="popup-body">
+      <div class="hd-columns">
+        <div class="rep-block">
+          <div class="rep-block" id="hd-tools" hidden>
+            <div class="hd-pair hd-tools">
+              <button class="action-btn" onclick="helpDocsNewArticle()">Новая статья</button>
+              <button class="action-btn" onclick="openHelpSectionsPopup()">Разделы</button>
+            </div>
+            <input id="hd-search" type="search" aria-label="Поиск по справке" placeholder="Поиск по справке" oninput="renderHelpDocsList()">
           </div>
-          <div id="help-docs-list" style="max-height:520px;overflow-y:auto"><div class="loading">Загрузка...</div></div>
+          <div class="rep-block" id="help-docs-list"></div>
         </div>
-
-        <div style="flex:2;min-width:280px" id="help-docs-editor">
-          <div style="font-size:13px;color:var(--text-faint);padding:40px 0;text-align:center">
-            Выбери статью слева или создай новую
-          </div>
-        </div>
-
+        <div id="help-docs-editor" class="rep-block"></div>
       </div>
+      <div id="hd-status" class="rep-msg" role="status"></div>
+      <datalist id="hs-datalist"></datalist>
     </div>
   </div>
 </div>
@@ -2415,16 +2413,17 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
      переставить местами. Отдельный попап поверх, а не третья колонка —
      трогается редко, не должен занимать место в основном редакторе ── -->
 <div class="popup-overlay popup-centered" id="help-sections-popup-overlay" onclick="if(overlayShouldClose(event,this)) closeHelpSectionsPopup()">
-  <div class="popup" style="max-width:480px">
-    <button class="ui-close-control popup-close-x" onclick="closeHelpSectionsPopup()" title="Закрыть" aria-label="Закрыть" type="button"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
-    <div class="popup-body" style="padding-top:20px">
-      <div class="popup-section-title" style="margin-top:0">Разделы справки</div>
-      <div style="display:flex;gap:8px;margin-bottom:12px">
-        <input class="popup-input" id="hs-new-key" placeholder="Ключ (напр. faq)" style="flex:1;margin-bottom:0">
-        <input class="popup-input" id="hs-new-label" placeholder="Название" style="flex:1;margin-bottom:0">
+  <div class="popup rep-popup hd-popup" role="dialog" aria-modal="true" aria-labelledby="help-sections-title">
+    <div class="popup-section-title" id="help-sections-title">Разделы справки</div>
+    <button class="popup-close-x" onclick="closeHelpSectionsPopup()" title="Закрыть" aria-label="Закрыть" type="button"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
+    <div class="popup-body">
+      <div class="hd-pair">
+        <label class="hd-field"><span class="hd-label">Ключ раздела</span><input id="hs-new-key" placeholder="faq"></label>
+        <label class="hd-field"><span class="hd-label">Название</span><input id="hs-new-label"></label>
       </div>
-      <button class="action-btn" style="width:100%;margin-bottom:14px" onclick="helpSectionCreate()">+ Новый раздел</button>
-      <div id="help-sections-list"><div class="loading">Загрузка...</div></div>
+      <button class="action-btn hd-primary" onclick="helpSectionCreate()">Создать раздел</button>
+      <div id="hs-status" class="rep-msg" role="status"></div>
+      <div id="help-sections-list" class="rep-block"></div>
     </div>
   </div>
 </div>
@@ -4289,7 +4288,7 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v351';
+const BUILD_VERSION = 'admin-v352';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -24602,170 +24601,468 @@ async function syncTextsFromApp(){
    апп потом эти статьи парсит.
    ═══════════════════════════════════════════════════════════════════════════ */
 
-var helpDocsData = { sections: [] };   // сгруппировано для списка слева
-var helpDocsFlat = [];                 // плоский список — то, что реально шлёт сервер
-var helpDocsEditingKey = null;         // null = новая статья
-
-var helpDocsData = { sections: [] };   // сгруппировано для списка слева
-var helpDocsSections = [];             // список разделов (для попапа разделов и автокомплита)
-var helpDocsFlat = [];                 // плоский список статей — то, что реально шлёт сервер
-var helpDocsEditingKey = null;         // null = новая статья
-
+let hdSession=null;
+const hdHost=()=>repEl('help-docs-popup-overlay');
+const hsHost=()=>repEl('help-sections-popup-overlay');
+const hdFind=(rows,key)=>rows.find(r=>r.key===key);
+const hdArticle=(data,key)=>hdFind(data.articles,key);
+const hdSection=(data,key)=>hdFind(data.sections,key);
+const hdKeys=data=>data.sections.map(s=>s.key);
+const hdEqual=(a,b)=>a===b||!!a&&!!b&&['key','section_key','title','body','article_order'].every(k=>a[k]===b[k]);
+const hdMembers=(data,key)=>data.articles.filter(a=>a.section_key===key);
+function hdCheck(data){
+  const valid=rows=>Array.isArray(rows)&&rows.every(r=>typeof r?.key==='string'&&r.key.trim())&&new Set(rows.map(r=>r.key)).size===rows.length;
+  agRequire(valid(data?.sections)&&valid(data?.articles));
+  agRequire(data.sections.every(s=>typeof s.label==='string'&&Number.isSafeInteger(s.order)));
+  agRequire(data.articles.every(a=>['section_key','section_label','title','body'].every(k=>typeof a[k]==='string')&&a.section_key.trim()&&Number.isSafeInteger(a.article_order)));
+  return data;
+}
+async function hdRead(){return hdCheck(await agRead('help-docs/admin'))}
+function hdMessage(text,box=repEl(hdSession.nested?'hs-status':'hd-status')){
+  box.textContent=text;
+  if(text)box.scrollIntoView({block:'nearest'});
+}
 function openHelpDocsPopup(){
-  document.getElementById('help-docs-popup-overlay').classList.add('open');
+  if(!repOpen('help-docs-popup',closeHelpDocsPopup))return;
+  hdSession={busy:false,nested:false,drafts:new Map(),names:new Map(),current:null};
+  repEl('hd-search').value='';
+  repEl('help-docs-editor').replaceChildren();
+  repEl('hd-status').textContent='';
   loadHelpDocs();
 }
 function closeHelpDocsPopup(){
-  document.getElementById('help-docs-popup-overlay').classList.remove('open');
+  const s=hdSession;
+  if(!s||s.busy||s.nested)return;
+  if(s.drafts.size&&!confirm('Закрыть справку без сохранения всех черновиков статей?'))return;
+  hdSession=null;
+  repClose('help-docs-popup');
+  repEl('help-docs-editor').replaceChildren();
+  repEl('help-docs-list').replaceChildren();
 }
-
 async function loadHelpDocs(){
-  const list = document.getElementById('help-docs-list');
-  try {
-    const data = await fetch(API + '/help-docs/admin?x_admin_token=' + encodeURIComponent(ADMIN_TOKEN))
-      .then(function(r){ return r.json(); });
-    helpDocsSections = data.sections || [];
-    helpDocsFlat = data.articles || [];
-    renderHelpDocsList();
-    renderHelpSectionDatalist();
-  } catch(e){
-    list.innerHTML = '<div style="font-size:12px;color:var(--text-faint)">Не удалось загрузить</div>';
-  }
+  const box=repEl('help-docs-list'),current=repStart(box);
+  repEl('hd-tools').hidden=true;
+  try{
+    const data=await hdRead();
+    if(!current())return;
+    repEl('hd-tools').hidden=false;
+    hdReceive(data);
+  }catch{if(current())repError(box,loadHelpDocs,'Не удалось загрузить справку.')}
 }
-
-/* Даталист для поля «Ключ раздела» в редакторе статьи — подсказывает уже
-   существующие ключи, но не запрещает ввести новый (раздел тогда заведётся
-   сам при сохранении, см. бэкенд) */
+function hdReceive(data){
+  hdSession.data=data;
+  renderHelpDocsList();
+  renderHelpSectionDatalist();
+}
 function renderHelpSectionDatalist(){
-  let dl = document.getElementById('hs-datalist');
-  if (!dl){
-    dl = document.createElement('datalist');
-    dl.id = 'hs-datalist';
-    document.body.appendChild(dl);
-  }
-  dl.innerHTML = helpDocsSections.map(function(s){
-    return '<option value="' + escapeHtmlText(s.key) + '">' + escapeHtmlText(s.label) + '</option>';
-  }).join('');
+  repEl('hs-datalist').replaceChildren(...hdSession.data.sections.map(s=>new Option(s.label,s.key)));
 }
-
 function renderHelpDocsList(){
-  const list = document.getElementById('help-docs-list');
-  const bySection = {};
-  helpDocsFlat.forEach(function(a){
-    (bySection[a.section_key] = bySection[a.section_key] || []).push(a);
-  });
-  if (!helpDocsSections.length){
-    list.innerHTML = '<div style="font-size:12px;color:var(--text-faint)">Пока пусто</div>';
-    return;
+  const s=hdSession,box=repEl('help-docs-list'),q=repEl('hd-search').value.trim().toLowerCase();
+  const groups=new Map(s.data.sections.map(sec=>[sec.key,{label:sec.label,rows:[]}]));
+  // A concurrent deletion must not make a local draft inaccessible.
+  const missing=[...s.drafts.values()].filter(d=>d.original&&!hdArticle(s.data,d.original.key)).map(d=>d.original);
+  for(const a of [...s.data.articles,...missing]){
+    if(!groups.has(a.section_key))groups.set(a.section_key,{label:'Нет раздела · '+a.section_key,rows:[]});
+    groups.get(a.section_key).rows.push(a);
   }
-  // Порядок разделов — из helpDocsSections (управляется попапом «Разделы»),
-  // НЕ из порядка появления статей: пустой раздел тоже должен быть виден
-  list.innerHTML = helpDocsSections.map(function(sec){
-    const arts = bySection[sec.key] || [];
-    return '<div style="margin-bottom:12px">'
-      + '<div style="font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--text-faint);margin-bottom:4px">' + escapeHtmlText(sec.label) + '</div>'
-      + (arts.length
-          ? arts.map(function(a){
-              const active = a.key === helpDocsEditingKey;
-              return '<div onclick="helpDocsEditArticle(' + jsArg(a.key) + ')" '
-                + 'style="padding:7px 9px;border-radius:8px;cursor:pointer;font-size:13px;margin-bottom:2px;'
-                + (active ? 'background:var(--lav-dim);color:var(--lav-deep);font-weight:600' : 'color:var(--text-dim)') + '">'
-                + escapeHtmlText(a.title || a.key) + '</div>';
-            }).join('')
-          : '<div style="padding:7px 9px;font-size:12px;color:var(--text-faint);font-style:italic">нет статей</div>')
-      + '</div>';
-  }).join('');
+  const top=box.scrollTop;
+  box.replaceChildren();
+  for(const [key,g] of groups){
+    const show=g.rows.filter(a=>{
+      const draft=s.drafts.get(a.key)?.values;
+      return !q||[g.label,key,a.key,a.title,a.body,draft?.title,draft?.body].join(' ').toLowerCase().includes(q);
+    });
+    if(!show.length&&q&&![g.label,key].join(' ').toLowerCase().includes(q))continue;
+    const block=repText('','rep-block');
+    block.append(repText(g.label||key,'rep-title'));
+    if(!show.length)block.append(repText('Нет статей'));
+    for(const a of show){
+      const b=rewardButton((missing.includes(a)?'Черновик · ':'')+(a.title||a.key),()=>helpDocsEditArticle(a.key));
+      b.dataset.article=a.key;
+      b.setAttribute('aria-pressed',String(s.current?.original?.key===a.key));
+      block.append(b);
+    }
+    box.append(block);
+  }
+  if(!box.childElementCount)box.append(repText(q?'По этому запросу ничего не найдено.':'В справке пока нет разделов.'));
+  box.scrollTop=top;
 }
-
-function helpDocsNewArticle(){
-  helpDocsEditingKey = null;
+function hdSelect(article){
+  const s=hdSession;
+  if(!s?.data||s.busy||s.nested)return;
+  hdClearProblem(hdHost());
+  const old=repEl('hd-body');
+  if(old&&s.current)s.current.caret=[old.selectionStart,old.selectionEnd,old.scrollTop];
+  const id=article?.key||'';
+  s.current=s.drafts.get(id)||{original:article,values:hdInitial(article)};
   renderHelpDocsList();
-  renderHelpDocsEditor(null);
+  renderHelpDocsEditor(s.current);
+  const field=repEl(article?'hd-title':'hd-key');
+  field.focus({preventScroll:true});
+  repEl('help-docs-editor').scrollIntoView({block:'start'});
 }
-
+function helpDocsNewArticle(){hdSelect(null)}
 function helpDocsEditArticle(key){
-  helpDocsEditingKey = key;
-  renderHelpDocsList();
-  const article = helpDocsFlat.find(function(a){ return a.key === key; });
-  renderHelpDocsEditor(article || null);
+  const a=hdArticle(hdSession.data,key)||hdSession.drafts.get(key)?.original;
+  if(a)hdSelect(a);
 }
-
-function renderHelpDocsEditor(a){
-  const box = document.getElementById('help-docs-editor');
-  const isNew = !a;
-  box.innerHTML =
-      '<input class="popup-input" id="hd-key" placeholder="Ключ статьи латиницей (напр. faq-payment)" '
-        + 'value="' + escapeHtmlText(a ? a.key : '') + '" ' + (isNew ? '' : 'disabled') + ' style="margin-bottom:8px">'
-    + '<div style="display:flex;gap:8px;margin-bottom:8px">'
-      + '<input class="popup-input" id="hd-section-key" list="hs-datalist" placeholder="Ключ раздела — выбери или впиши новый" '
-        + 'value="' + escapeHtmlText(a ? a.section_key : '') + '" style="flex:1;margin-bottom:0">'
-      + '<input class="popup-input" id="hd-section-label" placeholder="Название (если раздел новый)" '
-        + 'value="' + escapeHtmlText(a ? a.section_label : '') + '" style="flex:1;margin-bottom:0">'
-    + '</div>'
-    + '<input class="popup-input" id="hd-title" placeholder="Заголовок статьи" '
-      + 'value="' + escapeHtmlText(a ? a.title : '') + '" style="margin-bottom:8px">'
-    + '<div style="margin-bottom:10px;max-width:140px">'
-      + '<div style="font-size:10.5px;color:var(--text-faint);margin-bottom:2px">Порядок статьи в разделе</div>'
-      + '<input class="popup-input" type="number" id="hd-article-order" value="' + (a ? a.article_order : 0) + '" style="margin-bottom:0"></div>'
-    + '<div style="display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap">'
-      + '<button class="lec-card" style="border:none;font-size:12px;padding:6px 12px;font-weight:700" onclick="helpFormat(\'bold\')">Ж</button>'
-      + '<button class="lec-card" style="border:none;font-size:12px;padding:6px 12px" onclick="helpFormat(\'list\')">Список</button>'
-      + '<button class="lec-card" style="border:none;font-size:12px;padding:6px 12px" onclick="helpFormat(\'heading\')">Заголовок</button>'
-      + '<button class="lec-card" style="border:none;font-size:12px;padding:6px 12px" onclick="helpFormat(\'link\')">Ссылка</button>'
-      + '<button class="lec-card" style="border:none;font-size:12px;padding:6px 12px" onclick="helpFormat(\'applink\')">→ Экран аппа</button>'
-    + '</div>'
-    + '<textarea class="popup-input" id="hd-body" rows="12" style="font-family:inherit;resize:vertical;margin-bottom:10px">' + escapeHtmlText(a ? a.body : '') + '</textarea>'
-    + "<div style=\"margin:12px 0\"><label class=\"action-btn\" style=\"display:inline-block;cursor:pointer\">Загрузить видео<input id=\"hd-video-file\" type=\"file\" accept=\"video/mp4,video/webm,.mp4,.webm\" style=\"display:none\" onchange=\"helpDocsUploadVideo(this)\"></label><div id=\"hd-video-state\" style=\"margin-top:8px;font-size:12px;color:var(--text-faint)\">MP4 или WebM, до 250 МБ. Видео появится в статье после сохранения.</div><div id=\"hd-videos\"></div></div>"
-    + '<div style="display:flex;gap:8px">'
-      + '<button class="popup-save" style="flex:1" onclick="helpDocsSave()">Сохранить</button>'
-      + (isNew ? '' : '<button class="popup-save" style="flex:0 0 auto;width:auto;padding-left:20px;padding-right:20px;background:transparent;border:1px solid var(--red);color:var(--red)" onclick="helpDocsDelete(' + jsArg(a.key) + ')">Удалить</button>')
-    + '</div>';
-  document.getElementById('hd-body').addEventListener('input',helpDocsVideoPreview);
+function hdInitial(a){
+  return {key:a?.key||'',section_key:a?.section_key||'',section_label:'',title:a?.title||'',
+    article_order:String(a?.article_order??0),body:(a?.body||'').replace(/\r\n?/g,'\n')};
+}
+function hdField(caption,id,value,kind='text'){
+  const wrap=rewardNode('label','','hd-field');
+  const input=document.createElement(kind==='area'?'textarea':'input');
+  if(kind==='area')input.rows=8;
+  else input.type=kind;
+  input.id=id;input.value=value;
+  wrap.append(rewardNode('span',caption,'hd-label'),input);
+  return wrap;
+}
+function hdTarget(){
+  const s=hdSession,field=repEl('hd-section-label');
+  if(!field)return;
+  const key=repEl('hd-section-key').value.trim(),sec=hdSection(s.data,key);
+  const known=!!sec;
+  field.readOnly=known;
+  field.parentNode.firstChild.textContent=known?'Название раздела':'Новое название';
+  field.value=known?sec.label:s.current.values.section_label;
+}
+function hdEdited(){
+  hdClearProblem(hdHost());
+  const s=hdSession,view=s.current;
+  const values={};
+  for(const k of Object.keys(view.values))values[k]=repEl('hd-'+k.replace('_','-')).value;
+  if(repEl('hd-section-label').readOnly)values.section_label='';
+  const changed=values.section_key!==view.values.section_key;
+  if(changed){
+    view.labels??=new Map();
+    view.labels.set(view.values.section_key.trim(),view.values.section_label);
+    values.section_label=view.labels.get(values.section_key.trim())||'';
+  }
+  view.values=values;
+  if(changed)hdTarget();
+  const initial=hdInitial(view.original);
+  const id=view.original?.key||'';
+  if(Object.keys(values).some(k=>values[k]!==initial[k]))s.drafts.set(id,view);
+  else s.drafts.delete(id);
+  repEl('hd-save').disabled=!s.drafts.has(id)||s.busy;
+  repEl('hd-status').textContent='';
+}
+function renderHelpDocsEditor(view){
+  const box=repEl('help-docs-editor'),v=view.values;
+  const group=(...children)=>{const div=repText('','hd-pair');div.append(...children);return div};
+  const tools=repText('','hd-format');
+  for(const [type,caption] of [['bold','Жирный'],['list','Список'],['heading','Заголовок'],['link','Ссылка'],['applink','Экран приложения']]){
+    tools.append(rewardButton(caption,()=>{helpFormat(type);hdEdited();helpDocsVideoPreview()}));
+  }
+  const picker=rewardButton('Загрузить видео',()=>file.click());
+  const file=rewardNode('input');file.type='file';file.hidden=true;file.id='hd-video-file';file.accept='video/mp4,video/webm,.mp4,.webm';
+  file.onchange=()=>helpDocsUploadVideo(file);
+  const video=repText('MP4 или WebM, до 250 МБ. После загрузки сохрани статью.');
+  video.id='hd-video-state';video.setAttribute('role','status');
+  const videos=repText('','rep-block');videos.id='hd-videos';
+  const save=rewardButton('Сохранить',helpDocsSave,'hd-primary');
+  save.id='hd-save';save.disabled=!hdSession.drafts.has(view.original?.key||'');
+  const actions=group(save);
+  if(view.original)actions.append(rewardButton('Удалить статью',()=>helpDocsDelete(view.original.key),'danger'));
+  box.replaceChildren(group(hdField('Ключ статьи','hd-key',v.key),hdField('Порядок','hd-article-order',v.article_order)),
+    group(hdField('Ключ раздела','hd-section-key',v.section_key),hdField('Название раздела','hd-section-label',v.section_label)),
+    hdField('Заголовок статьи','hd-title',v.title),tools,hdField('Текст статьи','hd-body',v.body,'area'),picker,file,video,videos,actions);
+  repEl('hd-key').readOnly=!!view.original;
+  repEl('hd-key').placeholder='faq-payment';
+  repEl('hd-section-key').setAttribute('list','hs-datalist');
+  repEl('hd-section-key').placeholder='Выбери ключ';
+  repEl('hd-section-label').placeholder='Для нового';
+  hdTarget();
+  box.oninput=e=>{
+    if(e.target.type==='file')return;
+    hdEdited();
+    if(e.target.id==='hd-body')helpDocsVideoPreview();
+  };
+  if(view.caret){
+    const ta=repEl('hd-body');
+    ta.setSelectionRange(view.caret[0],view.caret[1]);ta.scrollTop=view.caret[2];
+  }
+  repEl('hd-status').textContent='';
   helpDocsVideoPreview();
 }
-
-/* Панель форматирования — вставляет ТОТ ЖЕ markdown, что понимает парсер в
-   аппе, прямо в textarea. Работает с выделением: если ничего не выделено,
-   подставляет заготовку и сразу выделяет её — удобно сразу печатать поверх */
 function helpDocsVideoLines(){
-  const ta=document.getElementById('hd-body');
-  return (ta ? ta.value : '').split('\n').map((line,index)=>({line,index,match:line.trim().match(/^!\[Видео\]\((https:\/\/[^\s<>]+)\)$/)})).filter(x=>x.match);
+  return (repEl('hd-body')?.value||'').split('\n').map((line,index)=>({index,match:line.trim().match(/^!\[Видео\]\((https:\/\/[^\s<>]+)\)$/)})).filter(x=>x.match);
 }
 function helpDocsVideoPreview(){
-  const box=document.getElementById('hd-videos');if(!box)return;
+  const box=repEl('hd-videos');
+  if(!box)return;
+  const items=helpDocsVideoLines(),urls=JSON.stringify(items.map(i=>i.match[1]));
+  if(box.dataset.urls===urls)return;
+  box.dataset.urls=urls;
   box.replaceChildren();
-  helpDocsVideoLines().forEach(item=>{
-    const row=document.createElement('div');row.style.cssText='margin:10px 0;padding:10px;border:1px solid var(--border);border-radius:12px';
-    const video=document.createElement('video');video.src=item.match[1];video.controls=true;video.playsInline=true;video.preload='none';video.style.cssText='display:block;width:100%;max-height:320px;background:#080910;border-radius:10px';
-    const remove=document.createElement('button');remove.type='button';remove.className='action-btn';remove.textContent='Убрать видео из статьи';remove.style.marginTop='8px';remove.onclick=()=>{const ta=document.getElementById('hd-body'),lines=ta.value.split('\n');lines.splice(item.index,1);ta.value=lines.join('\n');helpDocsVideoPreview()};
-    row.append(video,remove);box.append(row);
+  items.forEach((item,index)=>{
+    const video=document.createElement('video');
+    video.src=item.match[1];video.controls=true;video.playsInline=true;video.preload='none';
+    const remove=rewardButton('Убрать видео из статьи',()=>{
+      const ta=repEl('hd-body'),lines=ta.value.split('\n'),now=helpDocsVideoLines()[index];
+      if(now?.match[1]!==item.match[1])return;
+      lines.splice(now.index,1);ta.value=lines.join('\n');
+      hdEdited();helpDocsVideoPreview();ta.focus();
+      repEl('hd-video-state').textContent='Видео убрано из черновика.';
+    });
+    box.append(video,remove);
   });
 }
 async function helpDocsUploadVideo(input){
-  const file=input.files&&input.files[0];if(!file)return;
-  const ta=document.getElementById('hd-body'),state=document.getElementById('hd-video-state');
+  const file=input.files?.[0],s=hdSession;
+  if(!file||!s||s.busy||s.nested)return;
+  input.value='';
+  const ta=repEl('hd-body'),state=repEl('hd-video-state');
   const ext=file.name.split('.').pop().toLowerCase();
-  if(!['mp4','webm'].includes(ext)){state.textContent='Выбери MP4 или WebM.';input.value='';return;}
-  if(file.size>250*1024*1024){state.textContent='Файл слишком большой. Максимум — 250 МБ.';input.value='';return;}
-  input.disabled=true;ta.dataset.videoUploading='1';state.textContent='Подготовка загрузки…';
+  if(!['mp4','webm'].includes(ext)||!file.size||file.size>250*1024*1024){
+    state.textContent='Выбери непустой MP4 или WebM размером до 250 МБ.';return;
+  }
+  hdBusy(true);
+  let xhr,cancelled=false;
+  const controller=new AbortController();
+  const cancel=rewardButton('Отменить загрузку',()=>{cancelled=true;controller.abort();xhr?.abort()});
+  state.after(cancel);
+  state.textContent='Подготовка загрузки…';
+  const timer=setTimeout(()=>controller.abort(),25000);
   try{
-    const meta=await retPost('/admin/audio-upload-url',{slug:'help-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),kind:'video',ext:ext});
-    const url=new URL(meta.public_url);if(url.protocol!=='https:')throw new Error('Хранилище не вернуло HTTPS-адрес видео');
+    const meta=await admJson(agUrl('admin/audio-upload-url'),{method:'POST',headers:{'Content-Type':'application/json'},
+      signal:controller.signal,retryMutation:false,body:JSON.stringify({slug:'help-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),kind:'video',ext})});
+    clearTimeout(timer);
+    const url=new URL(meta.public_url),upload=new URL(meta.upload_url);
+    agRequire(!cancelled&&url.protocol==='https:'&&upload.protocol==='https:'&&meta.content_type==='video/'+ext);
     await new Promise((resolve,reject)=>{
-      const xhr=new XMLHttpRequest();xhr.open('PUT',meta.upload_url);xhr.timeout=300000;xhr.setRequestHeader('Content-Type',meta.content_type);
-      xhr.upload.onprogress=e=>{if(e.lengthComputable)state.textContent='Загрузка: '+Math.round(e.loaded/e.total*100)+'%'};
-      xhr.onload=()=>xhr.status>=200&&xhr.status<300?resolve():reject(new Error('Хранилище: '+xhr.status));
-      xhr.onerror=()=>reject(new Error('Нет соединения с хранилищем'));xhr.ontimeout=()=>reject(new Error('Загрузка заняла слишком много времени'));xhr.send(file);
+      xhr=new XMLHttpRequest();xhr.open('PUT',upload.href);xhr.timeout=300000;xhr.setRequestHeader('Content-Type',meta.content_type);
+      xhr.upload.onprogress=e=>{if(e.lengthComputable)state.textContent='Загрузка — '+Math.round(e.loaded/e.total*100)+'%'};
+      xhr.onload=()=>xhr.status>=200&&xhr.status<300?resolve():reject();
+      xhr.onerror=xhr.ontimeout=xhr.onabort=reject;
+      xhr.send(file);
     });
-    // Editing another article while the upload runs must never attach to it.
-    if(!ta.isConnected)return;
+    if(!ta.isConnected||cancelled)return;
     const safe=url.href.replace(/[()]/g,c=>c==='('?'%28':'%29');
-    ta.value=ta.value.replace(/\s*$/,'')+'\n\n![Видео]('+safe+')\n';
-    helpDocsVideoPreview();state.textContent='Видео загружено. Нажми «Сохранить», чтобы добавить его в статью.';
-  }catch(e){if(ta.isConnected)state.textContent='Не удалось загрузить: '+(e.message||e)+'. Можно попробовать ещё раз.';}
-  finally{delete ta.dataset.videoUploading;input.disabled=false;input.value='';}
+    ta.value+=(ta.value?'\n\n':'')+'![Видео]('+safe+')\n';
+    state.textContent='Видео загружено. Сохрани статью, чтобы его опубликовать.';
+  }catch{state.textContent=cancelled?'Загрузка отменена.':'Не удалось загрузить видео. Выбери файл ещё раз.'}
+  finally{
+    clearTimeout(timer);cancel.remove();hdBusy(false);hdEdited();helpDocsVideoPreview();
+  }
 }
-
+function hdBusy(busy){
+  const s=hdSession,root=s.nested?hsHost():hdHost();
+  s.busy=busy;
+  root.querySelector('.popup-close-x').setAttribute('aria-disabled',String(busy));
+  if(busy){
+    s.controls=[...root.querySelectorAll('.popup-body :is(input,textarea,button):enabled')];
+    for(const n of s.controls)n.disabled=true;
+  }else{
+    for(const n of s.controls)n.disabled=false;
+    s.controls=[];
+  }
+}
+function hdProblem(field,message){
+  const root=hdSession.nested?hsHost():hdHost();
+  hdClearProblem(root);
+  hdMessage('');
+  const note=repText(message,'rep-msg');
+  note.id=hdSession.nested?'hs-error':'hd-error';note.setAttribute('role','alert');
+  const group=field.closest('.hd-pair')||field.parentNode;
+  group.after(note);
+  field.setAttribute('aria-invalid','true');field.setAttribute('aria-describedby',note.id);
+  field.focus();
+  note.scrollIntoView({block:'nearest'});
+}
+function hdClearProblem(root){
+  root.querySelector('#hd-error,#hs-error')?.remove();
+  const field=root.querySelector('[aria-invalid=true]');
+  field?.removeAttribute('aria-invalid');
+  field?.removeAttribute('aria-describedby');
+}
+function hdKey(key){return /^[a-z0-9-]{1,60}$/.test(key)}
+function hdOrder(value){
+  const n=Number(value);
+  return /^-?\d+$/.test(value)&&Number.isSafeInteger(n)&&n>=-2147483648&&n<=2147483647?n:null;
+}
+function hdSameGroup(data,base,key){
+  const old=hdMembers(base,key),now=hdMembers(data,key);
+  return !!hdSection(base,key)&&hdSection(base,key).label===hdSection(data,key)?.label&&
+    old.length===now.length&&old.every(a=>hdEqual(a,hdFind(now,a.key)));
+}
+async function hdWrite(op){
+  const s=hdSession;
+  if(!s||s.busy)return;
+  hdClearProblem(s.nested?hsHost():hdHost());
+  hdBusy(true);
+  hdMessage('Сверяем со справкой…');
+  let writing=false,verified;
+  try{
+    const before=await hdRead();
+    if(!op.allowed(before)){
+      hdMessage(op.conflict||'Данные изменились. Скопируй нужные правки и открой справку заново. Ничего не отправлено.');
+      return;
+    }
+    writing=true;
+    hdMessage('Сохраняем изменения…');
+    await agWrite('help-docs/admin'+op.path,op.body?'POST':'DELETE',op.body);
+    // A generic OK can also mean no changes. Verify the actual article or section.
+    hdMessage('Проверяем результат…');
+    const data=await hdRead().catch(()=>null);
+    if(!data||!op.matches(data)){
+      hdMessage('Изменение не подтверждено. Повторно не отправляли. Проверь справку перед новой попыткой.');
+      return;
+    }
+    verified=data;
+  }catch{
+    hdMessage(writing?'Сервер отклонил изменение. Проверь данные.':'Не удалось проверить справку. Ничего не отправлено.');
+  }finally{hdBusy(false)}
+  if(verified){
+    hdReceive(verified);
+    op.done(verified);
+    hdMessage(op.message);
+  }
+}
+async function helpDocsSave(){
+  const s=hdSession,view=s?.current;
+  if(!view||s.busy||s.nested||!s.drafts.has(view.original?.key||''))return;
+  const v=view.values,key=v.key.trim(),target=v.section_key.trim(),order=hdOrder(v.article_order.trim());
+  const known=hdSection(s.data,target);
+  if(!view.original&&!hdKey(key))return hdProblem(repEl('hd-key'),'Ключ статьи — до 60 строчных латинских букв, цифр или дефисов.');
+  if(!view.original&&hdArticle(s.data,key))return hdProblem(repEl('hd-key'),'Статья с таким ключом уже есть. Выбери другой ключ.');
+  if(!target||[...target].length>60)return hdProblem(repEl('hd-section-key'),'Укажи ключ раздела длиной до 60 символов.');
+  if(order===null)return hdProblem(repEl('hd-article-order'),'Порядок статьи должен быть целым числом.');
+  if([...v.title.trim()].length>300)return hdProblem(repEl('hd-title'),'Сократи заголовок до 300 символов.');
+  if(!known&&[...v.section_label.trim()].length>200)return hdProblem(repEl('hd-section-label'),'Сократи название до 200 символов.');
+  const body={key,section_key:target,section_label:known?'':v.section_label.trim(),article_order:order,title:v.title.trim(),body:v.body};
+  return hdWrite({path:'',body,
+    allowed:data=>(view.original?hdEqual(view.original,hdArticle(data,key)):!hdArticle(data,key))&&
+      (known?hdSection(data,target)?.label===known.label:!hdSection(data,target)),
+    matches:data=>hdEqual(body,hdArticle(data,key))&&hdSection(data,target)?.label===(known?known.label:body.section_label||target),
+    done:data=>{
+      s.drafts.delete(view.original?.key||'');
+      hdSelect(hdArticle(data,key));
+    },message:'Статья сохранена.'});
+}
+async function helpDocsDelete(key){
+  const s=hdSession,a=s?.current?.original;
+  if(!a||s.busy||s.nested||a.key!==key)return;
+  if(!confirm('Удалить статью «'+(a.title||key)+'» ('+key+') вместе с её черновиком? Это необратимо.'))return;
+  return hdWrite({path:'/'+encodeURIComponent(key),allowed:data=>hdEqual(a,hdArticle(data,key)),matches:data=>!hdArticle(data,key),
+    done:()=>{
+      s.drafts.delete(key);s.current=null;
+      repEl('help-docs-editor').replaceChildren();renderHelpDocsList();repEl('hd-search').focus();
+    },message:'Статья удалена.'});
+}
+function openHelpSectionsPopup(){
+  const s=hdSession;
+  if(!s?.data||s.busy||s.nested)return;
+  const root=hdHost();
+  document.removeEventListener('keydown',root.repKey,true);
+  s.nested=true;
+  repOpen('help-sections-popup',closeHelpSectionsPopup);
+  root.inert=true;
+  hdClearProblem(hsHost());
+  hsHost().oninput=()=>{hdClearProblem(hsHost());repEl('hs-status').textContent=''};
+  repEl('hs-status').textContent='';
+  repEl('hs-new-key').value=repEl('hs-new-label').value='';
+  renderHelpSectionsList();
+}
+function closeHelpSectionsPopup(){
+  const s=hdSession;
+  if(!s?.nested||s.busy)return;
+  if((s.names.size||repEl('hs-new-key').value||repEl('hs-new-label').value)&&!confirm('Закрыть разделы без сохранения введённых названий и нового раздела?'))return;
+  hdClearProblem(hsHost());s.names.clear();s.nested=false;
+  const root=hdHost();
+  root.inert=false;
+  repClose('help-sections-popup');
+  document.addEventListener('keydown',root.repKey,true);
+}
+function renderHelpSectionsList(){
+  const box=repEl('help-sections-list'),s=hdSession;
+  box.replaceChildren();
+  if(!s.data.sections.length)box.append(repText('Разделов пока нет.'));
+  for(const [index,sec] of s.data.sections.entries()){
+    const key=sec.key,card=repText('','hs-card'),n=hdMembers(s.data,key).length;
+    card.dataset.section=key;
+    const field=hdField(key+' · Статей '+n,'hs-name-'+index,s.names.get(key)?.value??sec.label);
+    const input=field.lastElementChild;
+    const actions=repText('','hs-actions');
+    const up=rewardButton('Выше',()=>helpSectionMove(key,-1));
+    const down=rewardButton('Ниже',()=>helpSectionMove(key,1));
+    up.disabled=!index;down.disabled=index===s.data.sections.length-1;
+    const remove=rewardButton('Удалить',()=>helpSectionDelete(key),'danger');
+    const save=rewardButton('Сохранить название',()=>helpSectionRename(key,input.value),'hd-primary');
+    save.hidden=!s.names.has(key);
+    input.oninput=()=>{
+      if(input.value===sec.label)s.names.delete(key);
+      else s.names.set(key,{value:input.value,old:s.names.get(key)?.old??sec.label});
+      save.hidden=!s.names.has(key);
+      repEl('hs-status').textContent='';
+    };
+    actions.append(up,down,remove);
+    card.append(field,save,actions);
+    box.append(card);
+  }
+}
+function hsDone(key){
+  const s=hdSession;
+  if(s.current)hdTarget();
+  renderHelpSectionsList();
+  const card=[...repEl('help-sections-list').children].find(c=>c.dataset.section===key);
+  (card?.querySelector('input')||repEl('hs-new-key')).focus({preventScroll:true});
+  if(card)card.scrollIntoView({block:'nearest'});
+}
+async function helpSectionCreate(){
+  const s=hdSession;
+  if(!s?.nested||s.busy)return;
+  const id=repEl('hs-new-key'),name=repEl('hs-new-label'),key=id.value.trim(),label=name.value.trim()||key;
+  if(!hdKey(key))return hdProblem(id,'Ключ раздела — до 60 строчных латинских букв, цифр или дефисов.');
+  if(hdSection(s.data,key))return hdProblem(id,'Раздел с таким ключом уже есть. Выбери другой ключ.');
+  if([...label].length>200)return hdProblem(name,'Сократи название до 200 символов.');
+  return hdWrite({path:'/sections',body:{key,label},allowed:data=>!hdSection(data,key),matches:data=>hdSection(data,key)?.label===label,
+    done:()=>{id.value='';name.value='';hsDone(key)},message:'Раздел создан.'});
+}
+async function helpSectionRename(key,newLabel){
+  const s=hdSession,draft=s?.names.get(key),label=newLabel.trim();
+  if(!s?.nested||s.busy||!draft)return;
+  if(!label||[...label].length>200){
+    const row=[...repEl('help-sections-list').children].find(c=>c.dataset.section===key);
+    return hdProblem(row.querySelector('input'),'Укажи название раздела длиной до 200 символов.');
+  }
+  return hdWrite({path:'/sections',body:{key,label},allowed:data=>hdSection(data,key)?.label===draft.old,
+    matches:data=>hdSection(data,key)?.label===label,done:()=>{s.names.delete(key);hsDone(key)},message:'Название сохранено.'});
+}
+async function helpSectionMove(key,direction){
+  const s=hdSession;
+  if(!s?.nested||s.busy)return;
+  const keys=hdKeys(s.data),i=keys.indexOf(key),j=i+direction;
+  if(i<0||j<0||j>=keys.length)return;
+  const base=JSON.stringify(keys);
+  [keys[i],keys[j]]=[keys[j],keys[i]];
+  return hdWrite({path:'/sections/reorder',body:{keys},allowed:data=>JSON.stringify(hdKeys(data))===base,
+    matches:data=>JSON.stringify(hdKeys(data))===JSON.stringify(keys),done:()=>hsDone(key),message:'Порядок разделов сохранён.'});
+}
+async function helpSectionDelete(key){
+  const s=hdSession;
+  if(!s?.nested||s.busy)return;
+  const base=s.data,sec=hdSection(base,key);
+  if(!sec)return;
+  if(s.names.has(key)||[...s.drafts.values()].some(d=>d.original?.section_key===key||d.values.section_key.trim()===key)){
+    hdMessage('В разделе есть несохранённые правки. Сначала сохрани их или отмени.');
+    return;
+  }
+  const count=hdMembers(base,key).length;
+  if(!confirm('Удалить раздел «'+(sec.label||key)+'» ('+key+') и все его статьи? Количество статей — '+count+'. Это необратимо.'))return;
+  return hdWrite({path:'/sections/'+encodeURIComponent(key),allowed:data=>hdSameGroup(data,base,key),
+    conflict:'Состав раздела или статьи изменились. Удаление отменено. Открой справку заново.',
+    matches:data=>!hdSection(data,key)&&!hdMembers(data,key).length,
+    done:()=>{
+      if(s.current?.original?.section_key===key){
+        s.current=null;repEl('help-docs-editor').replaceChildren();repEl('hd-status').textContent='';renderHelpDocsList();
+      }
+      hsDone();
+    },message:'Раздел удалён.'});
+}
 function helpFormat(type){
   const ta = document.getElementById('hd-body');
   if (!ta) return;
@@ -24783,8 +25080,8 @@ function helpFormat(type){
   }
 
   if (type === 'list'){
-    const lineStart = val.lastIndexOf('\n', start - 1) + 1;
-    const afterEnd = val.indexOf('\n', end);
+    const lineStart = val.slice(0,start).lastIndexOf('\n') + 1;
+    const afterEnd = val.indexOf('\n', end>start?end-1:end);
     const lineEnd = afterEnd === -1 ? val.length : afterEnd;
     const block = val.slice(lineStart, lineEnd);
     const lines = block.split('\n').map(function(l){
@@ -24800,9 +25097,15 @@ function helpFormat(type){
   // Ссылка наружу: спрашиваем адрес, текстом берём выделение (или адрес)
   if (type === 'link'){
     const url = prompt('Адрес ссылки (начиная с https://)', 'https://');
-    if (!url || !/^https?:\/\//.test(url)) return;
+    if(!url)return;
+    let address;
+    try{
+      const parsed=new URL(url);
+      if(!['http:','https:'].includes(parsed.protocol)||/[\s"<>]/.test(url))throw Error();
+      address=url.replace(/\(/g,'%28').replace(/\)/g,'%29');
+    }catch{alert('Укажи полный адрес ссылки без пробелов.');return}
     const text = selected || url;
-    const insert = '[' + text + '](' + url + ')';
+    const insert = '[' + text + '](' + address + ')';
     ta.value = val.slice(0, start) + insert + val.slice(end);
     ta.focus();
     ta.setSelectionRange(start + 1, start + 1 + text.length);
@@ -24815,7 +25118,7 @@ function helpFormat(type){
   if (type === 'applink'){
     const key = prompt(
       'Куда вести внутри приложения? Впиши ключ экрана:\n\n'
-      + 'schedule — расписание\nlibrary или watch — что посмотреть\nmagazine — журнал\n'
+      + 'premium — премиум\nvkaccess — доступ к ВК\nschedule — расписание\nlibrary или watch — что посмотреть\nmagazine — журнал\n'
       + 'plan — личный план\ncards — коллекция карточек\npoints — о баллах\n'
       + 'levels — уровни\nrewards — каталог наград\nbonuses — бонусы\n'
       + 'subscription — управление подпиской\nnotifications — уведомления\n'
@@ -24825,6 +25128,7 @@ function helpFormat(type){
       + 'guide — эта справка', 'schedule');
     if (!key) return;
     const clean = key.trim().toLowerCase();
+    if(!/^[a-z0-9_-]+$/.test(clean)){alert('Проверь ключ экрана.');return}
     const text = selected || 'открыть раздел';
     const insert = '[' + text + '](app:' + clean + ')';
     ta.value = val.slice(0, start) + insert + val.slice(end);
@@ -24834,7 +25138,7 @@ function helpFormat(type){
   }
 
   if (type === 'heading'){
-    const lineStart = val.lastIndexOf('\n', start - 1) + 1;
+    const lineStart = val.slice(0,start).lastIndexOf('\n') + 1;
     const afterStart = val.indexOf('\n', start);
     const lineEnd = afterStart === -1 ? val.length : afterStart;
     let line = val.slice(lineStart, lineEnd).replace(/^##\s*/, '');
@@ -24844,134 +25148,6 @@ function helpFormat(type){
     ta.setSelectionRange(lineStart, lineStart + newLine.length);
     return;
   }
-}
-
-async function helpDocsSave(){
-  if(document.getElementById('hd-body').dataset.videoUploading){alert('Дождись окончания загрузки видео.');return;}
-  const key = document.getElementById('hd-key').value.trim();
-  const sectionKey = document.getElementById('hd-section-key').value.trim();
-  if (!key || !/^[a-z0-9-]+$/.test(key)){ alert('Ключ статьи — латиница, цифры, дефис'); return; }
-  if (!sectionKey){ alert('Укажи ключ раздела'); return; }
-
-  const body = {
-    key: key,
-    section_key: sectionKey,
-    section_label: document.getElementById('hd-section-label').value.trim(),
-    title: document.getElementById('hd-title').value.trim(),
-    body: document.getElementById('hd-body').value,
-    article_order: parseInt(document.getElementById('hd-article-order').value, 10) || 0,
-  };
-
-  await fetch(API + '/help-docs/admin?x_admin_token=' + encodeURIComponent(ADMIN_TOKEN), {
-    method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body)
-  });
-  helpDocsEditingKey = key;
-  await loadHelpDocs();
-  renderHelpDocsEditor(helpDocsFlat.find(function(a){ return a.key === key; }));
-}
-
-async function helpDocsDelete(key){
-  if (!confirm('Удалить статью "' + key + '"?')) return;
-  await fetch(API + '/help-docs/admin/' + encodeURIComponent(key)
-    + '?x_admin_token=' + encodeURIComponent(ADMIN_TOKEN), { method: 'DELETE' });
-  helpDocsEditingKey = null;
-  await loadHelpDocs();
-  document.getElementById('help-docs-editor').innerHTML =
-    '<div style="font-size:13px;color:var(--text-faint);padding:40px 0;text-align:center">Выбери статью слева или создай новую</div>';
-}
-
-/* ── Управление разделами: создать, переименовать, удалить, переставить ──
-   Свой попап поверх основного — трогается редко. Список берём каждый раз из
-   loadHelpDocs() основного попапа (helpDocsSections уже свежий к этому
-   моменту, кнопка «Разделы» открывается ИЗ уже открытого попапа справки) */
-function openHelpSectionsPopup(){
-  document.getElementById('help-sections-popup-overlay').classList.add('open');
-  renderHelpSectionsList();
-}
-function closeHelpSectionsPopup(){
-  document.getElementById('help-sections-popup-overlay').classList.remove('open');
-}
-
-function renderHelpSectionsList(){
-  const box = document.getElementById('help-sections-list');
-  if (!helpDocsSections.length){
-    box.innerHTML = '<div style="font-size:12px;color:var(--text-faint)">Разделов пока нет</div>';
-    return;
-  }
-  const counts = {};
-  helpDocsFlat.forEach(function(a){ counts[a.section_key] = (counts[a.section_key] || 0) + 1; });
-
-  box.innerHTML = helpDocsSections.map(function(s, i){
-    const n = counts[s.key] || 0;
-    return '<div style="display:flex;align-items:center;gap:6px;padding:7px 0;border-bottom:1px solid var(--line)">'
-      + '<div style="display:flex;flex-direction:column;gap:0">'
-        + '<button class="icon-btn" style="width:22px;height:18px;font-size:10px' + (i === 0 ? ';opacity:.3' : '') + '" '
-          + (i === 0 ? 'disabled' : '') + ' onclick="helpSectionMove(' + jsArg(s.key) + ',-1)">▲</button>'
-        + '<button class="icon-btn" style="width:22px;height:18px;font-size:10px' + (i === helpDocsSections.length - 1 ? ';opacity:.3' : '') + '" '
-          + (i === helpDocsSections.length - 1 ? 'disabled' : '') + ' onclick="helpSectionMove(' + jsArg(s.key) + ',1)">▼</button>'
-      + '</div>'
-      + '<input class="popup-input" value="' + escapeHtmlText(s.label) + '" style="flex:1;margin-bottom:0;font-size:13px" '
-        + 'onblur="helpSectionRename(' + jsArg(s.key) + ',this.value)">'
-      + '<span style="font-size:11px;color:var(--text-faint);flex:0 0 auto">' + n + ' ' + (n === 1 ? 'статья' : 'статей') + '</span>'
-      + '<button class="icon-btn" style="color:var(--red)" onclick="helpSectionDelete(' + jsArg(s.key) + ',' + n + ')">✕</button>'
-    + '</div>';
-  }).join('');
-}
-
-async function helpSectionCreate(){
-  const key = document.getElementById('hs-new-key').value.trim();
-  const label = document.getElementById('hs-new-label').value.trim();
-  if (!key || !/^[a-z0-9-]+$/.test(key)){ alert('Ключ раздела — латиница, цифры, дефис'); return; }
-  await fetch(API + '/help-docs/admin/sections?x_admin_token=' + encodeURIComponent(ADMIN_TOKEN), {
-    method: 'POST', headers: {'Content-Type':'application/json'},
-    body: JSON.stringify({ key: key, label: label })
-  });
-  document.getElementById('hs-new-key').value = '';
-  document.getElementById('hs-new-label').value = '';
-  await loadHelpDocs();
-  renderHelpSectionsList();
-}
-
-async function helpSectionRename(key, newLabel){
-  newLabel = newLabel.trim();
-  const current = helpDocsSections.find(function(s){ return s.key === key; });
-  if (!current || !newLabel || newLabel === current.label) return;   // не дёргаем сервер без нужды
-  await fetch(API + '/help-docs/admin/sections?x_admin_token=' + encodeURIComponent(ADMIN_TOKEN), {
-    method: 'POST', headers: {'Content-Type':'application/json'},
-    body: JSON.stringify({ key: key, label: newLabel })
-  });
-  await loadHelpDocs();
-  renderHelpSectionsList();
-}
-
-async function helpSectionMove(key, direction){
-  const keys = helpDocsSections.map(function(s){ return s.key; });
-  const i = keys.indexOf(key);
-  const j = i + direction;
-  if (i === -1 || j < 0 || j >= keys.length) return;
-  const tmp = keys[i]; keys[i] = keys[j]; keys[j] = tmp;
-  await fetch(API + '/help-docs/admin/sections/reorder?x_admin_token=' + encodeURIComponent(ADMIN_TOKEN), {
-    method: 'POST', headers: {'Content-Type':'application/json'},
-    body: JSON.stringify({ keys: keys })
-  });
-  await loadHelpDocs();
-  renderHelpSectionsList();
-}
-
-async function helpSectionDelete(key, articleCount){
-  const warn = articleCount > 0
-    ? 'Удалить раздел и ВМЕСТЕ С НИМ ' + articleCount + ' ' + (articleCount === 1 ? 'статью' : 'статей') + '? Это необратимо.'
-    : 'Удалить пустой раздел?';
-  if (!confirm(warn)) return;
-  await fetch(API + '/help-docs/admin/sections/' + encodeURIComponent(key)
-    + '?x_admin_token=' + encodeURIComponent(ADMIN_TOKEN), { method: 'DELETE' });
-  if (helpDocsEditingKey && !helpDocsFlat.find(function(a){ return a.key === helpDocsEditingKey; })){
-    helpDocsEditingKey = null;
-    document.getElementById('help-docs-editor').innerHTML =
-      '<div style="font-size:13px;color:var(--text-faint);padding:40px 0;text-align:center">Выбери статью слева или создай новую</div>';
-  }
-  await loadHelpDocs();
-  renderHelpSectionsList();
 }
 
 function textsCategories(){
@@ -31513,6 +31689,45 @@ html:not([data-admin-design]) #texts-popup-overlay .tx-save:enabled{border:1px s
  #texts-popup-overlay .tx-chips{grid-template-columns:repeat(2,minmax(0,1fr))}
  #texts-popup-overlay .tx-chips button{padding-inline:6px;font-size:13px}
  #texts-popup-overlay .tx-chips>button:last-child:nth-child(odd),#texts-popup-overlay .tx-chips>button:nth-last-child(2):nth-child(odd):has(+details){grid-column:1/-1}
+}
+
+:is(#help-docs-popup-overlay,#help-sections-popup-overlay){bottom:var(--bulk-bar-height,0px);padding:12px;box-sizing:border-box}
+:is(#help-docs-popup-overlay,#help-sections-popup-overlay)>.popup{width:100%;max-height:min(90dvh,100%);box-sizing:border-box}
+#help-docs-popup-overlay>.popup{max-width:860px!important}
+#help-sections-popup-overlay>.popup{max-width:540px!important}
+.hd-popup .popup-body{padding-inline:16px}
+.hd-popup :is(.hd-pair,.hd-field,.hd-format,.hs-card,.hs-actions,.hd-columns){display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0;margin:0;align-content:start}
+.hd-popup .hd-label{font:600 13px/1.45 var(--body);color:var(--text);overflow-wrap:anywhere}
+.hd-popup :is(input,textarea){background:var(--input-bg);color:var(--text);border:1px solid var(--border);border-radius:14px;box-sizing:border-box;min-width:0;width:100%;margin:0}
+.hd-popup textarea{display:block;font:500 14px/1.45 var(--body);resize:vertical;min-height:84px;padding:10px;scroll-margin-block:16px}
+.hd-popup textarea:focus-visible{outline:2px solid var(--warm);outline-offset:2px}
+.hd-popup input[readonly]{color:var(--text-dim)}
+.hd-popup .hd-format,.hd-popup .hd-pair.hd-tools{grid-template-columns:repeat(2,minmax(0,1fr))}
+.hd-popup .hd-format button:last-child,.hd-popup .hd-pair button:only-child{grid-column:1/-1}
+.hd-popup .hs-actions{grid-template-columns:repeat(3,minmax(0,1fr))}
+.hd-popup .hs-card{border-top:1px solid var(--border);padding-top:16px}
+.hd-popup .popup-body :is(.hd-format,.hs-actions,.hd-tools) button{padding-inline:4px}
+.hd-popup .popup-body button:disabled{opacity:.55}
+html :is(#help-docs-popup-overlay,#help-sections-popup-overlay) .action-btn.danger{color:#ffaaa6!important}
+html[data-theme=light] :is(#help-docs-popup-overlay,#help-sections-popup-overlay) .action-btn.danger{color:#982221!important}
+.hd-popup video{display:block;width:100%;max-height:300px;background:#080910;border-radius:12px}
+#help-docs-list{max-height:min(46dvh,470px);overflow:auto;padding:5px;margin:0;scroll-padding-block:6px}
+#help-docs-list:has(.rep-msg){max-height:none}
+#help-docs-list button{text-align:left}
+#help-docs-editor{scroll-margin-block:16px}
+html:not([data-admin-design]) .hd-popup .hd-primary:enabled{border:1px solid var(--warm)!important;box-shadow:0 0 0 1px var(--warm),0 0 10px #f8843440!important}
+@media(min-width:320px){
+ .hd-popup .hd-pair{grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}
+ .hd-popup .hd-pair button{align-self:stretch}
+ .hd-popup .hd-pair .hd-field{align-self:end}
+}
+@media(min-width:740px){
+ .hd-popup .hd-columns{grid-template-columns:minmax(220px,1fr) minmax(0,2fr);align-items:start}
+ .hd-popup .hd-columns:not(:has(#help-docs-editor:not(:empty))){grid-template-columns:minmax(0,1fr)}
+ #help-docs-list{max-height:min(57dvh,520px)}
+}
+@media(max-width:374px){
+ .hd-popup .popup-body :is(.hd-format,.hs-actions,.hd-pair) button{font-size:13px;padding-inline:1px}
 }
 
 #dashboard-settings .dashboard-tool p{margin-top:16px}
