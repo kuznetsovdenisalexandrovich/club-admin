@@ -1,7 +1,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const html = require('node:fs').readFileSync(__dirname + '/../index.html','utf8');
-const code = html.slice(html.indexOf('function storyCancelUploads('),html.indexOf('async function storyDelete('));
+const code = html.slice(html.indexOf('function stWeb('),html.indexOf('function stValid(')) +
+  html.slice(html.indexOf('function storyCancelUploads('),html.indexOf('async function storyDelete('));
 function fixture(optimizeStory) {
   const elements = {}, requests = [], writes = [], save = {};
   const get = id => elements[id] ||= {dataset:{},value:''};
@@ -10,8 +11,10 @@ function fixture(optimizeStory) {
     querySelectorAll:()=>Object.values(elements).filter(x=>x.dataset.upload),
     querySelector:s=>s.includes('.popup-save') ? save : doc.querySelectorAll()[0]
   };
-  const ctx = {document:doc, mockOptimize:optimizeStory, retPost:async(path,payload)=>{
-    requests.push(payload);return {upload_url:'/put',content_type:'video/mp4',public_url:'test/'+payload.ext};
+  const ctx = {document:doc, mockOptimize:optimizeStory, crypto:require('node:crypto'), agWrite:async(path,method,payload)=>{
+    assert.equal(path,'admin/audio-upload-url');
+    assert.equal(method,'POST');
+    requests.push(payload);return {upload_url:'https://files.test/put',content_type:'video/mp4',public_url:'https://files.test/'+payload.ext};
   }, fetch:async(_,opts)=>{writes.push(opts.body);return {ok:true}}};
   const f = new Function(...Object.keys(ctx),code.replace("await import('./story-video-v305.js')", "({optimizeStory:mockOptimize})")+';return {storyUpload,storySave,storyCancelUploads}');
   return {...f(...Object.values(ctx)),get,save,requests,writes};

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v352 -->
+<!-- FILE_VERSION: admin-v353 -->
 <html lang="ru" data-theme="light">
 <head><script src="admin-theme.js?v=2" data-designs="default layers flow terra mono cassette" data-key="theme" data-attribute="theme"></script>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
@@ -4127,15 +4127,17 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
 </div>
 
 <div class="popup-overlay" id="stories-overlay" onclick="if(overlayShouldClose(event,this)) closeStoriesPopup()">
-  <div class="popup" style="max-width:600px">
-    <button class="ui-close-control popup-close-x" onclick="closeStoriesPopup()" title="Закрыть" aria-label="Закрыть" type="button"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
-    <div class="popup-handle"></div>
+  <div class="popup rep-popup" role="dialog" aria-modal="true" aria-labelledby="st-heading">
+    <div class="popup-section-title" id="st-heading">Сториз</div>
+    <button class="popup-close-x" onclick="closeStoriesPopup()" title="Закрыть" aria-label="Закрыть" type="button"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
     <div class="popup-body">
-      <div class="popup-section-title" style="margin-top:0">Сториз</div>
-      <div class="pay-meta" style="margin-bottom:10px">Кружки на главной, в этом же порядке. Постоянные — про фичи; анонсы и куски занятий уходят сами по сроку. Видео вертикальное 9:16, до 40 секунд, субтитры вшиты, звук у людей по кнопке.</div>
-      <div id="stories-list"><div class="loading">Загрузка...</div></div>
-      <button class="action-btn" style="width:100%;margin-top:8px" onclick="storyNew()">+ Новая сториз</button>
-      <div id="story-editor" style="display:none;margin-top:14px"></div>
+      <div id="st-index" class="rep-block">
+        <div class="rep-note">Порядок сториз на главной совпадает с этим списком.</div>
+        <div id="st-status" class="rep-msg" role="status"></div>
+        <div id="stories-list" class="rep-block"></div>
+        <button id="st-add" class="action-btn" type="button" onclick="storyNew()" hidden>Новая сториз</button>
+      </div>
+      <div id="story-editor" class="rep-block" hidden></div>
     </div>
   </div>
 </div>
@@ -4288,7 +4290,7 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v352';
+const BUILD_VERSION = 'admin-v353';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -8252,106 +8254,199 @@ const STORY_KIND_LABELS = { feature:'Про фичу', announce:'Анонс', cl
 const STORY_AUD_LABELS  = { all:'всем', member:'участникам', guest:'гостям' };
 /* Куда может вести кнопка — ключи диплинков аппа. `lecture:<slug>` вводится руками */
 const STORY_TARGETS = [
-  ['', '— без кнопки —'], ['library','Что посмотреть'], ['plan','Личный план'], ['games','Игры'],
+  ['', 'Без экрана'], ['library','Что посмотреть'], ['plan','Личный план'], ['games','Игры'],
   ['live','Эфир / встреча'], ['schedule','Расписание'], ['cards','Карточки'], ['magazine','Журнал'],
   ['digest','Дайджест'], ['points','Баллы'], ['rewards','Награды'], ['invite','Пригласить друга'],
   ['film','Фильм'], ['pay','Оплата'], ['guide','Справка'], ['profile','Профиль'],
 ];
 
+let stBusy=false, stRequest=0, stReturn, stPrevious, stOriginal, stPending;
+const stBody=()=>repEl('stories-overlay').querySelector('.popup-body');
+const stEditing=()=>!repEl('story-editor').hidden;
+function stSnapshot(){
+  return JSON.stringify([...repEl('story-editor').querySelectorAll('input,select')].map(e=>e.type==='checkbox'?e.checked:e.value));
+}
+function stMayLeave(){
+  if(stBusy)return false;
+  if(stPending)return confirm('Результат ещё не подтверждён. Закрыть и сверить список перед повтором?');
+  return !stEditing()||(!storyUploadBlocked()&&stOriginal===stSnapshot())||confirm('Закрыть без сохранения изменений?');
+}
 function openStoriesPopup(){
-  document.getElementById('stories-overlay').classList.add('open');
-  document.getElementById('story-editor').style.display = 'none';
+  if(!repOpen('stories',closeStoriesPopup))return;
+  stPrevious=null;stPending=null;
   loadStories();
 }
-function closeStoriesPopup(){ storyCancelUploads(); document.getElementById('stories-overlay').classList.remove('open'); }
-
+function closeStoriesPopup(){
+  if(!stMayLeave())return;
+  ++stRequest;
+  stClearEditor();
+  repClose('stories');
+}
+function stClearEditor(){
+  storyCancelUploads();
+  const box=repEl('story-editor');
+  box.hidden=true;box.replaceChildren();storyEditId=null;
+  repEl('st-index').hidden=false;
+  repEl('st-heading').textContent='Сториз';
+}
+function stCancel(){
+  if(!stMayLeave())return;
+  stClearEditor();
+  if(stPending||stReturn.refresh){stPending=null;loadStories();return}
+  stBody().scrollTop=stReturn.top;
+  stReturn.node?.focus({preventScroll:true});
+}
+function stWeb(url){
+  if(typeof url!=='string'||url.length>2048||!/^https:\/\/[^/?#]/i.test(url)||/[\s\\]/.test(url))return false;
+  try{const u=new URL(url);return !!u.hostname&&!u.username&&!u.password}catch{return false}
+}
+function stValid(s){
+  return agId(s?.id)&&typeof s.kind==='string'&&typeof s.audience==='string'&&Object.hasOwn(STORY_KIND_LABELS,s.kind)&&Object.hasOwn(STORY_AUD_LABELS,s.audience)&&
+    ['title','video_url','cover_url','cta_label','cta_target','cta_url_tg','cta_url_vk'].every(k=>typeof s[k]==='string')&&
+    typeof s.active==='boolean'&&Number.isSafeInteger(s.sort_order)&&repFields(s,['onboarding_day','onboarding_until_day','duration_s','views','dones'])&&
+    (s.expires_at===null||typeof s.expires_at==='string'&&!!admUtcDate(s.expires_at));
+}
+async function stRead(){
+  const rows=await agRead('admin/stories');
+  agRequire(Array.isArray(rows)&&rows.every(stValid)&&new Set(rows.map(s=>s.id)).size===rows.length);
+  return rows;
+}
 async function loadStories(){
-  const box = document.getElementById('stories-list');
+  if(stBusy||stEditing())return;
+  const ticket=++stRequest,box=repEl('stories-list');
+  repEl('st-add').hidden=true;
+  repEl('st-status').textContent='Загружаю сториз…';
+  storiesAll=[];box.replaceChildren();
   try{
-    storiesAll = await retGet('/admin/stories');
-    if (!storiesAll.length){ box.innerHTML = '<div class="pay-meta">Пока ни одной. Первую стоит снять про то, с чего начать.</div>'; return; }
-    box.innerHTML = storiesAll.map(function(s, i){
-      const dead = s.expires_at && new Date(s.expires_at) < new Date();
-      const pct = s.views ? Math.round(s.dones * 100 / s.views) : 0;
-      return '<div class="pay-item" style="gap:10px;opacity:' + (s.active && !dead ? 1 : .5) + '">'
-        + '<div style="width:44px;height:44px;border-radius:50%;flex-shrink:0;background:' + (s.cover_url ? 'url(' + escapeHtmlAdm(s.cover_url) + ') center/cover' : 'var(--lav-dim)') + ';border:2px solid var(--lav-deep)"></div>'
-        + '<div style="flex:1;min-width:0"><div class="pay-name" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + escapeHtmlAdm(s.title || 'Без названия') + '</div>'
-        + '<div class="pay-meta">' + (STORY_KIND_LABELS[s.kind] || s.kind) + ' · ' + (STORY_AUD_LABELS[s.audience] || s.audience)
-          + (s.expires_at ? ' · до ' + s.expires_at.slice(0,10) + (dead ? ' (истёк)' : '') : ' · постоянная')
-          + (s.active ? '' : ' · выключена')
-          + ' · показов ' + s.views + ', досмотров ' + s.dones + (s.views ? ' (' + pct + '%)' : '') + '</div></div>'
-        + '<div style="display:flex;flex-direction:column;gap:4px;flex-shrink:0">'
-          + '<button class="scroll-btn" style="padding:3px 8px" onclick="storyMove(' + i + ',-1)">↑</button>'
-          + '<button class="scroll-btn" style="padding:3px 8px" onclick="storyMove(' + i + ',1)">↓</button>'
-        + '</div>'
-        + '<button class="scroll-btn" style="flex-shrink:0" onclick="storyEdit(' + s.id + ')">Править</button>'
-        + '</div>';
-    }).join('');
-  }catch(e){ retFail(box, e); }
+    const rows=await stRead();
+    if(ticket===stRequest)stList(rows);
+  }catch{
+    if(ticket!==stRequest)return;
+    repEl('st-status').textContent='Не удалось загрузить список сториз.';
+    box.replaceChildren(rewardButton('Повторить',loadStories));
+  }
 }
-async function storyMove(i, d){
-  const j = i + d;
-  if (j < 0 || j >= storiesAll.length) return;
-  const ids = storiesAll.map(function(s){ return s.id; });
-  const tmp = ids[i]; ids[i] = ids[j]; ids[j] = tmp;
-  try { await retPost('/admin/stories/reorder', {ids: ids}); loadStories(); } catch(e){ alert('Не получилось: ' + e.message); }
+function stMoscow(utc){
+  return new Date(admUtcDate(utc).getTime()+10800000).toISOString();
 }
-function storyNew(){ storyEditId = null; storyDrawEditor({kind:'feature', audience:'all', active:true, title:'', video_url:'', cover_url:'', cta_label:'', cta_target:'', expires_at:'', duration_s:0}); }
+function stExpiry(date,utc){
+  if(!date)return null;
+  if(!utc)return date+'T00:00:00';
+  const original=stMoscow(utc).slice(0,10);
+  if(original===date)return utc;
+  const delta=Date.parse(date)-Date.parse(original);
+  return new Date(admUtcDate(utc).getTime()+delta).toISOString().slice(0,10)+utc.slice(10);
+}
+function stList(rows,message=''){
+  storiesAll=rows;
+  repEl('st-status').textContent=message;
+  repEl('st-add').hidden=false;
+  repEl('st-add').disabled=false;
+  const box=repEl('stories-list');
+  box.replaceChildren();
+  if(!rows.length)box.append(repText('Пока нет сториз.'));
+  rows.forEach((s,i)=>{
+    const card=rewardNode('div','','rep-block st-card'),top=rewardNode('div','','st-top');
+    card.dataset.story=s.id;
+    const cover=rewardNode('div','','st-cover');
+    if(stWeb(s.cover_url))cover.style.backgroundImage='url('+JSON.stringify(s.cover_url)+')';
+    top.append(cover,repText(s.title||'Без названия','rep-title'));
+    const info=[STORY_KIND_LABELS[s.kind],STORY_AUD_LABELS[s.audience]];
+    if(!s.active)info.push('выключена');
+    if(s.onboarding_day)info.push('дни '+s.onboarding_day+'–'+s.onboarding_until_day);
+    if(s.expires_at){
+      const m=stMoscow(s.expires_at);
+      info.push((admUtcDate(s.expires_at)<=new Date()?'срок истёк ':'до ')+m.slice(0,10).split('-').reverse().join('.')+' '+m.slice(11,16)+' МСК');
+    }else info.push('без срока');
+    const actions=rewardNode('div','','st-actions');
+    const edit=rewardButton('Править',()=>storyEdit(s.id));
+    const up=rewardButton('Выше',()=>storyMove(i,-1)),down=rewardButton('Ниже',()=>storyMove(i,1));
+    up.disabled=!i;down.disabled=i===rows.length-1;
+    actions.append(edit);
+    if(rows.length>1)actions.append(up,down);
+    card.append(top,repText(info.join(' · ')),repText('Показов '+s.views+' · досмотров '+s.dones+(s.views?' ('+Math.round(s.dones*100/s.views)+'%)':'')),actions);
+    box.append(card);
+  });
+}
+function storyNew(){storyDrawEditor({kind:'feature',audience:'all',active:true})}
 function storyEdit(id){
-  const s = storiesAll.find(function(x){ return x.id === id; });
-  if (!s) return;
-  storyEditId = id; storyDrawEditor(s);
+  const s=storiesAll.find(x=>x.id===id);
+  if(s)storyDrawEditor(s);
 }
 function storyDrawEditor(s){
-  storyCancelUploads();
-  const box = document.getElementById('story-editor');
-  const fld = function(label, id, val, type){
-    return '<div class="f" style="display:flex;flex-direction:column;gap:3px;margin-bottom:8px"><label style="font-size:11px;color:var(--text-faint)">' + label + '</label>'
-      + '<input type="' + (type || 'text') + '" id="' + id + '" value="' + escapeHtmlAdm(val == null ? '' : String(val)) + '" style="padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:var(--input-bg);color:var(--text);font-size:13px"></div>';
+  if(stBusy||stPending||stEditing()||repEl('st-add').hidden)return;
+  stPrevious=s;storyEditId=s.id||null;
+  stReturn={top:stBody().scrollTop,node:document.activeElement};
+  repEl('st-index').hidden=true;
+  repEl('st-heading').textContent=storyEditId?'Правка сториз':'Новая сториз';
+  const box=repEl('story-editor');
+  box.hidden=false;
+  const field=(id,label,value,type='text')=>{
+    const wrap=rewardNode('div','','rep-block');
+    const caption=rewardNode('label',label,'st-label');
+    const n=rewardNode(Array.isArray(type)?'select':'input');
+    n.id='st-'+id;caption.htmlFor=n.id;
+    if(Array.isArray(type))for(const [v,t] of type)n.add(new Option(t,v));
+    else n.type=type;
+    n.value=value??'';
+    wrap.append(caption,n);return wrap;
   };
-  const sel = function(label, id, val, opts){
-    return '<div class="f" style="display:flex;flex-direction:column;gap:3px;margin-bottom:8px"><label style="font-size:11px;color:var(--text-faint)">' + label + '</label>'
-      + '<select id="' + id + '" style="padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:var(--input-bg);color:var(--text);font-size:13px">'
-      + opts.map(function(o){ return '<option value="' + o[0] + '"' + (o[0] === (val || '') ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('')
-      + '</select></div>';
+  const pair=(...nodes)=>{const row=rewardNode('div','','st-pair');row.append(...nodes);return row};
+  const media=(video)=>{
+    const prefix=video?'video':'cover',url=s[prefix+'_url']||'';
+    const group=field(prefix+'-file',video?'Видео':'Обложка кружка (квадрат, по желанию)','','file');
+    const input=group.querySelector('input');
+    input.accept=video?'video/mp4,video/quicktime,video/webm':'image/jpeg,image/png,image/webp';
+    input.onchange=()=>storyUpload(input.files[0],video?'video':'story_cover');
+    const state=repText(url?'Загружено'+(video&&s.duration_s?' · '+s.duration_s+' с':''):video?'Выбери вертикальное видео 9:16 до 40 секунд со встроенными субтитрами. Звук включается по кнопке.':'Без обложки кружок будет цветным.','rep-note st-state');
+    state.id='st-'+prefix+'-state';state.setAttribute('role','status');
+    const undo=rewardButton('Отменить замену',()=>stUndo(prefix));
+    undo.id='st-'+prefix+'-undo';undo.hidden=true;
+    const hidden=rewardNode('input');hidden.type='hidden';hidden.id='st-'+prefix+'-url';hidden.value=url;
+    group.append(hidden,state,undo);
+    if(video){
+      const dur=rewardNode('input');dur.type='hidden';dur.id='st-duration';dur.value=s.duration_s||0;
+      group.append(dur);
+    }
+    return group;
   };
-  box.style.display = '';
-  box.innerHTML = '<div class="popup-section-title" style="margin-top:0">' + (storyEditId ? 'Правка сториз' : 'Новая сториз') + '</div>'
-    + sel('Вид', 'st-kind', s.kind, Object.keys(STORY_KIND_LABELS).map(function(k){ return [k, STORY_KIND_LABELS[k]]; }))
-    + fld('Заголовок (видно под кружком)', 'st-title', s.title)
-    + '<div class="f" style="margin-bottom:8px"><label style="font-size:11px;color:var(--text-faint)">Видео</label>'
-      + '<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">'
-      + '<input type="file" id="st-video-file" accept="video/mp4,video/quicktime,video/webm" style="font-size:12px;max-width:100%;min-width:0">'
-      + '<span class="pay-meta" id="st-video-state">' + (s.video_url ? 'загружено · ' + (s.duration_s ? s.duration_s + ' с' : '') : 'не загружено') + '</span></div>'
-      + '<input type="hidden" id="st-video-url" value="' + escapeHtmlAdm(s.video_url || '') + '">'
-      + '<input type="hidden" id="st-duration" value="' + (s.duration_s || 0) + '"></div>'
-    + '<div class="f" style="margin-bottom:8px"><label style="font-size:11px;color:var(--text-faint)">Обложка кружка (необязательно, квадрат)</label>'
-      + '<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">'
-      + '<input type="file" id="st-cover-file" accept="image/jpeg,image/png,image/webp" style="font-size:12px;max-width:100%;min-width:0">'
-      + '<span class="pay-meta" id="st-cover-state">' + (s.cover_url ? 'есть' : 'нет — кружок будет цветным') + '</span></div>'
-      + '<input type="hidden" id="st-cover-url" value="' + escapeHtmlAdm(s.cover_url || '') + '"></div>'
-    + '<div style="display:flex;gap:14px"><div style="flex:1;min-width:0">' + fld('Кнопка (подпись)', 'st-cta', s.cta_label) + '</div>'
-      + '<div style="flex:1;min-width:0">' + sel('Куда ведёт', 'st-target', (STORY_TARGETS.some(function(t){ return t[0] === (s.cta_target || ''); }) ? (s.cta_target || '') : '__custom'), STORY_TARGETS.concat([['__custom','Экран или lecture:<slug>']])) + '</div></div>'
-    + '<div id="st-target-custom-wrap" style="display:' + (STORY_TARGETS.some(function(t){ return t[0] === (s.cta_target || ''); }) ? 'none' : '') + '">' + fld('Свой адрес (например lecture:sales_p1_l2_intro)', 'st-target-custom', s.cta_target) + '</div>'
-    + '<div style="display:flex;gap:14px"><div style="flex:1;min-width:0">' + sel('Кому', 'st-aud', s.audience, Object.keys(STORY_AUD_LABELS).map(function(k){ return [k, STORY_AUD_LABELS[k]]; })) + '</div>'
-      + '<div style="flex:1;min-width:0">' + fld('Срок (пусто — постоянная)', 'st-exp', s.expires_at ? s.expires_at.slice(0,10) : '', 'date') + '</div></div>'
-    + fld('Ссылка для Telegram (HTTPS, вместо экрана)', 'st-url-tg', s.cta_url_tg)
-    + fld('Ссылка для ВКонтакте (HTTPS, вместо экрана)', 'st-url-vk', s.cta_url_vk)
-    + fld('Знакомство: с какого дня после первой оплаты (0 — обычная сториз)', 'st-onb-day', s.onboarding_day || 0, 'number')
-    + fld('Показывать до дня включительно', 'st-onb-until', s.onboarding_until_day || 7, 'number')
-    + '<div class="pay-meta">Для знакомства выбери аудиторию «Участники». День 1 — день первой оплаты по Москве; продления не запускают серию заново. Для постоянной серии оставь общий срок пустым.</div>'
-    + '<label style="display:flex;align-items:center;gap:14px;font-size:13px;cursor:pointer;margin-bottom:10px"><input type="checkbox" id="st-active" ' + (s.active ? 'checked' : '') + '> Показывать</label>'
-    + '<div style="display:flex;gap:14px">'
-      + '<button class="popup-save" style="flex:1;min-width:0" onclick="storySave()">Сохранить</button>'
-      + (storyEditId ? '<button class="scroll-btn" onclick="storyDelete()">Удалить</button>' : '')
-      + '<button class="scroll-btn" onclick="storyCancelUploads();document.getElementById(\'story-editor\').style.display=\'none\'">Отмена</button>'
-    + '</div>';
-  document.getElementById('st-target').onchange = function(){
-    document.getElementById('st-target-custom-wrap').style.display = (this.value === '__custom') ? '' : 'none';
-  };
-  document.getElementById('st-video-file').onchange = function(){ storyUpload(this.files[0], 'video'); };
-  document.getElementById('st-cover-file').onchange = function(){ storyUpload(this.files[0], 'story_cover'); };
-  box.scrollIntoView({behavior:'smooth', block:'start'});
+  const custom=s.cta_target&&!STORY_TARGETS.some(t=>t[0]===s.cta_target);
+  const own=field('target-custom','Экран или занятие, например lecture:sales_p1_l2_intro',custom?s.cta_target:'');
+  own.id='st-target-custom-wrap';own.hidden=!custom;
+  const time=s.expires_at?stMoscow(s.expires_at):'';
+  const active=rewardNode('label','','st-toggle'),check=rewardNode('input');
+  check.type='checkbox';check.id='st-active';check.checked=s.active;
+  active.append(check,rewardNode('span','Показывать','st-label'));
+  const actions=rewardNode('div','','st-actions');
+  actions.append(rewardButton('Сохранить',storySave,'popup-save'));
+  if(storyEditId)actions.append(rewardButton('Удалить',storyDelete,'danger'));
+  actions.append(rewardButton('Отмена',stCancel));
+  const note=repText('','rep-msg');note.id='st-note';note.setAttribute('role','status');
+  box.replaceChildren(field('kind','Вид',s.kind,Object.entries(STORY_KIND_LABELS)),
+    field('title','Заголовок под кружком',s.title),media(true),media(false),
+    pair(field('cta','Подпись кнопки',s.cta_label),field('target','Куда ведёт',custom?'__custom':s.cta_target,STORY_TARGETS.concat([['__custom','Свой адрес']]))),own,
+    pair(field('aud','Кому',s.audience,Object.entries(STORY_AUD_LABELS)),field('exp','Снять в '+(time?time.slice(11,time.slice(17,19)==='00'?16:19):'03:00')+' МСК',time.slice(0,10),'date')),
+    repText('Оставь дату пустой, чтобы не ограничивать срок.'),
+    field('url-tg','Ссылка для Telegram вместо экрана (HTTPS)',s.cta_url_tg),
+    field('url-vk','Ссылка для ВКонтакте вместо экрана (HTTPS)',s.cta_url_vk),
+    repText('Для внешней кнопки заполни обе ссылки.'),
+    field('onb-day','Первый день знакомства (0 — обычная сториз)',s.onboarding_day??0,'number'),
+    field('onb-until','Последний день включительно',s.onboarding_until_day??7,'number'),
+    repText('День 1 — первая оплата участника по Москве. Продления не запускают серию заново.'),
+    active,note,actions);
+  repEl('st-target').onchange=e=>{own.hidden=e.target.value!=='__custom'};
+  stBody().scrollTop=0;repEl('st-kind').focus({preventScroll:true});
+  stOriginal=stSnapshot();
+}
+function stUndo(prefix){
+  const key='st-'+prefix,state=repEl(key+'-state');
+  state.controller?.abort();
+  delete state.dataset.upload;
+  state.textContent=state.previous;
+  repEl(key+'-file').value='';
+  repEl(key+'-undo').hidden=true;
+  repEl('story-editor').querySelector('.popup-save').disabled=storyUploadBlocked();
+  repEl(key+'-file').focus();
 }
 /* Заливка напрямую в хранилище: сервер выдаёт подписанный адрес, браузер шлёт
    PUT ровно с тем Content-Type, что вернул сервер, иначе подпись не сойдётся */
@@ -8373,13 +8468,24 @@ async function storyUpload(file, kind){
   state.controller?.abort();
   const controller = new AbortController();
   const signal = controller.signal;
+  const undo=document.getElementById(prefix+'-undo');
+  if(!state.dataset.upload)state.previous=state.textContent;
+  undo.hidden=false;
+  undo.textContent=document.getElementById(prefix+'-url').value?'Оставить прежний файл':'Отменить загрузку';
   state.controller = controller;
   state.dataset.upload = 'busy';
   save.disabled = true;
+  let timer, timedOut=false;
   let duration = 0, preparing = video;
-  const mb = n => (n / 1000000).toFixed(1).replace('.', ',');
+  const size=n=>n<100000?Math.max(1,Math.round(n/1000))+' КБ':(n/1000000).toFixed(1).replace('.', ',')+' МБ';
   const original = file.size;
   try{
+    if(!video){
+      state.textContent='Проверяю обложку…';
+      const image=await createImageBitmap(file);
+      image.close();
+      signal.throwIfAborted();
+    }
     if (video){
       state.textContent = 'Готовлю видео…';
       const {optimizeStory} = await import('./story-video-v305.js');
@@ -8394,66 +8500,152 @@ async function storyUpload(file, kind){
     }
     const ext = (file.name.split('.').pop() || '').toLowerCase();
     state.textContent = 'Загружаю…';
-    const meta = await retPost('/admin/audio-upload-url', { slug: 'story-' + Date.now().toString(36), kind: kind, ext: ext });
+    const type=video?'video/mp4':({png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp'})[ext];
+    if(!type||!file.size||file.type&&file.type!==type)throw Error('format');
+    const meta=await agWrite('admin/audio-upload-url','POST',{slug:'story-'+crypto.randomUUID(),kind,ext});
+    if(!stWeb(meta?.upload_url)||!stWeb(meta.public_url)||meta.content_type!==type)throw Error('upload');
     signal.throwIfAborted();
-    const put = await fetch(meta.upload_url, { method:'PUT', headers:{ 'Content-Type': meta.content_type }, body: file, signal });
+    timer=setTimeout(()=>{timedOut=true;controller.abort()},120000);
+    const put = await fetch(meta.upload_url, { method:'PUT', redirect:'error',headers:{ 'Content-Type': meta.content_type }, body: file, signal });
     signal.throwIfAborted();
-    if (!put.ok || !meta.public_url) throw new Error('upload');
+    if (!put.ok) throw new Error('upload');
     document.getElementById(prefix + '-url').value = meta.public_url;
     if (video){
       document.getElementById('st-duration').value = duration;
       state.textContent = 'Загружено · ' + duration + ' с · ' +
-        (mb(original) !== mb(file.size) && original > file.size ? mb(original) + ' → ' : '') +
-        mb(file.size) + ' МБ' + (duration > 45 ? ' — лучше до 40 с' : '');
+        (size(original) !== size(file.size) && original > file.size ? size(original) + ', стало ' : '') +
+        size(file.size) + (duration > 45 ? ' — лучше до 40 с' : '');
     } else state.textContent = 'Загружено';
+    undo.hidden=true;
     delete state.dataset.upload;
   }catch(e){
-    if (signal.aborted) return;
+    if (signal.aborted&&(!timedOut||state.controller!==controller))return;
     input.value = '';
     state.dataset.upload = 'error';
     state.textContent = preparing ? 'Не удалось подготовить видео. Выбери MP4 в формате H.264.' :
       'Не удалось загрузить файл. Выбери его ещё раз.';
   }finally{
-    if (!signal.aborted) save.disabled = storyUploadBlocked();
+    clearTimeout(timer);
+    if (state.controller===controller&&(!signal.aborted||timedOut)) save.disabled = storyUploadBlocked();
   }
 }
+function stWarn(id,text){
+  const n=repEl('st-'+id),err=repText(text,'rep-msg');
+  err.id='st-error';err.setAttribute('role','alert');
+  n.after(err);n.setAttribute('aria-describedby',err.id);
+  n.focus();n.scrollIntoView({block:'center'});
+  n.addEventListener('input',()=>{err.remove();n.removeAttribute('aria-describedby')},{once:true});
+}
 async function storySave(){
-  if (storyUploadBlocked()) return;
-  const targetSel = document.getElementById('st-target').value;
-  const payload = {
-    id: storyEditId,
-    kind: document.getElementById('st-kind').value,
-    title: document.getElementById('st-title').value.trim(),
-    video_url: document.getElementById('st-video-url').value.trim(),
-    cover_url: document.getElementById('st-cover-url').value.trim(),
-    cta_label: document.getElementById('st-cta').value.trim(),
-    cta_target: targetSel === '__custom' ? document.getElementById('st-target-custom').value.trim() : targetSel,
-    cta_url_tg: document.getElementById('st-url-tg').value.trim(),
-    cta_url_vk: document.getElementById('st-url-vk').value.trim(),
-    onboarding_day: Number(document.getElementById('st-onb-day').value),
-    onboarding_until_day: Number(document.getElementById('st-onb-until').value),
-    sort_order: (storiesAll.find(s => s.id === storyEditId) || {}).sort_order ?? 100,
-    audience: document.getElementById('st-aud').value,
-    active: document.getElementById('st-active').checked,
-    duration_s: parseInt(document.getElementById('st-duration').value, 10) || 0,
-    expires_at: document.getElementById('st-exp').value || '',
-  };
-  if (!payload.video_url){ alert('Сначала залей видео'); return; }
-  if (payload.cta_label && !payload.cta_target && !(payload.cta_url_tg && payload.cta_url_vk)){ alert('У кнопки нет адреса'); return; }
-  try{
-    await retPost('/admin/stories', payload);
-    document.getElementById('story-editor').style.display = 'none';
-    loadStories();
-  }catch(e){ alert('Не сохранилось: ' + e.message); }
+  if(storyUploadBlocked()||stBusy||stPending||!stEditing())return;
+  repEl('st-error')?.remove();
+  repEl('story-editor').querySelector('[aria-describedby=st-error]')?.removeAttribute('aria-describedby');
+  repEl('st-note').replaceChildren();
+  const field=k=>repEl('st-'+k),v=k=>field(k).value.trim();
+  const day=field('onb-day').valueAsNumber,last=field('onb-until').valueAsNumber;
+  const target=v('target')==='__custom'?v('target-custom'):v('target');
+  const tg=v('url-tg'),vk=v('url-vk');
+  if([...v('title')].length>200)return stWarn('title','В заголовке поместится до 200 символов.');
+  if(!v('video-url'))return stWarn('video-file','Сначала загрузи видео.');
+  if([...v('cta')].length>60)return stWarn('cta','Сократи подпись до 60 символов.');
+  const changed=target!==(stPrevious.cta_target||'')||tg!==(stPrevious.cta_url_tg||'')||vk!==(stPrevious.cta_url_vk||'')||v('cta')!==(stPrevious.cta_label||'');
+  if(changed&&(target||tg||vk)&&!v('cta'))return stWarn('cta','Чтобы кнопка появилась, укажи подпись или убери адреса.');
+  if(v('target')==='__custom'&&(!target||[...target].length>120||changed&&!(/^[a-z0-9_-]+$/i.test(target)||/^lecture:[^\s]+$/.test(target)||stWeb(target))))
+    return stWarn('target-custom','Укажи ключ экрана, lecture:код или ссылку HTTPS до 120 символов.');
+  if(v('cta')&&!target&&!tg&&!vk)return stWarn('target','Выбери экран или заполни обе ссылки ниже.');
+  if(field('exp').validity.badInput||v('exp').length>10)return stWarn('exp','Проверь дату окончания показа.');
+  for(const key of ['url-tg','url-vk']){
+    if((tg||vk)&&!stWeb(v(key)))return stWarn(key,'Для внешней кнопки нужны обе ссылки HTTPS без логина и пароля.');
+  }
+  if(!Number.isInteger(day)||day<0||day>365)return stWarn('onb-day','Укажи целое число от 0 до 365.');
+  if(!Number.isInteger(last)||last<1||last>365||last<day)return stWarn('onb-until','Укажи целое число от '+Math.max(day,1)+' до 365.');
+  if(day&&v('aud')!=='member')return stWarn('aud','Для знакомства выбери участников или верни первый день показа к 0.');
+  const payload={id:storyEditId,kind:v('kind'),audience:v('aud'),title:v('title'),active:field('active').checked,
+    video_url:v('video-url'),cover_url:v('cover-url'),duration_s:Number(v('duration')),
+    cta_label:v('cta'),cta_target:target,cta_url_tg:tg,cta_url_vk:vk,onboarding_day:day,onboarding_until_day:last,
+    sort_order:stPrevious.sort_order??100,expires_at:stExpiry(v('exp'),stPrevious.expires_at)};
+  await stCommit({kind:'save',body:payload,id:storyEditId});
 }
 async function storyDelete(){
-  if (!storyEditId || !confirm('Удалить сториз? Просмотры тоже сотрутся.')) return;
+  if(!storyEditId||stBusy||stPending||!confirm('Удалить сториз «'+(stPrevious.title||'Без названия')+'» вместе с просмотрами и несохранёнными изменениями?'))return;
+  await stCommit({kind:'delete',id:storyEditId});
+}
+async function storyMove(i,d){
+  if(stBusy||stPending||stEditing()||!storiesAll[i]||!storiesAll[i+d])return;
+  const ids=storiesAll.map(s=>s.id),id=ids[i];
+  [ids[i],ids[i+d]]=[ids[i+d],ids[i]];
+  await stCommit({kind:'move',body:{ids},id});
+}
+function stSame(row,other){
+  return !!row&&!!other&&['kind','title','active','duration_s','audience','onboarding_day','onboarding_until_day',
+    'cta_target','cta_label','cta_url_vk','cta_url_tg','sort_order','expires_at','video_url','cover_url'].every(k=>{
+    if(row[k]===other[k])return true;
+    // Storage URLs are returned as renewable /media/ links by the stories API.
+    if(k!=='video_url'&&k!=='cover_url')return false;
+    if(!stWeb(row[k])||!stWeb(other[k]))return false;
+    const path=new URL(row[k]).pathname;
+    return /^\/media\/(stories|story-covers)\/[^/]+$/.test(path)&&new URL(other[k]).pathname.endsWith(path.slice(6));
+  });
+}
+function stMatch(op,rows){
+  if(op.kind==='move')return rows.length===op.body.ids.length&&rows.every((s,i)=>s.id===op.body.ids[i]);
+  if(op.kind==='delete')return !rows.some(s=>s.id===op.id);
+  if(!op.id&&(!agId(op.result?.id)||op.prior.has(op.result.id)))return false;
+  return stSame(rows.find(s=>s.id===(op.id||op.result.id)),op.body);
+}
+function stLock(locked){
+  const area=stEditing()?repEl('story-editor'):repEl('st-index');
+  for(const n of area.querySelectorAll('input,select,button')){
+    if(locked&&!n.disabled){n.disabled=true;n.dataset.stLock='1'}
+    if(!locked&&n.dataset.stLock){n.disabled=false;delete n.dataset.stLock}
+  }
+}
+async function stCommit(op){
+  if(stBusy||stPending&&stPending!==op)return;
+  stBusy=true;stLock(true);
+  const note=repEl(stEditing()?'st-note':'st-status');
+  const inform=text=>{note.textContent=text;note.scrollIntoView({block:'nearest'})};
   try{
-    const r = await fetch(retUrl('/admin/stories/' + storyEditId), {method:'DELETE'});
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    document.getElementById('story-editor').style.display = 'none';
-    loadStories();
-  }catch(e){ alert('Не удалилось: ' + e.message); }
+    if(!stPending){
+      inform('Сверяю список…');
+      const current=await stRead().catch(()=>null);
+      if(!current){inform('Не удалось проверить список. Изменения не отправлены. Попробуй ещё раз.');return}
+      if(op.kind==='move'){
+        if(current.length!==storiesAll.length||current.some((s,i)=>s.id!==storiesAll[i].id)){
+          stList(current,'Список изменился. Проверь новый порядок.');return;
+        }
+      }else if(op.id&&!stSame(current.find(s=>s.id===op.id),stPrevious)){
+        inform('Эту сториз уже изменили или удалили. Ничего не отправлено. Скопируй правки и открой список заново.');
+        stReturn.refresh=true;return;
+      }
+      if(op.kind==='save'&&!op.id)op.prior=new Set(current.map(s=>s.id));
+      inform('Сохраняю…');
+      const path='admin/stories'+(op.kind==='move'?'/reorder':op.kind==='delete'?'/'+op.id:'');
+      try{op.result=await agWrite(path,op.kind==='delete'?'DELETE':'POST',op.body)}
+      catch(e){inform('Изменения отклонены. '+e.message);return}
+      stPending=op;
+    }
+    inform('Проверяю результат…');
+    const rows=await stRead().catch(()=>null);
+    if(!rows||!stMatch(op,rows)){
+      inform('Результат не подтверждён. Повторно не отправляю.');
+      if(op.kind==='save'&&!op.id&&!agId(op.result?.id)){
+        inform('Создание не подтверждено. Проверь список перед повтором.');
+        note.append(rewardButton('К списку',stCancel));
+      }else note.append(rewardButton('Проверить ещё раз',()=>stCommit(op)));
+      if(!stEditing())note.append(rewardButton('Обновить список',()=>{stPending=null;loadStories()}));
+      note.scrollIntoView({block:'center'});return;
+    }
+    stPending=null;stClearEditor();
+    stList(rows,op.kind==='move'?'Порядок обновлён.':op.kind==='delete'?'Сториз удалена.':'Сториз сохранена.');
+    const node=repEl('stories-list').querySelector('[data-story="'+(op.id||op.result?.id)+'"] button')||repEl('st-add');
+    node.focus({preventScroll:true});
+    node.scrollIntoView({block:'nearest'});
+  }finally{
+    stBusy=false;
+    if(!stPending)stLock(false);
+    else if(stEditing())repEl('story-editor').querySelector('.st-actions button:last-child').disabled=false;
+  }
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -31728,6 +31920,33 @@ html:not([data-admin-design]) .hd-popup .hd-primary:enabled{border:1px solid var
 }
 @media(max-width:374px){
  .hd-popup .popup-body :is(.hd-format,.hs-actions,.hd-pair) button{font-size:13px;padding-inline:1px}
+}
+
+#stories-overlay{bottom:var(--bulk-bar-height,0px);padding:12px;box-sizing:border-box}
+#stories-overlay>.popup{width:100%;max-height:min(90dvh,100%);box-sizing:border-box}
+#stories-overlay :is(.st-actions,.st-pair,.st-top,.st-toggle){display:grid;grid-template-columns:minmax(0,1fr);align-items:center;gap:16px;min-width:0;margin:0}
+#stories-overlay .st-top{grid-template-columns:44px minmax(0,1fr)}
+#stories-overlay .st-cover{height:44px;border-radius:50%;background:var(--lav-dim) center/cover;border:2px solid var(--warm);box-sizing:border-box}
+#stories-overlay .st-card{border-top:1px solid var(--border);padding-top:16px}
+#stories-overlay .st-label{font:600 14px/1.4 var(--body);color:var(--text);margin:0}
+#stories-overlay :is(input,select){background-color:var(--input-bg);color:var(--text);border:1px solid var(--border);font-size:16px}
+#stories-overlay select{padding-right:34px!important}
+#stories-overlay input[type=file]{font:500 13px/1.45 var(--body);padding:0;border:none;background:none;white-space:nowrap}
+#stories-overlay ::file-selector-button{min-height:46px;color:var(--text);border:1px solid var(--border);border-radius:14px;background:var(--input-bg);margin-right:14px;font:600 14px/1.35 var(--body);padding:10px}
+#stories-overlay .st-toggle{grid-template-columns:24px minmax(0,1fr);min-height:46px;cursor:pointer}
+#stories-overlay #st-active{width:24px;height:24px!important;padding:0;min-height:24px!important;accent-color:var(--warm)}
+#stories-overlay .st-actions{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+#stories-overlay .st-actions button:first-child:nth-last-child(odd){grid-column:1/-1}
+#stories-overlay .popup-body button:disabled{opacity:.55}
+#stories-overlay .st-actions button{padding-inline:4px;box-sizing:border-box}
+html #stories-overlay .action-btn.danger{color:#ffaaa6!important}
+html[data-theme=light] #stories-overlay .action-btn.danger{color:#982221!important}
+html body #stories-overlay .popup-body .action-btn.popup-save{background:linear-gradient(110deg,#ff9d59,#fa762c)!important;color:#301a0f!important;border:1px solid #fc8941!important;font:700 14px/1.35 var(--body)!important;margin:0}
+#stories-overlay :is(.rep-msg,.st-state):has(button){display:grid;gap:16px}
+@media(min-width:540px){
+ #stories-overlay .st-actions:has(button:nth-child(3)){grid-template-columns:1.35fr 1fr 1fr}
+ #stories-overlay .st-actions:has(button:nth-child(3)) button:first-child{grid-column:auto}
+ #stories-overlay .st-pair{grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}
 }
 
 #dashboard-settings .dashboard-tool p{margin-top:16px}
