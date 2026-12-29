@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v350 -->
+<!-- FILE_VERSION: admin-v351 -->
 <html lang="ru" data-theme="light">
 <head><script src="admin-theme.js?v=2" data-designs="default layers flow terra mono cassette" data-key="theme" data-attribute="theme"></script>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
@@ -2368,15 +2368,15 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
 <!-- Тексты приложения. Исходники живут в коде аппа и присылаются сюда при его
      запуске — здесь только замены и отметки о просмотре -->
 <div class="popup-overlay popup-centered" id="texts-popup-overlay" onclick="if(overlayShouldClose(event,this)) closeTextsPopup()">
-  <div class="popup" style="max-width:680px">
-    <button class="ui-close-control popup-close-x" onclick="closeTextsPopup()" title="Закрыть" aria-label="Закрыть" type="button"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
-    <div class="popup-body" style="padding-top:20px">
-      <div class="popup-section-title" style="margin-top:0">Тексты приложения</div>
-      <div id="texts-counters" style="font-size:12px;color:var(--text-faint);margin-bottom:10px"></div>
-      <input id="texts-search" class="popup-input" placeholder="Поиск по тексту или месту" oninput="renderTexts()" style="margin-bottom:8px">
-      <div id="texts-filters" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px"></div>
-      <div id="texts-list"><div class="loading">Загрузка...</div></div>
-
+  <div class="popup rep-popup" role="dialog" aria-modal="true" aria-labelledby="texts-title">
+    <div class="popup-section-title" id="texts-title">Тексты интерфейса</div>
+    <button class="popup-close-x" onclick="closeTextsPopup()" title="Закрыть" aria-label="Закрыть" type="button"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
+    <div class="popup-body">
+      <div id="texts-counters" class="rep-block rep-note" aria-live="polite"></div>
+      <div id="texts-sync" class="rep-block" role="status"></div>
+      <input id="texts-search" type="search" aria-label="Поиск по тексту, месту или ключу" placeholder="Текст, место или ключ" oninput="renderTexts(event)" hidden>
+      <div id="texts-filters" class="tx-chips"></div>
+      <div id="texts-list" class="rep-block"></div>
     </div>
   </div>
 </div>
@@ -4289,7 +4289,7 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v350';
+const BUILD_VERSION = 'admin-v351';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -24439,53 +24439,157 @@ function lgCopyFallback(url, done){
   } catch(e){ alert('Не удалось скопировать: ' + url); }
 }
 
-function openTextsPopup(){
-  document.getElementById('texts-popup-overlay').classList.add('open');
-  loadTexts().then(syncTextsFromApp);
-}
-
-/* ⚠️ admin-v110: СПИСОК ТЕКСТОВ СВЕРЯЕТСЯ С ВЫЛОЖЕННЫМ АППОМ ПРЯМО ОТСЮДА.
-   Раньше новые ключи попадали в дашборд, только когда кто-то открывал апп
-   новой версии, — а Telegram и GitHub Pages держат старую страницу в кэше,
-   и после выкладки раздел оставался пустым ([stated] Denis 16.09: тексты
-   онбординга не появились). Теперь дашборд сам берёт index.html из
-   репозитория, достаёт реестр APP_TEXTS и шлёт его на тот же /app-texts/sync,
-   что и апп. Замены и отметки о просмотре сервер при этом не трогает */
-const APP_SOURCE_URL = 'https://raw.githubusercontent.com/kuznetsovdenisalexandrovich/club-app/main/index.html';
-let textsSyncNote = '';
-async function syncTextsFromApp(){
-  try {
-    const html = await fetch(APP_SOURCE_URL + '?x=' + Date.now(), { cache: 'no-store' }).then(function(r){
-      if (!r.ok) throw new Error('репозиторий ответил ' + r.status); return r.text();
-    });
-    const ver = (html.match(/FILE_VERSION:\s*(index-v\d+)/) || [])[1] || '';
-    const a = html.indexOf('const APP_TEXTS = {');
-    const b = a < 0 ? -1 : html.indexOf('\n};', a);
-    if (a < 0 || b < 0) throw new Error('реестр текстов в аппе не найден');
-    /* Код реестра — наш собственный, из нашего репозитория; кроме литерала
-       объекта там ничего нет, поэтому разбираем его как выражение */
-    const reg = (new Function('return ' + html.slice(a + 'const APP_TEXTS = '.length, b + 2).replace(/;\s*$/, '')))();
-    const items = Object.keys(reg).map(function(key){
-      const r = reg[key] || {};
-      return { key: key, base_text: r.t || '', category: r.c || '', label: r.l || '',
-               place: r.w || '', important: !!r.i, spintax: /\{[^{}]*\|/.test(r.t || '') };
-    });
-    const known = {};
-    ((textsData && textsData.items) || []).forEach(function(i){ known[i.key] = 1; });
-    const fresh = items.filter(function(i){ return !known[i.key]; }).length;
-    await fetch(API + '/app-texts/sync', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ items: items }) }).then(function(r){ if (!r.ok) throw new Error('сервер ответил ' + r.status); });
-    textsSyncNote = 'сверено с ' + (ver || 'аппом') + (fresh ? ' · новых ' + fresh : '');
-    if (document.getElementById('texts-popup-overlay').classList.contains('open')) await loadTexts();
-  } catch(e){
-    textsSyncNote = 'сверка с аппом не удалась: ' + (e.message || e);
-    if (textsData) renderTexts();
+// The app registry is a literal dictionary. Reject expressions and unrelated source.
+function txRegistry(html,labels=new Map()){
+  const prefix='const APP_TEXTS = {',start=html.indexOf(prefix);
+  agRequire(start>=0);
+  let pos=start+prefix.length-1;
+  const token=/\s+|\/\/[^\r\n]*|\/\*[\s\S]*?\*\/|[{}:,]|[a-zA-Z_]\w*|"(?:\\.|[^"\\\n\r])*"|'(?:\\.|[^'\\\n\r])*'/y;
+  function next(){
+    while(true){
+      token.lastIndex=pos;
+      const match=token.exec(html);
+      agRequire(match);
+      pos=token.lastIndex;
+      if(!/^(?:\s|\/)/.test(match[0]))return match[0];
+    }
   }
+  function string(t){
+    agRequire(t[0]==='"'||t[0]==="'");
+    if(t[0]==='"')return JSON.parse(t);
+    const inner=t.slice(1,-1).replace(/\\.|"/g,x=>x==="\\'"?"'":x==='"'?'\\"':x);
+    return JSON.parse('"'+inner+'"');
+  }
+  function dict(depth){
+    const obj=Object.create(null);
+    const open=next();
+    if(depth&&open!=='{')return string(open);
+    agRequire(open==='{');
+    let t=next();
+    while(t!=='}'){
+      const k=depth&&/^[a-zA-Z_]/.test(t)?t:string(t);
+      agRequire(k&&k===k.trim()&&next()===':');
+      if(!depth)obj[k]=dict(1);
+      else{
+        const v=next();
+        obj[k]=v==='true'||v==='false'?v==='true':string(v);
+      }
+      t=next();
+      if(t!=='}'){agRequire(t===',');t=next()}
+    }
+    return obj;
+  }
+  const reg=dict(0);
+  agRequire(/^\s*;/.test(html.slice(pos,pos+32))&&Object.keys(reg).length);
+  return Object.entries(reg).map(([key,r])=>{
+    // Legacy standalone labels are static in the app. Its sync sends no base for them.
+    if(typeof r==='string'){labels.set(key,r);r={t:''}}
+    agRequire(typeof r.t==='string'&&['c','l','w'].every(k=>r[k]===undefined||typeof r[k]==='string')&&(r.i===undefined||typeof r.i==='boolean'));
+    return {key,base_text:r.t,category:(r.c||'').trim(),label:(r.l||'').trim(),place:(r.w||'').trim(),important:!!r.i,spintax:/\{[^{}]*\|/.test(r.t)};
+  });
+}
+let txSession=null;
+const txHost=()=>repEl('texts-popup-overlay');
+const txStage=()=>txHost().querySelector('.popup-body');
+const txArea=key=>repEl('tx-'+key);
+const txOutput=key=>repEl('tx-out-'+key);
+const txOriginal=i=>(i.text||i.base_text).replace(/\r\n?/g,'\n');
+const txValue=i=>textsDrafts[i.key]??txOriginal(i);
+const txItem=key=>textsData.items.find(i=>i.key===key);
+function openTextsPopup(){
+  if(!repOpen('texts-popup',closeTextsPopup))return;
+  txSession={limit:24,locked:new Set(),busy:false,ready:false};
+  textsDrafts=Object.create(null);
+  loadTexts();
 }
 function closeTextsPopup(){
-  document.getElementById('texts-popup-overlay').classList.remove('open');
-  textsDrafts = {};
+  if(!txSession||txSession.busy)return;
+  if(Object.keys(textsDrafts).length&&!confirm('Закрыть без сохранения правок во всех текстах?'))return;
+  txSession=null;
+  repClose('texts-popup');
+  textsDrafts=Object.create(null);
+  for(const id of ['texts-list','texts-counters','texts-filters','texts-sync'])repEl(id).replaceChildren();
 }
+function txValidRow(i){
+  return agObject(i)&&['key','text','base_text','category','label','place'].every(k=>typeof i[k]==='string')&&
+    i.key.trim()!==''&&['important','approved','changed_in_code','spintax'].every(k=>typeof i[k]==='boolean')&&!(i.approved&&i.changed_in_code);
+}
+function txCounts(items){
+  return {items,total:items.length,pending:items.filter(i=>!i.approved).length,changed:items.filter(i=>i.changed_in_code).length};
+}
+function txCheck(data){
+  agRequire(Array.isArray(data?.items)&&data.items.every(txValidRow)&&new Set(data.items.map(i=>i.key)).size===data.items.length);
+  const c=txCounts(data.items);
+  agRequire(['total','pending','changed'].every(k=>data[k]===c[k]));
+  return c;
+}
+async function txRead(){return txCheck(await agRead('app-texts/admin'))}
+async function loadTexts(){
+  const session=txSession,box=repEl('texts-list');
+  if(!session||session.ready)return;
+  const current=repStart(box);
+  repEl('texts-search').hidden=true;
+  try{
+    const data=await txRead();
+    if(!current())return;
+    textsData=data;session.ready=true;
+    repEl('texts-search').hidden=false;
+    renderTexts();
+    syncTextsFromApp();
+  }catch{if(current())repError(box,loadTexts,'Не удалось загрузить тексты приложения.')}
+}
+function txSyncNote(text,retry=false){
+  const note=repEl('texts-sync');
+  note.replaceChildren(repText(text));
+  if(retry)note.append(rewardButton('Повторить сверку',syncTextsFromApp));
+}
+// Keep the existing app-to-server synchronization, without evaluating downloaded code.
+const APP_SOURCE_URL='https://raw.githubusercontent.com/kuznetsovdenisalexandrovich/club-app/main/index.html';
+async function syncTextsFromApp(){
+  const s=txSession;
+  if(!s?.ready||s.syncing||s.busy)return;
+  s.syncing=true;
+  txSyncNote('Сверяем с приложением…');
+  try{
+    const r=await fetch(APP_SOURCE_URL+'?x='+Date.now(),{cache:'no-store',signal:rewardSignal()});
+    agRequire(r.ok);
+    const html=await r.text();
+    if(s!==txSession)return;
+    const labels=new Map(),items=txRegistry(html,labels);
+    s.labels=labels;
+    for(const [key,label] of labels){
+      const title=txArea(key)?.parentNode.querySelector('.tx-label');
+      if(title&&!txItem(key)?.label)title.textContent=label||key;
+    }
+    const version=html.match(/FILE_VERSION:\s*(index-v\d+)/)?.[1];
+    const byKey=new Map(textsData.items.map(i=>[i.key,i]));
+    const mismatch=i=>{
+      const row=byKey.get(i.key);
+      return !row||['base_text','category','label','place','important'].some(k=>row[k]!==i[k]);
+    };
+    if(items.some(mismatch)){
+      const receipt=await admJson(API+'/app-texts/sync',{method:'POST',headers:{'Content-Type':'application/json'},
+        signal:rewardSignal(),retryMutation:false,body:JSON.stringify({items})});
+      if(s!==txSession)return;
+      agRequire(receipt?.status==='ok'&&receipt.synced===items.length);
+      const refreshed=await txRead();
+      if(s!==txSession)return;
+      byKey.clear();
+      for(const row of refreshed.items)byKey.set(row.key,row);
+      agRequire(!items.some(mismatch));
+      if(Object.keys(textsDrafts).length||txStage().contains(document.activeElement)&&document.activeElement.matches('textarea')){
+        txSyncNote('Список обновился. Чтобы увидеть изменения, сохрани правки и открой раздел заново.');
+        return;
+      }
+      textsData=refreshed;
+      renderTexts();
+    }
+    txSyncNote(version?'Сверено с '+version+'.':'Сверено с приложением.');
+  }catch{
+    if(s===txSession)txSyncNote('Сверка с приложением не удалась. Показаны данные сервера.',true);
+  }finally{if(s===txSession){s.syncing=false;renderTextsButtons()}}
+}
+
 
 /* ═══════════════════════════════════════════════════════════════════════════
    СПРАВКА КЛУБА
@@ -24870,192 +24974,260 @@ async function helpSectionDelete(key, articleCount){
   renderHelpSectionsList();
 }
 
-async function loadTexts(){
-  try {
-    textsData = await fetch(API + '/app-texts/admin?x_admin_token=' + encodeURIComponent(ADMIN_TOKEN))
-      .then(function(r){ return r.json(); });
-    if (!textsData || !Array.isArray(textsData.items)) textsData = { items: [], total: 0, pending: 0, changed: 0 };
-  } catch(e){
-    document.getElementById('texts-list').innerHTML =
-      '<div style="font-size:12px;color:var(--text-faint)">Не загрузилось: ' + elEsc(e.message) + '</div>';
-    return;
-  }
-  renderTexts();
-}
-
 function textsCategories(){
-  var out = [];
-  textsData.items.forEach(function(i){
-    if (i.important && i.category && out.indexOf(i.category) === -1) out.push(i.category);
-  });
-  return out;
+  return [...new Set(textsData.items.filter(i=>i.important&&i.category).map(i=>i.category))];
 }
-
-function setTextsFilter(f){ textsFilter = f; renderTexts(); }
-
-function renderTexts(){
-  var q = ((document.getElementById('texts-search') || {}).value || '').toLowerCase().trim();
-
-  document.getElementById('texts-counters').innerHTML =
-    'Всего ' + textsData.total + ' · не просмотрено <b>' + textsData.pending + '</b>'
-    + (textsData.changed ? ' · изменилось в коде <b>' + textsData.changed + '</b>' : '')
-    + (textsSyncNote ? ' · <span style="opacity:.75">' + elEsc(textsSyncNote) + '</span>' : '');
-
-  // Дробь «не просмотрено / всего» у каждой категории: первое число ярким,
-  // второе приглушённым — так видно, где ещё есть работа, не открывая раздел
-  var frac = function(items){
-    var pend = items.filter(function(i){ return !i.approved; }).length;
-    return '<b style="color:var(--text)">' + pend + '</b>'
-      + '<span style="opacity:.5">/' + items.length + '</span>';
+function setTextsFilter(f){
+  if(txSession?.busy||!txSession?.ready)return;
+  textsFilter=f;txSession.limit=24;
+  renderTexts();
+  const target=repEl('texts-filters').querySelector('[aria-pressed=true]');
+  const focus=target?.closest('details')?.querySelector('summary')||target;
+  focus?.focus({preventScroll:true});
+  focus?.scrollIntoView({block:target?.closest('details')?'start':'nearest'});
+}
+function txFilters(){
+  const all=textsData.items,groups=textsCategories(),box=repEl('texts-filters');
+  if(textsFilter.startsWith('cat:')&&!groups.includes(textsFilter.slice(4)))textsFilter='all';
+  const chip=(key,name,items)=>{
+    const count=items.filter(i=>!i.approved).length;
+    const text=key==='pending'||key==='changed'?items.length:count+'/'+items.length;
+    const btn=rewardButton(name+' · '+text,()=>setTextsFilter(key));
+    btn.setAttribute('aria-pressed',String(textsFilter===key));
+    btn.classList.toggle('on',textsFilter===key);
+    return btn;
   };
-  var all = textsData.items;
-  var chips = [
-    ['pending', 'Не просмотренные', all.filter(function(i){ return !i.approved; })],
-    ['changed', 'Изменились в коде', all.filter(function(i){ return i.changed_in_code; })],
-    ['all', 'Все', all],
-  ];
-  textsCategories().forEach(function(c){
-    chips.push(['cat:' + c, c, all.filter(function(i){ return i.category === c; })]);
-  });
-  chips.push(['rest', 'Остальные', all.filter(function(i){ return !i.important; })]);
-
-  document.getElementById('texts-filters').innerHTML = chips.map(function(c){
-    return '<button class="action-btn" onclick="setTextsFilter(' + jsArg(c[0]) + ')"'
-      + ' style="display:flex;gap:7px;align-items:baseline;opacity:'
-      + (textsFilter === c[0] ? '1' : '.6') + '">'
-      + elEsc(c[1]) + '<span style="font-size:11.5px">' + frac(c[2]) + '</span></button>';
-  }).join('');
-
-  var rows = textsData.items.filter(function(i){
-    if (textsFilter === 'pending' && i.approved) return false;
-    if (textsFilter === 'changed' && !i.changed_in_code) return false;
-    if (textsFilter === 'rest' && i.important) return false;
-    if (textsFilter.indexOf('cat:') === 0 && i.category !== textsFilter.slice(4)) return false;
-    if (!q) return true;
-    return (i.label + ' ' + i.place + ' ' + i.base_text + ' ' + i.text).toLowerCase().indexOf(q) !== -1;
-  });
-
-  if (!rows.length){
-    document.getElementById('texts-list').innerHTML =
-      '<div style="font-size:12.5px;color:var(--text-faint)">'
-      + (textsFilter === 'pending' ? 'Всё просмотрено — красиво.' : 'Ничего не нашлось.') + '</div>';
-    return;
+  box.replaceChildren(chip('pending','Не просмотрены',all.filter(i=>!i.approved)),
+    chip('changed','Изменились в коде',all.filter(i=>i.changed_in_code)),chip('all','Все',all));
+  let target=box;
+  if(groups.length>6){
+    const details=document.createElement('details');
+    const label=textsFilter.startsWith('cat:')?textsFilter.slice(4):textsFilter==='rest'?'Остальные':'Категории';
+    target=repText('','tx-chips');
+    details.append(rewardNode('summary',label),target);
+    box.append(details);
   }
-
-  document.getElementById('texts-list').innerHTML = rows.map(function(i){
-    var val = (textsDrafts[i.key] !== undefined) ? textsDrafts[i.key] : (i.text || i.base_text);
-    var dirty = (textsDrafts[i.key] !== undefined)
-      && textsDrafts[i.key] !== (i.text || i.base_text);
-    var canSave = dirty || !i.approved;
-    var mark = i.changed_in_code
-      ? '<span style="font-size:10px;padding:2px 7px;border-radius:99px;background:rgba(255,138,92,.16);color:var(--warm)">текст в приложении поменялся</span>'
-      : (i.approved ? '<span style="font-size:10px;color:var(--text-faint)">просмотрено</span>' : '');
-    return '<div style="border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px">'
-      + '<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:8px">'
-        + '<div><div style="font-size:13.5px;font-weight:600">' + elEsc(i.label || i.key) + '</div>'
-        + '<div style="font-size:11px;color:var(--text-faint)">' + elEsc(i.place || i.key) + '</div></div>'
-        + mark
-      + '</div>'
-      + '<textarea id="tx-' + elEsc(i.key) + '" oninput="onTextInput(' + jsArg(i.key) + ',this.value)"'
-        + ' style="min-height:76px;line-height:1.55;' + elInput() + '">' + elEsc(val) + '</textarea>'
-      + '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px">'
-        + '<button class="action-btn" onclick="saveText(' + jsArg(i.key) + ')"'
-          + (canSave ? '' : ' disabled')
-          + ' style="' + (canSave ? 'background:var(--accent);color:#fff;border-color:transparent' : 'opacity:.45;cursor:default') + '">Сохранить</button>'
-        // Второстепенная: это вспомогательный инструмент, а не действие экрана
-        + '<button class="action-btn" onclick="spinText(' + jsArg(i.key) + ')"'
-          + ' style="background:transparent;font-size:12px;opacity:.75">Сгенерировать вариант</button>'
-        + (i.text ? '<button class="action-btn" style="background:transparent;font-size:12px;opacity:.75;margin-left:auto" onclick="resetText(' + jsArg(i.key) + ')">Вернуть исходный</button>' : '')
-      + '</div>'
-      + '<div id="tx-out-' + elEsc(i.key) + '" style="font-size:12.5px;color:var(--text-faint);margin-top:8px;white-space:pre-wrap"></div>'
-      + '</div>';
-  }).join('');
+  for(const c of groups)target.append(chip('cat:'+c,c,all.filter(i=>i.category===c)));
+  target.append(chip('rest','Остальные',all.filter(i=>!i.important||!i.category)));
 }
-
-/* Правим черновик и перерисовываем ТОЛЬКО кнопку: полная перерисовка сбрасывала
-   бы фокус и курсор на каждом символе */
-function onTextInput(key, value){
-  var was = textsDrafts[key] !== undefined;
-  textsDrafts[key] = value;
-  if (!was) renderTextsButtons();
-  else renderTextsButtons();
-}
-
-function renderTextsButtons(){
-  textsData.items.forEach(function(i){
-    var ta = document.getElementById('tx-' + i.key);
-    if (!ta) return;
-    var btn = ta.parentNode.querySelector('button');
-    if (!btn) return;
-    var dirty = ta.value !== (i.text || i.base_text);
-    var canSave = dirty || !i.approved;
-    btn.disabled = !canSave;
-    btn.style.cssText = canSave
-      ? 'background:var(--accent);color:#fff;border-color:transparent'
-      : 'opacity:.45;cursor:default';
+function txRows(){
+  const q=repEl('texts-search').value.toLowerCase().trim();
+  return textsData.items.filter(i=>{
+    if(textsFilter==='pending'&&i.approved||textsFilter==='changed'&&!i.changed_in_code||
+       textsFilter==='rest'&&i.important&&i.category||textsFilter.startsWith('cat:')&&i.category!==textsFilter.slice(4))return false;
+    return !q||[i.key,i.label,i.place,i.category,txSession.labels?.get(i.key)||'',i.base_text,i.text,txValue(i)].join(' ').toLowerCase().includes(q);
   });
 }
-
-async function saveText(key){
-  var ta = document.getElementById('tx-' + key);
-  if (!ta) return;
-  try {
-    var r = await fetch(API + '/app-texts/admin?x_admin_token=' + encodeURIComponent(ADMIN_TOKEN), {
-      method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ key: key, text: ta.value, spintax: /\{[^{}]*\|/.test(ta.value) }) });
-    var d = await r.json();
-    if (!r.ok) throw new Error(d.detail || ('сервер ответил ' + r.status));
-    delete textsDrafts[key];
-    await loadTexts();
-  } catch(e){
-    var out = document.getElementById('tx-out-' + key);
-    if (out) out.textContent = 'Не сохранилось: ' + e.message;
+function txCard(i){
+  const key=i.key,card=repText('','tx-card'),title=repText(i.label||txSession.labels?.get(key)||key,'tx-label');
+  const ta=document.createElement('textarea');
+  title.id='tx-title-'+key;
+  ta.setAttribute('aria-labelledby',title.id);
+  ta.id='tx-'+key;ta.value=txValue(i);ta.rows=ta.value.length>155?5:3;
+  ta.oninput=()=>onTextInput(key,ta.value);
+  const note=[i.place||key,i.changed_in_code?'Исходник изменился':i.approved?'Просмотрено':''].filter(Boolean).join(' · ');
+  card.append(title,repText(note,'tx-meta'));
+  if(i.text){
+    const details=document.createElement('details');
+    details.append(rewardNode('summary','Исходный текст'),repText(i.base_text||'Исходный текст пуст.','tx-source'));
+    card.append(details);
+  }
+  const actions=repText('','tx-actions');
+  actions.append(rewardButton('Сохранить',()=>saveText(key),'tx-save'),rewardButton('Сгенерировать вариант',()=>spinText(key),'tx-spin'));
+  if(i.text)actions.append(rewardButton('Вернуть исходный',()=>resetText(key),'tx-reset'));
+  const out=repText('','rep-msg');out.id='tx-out-'+key;out.setAttribute('role','status');
+  card.append(ta,actions,out);
+  if(txSession.locked.has(key))txWarn(key,out);
+  return card;
+}
+function renderTexts(event){
+  const s=txSession;
+  if(!s?.ready||s.busy)return;
+  if(event)s.limit=24;
+  if(!event){
+    repEl('texts-counters').textContent='Всего '+textsData.total+' · Осталось проверить '+textsData.pending+' · Изменились в коде '+textsData.changed;
+    txFilters();
+  }
+  const list=repEl('texts-list'),rows=txRows();
+  list.replaceChildren();
+  if(!rows.length){
+    const empty=!textsData.total?'В реестре пока нет текстов.':repEl('texts-search').value.trim()?'По этому запросу в выбранной группе ничего не найдено.':
+      textsFilter==='pending'?'Всё просмотрено.':'В этой группе нет текстов.';
+    list.append(repText(empty,'rep-msg'));return;
+  }
+  function show(from){
+    const chunk=rows.slice(from,s.limit);
+    list.append(...chunk.map(txCard));
+    if(s.limit<rows.length){
+      const more=rewardButton('Показать ещё · '+(rows.length-s.limit),()=>{
+        const start=s.limit;
+        more.remove();s.limit+=24;show(start);
+        txArea(rows[start].key).focus();
+      });
+      list.append(more);
+    }
+    renderTextsButtons();
+  }
+  show(0);
+}
+function onTextInput(key,value){
+  if(value===txOriginal(txItem(key)))delete textsDrafts[key];
+  else textsDrafts[key]=value;
+  if(!txSession.locked.has(key))txOutput(key).replaceChildren();
+  renderTextsButtons(key);
+}
+function renderTextsButtons(only){
+  if(!txSession?.ready)return;
+  for(const i of only?[txItem(only)]:textsData.items){
+    const ta=txArea(i.key);
+    if(!ta)continue;
+    const el=ta.parentNode,save=el.querySelector('.tx-save'),reset=el.querySelector('.tx-reset');
+    const dirty=Object.hasOwn(textsDrafts,i.key);
+    const blocked=txSession.busy||txSession.syncing||txSession.locked.has(i.key);
+    save.textContent=!dirty&&!i.approved?'Подтвердить просмотр':'Сохранить';
+    save.disabled=blocked||(!dirty&&i.approved);
+    if(reset)reset.disabled=blocked;
+    el.querySelector('.tx-spin').hidden=!txHasSpin(ta.value)||txSession.locked.has(i.key);
   }
 }
-
-async function resetText(key){
-  await fetch(API + '/app-texts/admin/reset?x_admin_token=' + encodeURIComponent(ADMIN_TOKEN), {
-    method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ key: key }) });
+function txSame(a,b){
+  return !!a&&!!b&&['key','text','base_text','approved','changed_in_code','spintax'].every(k=>a[k]===b[k]);
+}
+function txApplied(row,original,value,reset){
+  return txValidRow(row)&&row.key===original.key&&row.base_text===original.base_text&&
+    row.text===(reset||value.trim()===original.base_text.trim()?'':value.trim())&&
+    (reset?row.approved===original.approved&&row.changed_in_code===original.changed_in_code:
+      row.approved&&!row.changed_in_code&&row.spintax===txHasSpin(value));
+}
+function txBusy(busy){
+  txSession.busy=busy;
+  for(const n of txStage().querySelectorAll('input,button,textarea'))n.disabled=busy;
+  txHost().querySelector('.popup-close-x').setAttribute('aria-disabled',String(busy));
+  renderTextsButtons();
+}
+function txWarn(key,out=txOutput(key)){
+  txSession.locked.add(key);
+  out.replaceChildren(repText('Текст изменился или запись не подтверждена. Скопируй нужные правки перед обновлением.'),
+    rewardButton('Обновить этот текст',()=>txChange(key,'refresh')));
+}
+function txReplace(key,row,message){
+  const list=repEl('texts-list');
+  const index=[...list.querySelectorAll('textarea')].indexOf(txArea(key));
+  const top=txArea(key).getBoundingClientRect().top;
   delete textsDrafts[key];
-  loadTexts();
+  txSession.locked.delete(key);
+  textsData=txCounts(textsData.items.map(i=>i.key===key?row:i));
+  renderTexts();
+  const remaining=list.querySelectorAll('textarea');
+  const next=txArea(key)||remaining[Math.min(index,remaining.length-1)];
+  const status=txOutput(key);
+  if(!status){
+    const notice=repText('«'+(row.label||key)+'». '+message,'rep-msg');
+    notice.setAttribute('role','status');
+    list.insertBefore(notice,next?.parentNode||list.firstChild);
+  }
+  if(next){
+    if(status)status.textContent=message;
+    next.focus({preventScroll:true});
+    txStage().scrollTop+=next.getBoundingClientRect().top-top;
+    if(status)status.scrollIntoView({block:'nearest'});
+  }else{
+    repEl('texts-search').focus({preventScroll:true});
+    list.scrollIntoView({block:'nearest'});
+  }
 }
-
-/* Спинтакс: собираем один вариант. Сначала раскрываем самые внутренние скобки,
-   иначе «{а|{б|в}}» разберётся неправильно. Ограничитель — от незакрытой скобки */
+async function txChange(key,action){
+  const s=txSession,original=txItem(key),ta=txArea(key),out=txOutput(key);
+  const reset=action==='reset',refresh=action==='refresh';
+  if(!s?.ready||s.busy||s.syncing||!ta||!original||!refresh&&s.locked.has(key))return;
+  const value=ta.value;
+  if(reset&&(!original.text||!confirm('Вернуть исходный текст «'+(original.label||key)+'»? Замена и черновик этой строки будут удалены.')))return;
+  if(refresh&&Object.hasOwn(textsDrafts,key)&&!confirm('Обновить этот текст с сервера и убрать его черновик?'))return;
+  if(!reset&&!refresh){
+    if(value===txOriginal(original)&&original.approved)return;
+    if(!value.trim()&&txOriginal(original).trim()){
+      out.textContent=original.text?'Заполни текст или нажми «Вернуть исходный».':'Пустая замена не сохранится. Введи текст.';
+      ta.focus();return;
+    }
+  }
+  txBusy(true);out.textContent='Проверяем текущий текст…';
+  let writing=false,result=null,message='';
+  try{
+    const current=(await txRead()).items.find(i=>i.key===key);
+    if(refresh){
+      if(!current){txWarn(key);return}
+      result=current;message='Текст обновлён.';return;
+    }
+    const matches=row=>txApplied(row,original,value,reset);
+    if(matches(current)){
+      result=current;message='Текст уже совпадает с сервером.';return;
+    }
+    if(!txSame(original,current)){txWarn(key);return}
+    writing=true;out.textContent=reset?'Возвращаем исходный текст…':'Сохраняем…';
+    const receipt=await agWrite('app-texts/admin'+(reset?'/reset':''),'POST',reset?{key}:{key,text:value,spintax:txHasSpin(value)});
+    if(receipt?.status==='ok'&&matches(receipt))result=receipt;
+    else{
+      out.textContent='Проверяем результат…';
+      const check=await txRead().catch(()=>null);
+      const row=check?.items.find(i=>i.key===key);
+      if(!matches(row)){txWarn(key);return}
+      result=row;
+    }
+    message=reset?'Исходный текст восстановлен.':value===txOriginal(original)?'Просмотр подтверждён.':'Сохранено.';
+  }catch{
+    if(refresh)txWarn(key);
+    else out.textContent=writing?'Сервер отклонил изменение. Правки остались в поле.':'Не удалось проверить текст. Изменения не отправлены.';
+  }finally{
+    txBusy(false);
+    if(result)txReplace(key,result,message);
+    else out.scrollIntoView({block:'nearest'});
+  }
+}
+async function saveText(key){return txChange(key,'save')}
+async function resetText(key){return txChange(key,'reset')}
+// Match the server: a single placeholder like {name} isn't a choice.
+function txHasSpin(text){return /\{[^{}]*\|[^{}]*\}/.test(text)}
 function spinOnce(text){
-  var out = text || '', guard = 0;
-  while (/\{[^{}]*\}/.test(out) && guard++ < 200){
-    out = out.replace(/\{([^{}]*)\}/, function(_, body){
-      var parts = body.split('|');
-      return parts[Math.floor(Math.random() * parts.length)];
+  let out=text||'';
+  for(let n=0;n<200&&txHasSpin(out);n++){
+    out=out.replace(/\{([^{}]*\|[^{}]*)\}/,(_,body)=>{
+      const parts=body.split('|');
+      return parts[Math.floor(Math.random()*parts.length)];
     });
   }
   return out;
 }
-
 function spinCount(text){
-  var total = 1, guard = 0, work = text || '';
-  while (/\{[^{}]*\}/.test(work) && guard++ < 200){
-    work = work.replace(/\{([^{}]*)\}/, function(_, body){
-      var parts = body.split('|');
-      total *= parts.length;
-      return parts[0];
-    });
+  // Independent groups multiply; alternatives inside a group add.
+  const stack=[{product:1,sum:0,blocked:false}];
+  let groups=0;
+  for(const c of text){
+    const frame=stack.at(-1);
+    if(c==='{')stack.push({product:1,sum:0,blocked:false});
+    else if(c==='|'&&stack.length>1){frame.sum+=frame.product;frame.product=1}
+    else if(c==='}'&&stack.length>1){
+      stack.pop();
+      const parent=stack.at(-1);
+      if(frame.blocked||!frame.sum){
+        if(frame.sum)return null;
+        parent.blocked=true;
+        parent.product*=frame.product;
+      }else{
+        parent.product*=frame.sum+frame.product;
+        if(++groups>200)return null;
+      }
+      if(!Number.isSafeInteger(parent.product))return null;
+    }
   }
-  return total;
+  return stack.length===1?stack[0].product:null;
 }
-
 function spinText(key){
-  var ta = document.getElementById('tx-' + key);
-  var out = document.getElementById('tx-out-' + key);
-  if (!ta || !out) return;
-  if (!/\{[^{}]*\|/.test(ta.value)){
-    out.textContent = 'В тексте нет вариантов. Запиши их так: {первый|второй}.';
-    return;
-  }
-  out.textContent = spinOnce(ta.value) + '\n\nВсего вариантов: ' + spinCount(ta.value);
+  const ta=txArea(key),out=txOutput(key);
+  if(!ta||!out||txSession?.locked.has(key))return;
+  const count=spinCount(ta.value);
+  out.textContent=spinOnce(ta.value)+(count===null?'':'\n\nВариантов — '+count);
+  out.scrollIntoView({block:'nearest'});
 }
-
 function jsArg(v){
   var s = String(v == null ? '' : v);
   s = s.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
@@ -31312,6 +31484,35 @@ html body #onbx-overlay #onbx-tabs button.on[aria-pressed=true]{border:1px solid
 @media(min-width:570px){
  #onbx-overlay #onbx-list .onbx-card{grid-template-columns:minmax(0,1fr) 238px}
  #onbx-overlay #onbx-list .onbx-pair:has(button){grid-template-columns:130px minmax(0,1fr)}
+}
+
+#texts-popup-overlay{bottom:var(--bulk-bar-height,0px);padding:12px;box-sizing:border-box}
+#texts-popup-overlay>.popup{width:100%;max-width:680px!important;max-height:min(90dvh,100%);box-sizing:border-box}
+#texts-popup-overlay .popup-body{padding-inline:16px}
+#texts-popup-overlay :is(.tx-card,.tx-actions,.tx-chips){display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0;margin:0}
+#texts-popup-overlay .tx-chips{grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}
+#texts-popup-overlay .tx-chips details{grid-column:1/-1}
+#texts-popup-overlay details{min-width:0}
+#texts-popup-overlay details[open] summary{margin-bottom:16px}
+#texts-popup-overlay summary{color:var(--text);cursor:pointer;padding-inline:0}
+#texts-popup-overlay .tx-card{border:1px solid var(--border);border-radius:16px;padding:14px}
+#texts-popup-overlay .tx-label{font:700 15px/1.35 var(--body);color:var(--text)}
+#texts-popup-overlay :is(.tx-meta,.tx-source){font:500 13px/1.45 var(--body);color:var(--text-dim)}
+#texts-popup-overlay :is(.tx-source,.rep-msg){white-space:pre-wrap;overflow-wrap:anywhere}
+#texts-popup-overlay .rep-msg:has(button){display:grid;gap:16px}
+#texts-popup-overlay :is(input,textarea){background:var(--input-bg);color:var(--text);border:1px solid var(--border);border-radius:14px;box-sizing:border-box;min-width:0;width:100%;margin:0}
+#texts-popup-overlay textarea{display:block;font:500 14px/1.45 var(--body);resize:vertical;min-height:64px;padding:10px;scroll-margin-block:16px}
+#texts-popup-overlay textarea:focus-visible{outline:2px solid var(--warm);outline-offset:2px}
+#texts-popup-overlay button:disabled{opacity:.55}
+html:not([data-admin-design]) #texts-popup-overlay .tx-save:enabled{border:1px solid var(--warm)!important;box-shadow:0 0 0 1px var(--warm),0 0 10px #f8843440!important}
+@media(min-width:570px){
+  #texts-popup-overlay .tx-actions{display:flex;flex-wrap:wrap}
+  #texts-popup-overlay .tx-actions button{flex:1 0 auto;width:auto}
+}
+@media(max-width:569px){
+ #texts-popup-overlay .tx-chips{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #texts-popup-overlay .tx-chips button{padding-inline:6px;font-size:13px}
+ #texts-popup-overlay .tx-chips>button:last-child:nth-child(odd),#texts-popup-overlay .tx-chips>button:nth-last-child(2):nth-child(odd):has(+details){grid-column:1/-1}
 }
 
 #dashboard-settings .dashboard-tool p{margin-top:16px}
