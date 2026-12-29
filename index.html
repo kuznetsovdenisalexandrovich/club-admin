@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v345 -->
+<!-- FILE_VERSION: admin-v346 -->
 <html lang="ru" data-theme="light">
 <head><script src="admin-theme.js?v=2" data-designs="default layers flow terra mono cassette" data-key="theme" data-attribute="theme"></script>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
@@ -4267,13 +4267,17 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
 </div>
 
 <div class="popup-overlay" id="view-log-overlay" onclick="if(overlayShouldClose(event,this)) closeViewLog()">
-  <div class="popup" style="max-width:480px">
+  <div class="popup" id="view-log-popup" role="dialog" aria-modal="true" aria-labelledby="view-log-heading">
+    <div class="popup-section-title" id="view-log-heading">Глазами участника</div>
     <button class="ui-close-control popup-close-x" onclick="closeViewLog()" title="Закрыть" aria-label="Закрыть" type="button"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
-    <div class="popup-handle"></div>
     <div class="popup-body">
-    <div class="popup-section-title" style="margin-top:0">Журнал просмотров</div>
-    <div id="view-log-body"><div class="loading">Загрузка...</div></div>
-
+      <div id="view-log-body">
+        <div class="view-note" id="view-note" hidden>До 50 последних сеансов. Просмотр не меняет отметки и баллы участника.</div>
+        <div id="view-log-status" role="status" tabindex="-1"></div>
+        <button class="action-btn" id="view-retry" hidden>Повторить загрузку</button>
+        <button class="action-btn danger" id="view-all" hidden>Отозвать все ссылки на просмотр</button>
+        <div id="view-log-list"></div>
+      </div>
     </div>
   </div>
 </div>
@@ -4281,7 +4285,7 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v345';
+const BUILD_VERSION = 'admin-v346';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -8995,52 +8999,172 @@ function waitForViewConfirm(id, minutes){
 
 /* ── Журнал просмотров ── */
 
+const viewLogPanel=rewardPanel('view-log');
+const viewAll=document.getElementById('view-all');
+const viewRetry=document.getElementById('view-retry');
+const viewNote=document.getElementById('view-note');
+
 function openViewLog(){
-  document.getElementById('view-log-overlay').classList.add('open');
+  if(!rewardOpen(viewLogPanel,closeViewLog))return;
+  watchBulkPointsBar(viewLogPanel);
   loadViewLog();
 }
-function closeViewLog(){ document.getElementById('view-log-overlay').classList.remove('open'); }
+function closeViewLog(){
+  const p=viewLogPanel;
+  rewardClose(p,false);
+  if(!p.root.classList.contains('open')){
+    p.stopWatching?.();
+    p.rows=[];
+    p.list.replaceChildren();
+  }
+}
 
+function checkedViewLog(d){
+  const count=n=>Number.isSafeInteger(n)&&n>=0;
+  const time=s=>typeof s==='string'&&admUtcDate(s);
+  agRequire(Array.isArray(d?.sessions)&&d.sessions.length<=50);
+  const seen=new Set();
+  for(const s of d.sessions){
+    agRequire(agId(s?.id)&&!seen.has(s.id)&&Number.isSafeInteger(s.telegram_id)&&s.telegram_id!==0
+      &&typeof s.name==='string'&&typeof s.state==='string'&&s.state.trim()
+      &&[s.alive,s.confirmed,s.revoked].every(v=>typeof v==='boolean')
+      &&(!s.alive||(s.confirmed&&!s.revoked))&&count(s.requests)&&count(s.blocked_writes)
+      &&time(s.created_at)&&time(s.expires_at)&&(s.last_used_at===null||time(s.last_used_at)));
+    seen.add(s.id);
+  }
+  agRequire(d.alive_count===d.sessions.filter(s=>s.alive).length);
+  return d.sessions;
+}
+async function readViewLog(){
+  return checkedViewLog(await agRead('admin/view/list'));
+}
+function viewSessionLabel(s){
+  const name=s.name.trim();
+  return (name?name+' · ':'')+'ID '+s.telegram_id+' · сеанс №'+s.id;
+}
+function showViewLog(rows,notice=''){
+  const p=viewLogPanel;
+  p.rows=rows;p.ready=true;
+  viewNote.hidden=!rows.length;
+  viewRetry.hidden=true;
+  viewAll.hidden=!rows.some(s=>s.alive);
+  p.list.replaceChildren();
+  if(!rows.length)p.list.append(rewardNode('div','Запросов на просмотр пока нет.','empty'));
+  for(const s of rows){
+    const card=rewardNode('div','','pay-item');
+    const info=rewardNode('div','','pay-info');
+    const name=rewardNode('div',s.name.trim()||'ID '+s.telegram_id,'pay-name');
+    const state=s.alive?'Разрешён':s.state;
+    const badge=rewardNode('span',state,s.alive?'badge badge-warn':'badge');
+    const details=['№'+s.id];
+    if(s.name.trim())details.push('ID '+s.telegram_id);
+    details.push(supportDate(s.created_at));
+    const counts=['Запросов '+s.requests.toLocaleString('ru-RU')];
+    if(s.blocked_writes)counts.push('Записей отклонено '+s.blocked_writes.toLocaleString('ru-RU'));
+    info.append(name,rewardNode('div',details.concat(counts).join(' · '),'pay-meta'));
+    const controls=rewardNode('div','','view-actions');
+    controls.append(badge);
+    if(s.alive){
+      const stop=rewardButton('Остановить',()=>revokeView(s.id),'danger');
+      stop.setAttribute('aria-label','Остановить просмотр · '+viewSessionLabel(s));
+      controls.append(stop);
+    }
+    card.append(info,controls);
+    p.list.append(card);
+  }
+  rewardControls(p);
+  rewardStatus(p,notice);
+}
+
+function viewLogError(){
+  const p=viewLogPanel;
+  p.ready=false;
+  p.rows=[];
+  p.list.replaceChildren();
+  viewNote.hidden=viewAll.hidden=true;
+  viewRetry.hidden=false;
+  viewRetry.textContent=p.pending?'Проверить результат':'Повторить загрузку';
+  rewardStatus(p,p.pending?'Результат не подтверждён. Проверка только обновит журнал.':'Не удалось загрузить журнал просмотров.');
+}
+function viewSameSession(a,b){
+  return a.id===b.id&&a.telegram_id===b.telegram_id&&a.created_at===b.created_at;
+}
+function viewTargetsCurrent(action,rows){
+  const current=action.all?rows.filter(s=>!s.revoked):rows.filter(s=>s.id===action.targets[0].id);
+  return current.length===action.targets.length&&action.targets.every(s=>current.some(r=>
+    viewSameSession(r,s)&&!r.revoked&&r.alive===s.alive&&r.confirmed===s.confirmed&&r.expires_at===s.expires_at));
+}
+function viewResult(action,rows){
+  const verified=action.targets.every(s=>rows.some(r=>viewSameSession(r,s)&&r.revoked));
+  if(!action.all)return verified?'Сеанс №'+action.targets[0].id+' остановлен.':'Остановка не подтверждена. Проверьте обновлённый журнал.';
+  if(!verified||rows.some(s=>!s.revoked)||!Number.isSafeInteger(action.receipt)||action.receipt<action.targets.length)
+    return 'Общий отзыв не подтверждён. Проверьте обновлённый журнал.';
+  return 'Сервер подтвердил отзыв ссылок. Всего отозвано — '+action.receipt+'.';
+}
 async function loadViewLog(){
-  const el = document.getElementById('view-log-body');
-  el.innerHTML = '<div class="loading">Загрузка...</div>';
-  try{
-    const d = await fetch(API + '/admin/view/list?x_admin_token=' + ADMIN_TOKEN).then(r=>r.json());
-    const rows = (d.sessions || []).map(s => {
-      const badge = s.alive ? '<span class="badge badge-warn">' + s.state + '</span>'
-                            : '<span class="badge">' + s.state + '</span>';
-      const blocked = s.blocked_writes
-        ? ` · отклонено записей ${s.blocked_writes}` : '';
-      return `<div class="pay-item">
-        <div class="pay-info">
-          <div class="pay-name">${escapeHtmlAdm(s.name || s.telegram_id)} ${badge}</div>
-          <div class="pay-meta">${diagDate(s.created_at)} · запросов ${s.requests}${blocked}</div>
-        </div>
-        ${s.alive ? `<button class="action-btn danger" style="flex:none;padding:6px 10px" onclick="revokeView(${s.id})">Стоп</button>` : ''}
-      </div>`;
-    }).join('');
-    el.innerHTML = `
-      <div style="margin-bottom:10px;font-size:12px;color:var(--text-faint);line-height:1.5">
-        Просмотр не пишет в базу ничего: отметки, баллы и события участника остаются нетронутыми.
-        Счётчик «отклонено записей» — сколько попыток записи сторож завернул.
-      </div>
-      ${d.alive_count ? '<button class="popup-save" style="background:var(--red);color:#fff;margin-bottom:10px" onclick="revokeView(null)">Прекратить все просмотры</button>' : ''}
-      <div style="border-radius:14px;overflow:hidden;background:var(--stat-bg);border:1px solid var(--border)">
-        ${rows || '<div class="empty">Просмотров ещё не было</div>'}
-      </div>`;
-  }catch(e){ el.innerHTML = '<div class="empty">Не удалось загрузить</div>'; }
+  const p=viewLogPanel;
+  if(p.busy||!p.root.classList.contains('open'))return;
+  const seq=++p.seq;
+  p.ready=false;
+  p.root.querySelector('.ui-close-control').focus({preventScroll:true});
+  p.root.querySelector('.popup-body').scrollTop=0;
+  viewRetry.hidden=viewNote.hidden=viewAll.hidden=true;
+  p.list.replaceChildren();
+  rewardStatus(p,p.pending?'Проверяем результат…':'Загружаем журнал…');
+  const rows=await readViewLog().catch(()=>null);
+  if(seq!==p.seq)return;
+  if(!rows){viewLogError();return}
+  showViewLog(rows,p.pending?viewResult(p.pending,rows):'');
+  p.pending=null;
 }
 
-async function revokeView(id){
-  const body = id ? {id: id} : {all: true};
-  if(!id && !confirm('Прекратить все открытые просмотры?')) return;
-  try{
-    await fetch(API + '/admin/view/revoke?x_admin_token=' + ADMIN_TOKEN, {
-      method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)
-    });
-    loadViewLog();
-  }catch(e){ alert('Не получилось'); }
+function revokeView(id){
+  const p=viewLogPanel;
+  const target=p.rows.find(s=>s.id===id&&s.alive);
+  if(!agId(id)||!p.ready||p.busy||!target)return;
+  if(!confirm('Остановить этот просмотр?\n'+viewSessionLabel(target)+'\n'+supportDate(target.created_at)))return;
+  return commitViewRevoke({all:false,targets:[target]});
 }
+function revokeAllViews(){
+  const p=viewLogPanel;
+  if(!p.ready||p.busy||!p.rows.some(s=>s.alive))return;
+  if(!confirm('Отозвать все ссылки на просмотр от лица участников?\nОстановятся все сеансы, включая те, которых нет в последних 50 записях. Запросы в ожидании подтверждения будут отменены. У истёкших ссылок тоже изменится статус в журнале.'))return;
+  return commitViewRevoke({all:true,targets:p.rows.filter(s=>!s.revoked)});
+}
+async function commitViewRevoke(action){
+  const p=viewLogPanel;
+  if(!p.root.classList.contains('open')||!p.ready||p.busy)return;
+  p.busy=true;
+  rewardControls(p);
+  rewardStatus(p,'Сверяем журнал…');
+  try{
+    const rows=await readViewLog().catch(()=>null);
+    if(!rows){viewLogError();rewardStatus(p,'Не удалось сверить журнал. Запрос на отзыв не отправлен.');return}
+    if(!viewTargetsCurrent(action,rows)){
+      showViewLog(rows,'Журнал изменился. Запрос на отзыв не отправлен.');
+      return;
+    }
+    rewardStatus(p,'Отзываем доступ к просмотру…');
+    const body=action.all?{all:true}:{id:action.targets[0].id};
+    let result;
+    try{result=await agWrite('admin/view/revoke','POST',body)}
+    catch{showViewLog(rows,'Сервер отклонил запрос на отзыв.');return}
+    action.receipt=result?.revoked;
+    p.pending=action;
+    const actual=await readViewLog().catch(()=>null);
+    if(!actual){viewLogError();return}
+    showViewLog(actual,viewResult(action,actual));
+    p.pending=null;
+  }finally{
+    p.busy=false;
+    rewardControls(p);
+    viewRetry.disabled=false;
+    const focus=viewRetry.hidden?document.getElementById('view-log-status'):viewRetry;
+    focus.focus({preventScroll:true});
+  }
+}
+viewAll.onclick=revokeAllViews;
+viewRetry.onclick=loadViewLog;
 
 function renderPopupPayments(u){
   const el=document.getElementById('popup-payments');
@@ -29121,7 +29245,7 @@ function initDashboardNavigation(){
   openRegistrationReport:['analytics','Прохождение регистрации','Где участники остановились при входе в клуб.'],
   openLectureStats:['analytics','Популярность лекций','Какие лекции открывают участники.'],
   openBalances:['settings','Балансы сервисов','Остатки средств на внешних сервисах.'],
-  openViewLog:['analytics','История просмотров','Открытия материалов участниками.'],
+  openViewLog:['analytics','Глазами участника','Журнал сеансов и отзыв ссылок на просмотр.'],
   openDupes:['members','Связанные аккаунты','Проверка связей карточек Telegram, ВК и других входов.'],
   openBulkPointsPopup:['rewards','Начислить баллы','Выдача баллов выбранным участникам.'],
   openDesignRules:['rewards','Оформления приложения','Цена в баллах и бесплатный доступ по уровню.'],
@@ -30718,6 +30842,35 @@ html:not([data-admin-design]) #live-popup-overlay #ev-stage-4 #ev-att-all:enable
 #live-popup-overlay #ev-stage-4 .att-actions #ev-att-all:disabled{background:var(--line)!important;color:inherit!important}
 #live-popup-overlay #ev-stage-4 #ev-att-list{font-size:14px;line-height:1.45;overflow-wrap:anywhere}
 #live-popup-overlay #ev-stage-4 #ev-att-title{font:500 14px/1.45 var(--body);letter-spacing:normal}
+
+#view-log-overlay #view-log-popup{max-width:480px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);align-items:center;gap:14px 16px;padding:14px 0 0}
+#view-log-overlay #view-log-popup .popup-close-x{position:static!important;margin:0 16px 0 0;float:none;min-width:42px;min-height:42px}
+#view-log-popup #view-log-heading{font:700 16px/1.35 var(--body);letter-spacing:normal;color:var(--text);text-transform:none;margin:0 0 0 18px}
+#view-log-popup .popup-body{grid-column:1/-1;min-height:0;align-self:stretch;overflow:auto;overscroll-behavior:contain;padding:4px 18px calc(22px + env(safe-area-inset-bottom));scroll-padding-block:16px}
+#view-log-overlay{bottom:var(--bulk-bar-height,0px)}
+#view-log-overlay>.popup{max-height:min(88dvh,100%)}
+@media(min-width:1000px){#view-log-overlay>.popup{max-height:100%}}
+#view-log-body{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;overflow-wrap:anywhere}
+#view-log-body :is([hidden],#view-log-status:empty,#view-log-list:empty){display:none!important}
+#view-log-body :is(.view-note,.pay-meta,.empty,#view-log-status){font:500 13px/1.45 var(--body);color:var(--text-dim);margin:0;white-space:normal;overflow-wrap:anywhere}
+#view-log-body #view-log-status{color:var(--text)}
+#view-log-body .empty{padding:12px}
+#view-log-body button{margin:0;min-height:46px;min-width:0;max-width:100%;padding:10px 12px;font:600 14px/1.35 var(--body);white-space:normal;overflow-wrap:anywhere}
+#view-log-popup button:focus-visible{outline:2px solid var(--warm);outline-offset:2px}
+#view-log-list{border:1px solid var(--border);background:var(--stat-bg);border-radius:14px}
+#view-log-list .pay-item{display:flex;flex-wrap:wrap;align-items:center;padding:12px 16px;gap:16px;border-radius:inherit}
+#view-log-list .pay-info{flex:1 1 302px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+#view-log-list .pay-name{font:700 14px/1.4 var(--body);white-space:normal;overflow:visible;overflow-wrap:anywhere}
+#view-log-list .view-actions{flex:1 1 206px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+#view-log-list .badge{color:var(--text);font:600 13px/1.35 var(--body);white-space:normal;letter-spacing:normal;padding:0}
+#view-log-list .badge-warn{padding:5px 8px}
+#dashboard-analytics .dashboard-tool p{margin-top:16px}
+#view-log-body #view-log-status:focus-visible{outline:2px solid var(--warm);outline-offset:2px;border-radius:4px}
+#view-log-list .pay-item:not(:first-child){border-top-left-radius:0;border-top-right-radius:0}
+#view-log-list .pay-item:not(:last-child){border-bottom-left-radius:0;border-bottom-right-radius:0}
+html[data-theme="light"] #view-log-body .action-btn.danger{color:#982221!important}
+html[data-theme="dark"] #view-log-body .action-btn.danger{color:#ffaaa6!important}
+#view-log-list .pay-item:has(button){padding-block:16px}
 
 #lecture-stats-overlay #lecture-stats-popup{max-width:480px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);align-items:center;gap:14px 16px;padding:14px 0 0}
 #lecture-stats-overlay #lecture-stats-popup .popup-close-x{position:static!important;margin:0 16px 0 0;float:none;min-width:42px;min-height:42px}
