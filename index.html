@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v348 -->
+<!-- FILE_VERSION: admin-v349 -->
 <html lang="ru" data-theme="light">
 <head><script src="admin-theme.js?v=2" data-designs="default layers flow terra mono cassette" data-key="theme" data-attribute="theme"></script>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
@@ -4288,7 +4288,7 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v348';
+const BUILD_VERSION = 'admin-v349';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -4710,7 +4710,7 @@ function repSelected(group,value,key){
   }
 }
 function repOpen(id,close){
-  const host=repEl(id+'-overlay');
+  const host=repEl(id+'-overlay')||repEl(id);
   if(host.classList.contains('open'))return false;
   host.repFrom=document.activeElement;
   host.classList.add('open');
@@ -4730,7 +4730,7 @@ function repOpen(id,close){
   return true;
 }
 function repClose(id,restore=true){
-  const host=repEl(id+'-overlay');
+  const host=repEl(id+'-overlay')||repEl(id);
   if(!host.classList.contains('open'))return;
   host.querySelectorAll('[data-report-request]').forEach(n=>delete n.repRequest);
   document.removeEventListener('keydown',host.repKey,true);
@@ -30104,38 +30104,175 @@ async function introChainSave(b){b.disabled=true;try{document.querySelectorAll('
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ic]');if(!b)return;if(b.dataset.ic==='load')introChainLoad();if(b.dataset.ic==='save')introChainSave(b);});
 
 </script>
-<link rel="stylesheet" href="funnel-report.css?v=291">
-<script src="funnel-report.js?v=291"></script>
+<link rel="stylesheet" href="funnel-report.css?v=349">
+<script src="funnel-report.js?v=349"></script>
 <script data-club-bundle="guest-experiment-admin.js">
-/* Same authenticated configuration and report; a stop never erases assignments. */
-let guestExperimentConfig=null;
+/* The reports are read-only and do not depend on access to the settings form. */
+let guestExperimentConfig=null,geBusy=false,geLocked=false;
 async function guestExperimentAdminApi(path,body){
- const r=await fetch(API+'/guest-experiment/admin/'+path,{method:body?'PUT':'GET',headers:{'X-Admin-Token':ADMIN_TOKEN,'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});
- const d=await r.json();if(!r.ok)throw Error(d.detail||'Не удалось получить ответ');return d;
+  const url=path.startsWith('admin/nurture/')?path:'guest-experiment/admin/'+path;
+  const opts={method:body?'PUT':'GET',headers:{'X-Admin-Token':ADMIN_TOKEN},cache:'no-store',signal:rewardSignal()};
+  if(body){
+    opts.retryMutation=false;
+    opts.headers['Content-Type']='application/json';
+    opts.body=JSON.stringify(body);
+  }
+  const response=await fetch(API+'/'+url,opts);
+  if(!response.ok)throw Object.assign(Error('Ошибка запроса'),{status:response.status});
+  return response.json();
 }
 function openGuestExperiment(){
- let el=document.getElementById('guest-experiment-editor');
- if(!el){el=document.createElement('div');el.id='guest-experiment-editor';el.className='popup-overlay popup-centered';el.innerHTML='<div class="popup" style="max-width:900px;width:100%;max-height:90dvh;overflow:auto;padding:24px"><div class="ie-toolbar"><h2>Воронка: фильм и дожимы</h2><button class="ui-close-control scroll-btn" data-ge="close" aria-label="Закрыть" type="button"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div><div id="ge-body"></div><p id="ge-status" role="status"></p></div>';document.body.appendChild(el);}
- el.classList.add('open');guestExperimentAdminLoad();
+  let host=repEl('guest-experiment-editor');
+  if(!host){
+    host=document.createElement('div');
+    host.id='guest-experiment-editor';host.className='popup-overlay popup-centered';
+    host.innerHTML=`<div class="popup rep-popup" role="dialog" aria-modal="true" aria-labelledby="ge-title">
+      <div id="ge-title" class="popup-section-title">Четыре ветки после фильма</div>
+      <button class="popup-close-x" data-ge="close" aria-label="Закрыть" type="button"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
+      <div class="popup-body" id="ge-body"></div></div>`;
+    document.body.appendChild(host);
+    host.addEventListener('click',event=>{
+      const action=event.target.closest('[data-ge]')?.dataset.ge;
+      if(action==='close'||overlayShouldClose(event,host))geClose();
+      if(action==='reload')guestExperimentAdminLoad();
+      if(action==='stop'||action==='save')guestExperimentAdminSave(action==='stop');
+    });
+  }
+  if(!repOpen(host.id,geClose))return;
+  guestExperimentConfig=null;
+  repEl('ge-body').innerHTML=funnelControls()+
+    '<div class="rep-block" id="funnel-evidence"><div class="rep-block" id="ge-film"></div><div class="rep-block" id="ge-messages"></div></div>'+
+    '<div class="rep-block" id="ge-settings"></div>';
+  guestExperimentAdminLoad();
+  loadFunnelEvidence();
+}
+function geDirty(){
+  const c=guestExperimentConfig;
+  return !!c&&(repEl('ge-enabled').checked!==c.enabled||repEl('ge-pilots').value!==c.pilot_ids.join(', ')||
+    repEl('ge-excluded').value!==c.excluded_ids.join(', '));
+}
+function geClose(){
+  if(geBusy||geDirty()&&!confirm('Закрыть без сохранения изменений эксперимента?'))return;
+  repClose('guest-experiment-editor');
+  guestExperimentConfig=null;
+  repEl('ge-body').replaceChildren();
+}
+function geValid(c){
+  return repCount(c?.revision)&&typeof c.enabled==='boolean'&&
+    [c.pilot_ids,c.excluded_ids].every(ids=>Array.isArray(ids)&&ids.every(id=>Number.isSafeInteger(id)&&id!==0))&&
+    c.pilot_ids.length<=50&&c.excluded_ids.length<=1000;
+}
+function geMatches(c,draft){
+  return geValid(c)&&c.revision===draft.revision+1&&c.enabled===draft.enabled&&
+    ['pilot_ids','excluded_ids'].every(k=>JSON.stringify(c[k])===JSON.stringify(draft[k]));
+}
+function geStatus(c){
+  return c.enabled?'Включено для новых гостей.':c.pilot_ids.length?'Только для тестовых аккаунтов · '+c.pilot_ids.length+'.':'Отключено для всех.';
+}
+function geButtons(){
+  const c=guestExperimentConfig;
+  if(!c)return;
+  for(const field of repEl('ge-config').querySelectorAll('input,button'))field.disabled=geBusy;
+  repEl('ge-save').disabled=geBusy||geLocked||!geDirty();
+  repEl('ge-stop').disabled=geBusy||geLocked||(!c.enabled&&!c.pilot_ids.length);
+  repEl('ge-reload').hidden=!geLocked;
+}
+function geSettings(c,opened,message=''){
+  guestExperimentConfig=c;
+  geLocked=false;
+  const panel=repEl('ge-settings');
+  panel.innerHTML=`<details id="ge-config"><summary>Настройки эксперимента</summary>
+    <div class="rep-block">
+      <label id="ge-check"><input id="ge-enabled" type="checkbox"><span>Включить для новых гостей после фильма</span></label>
+      <label class="rep-field"><span>Тестовые Telegram ID</span><input id="ge-pilots" autocomplete="off"></label>
+      <label class="rep-field"><span>Исключённые Telegram ID</span><input id="ge-excluded" autocomplete="off"></label>
+      <p class="pay-meta">Разделяй ID запятыми. Тестовые аккаунты участвуют даже при выключенном общем доступе.</p>
+      <div class="rep-controls">
+        <button class="action-btn" id="ge-save" data-ge="save">Сохранить</button>
+        <button class="action-btn" id="ge-stop" data-ge="stop">Отключить для всех</button>
+      </div>
+      <button class="action-btn" id="ge-reload" data-ge="reload" hidden>Обновить настройки</button>
+    </div></details><p role="status" id="ge-status" class="rep-msg"></p>`;
+  repEl('ge-config').open=opened;
+  repEl('ge-enabled').checked=c.enabled;
+  repEl('ge-pilots').value=c.pilot_ids.join(', ');
+  repEl('ge-excluded').value=c.excluded_ids.join(', ');
+  repEl('ge-status').textContent=message+geStatus(c)+' Версия '+c.revision+'.';
+  repEl('ge-config').oninput=()=>{
+    geButtons();
+    if(!geLocked&&!geBusy)repEl('ge-status').textContent=geDirty()?'Есть несохранённые изменения.':geStatus(c)+' Версия '+c.revision+'.';
+  };
+  geButtons();
 }
 async function guestExperimentAdminLoad(){
- document.getElementById('ge-status').textContent='Загружаем состояние…';
- try{
-  const c=await guestExperimentAdminApi('config');guestExperimentConfig=c;const e=escapeHtmlText;
-  document.getElementById('ge-body').innerHTML=funnelControls()+'<div id="funnel-evidence"></div><details id="ge-config"><summary>Настройки эксперимента</summary><label class="ie-check"><input id="ge-enabled" type="checkbox" '+(c.enabled?'checked':'')+'> Включено для новых гостей после фильма</label><label class="ie-field">Тестовые Telegram ID<input id="ge-pilots" value="'+e(c.pilot_ids.join(', '))+'"></label><label class="ie-field">Исключённые Telegram ID<input id="ge-excluded" value="'+e(c.excluded_ids.join(', '))+'"></label><div class="ie-toolbar"><button class="action-btn" data-ge="save">Сохранить</button><button class="scroll-btn" data-ge="stop">Отключить для всех</button></div><p class="pay-meta">Версия '+c.revision+'. Остановка сохраняет историю. Фильтры отчёта не меняют эксперимент.</p></details>';
-  await loadFunnelEvidence();document.getElementById('ge-status').textContent=c.enabled?'Эксперимент включён.':'Эксперимент выключен.';
- }catch(e){document.getElementById('ge-status').textContent=e.message;}
+  if(geBusy||geDirty()&&!confirm('Заменить черновик настройками с сервера?'))return;
+  const panel=repEl('ge-settings'),opened=!!repEl('ge-config')?.open;
+  guestExperimentConfig=null;geLocked=false;
+  const current=repStart(panel);
+  try{
+    const c=await guestExperimentAdminApi('config');
+    agRequire(geValid(c));
+    if(current()){
+      geSettings(c,opened);
+      if(opened)geRefreshPopulation();
+    }
+  }catch{
+    if(current())repError(panel,guestExperimentAdminLoad,'Не удалось загрузить настройки эксперимента.');
+  }
 }
-
+function geRefreshPopulation(){
+  // Filters still being edited have no displayed result to refresh.
+  if(!repEl('funnel-filters').hasAttribute('data-edited'))loadFunnelEvidence('ge-film');
+}
+function geIds(text,max){
+  const tokens=text.trim()?text.trim().split(/[,;\s]+/):[];
+  if(tokens.length>max||tokens.some(v=>!/^-[1-9]\d*$|^[1-9]\d*$/.test(v)||!Number.isSafeInteger(Number(v))))return null;
+  return tokens.map(Number);
+}
 async function guestExperimentAdminSave(stop){
- if(!guestExperimentConfig)return;const buttons=[...document.querySelectorAll('[data-ge="save"],[data-ge="stop"]')];buttons.forEach(b=>b.disabled=true);
- try{
-  const ids=id=>{const values=document.getElementById(id).value.split(',').map(v=>v.trim()).filter(Boolean).map(Number);if(values.some(v=>!Number.isSafeInteger(v)||!v))throw Error('Проверь ID аккаунтов');return values;};
-  const cfg={...guestExperimentConfig,enabled:stop?false:document.getElementById('ge-enabled').checked,pilot_ids:stop?[]:ids('ge-pilots'),excluded_ids:stop?guestExperimentConfig.excluded_ids:ids('ge-excluded')};
-  guestExperimentConfig=await guestExperimentAdminApi('config',cfg);await guestExperimentAdminLoad();
- }catch(e){document.getElementById('ge-status').textContent=e.message+' Обнови состояние перед повтором.';}finally{buttons.forEach(b=>b.disabled=false);}
+  const c=guestExperimentConfig;
+  if(!c||geLocked||geBusy||(!stop&&!geDirty()))return;
+  const status=repEl('ge-status');
+  const draft={revision:c.revision,enabled:!stop&&repEl('ge-enabled').checked,
+    pilot_ids:stop?[]:geIds(repEl('ge-pilots').value,50),
+    excluded_ids:stop?c.excluded_ids:geIds(repEl('ge-excluded').value,1000)};
+  if(!draft.pilot_ids||!draft.excluded_ids){
+    status.textContent='Проверь целые ID через запятую. До 50 тестовых и 1000 исключённых аккаунтов.';
+    repEl(!draft.pilot_ids?'ge-pilots':'ge-excluded').focus();return;
+  }
+  if(stop&&!confirm('Отключить эксперимент для всех и очистить тестовые ID? История и сохранённые исключения останутся.'+
+    (geDirty()?' Несохранённые изменения пропадут.':'')))return;
+  if(!stop&&draft.pilot_ids.some(id=>draft.excluded_ids.includes(id))&&
+     !confirm('Есть ID в обоих списках. Эти аккаунты участвуют как тестовые. Сохранить?'))return;
+  geBusy=true;geButtons();status.textContent='Сохраняем настройки…';
+  let saved=null;
+  try{
+    const result=await guestExperimentAdminApi('config',draft);
+    if(!geMatches(result,draft))throw Error('Не подтверждено');
+    saved=result;
+  }catch(e){
+    if(e.status===409){
+      geLocked=true;status.textContent='Настройки уже изменились. Черновик сохранён в этом окне. Обнови настройки перед повтором.';
+    }else if([400,401,403,422].includes(e.status)){
+      status.textContent='Сервер отклонил изменения. Проверь доступ и списки ID.';
+    }else{
+      status.textContent='Сверяем настройки с сервером…';
+      const check=await guestExperimentAdminApi('config').catch(()=>null);
+      if(geMatches(check,draft))saved=check;
+      else{
+        geLocked=true;
+        status.textContent='Сохранение не подтверждено. Повторно не отправляли. Обнови настройки перед повтором.';
+      }
+    }
+  }finally{geBusy=false;geButtons()}
+  if(saved){
+    geSettings(saved,true,'Сохранено. ');
+    // Pilot and exclusion lists affect the historical population. Never apply draft filters silently.
+    geRefreshPopulation();
+    repEl('ge-config').querySelector('summary').focus({preventScroll:true});
+  }
+  repEl('ge-status').scrollIntoView({block:'nearest'});
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-ge]');if(!b)return;const a=b.dataset.ge;if(a==='close')document.getElementById('guest-experiment-editor').classList.remove('open');if(a==='reload')guestExperimentAdminLoad();if(a==='save'||a==='stop')guestExperimentAdminSave(a==='stop');});
 </script>
 <script>
 /* Premium settings use the existing admin editor controls. */

@@ -1,14 +1,5 @@
-#guest-experiment-editor{padding:12px;box-sizing:border-box}
-#guest-experiment-editor>.popup{width:100%;max-width:1800px!important;height:calc(100dvh - 24px);max-height:calc(100dvh - 24px)!important;box-sizing:border-box;overflow:auto;padding:clamp(16px,2.4vw,36px)!important}
-#guest-experiment-editor .ie-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
-#guest-experiment-editor .ie-toolbar h2{flex:1;min-width:0;margin:0;font-size:clamp(22px,3vw,34px)}
-#guest-experiment-editor .ie-toolbar .ui-close-control{flex:0 0 44px;position:static}
-.funnel-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:16px;align-items:end;margin:24px 0 16px}
-.funnel-filters label{display:grid;gap:10px;font-size:13px;min-width:0}
-.funnel-filters input,.funnel-filters select{box-sizing:border-box;width:100%;min-width:0;min-height:44px;background:var(--input-bg,var(--bg));color:var(--text);border:1px solid var(--line);border-radius:14px;padding:10px;font:inherit}
-#funnel-evidence section,#funnel-evidence>details,.funnel-payment-frequency{margin:24px 0;padding-top:16px;border-top:1px solid var(--line)}
-#funnel-evidence h3,.funnel-payment-frequency h3{margin:8px 0 16px;font-size:19px}
-#funnel-evidence summary{cursor:pointer;padding:12px 0;font-weight:600;line-height:1.5}
+.funnel-payment-frequency{margin:24px 0;padding-top:16px;border-top:1px solid var(--line)}
+.funnel-payment-frequency h3{margin:8px 0 16px;font-size:19px}
 .funnel-table-scroll{overflow:auto;max-width:100%;margin:16px 0;border:1px solid var(--line);border-radius:16px}
 .funnel-table-scroll table{border-collapse:collapse;min-width:650px;width:100%;text-align:left;font-size:14px;line-height:1.5}
 .funnel-table-scroll th,.funnel-table-scroll td{padding:16px;vertical-align:top;border-bottom:1px solid var(--line);min-width:85px;overflow-wrap:anywhere}
@@ -16,11 +7,7 @@
 .funnel-table-scroll td:first-child{min-width:175px;font-weight:600}
 .funnel-table-scroll tbody tr:last-child td{border-bottom:0}
 .funnel-table-scroll tbody tr:nth-child(even){background:var(--card-bg)}
-.funnel-person{padding:0 12px;border-top:1px solid var(--line)}
-#ge-config{margin:20px 0;padding:16px;border:1px solid var(--line);border-radius:16px}
-#ge-config summary{cursor:pointer;font-weight:600;margin-bottom:12px}
-#guest-experiment-editor .pay-meta{line-height:1.6}
-@media(max-width:480px){#guest-experiment-editor{padding:6px}#guest-experiment-editor>.popup{height:calc(100dvh - 12px);max-height:calc(100dvh - 12px)!important;border-radius:22px}.funnel-table-scroll table{font-size:13px}.funnel-table-scroll th,.funnel-table-scroll td{padding:12px}}
+@media(max-width:480px){.funnel-table-scroll table{font-size:13px}.funnel-table-scroll th,.funnel-table-scroll td{padding:12px}}
 #retention-overlay{padding:12px;box-sizing:border-box;align-items:center}
 #retention-overlay>.popup{max-width:1800px!important;width:100%;max-height:calc(100dvh - 24px);border-radius:26px}
 #retention-overlay .popup-body{padding:clamp(16px,2.4vw,36px);padding-top:64px}
@@ -32,3 +19,41 @@
 .funnel-table-scroll td:first-child{min-width:180px;overflow-wrap:anywhere}
 #retention-overlay .rtab{border:1px solid var(--line);border-radius:14px;padding:12px 18px;background:var(--card-bg,var(--bg));color:var(--text);min-height:44px}
 #retention-overlay .rtab.on{background:var(--orange,#f87829);color:white}
+#guest-experiment-editor{box-sizing:border-box;bottom:var(--bulk-bar-height,0px);padding:12px}
+#guest-experiment-editor>.popup{width:100%;max-width:1800px!important;max-height:min(90dvh,100%);box-sizing:border-box}
+#guest-experiment-editor .popup-body{padding-inline:clamp(16px,2.4vw,36px)}
+#guest-experiment-editor .popup-section-title{margin-left:clamp(16px,2.4vw,36px)}
+#guest-experiment-editor :is(#ge-film,#ge-messages,#funnel-evidence):empty{display:none}
+#guest-experiment-editor .funnel-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:16px;align-items:end;margin:0}
+#guest-experiment-editor :is(.funnel-filters label,.rep-field){display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0;font:500 13px/1.45 var(--body);color:var(--text-dim)}
+#guest-experiment-editor :is(select,input:not([type=checkbox])){border:1px solid var(--border);background-color:var(--input-bg);color:var(--text);border-radius:14px}
+#guest-experiment-editor select{padding-right:28px}
+#guest-experiment-editor :is(section,.funnel-person,#ge-config){min-width:0}
+#guest-experiment-editor section{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding-top:16px;border-top:1px solid var(--border)}
+#guest-experiment-editor h3{margin:0;font:700 16px/1.35 var(--body);color:var(--text)}
+#guest-experiment-editor details{margin:0;min-width:0;border-top:1px solid var(--border);padding-top:16px}
+#guest-experiment-editor details[open]>*+*{margin:16px 0 0}
+#guest-experiment-editor summary{cursor:pointer;line-height:1.45;padding:12px 0;color:var(--text)}
+#guest-experiment-editor p{font:500 13px/1.45 var(--body);margin:0;color:var(--text-dim)}
+#guest-experiment-editor .funnel-table-scroll{border:1px solid var(--border);min-width:0;max-width:100%;margin:0}
+#guest-experiment-editor .funnel-table-scroll :is(td,th){min-width:120px;max-width:235px;white-space:normal;overflow-wrap:anywhere;line-height:1.45;padding:12px}
+#guest-experiment-editor .funnel-table-scroll :is(td,th):first-child{min-width:140px}
+#guest-experiment-editor .funnel-table-scroll th{color:var(--text);background:var(--input-bg)}
+#guest-experiment-editor #ge-config{padding:16px;border:1px solid var(--border);border-radius:16px}
+#guest-experiment-editor #ge-check{display:flex;align-items:center;gap:16px;min-height:46px;font:600 14px/1.4 var(--body);cursor:pointer}
+#guest-experiment-editor #ge-check input{flex:0 0 22px;width:22px;height:22px;min-height:22px!important;padding:0;accent-color:var(--warm)}
+#guest-experiment-editor #ge-status{color:var(--text)}
+#guest-experiment-editor #ge-config .rep-controls{grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr))}
+@media(max-width:470px){
+ #guest-experiment-editor .funnel-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #guest-experiment-editor .funnel-filters :is(label,button){grid-column:1/-1}
+}
+#guest-experiment-editor [data-ge]:disabled{opacity:.55}
+#guest-experiment-editor #ge-stop{color:var(--text-dim)}
+#guest-experiment-editor #ge-save:enabled{border-color:var(--warm);box-shadow:0 0 0 1px var(--warm),0 0 10px #f8843440}
+@media(min-width:380px) and (max-width:470px){
+ #guest-experiment-editor .funnel-filters label:has(input[type=date]){grid-column:auto}
+}
+html:not([data-admin-design]) #guest-experiment-editor :is(#ge-save:enabled,.funnel-filters button:enabled){border:1px solid var(--warm)!important;box-shadow:0 0 0 1px var(--warm),0 0 10px #f8843440!important}
+html #guest-experiment-editor #ge-stop{color:var(--text-dim)!important}
+#guest-experiment-editor details:not([open])>:not(summary){display:none}
