@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v353 -->
+<!-- FILE_VERSION: admin-v354 -->
 <html lang="ru" data-theme="light">
 <head><script src="admin-theme.js?v=2" data-designs="default layers flow terra mono cassette" data-key="theme" data-attribute="theme"></script>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
@@ -3090,76 +3090,60 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
 
 <!-- Streams Popup -->
 <div class="popup-overlay" id="magazine-popup-overlay">
-  <div class="popup" id="magazine-popup">
-    <button class="ui-close-control popup-close-x" onclick="closeMagazinePopup()" title="Закрыть" aria-label="Закрыть" type="button"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
-    <div class="popup-handle"></div>
-    <div class="popup-body" style="padding-top:0">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
-      <div class="popup-section-title" style="margin-top:0;margin-bottom:0">Журнал</div>
-    </div>
-
-    <div style="font-size:11px;color:var(--text-faint);line-height:1.5;margin-bottom:12px">
-      Сам выпуск свёрстан на Тильде — приложение читает его оттуда по слагу страницы.
-      Здесь заводится карточка выпуска: слаг на Тильде, обложка, описание и место в очереди.
-    </div>
-
-    <div class="popup-section-title" style="margin-top:0">Обложка плитки «Журнал»</div>
-    <div style="display:flex;gap:10px;align-items:center;margin-bottom:14px">
-      <div id="magazine-tile-preview" style="width:78px;height:78px;border-radius:12px;background:var(--input-bg);flex-shrink:0;overflow:hidden"></div>
-      <div style="flex:1">
-        <input type="file" accept="image/*" id="magazine-tile-file" style="font-size:11px" onchange="uploadMagazineCover('tile', this.files[0])">
-        <div id="magazine-tile-status" style="font-size:11px;color:var(--text-faint);min-height:14px"></div>
-      </div>
-    </div>
-
-    <div class="popup-section-title">Выпуск</div>
-    <div style="display:flex;flex-direction:column;gap:8px">
-      <input class="popup-input" type="text" id="magazine-key" placeholder="Ключ выпуска латиницей (напр. vol01)" style="margin-bottom:0">
-      <input class="popup-input" type="text" id="magazine-title" placeholder="Название выпуска" style="margin-bottom:0">
-      <textarea class="popup-input" id="magazine-description" rows="3" placeholder="Описание-анонс. Его читают и на закрытом выпуске тоже — писать как тизер, а не как оглавление" style="margin-bottom:0;resize:vertical"></textarea>
-      <div style="display:flex;gap:8px">
-        <input class="popup-input" type="number" id="magazine-number" placeholder="Номер в очереди" style="margin-bottom:0;flex:1">
-        <input class="popup-input" type="text" id="magazine-date" placeholder="Вышел (дд.мм.гггг)" style="margin-bottom:0;flex:1">
-      </div>
-      <input class="popup-input" type="text" id="magazine-folder" placeholder="Слаг мобильной на Тильде, напр. s01-ed01-mobile (пусто = совпадает с ключом)" style="margin-bottom:0">
-      <input class="popup-input" type="text" id="magazine-folder-pc" placeholder="Слаг ПК-версии на Тильде (пусто = кнопка «ПК» не показывается)" style="margin-bottom:0">
-
-      <div style="border-top:1px solid var(--border);margin-top:4px;padding-top:10px;display:flex;flex-direction:column;gap:8px">
-        <div style="font-size:11px;color:var(--text-faint);line-height:1.45">
-          Свежий выпуск читают ВСЕ действующие участники, пока не вышел срок — стаж и очередь тут не при чём.
-          Кто успел его застать, у того он останется открытым и после ухода в архив.
-          Пусто — обычный архивный выпуск, только по числу оплат.
-        </div>
-        <div style="display:flex;gap:8px;align-items:center">
-          <span style="font-size:12px;color:var(--text-faint);flex-shrink:0">Открыт всем до</span>
-          <input class="popup-input" type="date" id="magazine-open-until" style="margin-bottom:0;flex:1">
-        </div>
-        <input class="popup-input" type="text" id="magazine-teaser" placeholder="Слаг ТИЗЕРНОЙ страницы на Тильде (обрыв на самом интересном месте)" style="margin-bottom:0">
-        <div id="magazine-deeplink-box" style="display:none;font-size:11px;color:var(--text-faint);line-height:1.5">
-          <div>Ссылка для открытых каналов — открывается у кого угодно и через год:</div>
-          <div style="display:flex;gap:6px;align-items:center;margin-top:4px">
-            <code id="magazine-deeplink" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px"></code>
-            <button class="action-btn" style="flex-shrink:0" onclick="copyMagazineDeeplink()">Копировать</button>
+  <div class="popup rep-popup" id="magazine-popup" role="dialog" aria-modal="true" aria-labelledby="magazine-heading">
+    <div class="popup-section-title" id="magazine-heading">Журнал</div>
+    <button class="popup-close-x" onclick="closeMagazinePopup()" title="Закрыть" aria-label="Закрыть" type="button"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
+    <div class="popup-body">
+      <div id="magazine-status" class="rep-msg" role="status"></div>
+      <div id="magazine-content" class="rep-block" hidden>
+        <div class="rep-block">
+          <label class="mag-label" for="magazine-tile-file">Обложка плитки «Журнал» меняется сразу</label>
+          <div class="mag-art">
+            <div class="mag-preview" id="magazine-tile-preview" hidden></div>
+            <input type="file" accept="image/*" id="magazine-tile-file" onchange="uploadMagazineCover('tile', this.files[0])">
           </div>
-          <div id="magazine-deeplink-out" style="margin-top:4px"></div>
+          <div id="magazine-tile-status" class="rep-msg" role="status"></div>
         </div>
-      </div>
-      <label style="display:flex;align-items:center;gap:8px;font-size:12px"><input type="checkbox" id="magazine-free"> Открыт всем, включая демо (пилотный выпуск)</label>
-      <label style="display:flex;align-items:center;gap:8px;font-size:12px"><input type="checkbox" id="magazine-published" checked> Опубликован (виден в приложении)</label>
-
-      <div style="display:flex;gap:10px;align-items:center">
-        <div id="magazine-cover-preview" style="width:60px;height:80px;border-radius:8px;background:var(--input-bg);flex-shrink:0;overflow:hidden"></div>
-        <div style="flex:1">
-          <input type="file" accept="image/*" id="magazine-cover-file" style="font-size:11px" onchange="uploadMagazineIssueCover(this.files[0])">
-          <div id="magazine-cover-status" style="font-size:11px;color:var(--text-faint);min-height:14px"></div>
+        <div class="mag-head">
+          <div class="rep-title" id="magazine-mode">Новый выпуск</div>
+          <button type="button" class="action-btn" id="magazine-jump">К списку</button>
         </div>
+        <div id="magazine-fields" class="rep-block">
+          <div class="rep-block"><label class="mag-label" for="magazine-key">Ключ выпуска</label><input type="text" id="magazine-key" placeholder="vol01"></div>
+          <div class="rep-block"><label class="mag-label" for="magazine-title">Название выпуска</label><input type="text" id="magazine-title" placeholder=""></div>
+          <div class="rep-block"><label class="mag-label" for="magazine-description">Анонс виден и до открытия выпуска</label><textarea id="magazine-description" rows="3" placeholder=""></textarea></div>
+          <div class="mag-pair">
+            <div class="rep-block"><label class="mag-label" for="magazine-number">Номер в очереди</label><input type="number" id="magazine-number" placeholder="0"></div>
+            <div class="rep-block"><label class="mag-label" for="magazine-date">Дата выхода</label><input type="text" id="magazine-date" placeholder="дд.мм.гггг"></div>
+          </div>
+          <div class="rep-block"><label class="mag-label" for="magazine-folder">Страница на Тильде для телефона</label><input type="text" id="magazine-folder" placeholder="Пусто — по ключу выпуска"></div>
+          <div class="rep-block"><label class="mag-label" for="magazine-folder-pc">Страница для компьютера</label><input type="text" id="magazine-folder-pc" placeholder="Пусто — без кнопки «ПК»"></div>
+          <div class="rep-note">Для страниц укажи часть адреса после домена, например edition_01_mobile.</div>
+          <div class="rep-block"><label class="mag-label" for="magazine-open-until">Открыт всем участникам до конца дня по Москве</label><input type="date" id="magazine-open-until" placeholder=""></div>
+          <div class="rep-note">Кто застал свежий выпуск, сохранит доступ и в архиве. Без даты действует обычная очередь по числу оплат.</div>
+          <div class="rep-block"><label class="mag-label" for="magazine-teaser">Страница тизера на Тильде</label><input type="text" id="magazine-teaser" placeholder="Например, edition_01_teaser"></div>
+          <div id="magazine-deeplink-box" class="rep-block" hidden>
+            <div class="rep-note">Ссылка на выпуск в приложении</div>
+            <code id="magazine-deeplink" tabindex="0"></code>
+            <button type="button" class="action-btn" onclick="copyMagazineDeeplink()">Копировать ссылку</button>
+            <div id="magazine-deeplink-out" class="rep-msg" role="status"></div>
+          </div>
+          <label class="mag-toggle"><input type="checkbox" id="magazine-free"><span>Открыт всем, включая демо</span></label>
+          <label class="mag-toggle"><input type="checkbox" id="magazine-published" checked><span>Опубликован в приложении</span></label>
+          <div class="rep-block">
+          <label class="mag-label" for="magazine-cover-file">Обложка выпуска отправится при сохранении</label>
+          <div class="mag-art">
+            <div class="mag-preview" id="magazine-cover-preview" hidden></div>
+            <input type="file" accept="image/*" id="magazine-cover-file" onchange="uploadMagazineIssueCover(this.files[0])">
+          </div>
+          <div id="magazine-cover-status" class="rep-msg" role="status"></div>
+        </div>
+        </div>
+        <div id="magazine-notice" class="rep-msg" role="status" tabindex="-1"></div>
+        <button class="action-btn popup-save" type="button" onclick="saveMagazineIssue()">Сохранить выпуск</button>
+        <button class="action-btn" type="button" onclick="resetMagazineForm()">Очистить форму</button>
+        <div class="rep-block" id="magazine-list"></div>
       </div>
-
-      <button class="popup-save" onclick="saveMagazineIssue()">Сохранить выпуск</button>
-      <button class="action-btn" onclick="resetMagazineForm()">Очистить форму</button>
-    </div>
-
-    <div id="magazine-list" style="margin-top:14px"></div>
     </div>
   </div>
 </div>
@@ -4290,7 +4274,7 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v353';
+const BUILD_VERSION = 'admin-v354';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -10035,184 +10019,427 @@ streamEl('cancel').onclick=()=>{
 streamEl('fields').addEventListener('input',()=>{if(streamReady())streamNotice('')});
 streamOverlay.addEventListener('click',e=>{if(overlayShouldClose(e,streamOverlay))closeStreamsPopup()});
 
-/* ── Журнал ──
-   Карточки выпусков и обложки. Сама вёрстка выпуска (десятки файлов из экспорта
-   Тильды) едет в репозиторий через git — заливать её отсюда нельзя: GitHub
-   Contents API кладёт по одному файлу за вызов. */
-
-let magazineIssues = [];
-
+/* ── Журнал ── */
+let magazineIssues=[],magSession=null;
+const magEl=k=>repEl('magazine-'+k);
+const magRow=(rows,key)=>rows.find(r=>r.issue_key===key);
+const magReady=()=>magSession?.ready&&!magSession.busy&&!magSession.pending;
+const magFields={issue_key:'key',title:'title',description:'description',number:'number',published_at:'date',
+  folder:'folder',folder_pc:'folder-pc',open_until:'open-until',teaser_slug:'teaser',free:'free',published:'published'};
+function magDateRu(iso){return iso?iso.split('-').reverse().join('.'):''}
+function magDateOK(iso){
+  if(!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(iso)||iso.startsWith('0000'))return false;
+  const dt=new Date(iso+'T00:00:00Z');
+  return Number.isFinite(+dt)&&dt.toISOString().slice(0,10)===iso;
+}
+function magData(d){
+  const keys=new Set();
+  agRequire(Array.isArray(d?.issues)&&typeof d.tile_cover==='string');
+  for(const m of d.issues){
+    agRequire(m&&typeof m.issue_key==='string'&&m.issue_key.trim()&&!keys.has(m.issue_key)&&
+      ['title','description','cover_url','folder','folder_pc','published_at','open_until','teaser_slug','deeplink'].every(k=>typeof m[k]==='string')&&
+      (!m.open_until||magDateOK(m.open_until))&&Number.isSafeInteger(m.number)&&
+      ['published','open_now','free'].every(k=>typeof m[k]==='boolean'));
+    keys.add(m.issue_key);
+  }
+  return d;
+}
+function magRead(){return agRead('magazine/admin').then(magData)}
 function openMagazinePopup(){
-  document.getElementById('magazine-popup-overlay').classList.add('open');
+  if(!repOpen('magazine-popup',closeMagazinePopup))return;
+  magSession={ready:false,busy:false};
   loadMagazineList();
 }
-function closeMagazinePopup(){ document.getElementById('magazine-popup-overlay').classList.remove('open'); }
-
+function closeMagazinePopup(){
+  if(!magSession||magSession.busy||!magDiscard())return;
+  magSession=null;magazineIssues=[];
+  magEl('content').hidden=true;
+  magEl('fields').querySelectorAll('input[type=file]').forEach(n=>n.value='');
+  repClose('magazine-popup');
+}
 async function loadMagazineList(){
-  const el = document.getElementById('magazine-list');
-  el.innerHTML = '<div class="loading">Загрузка...</div>';
+  const s=magSession;
+  if(!s||s.ready||s.loading)return;
+  s.loading=true;
+  magEl('content').hidden=true;
+  magEl('status').textContent='Загружаю журнал…';
   try{
-    const d = await fetch(API + '/magazine/admin?x_admin_token=' + encodeURIComponent(ADMIN_TOKEN)).then(r=>r.json());
-    magazineIssues = d.issues || [];
-
-    const tile = document.getElementById('magazine-tile-preview');
-    if (tile) tile.innerHTML = d.tile_cover
-      ? '<img src="' + d.tile_cover + '?v=' + Date.now() + '" alt="" style="width:100%;height:100%;object-fit:cover;display:block">'
-      : '';
-
-    if(!magazineIssues.length){ el.innerHTML = '<div class="pay-meta">Выпусков пока нет</div>'; return; }
-    el.innerHTML = magazineIssues.map(function(m){
-      const marks = [];
-      if (m.free) marks.push('открыт всем');
-      if (m.open_now) marks.push('СВЕЖИЙ до ' + magDateRu(m.open_until));
-      else if (m.open_until) marks.push('был свежим до ' + magDateRu(m.open_until));
-      if (m.teaser_slug) marks.push('есть тизер');
-      if (!m.published) marks.push('черновик');
-      return '<div class="pay-item">'
-        + (m.cover_url ? '<img src="' + m.cover_url + '" alt="" style="width:34px;height:46px;object-fit:cover;border-radius:6px;margin-right:8px;flex-shrink:0">' : '')
-        + '<div style="flex:1;min-width:0">'
-        +   '<div class="pay-name">' + (m.number || 0) + '. ' + (m.title || m.issue_key) + '</div>'
-        +   '<div class="pay-meta">' + m.issue_key + (marks.length ? ' — ' + marks.join(', ') : '') + '</div>'
-        + '</div>'
-        + '<button class="action-btn" style="flex-shrink:0" onclick="editMagazineIssue(' + jsArg(m.issue_key) + ')">Изм.</button>'
-        + '<button class="action-btn danger" style="flex-shrink:0" onclick="deleteMagazineIssue(' + jsArg(m.issue_key) + ')">Удл.</button>'
-        + '</div>';
-    }).join('');
-  }catch(e){ el.innerHTML = '<div class="pay-meta">Ошибка загрузки</div>'; }
+    const data=await magRead();
+    if(magSession!==s)return;
+    magEl('status').textContent='';
+    magEl('tile-status').textContent='';
+    magEl('tile-file').value='';
+    magRender(data);magFill(null);
+    s.ready=true;magLock();
+    magEl('content').hidden=false;
+  }catch{
+    if(magSession===s)magEl('status').replaceChildren('Не удалось загрузить журнал.',rewardButton('Повторить',loadMagazineList));
+  }finally{s.loading=false}
 }
-
-// Дата из поля <input type="date"> приходит как ГГГГ-ММ-ДД — в списке
-// показываем привычным дд.мм.гггг
-function magDateRu(iso){
-  if (!iso) return '';
-  const p = String(iso).slice(0,10).split('-');
-  return p.length === 3 ? (p[2] + '.' + p[1] + '.' + p[0]) : iso;
+function magRender(data){
+  magazineIssues=data.issues;
+  magSession.tile=data.tile_cover;
+  magPreview(magEl('tile-preview'),data.tile_cover);
+  const list=magEl('list');
+  list.replaceChildren();
+  magEl('jump').hidden=!magazineIssues.length;
+  if(!magazineIssues.length)list.append(repText('Выпусков пока нет.'));
+  for(const m of magazineIssues){
+    const card=rewardNode('div','','rep-block mag-card'),row=rewardNode('div','','mag-row');
+    card.dataset.issue=m.issue_key;
+    const cover=rewardNode('div','','mag-cover'),text=rewardNode('div','','rep-block');
+    magPreview(cover,m.cover_url);
+    const marks=[m.issue_key];
+    if(!m.published)marks.push('черновик');
+    else if(m.free)marks.push('открыт всем, включая демо');
+    if(m.open_until)marks.push((m.open_now?'свежий до ':'был свежим до ')+magDateRu(m.open_until));
+    if(m.teaser_slug)marks.push('есть тизер');
+    text.append(repText(m.number+'. '+(m.title||m.issue_key),'rep-title'),repText(marks.join(' · ')));
+    row.append(cover,text);
+    const buttons=rewardNode('div','','mag-actions');
+    buttons.append(rewardButton('Изменить',()=>editMagazineIssue(m.issue_key)),
+      rewardButton('Удалить',()=>deleteMagazineIssue(m.issue_key),'danger'));
+    card.append(row,buttons);list.append(card);
+  }
 }
-
-// Ссылка ведёт В АПП, а не на Тильду: так работает атрибуция и так гость
-// попадает внутрь приложения, а не остаётся на чужой странице
-function showMagazineDeeplink(link){
-  const box = document.getElementById('magazine-deeplink-box');
-  const out = document.getElementById('magazine-deeplink');
-  if (!box || !out) return;
-  if (link){ out.textContent = link; box.style.display = 'block'; }
-  else { out.textContent = ''; box.style.display = 'none'; }
-  const msg = document.getElementById('magazine-deeplink-out');
-  if (msg) msg.textContent = '';
+function magLock(){
+  const blocked=magSession.busy||!!magSession.pending;
+  for(const el of magEl('content').querySelectorAll('button,input,textarea')){
+    el.disabled=!!blocked;
+  }
+  if(magSession.pending&&!magSession.busy){
+    magEl('notice').querySelectorAll('button').forEach(el=>el.disabled=false);
+  }
 }
-
-function copyMagazineDeeplink(){
-  const link = (document.getElementById('magazine-deeplink') || {}).textContent || '';
-  if (!link) return;
-  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link);
-  const msg = document.getElementById('magazine-deeplink-out');
-  if (msg) msg.textContent = 'Скопировано';
+magEl('jump').onclick=()=>{
+  const target=magEl('list').querySelector('button');
+  if(target){target.focus({preventScroll:true});magEl('list').scrollIntoView({block:'start'})}
+};
+magEl('popup-overlay').addEventListener('click',e=>{
+  if(overlayShouldClose(e,magEl('popup-overlay')))closeMagazinePopup();
+});
+function magValues(){
+  const values={};
+  for(const [k,id]of Object.entries(magFields)){
+    const el=magEl(id);
+    values[k]=el.type==='checkbox'?el.checked:el.value;
+  }
+  return values;
 }
-
+function magDirty(){
+  const s=magSession;
+  return !!(s?.ready&&(s.cover||JSON.stringify(magValues())!==JSON.stringify(s.initial)||
+    magEl('open-until').validity.badInput||magEl('number').validity.badInput));
+}
+function magDiscard(){
+  if(magSession.pending)return confirm('Результат не подтверждён. Закрыть форму с потерей несохранённых правок?');
+  return !magDirty()||confirm('Отменить несохранённые изменения выпуска?');
+}
+function magMessage(text,focus=false){
+  const el=magEl('notice');
+  el.textContent=text;
+  if(focus){el.scrollIntoView({block:'center'});el.focus({preventScroll:true})}
+}
+function magClearError(){
+  magEl('error')?.remove();
+  magEl('fields').querySelector('[aria-describedby=magazine-error]')?.removeAttribute('aria-describedby');
+}
+function magWarn(id,message){
+  magClearError();
+  const el=magEl(id),err=repText(message,'rep-msg');
+  err.id='magazine-error';err.setAttribute('role','alert');
+  el.after(err);el.setAttribute('aria-describedby',err.id);
+  el.focus();el.scrollIntoView({block:'center'});
+}
+function magFill(m,keepFile=false){
+  const s=magSession;
+  s.original=m;s.cover=null;
+  magMessage('');magClearError();
+  magEl('mode').textContent=m?'Выпуск '+m.issue_key:'Новый выпуск';
+  for(const [k,id]of Object.entries(magFields)){
+    const el=magEl(id);
+    if(el.type==='checkbox')el.checked=m?m[k]:k==='published';
+    else el.value=m?(k==='folder'&&m[k]===m.issue_key?'':m[k]):'';
+  }
+  magEl('key').readOnly=!!m;
+  if(!keepFile)magEl('cover-file').value='';
+  magEl('cover-status').textContent='';
+  magPreview(magEl('cover-preview'),m?.cover_url);
+  s.initial=magValues();magLink();
+}
 function resetMagazineForm(){
-  document.getElementById('magazine-key').value = '';
-  document.getElementById('magazine-key').disabled = false;
-  document.getElementById('magazine-title').value = '';
-  document.getElementById('magazine-description').value = '';
-  document.getElementById('magazine-number').value = '';
-  document.getElementById('magazine-date').value = '';
-  document.getElementById('magazine-folder').value = '';
-  document.getElementById('magazine-folder-pc').value = '';
-  document.getElementById('magazine-open-until').value = '';
-  document.getElementById('magazine-teaser').value = '';
-  showMagazineDeeplink('');
-  document.getElementById('magazine-free').checked = false;
-  document.getElementById('magazine-published').checked = true;
-  document.getElementById('magazine-cover-preview').innerHTML = '';
-  document.getElementById('magazine-cover-status').textContent = '';
+  if(!magReady()||!magDiscard())return;
+  magFill(null);magEl('key').focus();magEl('mode').parentElement.scrollIntoView({block:'start'});
 }
-
 function editMagazineIssue(key){
-  const m = magazineIssues.find(function(x){ return x.issue_key === key; });
-  if(!m) return;
-  document.getElementById('magazine-key').value = m.issue_key;
-  document.getElementById('magazine-key').disabled = true;   // ключ используется в подписанных ссылках чтения, менять нельзя
-  document.getElementById('magazine-title').value = m.title || '';
-  document.getElementById('magazine-description').value = m.description || '';
-  document.getElementById('magazine-number').value = m.number || 0;
-  document.getElementById('magazine-date').value = m.published_at || '';
-  document.getElementById('magazine-folder').value = (m.folder === m.issue_key ? '' : (m.folder || ''));
-  document.getElementById('magazine-folder-pc').value = m.folder_pc || '';
-  document.getElementById('magazine-open-until').value = m.open_until || '';
-  document.getElementById('magazine-teaser').value = m.teaser_slug || '';
-  showMagazineDeeplink(m.teaser_slug ? (m.deeplink || '') : '');
-  document.getElementById('magazine-free').checked = !!m.free;
-  document.getElementById('magazine-published').checked = !!m.published;
-  document.getElementById('magazine-cover-preview').innerHTML = m.cover_url
-    ? '<img src="' + m.cover_url + '?v=' + Date.now() + '" alt="" style="width:100%;height:100%;object-fit:cover;display:block">'
-    : '';
-  document.getElementById('magazine-cover-status').textContent = '';
+  const row=magRow(magazineIssues,key);
+  if(!row||!magReady()||!magDiscard())return;
+  magFill(row);magEl('title').focus();magEl('mode').parentElement.scrollIntoView({block:'start'});
 }
-
-async function saveMagazineIssue(){
-  const key = document.getElementById('magazine-key').value.trim();
-  const title = document.getElementById('magazine-title').value.trim();
-  if(!key || !title){ alert('Заполни ключ и название'); return; }
-  if(!/^[a-z0-9_]+$/.test(key)){ alert('Ключ — только латиница, цифры и подчёркивание: он же ключ в подписанных ссылках чтения'); return; }
-
-  const body = {
-    issue_key: key,
-    title: title,
-    description: document.getElementById('magazine-description').value.trim(),
-    number: parseInt(document.getElementById('magazine-number').value, 10) || 0,
-    published_at: document.getElementById('magazine-date').value.trim(),
-    folder: document.getElementById('magazine-folder').value.trim(),
-    folder_pc: document.getElementById('magazine-folder-pc').value.trim(),
-    open_until: document.getElementById('magazine-open-until').value.trim(),
-    teaser_slug: document.getElementById('magazine-teaser').value.trim().replace(/^\/+|\/+$/g, ''),
-    free: document.getElementById('magazine-free').checked,
-    published: document.getElementById('magazine-published').checked
-  };
-  try{
-    const r = await fetch(API + '/magazine/admin?x_admin_token=' + encodeURIComponent(ADMIN_TOKEN), {
-      method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body)
-    });
-    if(!r.ok){ alert('Ошибка сохранения'); return; }
-    resetMagazineForm();
-    loadMagazineList();
-  }catch(e){ alert('Ошибка соединения'); }
+function showMagazineDeeplink(link){
+  magSession.copy=null;
+  magEl('deeplink-box').hidden=!link;
+  magEl('deeplink').textContent=link||'';
+  magEl('deeplink-out').textContent='';
 }
-
-async function deleteMagazineIssue(key){
-  if(!confirm('Удалить карточку выпуска "' + key + '"? Сама страница на Тильде не пострадает — удаляется только карточка в клубе.')) return;
-  try{
-    await fetch(API + '/magazine/admin/' + encodeURIComponent(key) + '?x_admin_token=' + encodeURIComponent(ADMIN_TOKEN), {method:'DELETE'});
-    resetMagazineForm();
-    loadMagazineList();
-  }catch(e){ alert('Ошибка соединения'); }
+function magLink(){
+  const m=magSession.original;
+  const current=m&&m.published&&magEl('published').checked&&m.teaser_slug&&magEl('teaser').value===magSession.initial.teaser_slug;
+  const url=current?m.deeplink:'';
+  showMagazineDeeplink(/^https:\/\/t\.me\/[a-z0-9_]+\/app\?startapp=mag_[a-z0-9_]+$/i.test(url)&&url.endsWith('=mag_'+m.issue_key)?url:'');
 }
-
-async function uploadMagazineCover(key, file){
-  if(!file) return;
-  const statusId = (key === 'tile') ? 'magazine-tile-status' : 'magazine-cover-status';
-  const prevId   = (key === 'tile') ? 'magazine-tile-preview' : 'magazine-cover-preview';
-  const status = document.getElementById(statusId);
-  status.textContent = 'Готовлю картинку...';
-  try{
-    const dataUrl = await cardResizeToDataUrl(file, 900, 0.85);
-    status.textContent = 'Коммичу в GitHub...';
-    const r = await fetch(API + '/magazine/admin/upload-cover?x_admin_token=' + encodeURIComponent(ADMIN_TOKEN), {
-      method: 'POST', headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({ issue_key: key, image_base64: dataUrl, ext: 'jpg' })
-    });
-    const d = await r.json().catch(function(){ return {}; });
-    if(!r.ok) throw new Error(d.detail || ('HTTP ' + r.status));
-    document.getElementById(prevId).innerHTML = '<img src="' + d.url + '?v=' + Date.now()
-      + '" alt="" style="width:100%;height:100%;object-fit:cover;display:block">';
-    status.textContent = 'Готово';
-    loadMagazineList();
-  }catch(e){ status.textContent = 'Ошибка: ' + e.message; }
+async function copyMagazineDeeplink(){
+  const link=magEl('deeplink').textContent,s=magSession;
+  if(!magReady()||!link||s.copy)return;
+  const token=s.copy={};
+  let text='Скопировано';
+  try{await navigator.clipboard.writeText(link)}
+  catch{text='Не удалось скопировать. Выдели ссылку и скопируй вручную.'}
+  if(s===magSession&&s.copy===token){s.copy=null;magEl('deeplink-out').textContent=text}
 }
-
+magEl('fields').addEventListener('input',e=>{
+  if(!magReady())return;
+  magMessage('');magClearError();
+  if(e.target===magEl('teaser')||e.target===magEl('published'))magLink();
+});
+function magPayload(input,initial,original){
+  const body={};
+  for(const [k,v]of Object.entries(input)){
+    // A one-line control or a textarea may normalize line endings.
+    body[k]=original&&v===initial[k]?original[k]:typeof v==='string'?v.trim():v;
+  }
+  body.number=Number(body.number||0);
+  for(const k of ['folder','folder_pc','teaser_slug']){
+    if(!original||input[k]!==initial[k])body[k]=body[k].replace(/^\/+|\/+$/g,'');
+  }
+  return body;
+}
+function magProblem(body,input,original){
+  const k=body.issue_key;
+  if(!/^[a-z0-9_]{1,60}$/.test(k)||k==='tile'||original&&k!==original.issue_key)
+    return ['key',k==='tile'?'Этот ключ занят обложкой журнала.':'Ключ — до 60 строчных латинских букв, цифр или подчёркиваний.'];
+  if(!body.title.trim()||[...body.title].length>300)return ['title','Укажи название до 300 символов.'];
+  if(!Number.isInteger(body.number)||body.number<0||body.number>2147483647)return ['number','Укажи целый номер от 0 до 2147483647.'];
+  if(body.published_at&&body.published_at!==original?.published_at){
+    const iso=body.published_at.split('.').reverse().join('-');
+    if(!magDateOK(iso))return ['date','Укажи существующую дату в формате дд.мм.гггг.'];
+  }
+  if(body.open_until&&!magDateOK(body.open_until))return ['open-until','Проверь дату окончания доступа.'];
+  for(const name of ['folder','folder_pc','teaser_slug']){
+    const v=body[name];
+    if(v===original?.[name]||!input[name].trim())continue;
+    if(!v||[...v].length>120||/[\s\\?#:]/.test(v)||v.split('/').some(part=>!part||part==='.'||part==='..'))
+      return [magFields[name],'Укажи путь страницы без домена, пробелов и параметров, до 120 символов.'];
+  }
+}
+function magSame(a,b,cover=true){
+  if(!a||!b||cover&&a.cover_url!==b.cover_url)return false;
+  return Object.keys(magFields).every(k=>k==='folder'?(a.folder||a.issue_key)===(b.folder||b.issue_key):a[k]===b[k]);
+}
+function magPreview(box,value){
+  box.replaceChildren();box.hidden=true;
+  if(!value)return;
+  const img=new Image();
+  img.alt='';img.referrerPolicy='no-referrer';
+  img.onerror=()=>{if(box.contains(img)){box.hidden=true;box.replaceChildren()}};
+  if(value.startsWith('data:image/jpeg;base64,'))img.src=value;
+  else{
+    let url;
+    try{url=new URL(value,location.href)}catch{return}
+    if(url.protocol!=='https:'||url.username||url.password)return;
+    url.searchParams.set('v',String(Date.now()));
+    img.src=url.href;
+  }
+  box.hidden=false;box.append(img);
+}
+function magUndoCover(){
+  if(!magReady())return;
+  magSession.cover=null;
+  magEl('cover-file').value='';
+  magEl('cover-status').replaceChildren();
+  magPreview(magEl('cover-preview'),magSession.original?.cover_url);
+  magEl('cover-file').focus();
+}
 function uploadMagazineIssueCover(file){
-  const key = document.getElementById('magazine-key').value.trim();
-  if(!key){ document.getElementById('magazine-cover-status').textContent = 'Сначала задай ключ выпуска'; return; }
-  uploadMagazineCover(key, file);
+  return uploadMagazineCover(null,file);
+}
+async function uploadMagazineCover(key,file){
+  if(!file||!magReady())return;
+  const s=magSession,tile=key==='tile',part=tile?'tile':'cover';
+  const notice=magEl(part+'-status'),input=magEl(part+'-file');
+  if(!tile&&key&&key!==magEl('key').value.trim())return;
+  const ticket={};
+  if(tile)s.tileJob=ticket;
+  else{s.cover=ticket;magPreview(magEl('cover-preview'),s.original?.cover_url)}
+  const active=()=>s===magSession&&(tile?s.tileJob:s.cover)===ticket;
+  if(tile)input.value='';
+  notice.textContent='Готовлю обложку…';
+  let data,timer;
+  try{
+    data=await Promise.race([cardResizeToDataUrl(file,900,0.85),
+      new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('timeout')),20000)})]);
+    if(!/^data:image\/jpeg;base64,.+/.test(data))throw Error('image');
+  }catch{
+    if(active()){
+      input.value='';
+      notice.textContent='Не удалось прочитать изображение. Выбери другой файл.';
+      if(!tile)notice.append(rewardButton('Отменить замену',magUndoCover));
+      else s.tileJob=null;
+    }
+    return;
+  }finally{clearTimeout(timer)}
+  if(!active())return;
+  if(tile){
+    s.tileJob=null;
+    await magWrite({kind:'tile',key:'tile',image:data,oldURL:s.tile});
+  }else{
+    ticket.data=data;
+    magPreview(magEl('cover-preview'),data);
+    notice.replaceChildren('Обложка готова к сохранению.',rewardButton('Отменить замену',magUndoCover));
+  }
+}
+// A replacement normally reuses the same path. A matching old URL alone proves nothing.
+function magCoverOK(op,actual){
+  if(!actual||!/^https:\/\//i.test(actual))return false;
+  try{
+    return op.reply?.status==='ok'&&actual===op.reply.url&&new URL(actual).pathname.endsWith('/images/magazine/'+op.key+'.jpg');
+  }catch{return false}
+}
+async function magSendCover(op){
+  op.reply=await agWrite('magazine/admin/upload-cover','POST',{issue_key:op.key,image_base64:op.image,ext:'jpg'});
+}
+async function saveMagazineIssue(){
+  if(!magReady())return;
+  const s=magSession;
+  magClearError();magMessage('');
+  if(s.tileJob){magMessage('Дождись подготовки обложки журнала.',true);return}
+  if(s.cover&&!s.cover.data){magEl('cover-status').scrollIntoView({block:'center'});return}
+  const input=magValues(),body=magPayload(input,s.initial,s.original);
+  const problem=magProblem(body,input,s.original);
+  if(problem)return magWarn(...problem);
+  for(const id of ['number','open-until']){
+    if(magEl(id).validity.badInput)return magWarn(id,'Заполни поле целиком или очисти его.');
+  }
+  if(!s.original&&magRow(magazineIssues,body.issue_key))return magWarn('key','Такой выпуск уже есть. Выбери другой ключ или открой выпуск через «Изменить».');
+  if(s.original&&magSame(s.original,body,false)&&!s.cover){magMessage('Изменений нет.',true);return}
+  await magWrite({kind:'save',key:body.issue_key,body,original:s.original,image:s.cover?.data});
+}
+async function deleteMagazineIssue(key){
+  const original=magRow(magazineIssues,key);
+  if(!original||!magReady())return;
+  if(magSession.tileJob){magMessage('Дождись подготовки обложки журнала.',true);return}
+  if(!streamValidPath(key)){magMessage('Проверь ключ выпуска.',true);return}
+  const dirty=magSession.original?.issue_key===key&&magDirty();
+  if(!confirm('Удалить карточку «'+original.title+'» ('+key+')? Страница на Тильде останется.'+(dirty?' Несохранённые правки этого выпуска будут потеряны.':'')))return;
+  await magWrite({kind:'delete',key,original});
+}
+function magResult(op,text){
+  if(op.kind==='tile')magEl('tile-status').textContent=text;
+  else magMessage(text,true);
+}
+function magUncertain(op){
+  magSession.pending=op;
+  const cover=op.kind==='cover'||op.kind==='tile';
+  const message=(op.kind==='cover'?'Карточка сохранена. ':'')+
+    (cover?'Замена обложки не подтверждена.':'Результат не подтверждён.')+' Повторно не отправляю.';
+  magResult(op,message);
+  const note=magEl('notice');
+  if(op.kind==='tile')note.textContent=message;
+  const retry=rewardButton('Проверить результат',()=>magWrite(op));
+  const back=rewardButton('Вернуться к правкам',()=>{
+    if(magSession.busy||magSession.pending!==op)return;
+    magSession.pending=null;
+    magLock();magMessage('Перед повтором сверь выпуск и обложку в списке.',true);
+  });
+  note.append(retry,back);note.scrollIntoView({block:'center'});
+}
+async function magReconcile(op,checking=false){
+  const s=magSession,data=await magRead().catch(()=>null);
+  if(!data)return magUncertain(op);
+  const row=magRow(data.issues,op.key);
+  magRender(data);
+  if(op.kind==='tile'||op.kind==='cover'){
+    const actual=op.kind==='tile'?data.tile_cover:row?.cover_url;
+    if(!magCoverOK(op,actual))return magUncertain(op);
+    if(op.kind==='cover'&&!magSame(row,s.original,false)){
+      magMessage('Обложка отправлена. Карточка уже изменилась в другом окне. Открой её заново.',true);
+      return;
+    }
+    if(op.kind==='tile'){
+      magEl('notice').replaceChildren();
+      magResult(op,'Обложка журнала сохранена. На сайте она может обновиться с задержкой.');
+    }else{
+      magFill(row);
+      magMessage('Выпуск и обложка сохранены. На сайте обложка может обновиться с задержкой.',true);
+    }
+    return;
+  }
+  if(op.kind==='delete'){
+    if(row)return magUncertain(op);
+    if(s.original?.issue_key===op.key)magFill(null);
+    magMessage('Карточка «'+op.original.title+'» удалена.',true);return;
+  }
+  if(!magSame(row,op.body,false))return magUncertain(op);
+  if(!op.image){
+    magFill(row);magMessage('Выпуск сохранён.',true);return;
+  }
+  // The cover endpoint creates a published row for a missing key. Only call it
+  // after verifying the card and the publication flag, including for drafts.
+  magFill(row,true);
+  s.cover={data:op.image};
+  magPreview(magEl('cover-preview'),op.image);
+  magEl('cover-status').replaceChildren('Новая обложка ещё не сохранена.',rewardButton('Отменить замену',magUndoCover));
+  if((op.original?.cover_url||'')!==row.cover_url){
+    magMessage('Карточка сохранена. Обложку изменили в другом окне. Проверь её в списке перед заменой.',true);return;
+  }
+  if(checking){
+    magMessage('Карточка сохранена. Нажми «Сохранить выпуск», чтобы отправить обложку.',true);return;
+  }
+  op.kind='cover';
+  magLock();
+  magMessage('Карточка сохранена. Отправляю обложку…',true);
+  await magSendCover(op);
+  await magReconcile(op);
+}
+async function magWrite(op){
+  const s=magSession;
+  if(!s||s.busy||s.pending&&s.pending!==op)return;
+  const checking=s.pending===op;
+  s.pending=null;s.busy=true;magLock();
+  try{
+    if(checking){
+      magMessage('Проверяю результат…',true);
+      await magReconcile(op,true);return;
+    }
+    magResult(op,'Сверяю данные…');
+    const data=await magRead().catch(()=>null);
+    if(!data){magResult(op,'Не удалось сверить данные. Изменения не отправлены. Попробуй ещё раз.');return}
+    const current=magRow(data.issues,op.key);
+    if(op.kind==='tile'){
+      if(data.tile_cover!==op.oldURL){
+        magRender(data);magResult(op,'Обложка уже изменилась. Проверь её и выбери файл ещё раз.');return;
+      }
+      magResult(op,'Отправляю обложку…');await magSendCover(op);
+    }else{
+      if(op.original?!magSame(current,op.original):!!current){
+        magRender(data);
+        magResult(op,op.original?'Другой редактор изменил или удалил выпуск. Список обновлён, правки не отправлены.':'Ключ уже занят. Изменения не отправлены.');return;
+      }
+      if(op.kind==='delete'){
+        magResult(op,'Удаляю карточку…');
+        await agWrite('magazine/admin/'+encodeURIComponent(op.key),'DELETE');
+      }else if(!magSame(current,op.body,false)){
+        magResult(op,'Сохраняю выпуск…');
+        await agWrite('magazine/admin','POST',op.body);
+      }
+    }
+    await magReconcile(op);
+  }catch{
+    magResult(op,op.kind==='cover'?'Карточка сохранена. Сервер отклонил обложку. Повтори сохранение или отмени замену.':
+      op.kind==='tile'?'Сервер отклонил обложку журнала. Выбери файл ещё раз.':'Сервер отклонил запрос. Правки остались в форме.');
+  }finally{
+    s.busy=false;magLock();
+  }
 }
 
 /* ── Расписание ── */
@@ -31948,6 +32175,38 @@ html body #stories-overlay .popup-body .action-btn.popup-save{background:linear-
  #stories-overlay .st-actions:has(button:nth-child(3)) button:first-child{grid-column:auto}
  #stories-overlay .st-pair{grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}
 }
+
+#magazine-popup-overlay{bottom:var(--bulk-bar-height,0px);padding:12px;box-sizing:border-box}
+#magazine-popup-overlay>.popup{width:100%;max-height:min(90dvh,100%);box-sizing:border-box}
+#magazine-popup :is(.mag-actions,.mag-pair,.mag-art,.mag-toggle,.mag-row){display:grid;grid-template-columns:minmax(0,1fr);align-items:center;gap:16px;min-width:0;margin:0}
+#magazine-popup .mag-toggle{grid-template-columns:24px minmax(0,1fr);min-height:46px;cursor:pointer}
+#magazine-popup .mag-toggle input{width:24px;height:24px!important;padding:0;min-height:24px!important;accent-color:var(--warm)}
+#magazine-popup :is(.mag-label,.mag-toggle){font:600 14px/1.4 var(--body);color:var(--text);margin:0}
+#magazine-popup :is(input:not([type=checkbox]),textarea){background:var(--input-bg);color:var(--text);border:1px solid var(--border);font:500 16px/1.4 var(--body);padding:10px;box-sizing:border-box;margin:0;width:100%;border-radius:14px;min-width:0}
+#magazine-popup input[readonly]{color:var(--text-dim)}
+#magazine-popup textarea{display:block;resize:vertical;min-height:92px}
+#magazine-popup :is(textarea,code):focus-visible{outline:2px solid var(--warm);outline-offset:2px}
+#magazine-popup code{color:var(--text);font:500 14px/1.45 var(--body);overflow-wrap:anywhere;user-select:all;min-width:0}
+#magazine-popup .mag-art input[type=file]{font:500 13px/1.45 var(--body);padding:0;border:none;background:none;white-space:nowrap}
+#magazine-popup ::file-selector-button{min-height:46px;color:var(--text);border:1px solid var(--border);border-radius:14px;background:var(--input-bg);margin-right:14px;font:600 14px/1.35 var(--body);padding:10px}
+#magazine-popup :is(.mag-preview,.mag-cover){width:60px;height:80px}
+#magazine-popup #magazine-tile-preview{width:72px;height:72px}
+#magazine-popup .mag-preview img,#magazine-popup .mag-cover img{display:block;width:100%;height:100%;object-fit:cover;border-radius:10px}
+#magazine-popup .mag-row:has(.mag-cover:not([hidden])){grid-template-columns:60px minmax(0,1fr)}
+#magazine-popup :is(.mag-card,.mag-head){border-top:1px solid var(--border);padding-top:16px}
+#magazine-popup .mag-actions{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+#magazine-popup .rep-msg:has(button){display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+#magazine-popup .popup-body button:disabled{opacity:.55}
+html #magazine-popup .action-btn.danger{color:#ffaaa6!important}
+html[data-theme=light] #magazine-popup .action-btn.danger{color:#982221!important}
+html body #magazine-popup .popup-body .action-btn.popup-save{background:linear-gradient(110deg,#ff9d59,#fa762c)!important;color:#301a0f!important;border:1px solid #fc8941!important;font:700 14px/1.35 var(--body)!important;margin:0}
+@media(min-width:420px){
+ #magazine-popup .mag-art:has(.mag-preview:not([hidden])){grid-template-columns:auto minmax(0,1fr)}
+ #magazine-popup .mag-pair{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+}
+#magazine-popup .mag-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px}
+html body #magazine-popup #magazine-jump{color:#ffac72!important;text-decoration:underline currentColor;text-underline-offset:3px;background:transparent!important;box-shadow:none!important;border:none!important;padding-inline:3px;width:auto}
+html[data-theme=light] body #magazine-popup #magazine-jump{color:#963706!important}
 
 #dashboard-settings .dashboard-tool p{margin-top:16px}
 #balances-overlay{bottom:var(--bulk-bar-height,0px)}
