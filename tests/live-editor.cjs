@@ -142,3 +142,52 @@ test('a successful VK start with unconfirmed stop is a warning, webhook replacem
   assert.match(ctx.agEl('vk-try-out').textContent,/Остановка не подтверждена.*Группа/);
   assert.doesNotMatch(ctx.hookText('{"token":"hidden","url":"https://example.test/a?key=hidden"}'),/hidden/);
 });
+
+function linkTools(overrides={}){
+  const nodes={},agEl=id=>nodes[id]??={value:'',addEventListener(){},replaceChildren(){},scrollIntoView(){},focus(){}};
+  const ctx=vm.createContext({agEl,agId:id=>Number.isSafeInteger(id)&&id>0,
+    agObject:v=>v&&typeof v==='object'&&!Array.isArray(v),agRequire:v=>assert.ok(v),URL,...overrides});
+  vm.runInContext(section('const clBase=', '/* ══ admin-v186'),ctx);
+  return ctx;
+}
+function lessonLink(){
+  return {id:3,slug:'test',mode:'audio',label:'Пост',opens:0,paid:0,
+    urls:{tg:'https://t.me/fixture/app?startapp=la_test_p3',vk:'https://vk.ru/app123#la_test_p3',max:''}};
+}
+test('content links belong to the same lesson, format and post on every platform',()=>{
+  const {clValidLink}=linkTools(),row=lessonLink();
+  assert.ok(clValidLink(row,'test'));assert.ok(!clValidLink(row,'different'));
+  for(const patch of [{id:4},{mode:''},{slug:'alt'},{mode:'unknown'},{urls:{...row.urls,max:'https://max.ru/fixture?startapp=la_test_p5'}}]){
+    assert.equal(clValidLink({...row,...patch}),false);
+  }
+  assert.ok(clValidLink({...row,urls:{...row.urls,max:'https://max.ru/fixture?startapp=la_test_p3'}}));
+});
+test('content link list rejects malformed, mixed and stale responses',async()=>{
+  const ctx=linkTools();
+  for(const response of [{},{links:[{}]},{links:[lessonLink()]},{links:null}]){
+    ctx.clRead=async()=>response;
+    await assert.rejects(ctx.clFetchLinks('other'));
+  }
+  ctx.clRead=async()=>({links:[]});assert.equal((await ctx.clFetchLinks('other')).length,0);
+});
+test('content link creation skips unavailable formats and never replays an unknown result',async()=>{
+  let posts=0,available={audio:false};
+  const ctx=linkTools({confirm:()=>false,agWrite:async()=>{posts++;return null}});
+  ctx.clRead=async()=>({slug:'test',available});
+  ctx.clLock=on=>vm.runInContext('clBusy='+on,ctx);
+  ctx.clRenderPick=ctx.clSearchRedraw=ctx.clLoadList=()=>{};
+  vm.runInContext("clSel={slug:'test',audio:true};clMode='audio'",ctx);
+  await ctx.clCreate();assert.equal(posts,0);
+  ctx.agEl('cl-label').value='Пост';
+  await Promise.all([ctx.clCreate(),ctx.clCreate()]);await ctx.clCreate();
+  assert.equal(posts,1);assert.equal(ctx.agEl('cl-label').value,'Пост');
+});
+test('a concurrent label change prevents editing or deleting the wrong content link',async()=>{
+  let posts=0;
+  const ctx=linkTools({agWrite:async()=>posts++});
+  ctx.clLock=ctx.clLoadList=()=>{};
+  ctx.clFetchLinks=async()=>[{...lessonLink(),label:'Другая подпись'}];
+  ctx.document={activeElement:{},body:{}};
+  await ctx.clChange(lessonLink(),'Обновлено');await ctx.clChange(lessonLink(),null);
+  assert.equal(posts,0);
+});

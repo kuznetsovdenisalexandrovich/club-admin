@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v341 -->
+<!-- FILE_VERSION: admin-v342 -->
 <html lang="ru" data-theme="light">
 <head><script src="admin-theme.js?v=2" data-designs="default layers flow terra mono cassette" data-key="theme" data-attribute="theme"></script>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
@@ -2446,25 +2446,22 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
 
 <!-- admin-v188 · ССЫЛКИ НА ЗАНЯТИЯ ДЛЯ ПОСТОВ (main-v429) -->
 <div class="popup-overlay popup-centered" id="cl-popup-overlay" onclick="if(overlayShouldClose(event,this)) closeClPopup()">
-  <div class="popup" style="max-width:620px">
+  <div class="popup" role="dialog" aria-modal="true" aria-labelledby="cl-heading">
+    <div id="cl-heading" class="popup-section-title">Ссылки на занятия</div>
     <button class="ui-close-control popup-close-x" onclick="closeClPopup()" title="Закрыть" aria-label="Закрыть" type="button"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
-    <div class="popup-body" style="padding-top:20px">
-      <div class="popup-section-title" style="margin-top:0">Ссылки на занятия для постов</div>
-      <div style="font-size:11.5px;color:var(--text-faint);margin-bottom:10px;line-height:1.5">
-        Выбери занятие и что открыть — получишь ссылки для Telegram, ВК и MAX. Подпись («пост ТГ 12.10») — чтобы потом
-        видеть, какой пост привёл людей: у каждой ссылки считаются открытия и оплаты после. Гость без подписки получит то,
-        что у занятия открыто: кусочек видео, начало аудио или главные мысли.
-      </div>
-      <div id="cl-streams" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px"></div>
-      <input class="popup-input" id="cl-q" placeholder="Поиск занятия: название или адрес" oninput="clSearchSoon()" style="margin-bottom:6px">
-      <div id="cl-lecs" style="max-height:260px;overflow:auto;margin-bottom:8px"></div>
-      <div id="cl-pick" class="pay-meta" style="margin-bottom:6px"></div>
-      <div id="cl-modes" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"></div>
-      <input class="popup-input" id="cl-label" placeholder="Подпись: где опубликуешь (пост ТГ 12.10)" style="margin-bottom:6px">
-      <button class="popup-save" onclick="clCreate()">Создать ссылки</button>
-      <div id="cl-new" style="margin-top:10px"></div>
-      <div class="popup-section-title" style="margin-top:16px">Сохранённые <span id="cl-list-for" style="font-weight:400;color:var(--text-faint)"></span></div>
-      <div id="cl-list"><div class="loading">Загрузка...</div></div>
+    <div class="popup-body">
+      <div class="pay-meta">Выберите занятие и формат. Для каждого поста можно создать отдельные ссылки и отслеживать открытия и оплаты.</div>
+      <div id="cl-streams" aria-label="Потоки"></div>
+      <input class="popup-input" id="cl-q" aria-label="Поиск занятия по названию или адресу" placeholder="Название или адрес занятия" oninput="clSearchSoon()">
+      <div id="cl-lecs" aria-label="Занятия"></div>
+      <div id="cl-pick" class="pay-meta" role="status"></div>
+      <div id="cl-modes"></div>
+      <input class="popup-input" id="cl-label" aria-label="Подпись поста, до 200 символов" placeholder="Подпись, например пост в ВК">
+      <button class="popup-save" id="cl-create" onclick="clCreate()">Создать ссылки</button>
+      <div id="cl-status" tabindex="-1" class="pay-meta" role="status"></div>
+      <div id="cl-new"></div>
+      <div class="popup-section-title">Сохранённые <span id="cl-list-for"></span></div>
+      <div id="cl-list"></div>
     </div>
   </div>
 </div>
@@ -4288,7 +4285,7 @@ html[data-admin-design] input[type=checkbox]:hover:not(:disabled){border-color:v
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v341';
+const BUILD_VERSION = 'admin-v342';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -22707,112 +22704,279 @@ async function deleteBonus(key){
    [stated] Denis 10.10: в посты ТГ и ВК — ссылки на аудио, выжимку и карточку
    занятия. Генератор живёт на сервере (/admin/content-links), анализатор и
    учёт зовут те же ручки — здесь только окно */
-var clSel = { slug: '', title: '', mode: '', avail: {} }, clTimer = null, clStream = '';
-function clUrl(p){ return API + p + (p.indexOf('?') < 0 ? '?' : '&') + 'x_admin_token=' + encodeURIComponent(ADMIN_TOKEN); }
-function openClPopup(slug){
-  document.getElementById('cl-popup-overlay').classList.add('open');
-  document.getElementById('cl-new').innerHTML = '';
-  clSel = { slug: slug || '', title: '', mode: '', avail: {} };
-  clSearch(); clLoadList(); clRenderPick();
+const clBase='admin/content-links',clRoot=agEl('cl-popup-overlay');
+const clFormats=[['','Карточка занятия','l_'],['audio','Аудиоверсия','la_'],['insights','Выжимка','li_']];
+let clSel=null,clMode='',clStream='',clTimer,clFrom,clBusy=false,clQuery=0,clListSeq=0,clVisit=0;
+let clRows=[],clLessons=[],clLatest=null,clRequested='',clUncertain='';
+const clDrafts=new Map(),clEdits=new Map();
+function clUrl(path){return agUrl(path.replace(/^\//,''))}
+function clRead(path){return admJson(clUrl(clBase+path),{cache:'no-store',signal:rewardSignal()})}
+function clNotice(message){
+  const node=agEl('cl-status');node.textContent=message;
+  if(message)node.scrollIntoView({block:'nearest'});
 }
-function closeClPopup(){ document.getElementById('cl-popup-overlay').classList.remove('open'); }
-function clSearchSoon(){ clearTimeout(clTimer); clTimer = setTimeout(clSearch, 300); }
+function clButton(text,action){
+  const btn=document.createElement('button');
+  btn.className='action-btn';btn.type='button';btn.textContent=text;btn.onclick=action;
+  return btn;
+}
+function clKeys(e){
+  if(e.isComposing||e.defaultPrevented)return;
+  if(e.key==='Escape'){e.preventDefault();if(!e.repeat)closeClPopup();return}
+  if(e.key!=='Tab')return;
+  const items=[...clRoot.querySelectorAll('button:enabled,input:enabled')].filter(el=>el.getClientRects().length&&!el.closest('[inert]'));
+  if(e.target===(e.shiftKey?items[0]:items.at(-1))){
+    e.preventDefault();(e.shiftKey?items.at(-1):items[0])?.focus();
+  }
+}
+function openClPopup(slug){
+  if(clRoot.classList.contains('open'))return;
+  ++clVisit;clFrom=document.activeElement;clRequested=slug||'';
+  clSel=clLatest=null;clMode=clStream='';clRows=[];clLessons=[];clDrafts.clear();clEdits.clear();
+  agEl('cl-q').value=clRequested;agEl('cl-label').value='';
+  for(const id of ['cl-streams','cl-new','cl-status'])agEl(id).replaceChildren();
+  clRoot.classList.add('open');clRoot.querySelector('.popup-body').scrollTop=0;
+  document.addEventListener('keydown',clKeys);clRoot.querySelector('.popup-close-x').focus({preventScroll:true});
+  clRenderPick();clSearch();clLoadList();
+}
+function closeClPopup(){
+  if(clBusy||!clRoot.classList.contains('open'))return;
+  if((clDrafts.size||clEdits.size)&&!confirm('Закрыть окно и сбросить несохранённые подписи?'))return;
+  ++clQuery;++clListSeq;++clVisit;clearTimeout(clTimer);
+  clRoot.classList.remove('open');document.removeEventListener('keydown',clKeys);
+  clFrom?.focus({preventScroll:true});
+}
+function clResetPick(){
+  clSel=clLatest=null;clMode=clRequested='';agEl('cl-label').value='';
+  agEl('cl-new').replaceChildren();clNotice('');clRenderPick();
+}
+function clSearchSoon(immediate=false){
+  if(clBusy)return;
+  clearTimeout(clTimer);++clQuery;clLessons=[];
+  if(clSel){clResetPick();clLoadList()}
+  clRequested='';agEl('cl-lecs').textContent='Ищем занятия…';
+  if(immediate)clSearch();else clTimer=setTimeout(clSearch,300);
+}
 async function clSearch(){
-  var box = document.getElementById('cl-lecs');
-  try {
-    var q = document.getElementById('cl-q').value.trim();
-    var d = await (await fetch(clUrl('/admin/content-links/lectures?q=' + encodeURIComponent(q) + '&stream=' + encodeURIComponent(clStream)))).json();
-    window._clLecs = d.lectures || [];
-    /* admin-v189: вкладки потоков — занятий много, листать один список неудобно */
-    var sb = document.getElementById('cl-streams');
-    if (sb) sb.innerHTML = [{ key: '', title: 'Свежие', count: 0 }].concat(d.streams || []).map(function(st){
-      var on = st.key === clStream;
-      return '<button class="action-btn" style="flex-shrink:0;white-space:nowrap;' + (on ? 'outline:2px solid var(--warm,#e8614a);' : '') + '" onclick="clStream=' + jsArg(st.key) + ';clSearch()">'
-        + elEsc(st.title) + (st.count ? ' · ' + st.count : '') + '</button>';
-    }).join('');
-    if (clSel.slug && !clSel.title){
-      var f = _clLecs.find(function(l){ return l.slug === clSel.slug; });
-      if (f) clChoose(clSel.slug);
-    }
-    box.innerHTML = _clLecs.map(function(l){
-      return '<div class="pay-item" style="cursor:pointer;' + (l.slug === clSel.slug ? 'outline:2px solid var(--warm,#e8614a);' : '') + '" onclick="clChoose(' + jsArg(l.slug) + ')">'
-        + '<div style="flex:1;min-width:0"><div class="pay-name">' + elEsc(l.title || l.slug) + '</div>'
-        + '<div class="pay-meta">' + [l.audio ? 'аудио' : '', l.insights ? 'выжимка' : '', l.free_piece ? 'кусочек видео' : ''].filter(Boolean).join(' · ')
-        + ' · гость увидит: ' + elEsc(l.guest_sees) + '</div></div></div>';
-    }).join('') || '<div class="pay-meta">Ничего не нашлось</div>';
-  } catch(e){ box.innerHTML = '<div class="pay-meta">Не загрузилось: ' + elEsc(e.message) + '</div>'; }
+  const seq=++clQuery,box=agEl('cl-lecs'),tabs=agEl('cl-streams'),q=agEl('cl-q').value.trim();
+  box.textContent='Ищем занятия…';
+  try{
+    const d=await clRead('/lectures?q='+encodeURIComponent(q)+'&stream='+encodeURIComponent(clStream));
+    if(seq!==clQuery)return;
+    agRequire(Array.isArray(d.lectures)&&Array.isArray(d.streams)&&d.lectures.every(l=>typeof l?.slug==='string'&&l.slug));
+    clLessons=d.lectures;
+    const active=tabs.contains(document.activeElement);
+    const buttons=[{key:'',title:'Свежие'},...d.streams].map(s=>{
+      const btn=clButton(s.title+(s.count?' · '+s.count:''),()=>{
+        if(clBusy||clStream===s.key)return;
+        clStream=s.key;clSearchSoon(true);
+      });
+      btn.setAttribute('aria-pressed',String(clStream===s.key));return btn;
+    });
+    tabs.replaceChildren(...buttons);
+    const selected=tabs.querySelector('[aria-pressed=true]');
+    if(active)selected?.focus({preventScroll:true});
+    if(selected)tabs.scrollLeft=selected.offsetLeft-buttons[0].offsetLeft;
+    const request=clRequested;clRequested='';
+    clSearchRedraw();
+    if(request&&clLessons.some(l=>l.slug===request))clChoose(request);
+  }catch{
+    if(seq===clQuery)box.replaceChildren(clButton('Повторить поиск занятий',clSearch));
+  }
+}
+function clSearchRedraw(){
+  const box=agEl('cl-lecs');box.replaceChildren();
+  const titles=new Map();
+  for(const l of clLessons)titles.set(l.title,1+(titles.get(l.title)||0));
+  for(const l of clLessons){
+    const btn=clButton('',()=>clChoose(l.slug));
+    btn.className='pay-item';btn.setAttribute('aria-pressed',String(l.slug===clSel?.slug));
+    const formats=[l.audio&&'Аудио',l.insights&&'Выжимка',l.free_piece&&'Фрагмент видео'].filter(Boolean);
+    const meta=[l.title&&titles.get(l.title)>1&&l.slug,formats.join(' · '),l.guest_sees&&'Для гостя — '+l.guest_sees].filter(Boolean).join('. ');
+    btn.innerHTML='<span class="pay-name">'+elEsc(l.title||l.slug)+'</span><span class="pay-meta">'+elEsc(meta)+'</span>';
+    box.append(btn);
+  }
+  if(!clLessons.length)box.textContent='Занятий не найдено. Измените запрос или поток.';
+  box.scrollTop=0;
 }
 function clChoose(slug){
-  var l = (window._clLecs || []).find(function(x){ return x.slug === slug; }) || { slug: slug, title: slug };
-  clSel.slug = l.slug; clSel.title = l.title || l.slug; clSel.avail = l;
-  if (clSel.mode === 'audio' && !l.audio) clSel.mode = '';
-  if (clSel.mode === 'insights' && !l.insights) clSel.mode = '';
-  clRenderPick(); clSearchRedraw(); clLoadList();
+  const lesson=clLessons.find(l=>l.slug===slug);
+  if(!lesson||clBusy)return;
+  const deselect=clSel?.slug===slug;
+  clResetPick();
+  if(!deselect){clSel=lesson;agEl('cl-label').value=clDrafts.get(slug)||''}
+  agEl('cl-lecs').querySelectorAll('button').forEach((btn,i)=>btn.setAttribute('aria-pressed',String(clLessons[i]?.slug===clSel?.slug)));
+  clRenderPick();clLoadList();
 }
-function clSearchRedraw(){ var q = document.getElementById('cl-q'); if (q) clSearch(); }
 function clRenderPick(){
-  document.getElementById('cl-pick').innerHTML = clSel.slug ? 'Занятие: <b>' + elEsc(clSel.title || clSel.slug) + '</b>' : 'Выбери занятие в списке';
-  var a = clSel.avail || {};
-  var modes = [['', 'Карточка занятия', true], ['audio', 'Аудиоверсия', !!a.audio], ['insights', 'Выжимка', !!a.insights]];
-  document.getElementById('cl-modes').innerHTML = modes.map(function(m){
-    var on = clSel.mode === m[0];
-    return '<button class="action-btn" ' + (m[2] ? '' : 'disabled title="У занятия этого нет" ') + 'style="' + (on ? 'outline:2px solid var(--warm,#e8614a);' : '') + (m[2] ? '' : 'opacity:.4;') + '" onclick="clSel.mode=' + jsArg(m[0]) + ';clRenderPick()">' + m[1] + '</button>';
-  }).join('');
-  document.getElementById('cl-list-for').textContent = clSel.slug ? '— этого занятия' : '— все';
+  agEl('cl-pick').textContent=clSel?'Занятие — '+(clSel.title||clSel.slug):'';
+  agEl('cl-list-for').textContent=clSel?'· это занятие':'· последние';
+  agEl('cl-label').disabled=!clSel;agEl('cl-create').disabled=!clSel;
+  const modes=agEl('cl-modes');modes.replaceChildren();
+  if(!clSel)return;
+  for(const [key,title] of clFormats){
+    if(key&&clSel[key]!==true)continue;
+    const btn=clButton(title,()=>{
+      if(clBusy||clMode===key)return;
+      clMode=key;clNotice('');clLatest=null;agEl('cl-new').replaceChildren();
+      for(const b of modes.children)b.setAttribute('aria-pressed',String(b===btn));
+      clLoadList();
+    });
+    btn.setAttribute('aria-pressed',String(key===clMode));modes.append(btn);
+  }
 }
-function clUrlsHtml(u){
-  var rows = [['Telegram', u.tg], ['ВКонтакте', u.vk], ['MAX', u.max]].filter(function(r){ return r[1]; });
-  return rows.map(function(r){
-    return '<div style="display:flex;gap:6px;align-items:center;margin-top:4px"><span class="pay-meta" style="width:74px;flex-shrink:0">' + r[0] + '</span>'
-      + '<input class="popup-input" style="flex:1;margin:0;font-size:11.5px" readonly value="' + elEsc(r[1]) + '" onclick="this.select()">'
-      + '<button class="action-btn" onclick="clCopy(this,' + jsArg(r[1]) + ')">Копировать</button></div>';
-  }).join('');
+agEl('cl-label').addEventListener('input',e=>{
+  if(!clSel)return;
+  if(e.target.value.trim())clDrafts.set(clSel.slug,e.target.value);else clDrafts.delete(clSel.slug);
+  clNotice('');
+});
+function clValidLink(row,slug){
+  if(!agId(row?.id)||!row.slug||typeof row.slug!=='string'||(slug&&row.slug!==slug)||typeof row.label!=='string')return false;
+  const fmt=clFormats.find(([key])=>key===row.mode);
+  if(!fmt||!row.urls?.tg||!row.urls.vk)return false;
+  const payload=fmt[2]+row.slug.replace(/[^a-zA-Z0-9_-]/gu,'-')+'_p'+row.id;
+  try{
+    return ['tg','vk','max'].every(key=>{
+      if(key==='max'&&!row.urls.max)return true;
+      const url=new URL(row.urls[key]);
+      return url.protocol==='https:'&&({tg:['t.me'],vk:['vk.ru','vk.com'],max:['max.ru']})[key].includes(url.hostname)
+        &&(key==='vk'?url.hash==='#'+payload:url.searchParams.get('startapp')===payload);
+    });
+  }catch{return false}
 }
-async function clCopy(btn, text){
-  try { await navigator.clipboard.writeText(text); btn.textContent = 'Скопировано'; setTimeout(function(){ btn.textContent = 'Копировать'; }, 1400); }
-  catch(e){ prompt('Скопируй:', text); }
+function clUrlsHtml(urls){
+  return [['Telegram',urls.tg],['ВКонтакте',urls.vk],['MAX',urls.max]].filter(([,url])=>url)
+    .map(([name,url])=>'<section><span class="pay-meta">'+name+'</span><input class="popup-input" aria-label="Ссылка для '+name+'" readonly value="'+elEsc(url)+'">'
+      +'<button class="action-btn" aria-label="Копировать ссылку для '+name+'">Копировать</button></section>').join('');
 }
-async function clCreate(){
-  if (!clSel.slug){ alert('Выбери занятие'); return; }
-  var r = await fetch(clUrl('/admin/content-links'), { method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ slug: clSel.slug, mode: clSel.mode, label: document.getElementById('cl-label').value.trim(), source: 'admin' }) });
-  var d = await r.json().catch(function(){ return {}; });
-  if (!r.ok){ alert('Не создалось: ' + (d.detail || r.status)); return; }
-  document.getElementById('cl-new').innerHTML = '<div style="border:1px solid var(--line);border-radius:10px;padding:10px">'
-    + '<div class="pay-name">' + elEsc(d.link.mode_label) + (d.link.label ? ' · ' + elEsc(d.link.label) : '') + '</div>'
-    + '<div class="pay-meta">Гость без подписки увидит: ' + elEsc((d.link.available || {}).guest_sees || '') + '</div>'
-    + clUrlsHtml(d.link.urls) + '</div>';
-  document.getElementById('cl-label').value = '';
-  clLoadList();
+async function clCopy(btn,text){
+  const visit=clVisit;
+  try{
+    await navigator.clipboard.writeText(text);
+    if(visit!==clVisit||!btn.isConnected)return;
+    btn.textContent='Скопировано';
+    clearTimeout(btn.copyTimer);btn.copyTimer=setTimeout(()=>{btn.textContent='Копировать'},1400);
+  }catch{
+    if(visit===clVisit&&btn.isConnected)prompt('Скопируйте ссылку вручную',text);
+  }
+}
+function clCard(row){
+  const card=document.createElement('article');
+  const label=row.label||'Без подписи',title=row.title||row.slug;
+  card.dataset.linkId=row.id;
+  const stats=(row.created_msk||'')+' · Открыли '+row.opens+' · Оплатили после '+row.paid;
+  const source=row.source&&row.source!=='admin'?' · Источник '+row.source:'';
+  const guest=row.available?.guest_sees;
+  card.innerHTML='<div class="pay-name">'+elEsc(title)+' · '+elEsc(clFormats.find(f=>f[0]===row.mode)[1])+'</div>'
+    +'<div class="pay-meta">'+elEsc(label)+' · '+elEsc(stats+source)+'</div>'
+    +(guest?'<div class="pay-meta">Для гостя — '+elEsc(guest)+'</div>':'')+clUrlsHtml(row.urls);
+  for(const section of card.querySelectorAll('section')){
+    const input=section.querySelector('input'),btn=section.querySelector('button');
+    input.onclick=()=>input.select();btn.onclick=()=>clCopy(btn,input.value);
+  }
+  const footer=document.createElement('footer');
+  footer.append(clButton('Подпись',()=>clEdit(row.id)),clButton('Удалить',()=>clDel(row.id)));
+  card.append(footer);return card;
+}
+async function clFetchLinks(slug){
+  const data=await clRead(slug?'?slug='+encodeURIComponent(slug):'');
+  agRequire(Array.isArray(data.links)&&data.links.every(l=>clValidLink(l,slug)&&Number.isSafeInteger(l.opens)&&Number.isSafeInteger(l.paid)));
+  return data.links;
 }
 async function clLoadList(){
-  var box = document.getElementById('cl-list');
-  try {
-    var d = await (await fetch(clUrl('/admin/content-links' + (clSel.slug ? '?slug=' + encodeURIComponent(clSel.slug) : '')))).json();
-    window._clLinks = d.links || [];
-    box.innerHTML = _clLinks.map(function(l){
-      return '<div style="border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px">'
-        + '<div class="pay-name">' + elEsc(l.title || l.slug) + ' · ' + elEsc(l.mode_label) + '</div>'
-        + '<div class="pay-meta">' + elEsc(l.label || 'без подписи') + ' · ' + elEsc(l.created_msk)
-        + ' · открыли: <b>' + l.opens + '</b> · оплатили после: <b>' + l.paid + '</b>' + (l.source && l.source !== 'admin' ? ' · завёл: ' + elEsc(l.source) : '') + '</div>'
-        + clUrlsHtml(l.urls)
-        + '<div style="display:flex;gap:6px;margin-top:6px"><button class="action-btn" onclick="clEdit(' + l.id + ')">Подпись</button>'
-        + '<button class="action-btn" onclick="clDel(' + l.id + ')">Удалить</button></div></div>';
-    }).join('') || '<div class="pay-meta">Ссылок пока нет</div>';
-  } catch(e){ box.innerHTML = '<div class="pay-meta">Не загрузилось: ' + elEsc(e.message) + '</div>'; }
+  const seq=++clListSeq,box=agEl('cl-list'),slug=clSel?.slug;
+  agEl('cl-list-for').parentElement.hidden=false;
+  clRows=[];box.textContent='Загружаем ссылки…';
+  try{
+    const rows=await clFetchLinks(slug);
+    if(seq!==clListSeq)return;
+    clRows=rows;
+    const visible=rows.filter(l=>l.id!==clLatest?.id);
+    box.replaceChildren(...visible.map(clCard));
+    if(!rows.length&&!clLatest)box.textContent='Ссылок пока нет.';
+    if(rows.length===200)box.append('Показаны последние 200 записей.');
+    agEl('cl-list-for').parentElement.hidden=!!clLatest&&!visible.length;
+  }catch{
+    if(seq!==clListSeq)return;
+    box.replaceChildren(clButton('Повторить загрузку ссылок',()=>clLoadList()));
+  }
 }
+function clLock(on){
+  clBusy=on;
+  clRoot.querySelector('.popup-body').inert=on;
+  clRoot.querySelector('.popup-close-x').disabled=on;
+  if(on){++clListSeq;clNotice('Проверяем данные…')}
+}
+async function clCreate(){
+  if(!clSel||clBusy)return;
+  const body={slug:clSel.slug,mode:clMode,label:agEl('cl-label').value.trim(),source:'admin'};
+  if(Array.from(body.label).length>200){clNotice('Сократите подпись до 200 символов.');return}
+  const fingerprint=JSON.stringify(body);
+  if(clUncertain===fingerprint&&!confirm('Прошлый запрос не подтверждён. Проверьте сохранённые ссылки. Создать ещё одну запись?'))return;
+  clLatest=null;agEl('cl-new').replaceChildren();
+  clLock(true);
+  try{
+    const preview=await clRead('/preview?slug='+encodeURIComponent(body.slug)).catch(()=>null);
+    if(preview?.slug!==body.slug||!agObject(preview.available)){
+      clNotice('Не удалось проверить занятие. Ссылки не запрашивались.');return;
+    }
+    if(body.mode&&preview.available[body.mode]!==true){
+      Object.assign(clSel,{audio:preview.available.audio===true,insights:preview.available.insights===true});
+      clMode='';clRenderPick();clSearchRedraw();
+      clNotice('Этот формат больше недоступен. Выберите другой формат.');return;
+    }
+    const result=await agWrite(clBase,'POST',body),row=result?.link;
+    if(result?.status!=='ok'||!clValidLink(row,body.slug)||row.mode!==body.mode||row.label!==body.label){
+      clUncertain=fingerprint;clNotice('Создание не подтверждено. Проверьте сохранённые ссылки перед повтором.');return;
+    }
+    clUncertain='';clLatest=row;clDrafts.delete(body.slug);agEl('cl-label').value='';
+    agEl('cl-new').replaceChildren(clCard(row));clNotice('');
+  }catch{clNotice('Сервер отклонил создание ссылок. Проверьте занятие и подпись.')}
+  finally{
+    clLock(false);clLoadList();
+    if(clLatest&&clLatest.label===body.label&&!agEl('cl-status').textContent)agEl('cl-new').querySelector('button')?.focus();
+    else agEl('cl-create').focus({preventScroll:true});
+  }
+}
+function clFind(id){return clLatest?.id===id?clLatest:clRows.find(l=>l.id===id)}
 async function clEdit(id){
-  var l = (window._clLinks || []).find(function(x){ return x.id === id; }); if (!l) return;
-  var v = prompt('Подпись ссылки:', l.label || ''); if (v === null) return;
-  var r = await fetch(clUrl('/admin/content-links/' + id), { method: 'PUT', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ slug: l.slug, mode: l.mode, label: v, source: l.source || 'admin' }) });
-  if (!r.ok){ var d = await r.json().catch(function(){ return {}; }); alert('Не сохранилось: ' + (d.detail || r.status)); }
-  clLoadList();
+  const row=clFind(id);if(!row||clBusy)return;
+  const value=prompt('Подпись ссылки',clEdits.get(id)??row.label);
+  if(value===null)return;
+  if(value.trim()===row.label){clEdits.delete(id);return}
+  clEdits.set(id,value);
+  if(Array.from(value.trim()).length>200){alert('Сократите подпись до 200 символов.');return}
+  await clChange(row,value.trim());
 }
 async function clDel(id){
-  if (!confirm('Удалить запись? Уже опубликованная ссылка продолжит открывать занятие, просто перестанет считаться.')) return;
-  await fetch(clUrl('/admin/content-links/' + id), { method: 'DELETE' });
-  clLoadList();
+  const row=clFind(id);if(!row||clBusy)return;
+  if(!confirm('Удалить запись «'+(row.label||row.title||row.slug)+'»? Опубликованные ссылки продолжат открывать занятие, но статистика по ним больше не будет собираться.'))return;
+  await clChange(row,null);
+}
+async function clChange(row,label){
+  const remove=label===null,path=clBase+'/'+row.id;
+  const body={slug:row.slug,mode:row.mode,source:row.source||'admin',label};
+  clLock(true);
+  try{
+    const previous=await clFetchLinks(row.slug).catch(()=>null);
+    const match=previous?.find(l=>l.id===row.id);
+    if(!match||match.mode!==row.mode||match.label!==row.label){
+      if(previous&&!match)clEdits.delete(row.id);
+      clNotice('Не удалось подтвердить актуальность записи. Изменения не отправлены. Проверьте список.');return;
+    }
+    const result=await agWrite(path,remove?'DELETE':'PUT',remove?undefined:body);
+    const ok=result?.status==='ok'&&(remove||(clValidLink(result.link,row.slug)&&result.link.id===row.id&&result.link.label===label&&result.link.mode===row.mode));
+    if(ok)clEdits.delete(row.id);
+    clNotice(ok?(remove?'Запись удалена.':'Подпись сохранена.'):'Результат не подтверждён. Проверьте список перед повтором.');
+  }catch{clNotice(remove?'Сервер отклонил удаление.':'Сервер отклонил изменение подписи.')}
+  finally{
+    clLatest=null;agEl('cl-new').replaceChildren();clLock(false);
+    const visit=clVisit;await clLoadList();
+    if(visit===clVisit&&!clBusy&&document.activeElement===document.body){
+      const target=agEl('cl-list').querySelector('[data-link-id="'+row.id+'"] footer button')||agEl('cl-status');
+      target.focus({preventScroll:true});
+    }
+  }
 }
 
 /* ══ admin-v186 · ЭКСПОРТ ДЛЯ DESIGN (main-v424) ═══════════════════════════
@@ -30154,6 +30318,47 @@ html:not([data-admin-design]) #live-popup-overlay #ev-stage-4 #ev-att-all:enable
 #live-popup-overlay #ev-stage-4 .att-actions #ev-att-all:disabled{background:var(--line)!important;color:inherit!important}
 #live-popup-overlay #ev-stage-4 #ev-att-list{font-size:14px;line-height:1.45;overflow-wrap:anywhere}
 #live-popup-overlay #ev-stage-4 #ev-att-title{font:500 14px/1.45 var(--body);letter-spacing:normal}
+
+#cl-popup-overlay .popup{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);align-items:center;gap:14px 16px;max-width:620px;padding:14px 0 0}
+#cl-popup-overlay .popup .popup-close-x{position:static!important;margin:0 16px 0 0;float:none;width:42px;height:42px}
+#cl-popup-overlay .popup-section-title{font:700 15px/1.35 var(--body);letter-spacing:normal;color:var(--text);text-transform:none;margin:0}
+#cl-popup-overlay #cl-heading{margin-left:18px}
+#cl-popup-overlay .popup-body{grid-column:1/-1;min-height:0;align-self:stretch;overflow:auto;overscroll-behavior:contain;padding:4px 18px 22px;scroll-padding-block:12px}
+#cl-popup-overlay :is(.popup-body,#cl-list,#cl-new,article,.pay-item,#cl-lecs){display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0;overflow-wrap:anywhere}
+#cl-popup-overlay .popup-body :is(.pay-meta,.pay-name){margin:0;white-space:normal;overflow:visible;font:500 13px/1.45 var(--body);color:var(--text-dim)}
+#cl-popup-overlay .popup-body .pay-name{font-size:14px;font-weight:700;color:var(--text)}
+#cl-popup-overlay .popup-body :is(button,input){margin:0!important;min-width:0;max-width:100%;min-height:46px;font:600 14px/1.35 var(--body);white-space:normal;overflow-wrap:anywhere;padding:10px 12px}
+#cl-popup-overlay .popup-body input{font-weight:400;white-space:nowrap}
+#cl-popup-overlay :is(button,input):focus-visible{outline:2px solid var(--warm);outline-offset:2px}
+#cl-popup-overlay #cl-lecs{max-height:254px;overflow:auto;overscroll-behavior:contain;padding:5px;scroll-padding:6px}
+#cl-popup-overlay .popup-body button.pay-item{text-align:left;gap:10px;cursor:pointer;background:var(--stat-bg);border-radius:14px;border:1px solid var(--border)}
+#cl-popup-overlay .popup-body button[aria-pressed=true]{border-color:var(--warm)!important;box-shadow:inset 0 0 0 1px var(--warm),0 1px 5px #ff84282b!important}
+#cl-popup-overlay #cl-streams{display:flex;align-items:stretch;gap:16px;overflow:auto;scroll-padding:6px;padding:5px}
+#cl-popup-overlay #cl-streams button{flex:none;max-width:min(100%,300px)}
+#cl-popup-overlay :is(#cl-modes,article footer){display:flex;gap:16px;flex-wrap:wrap}
+#cl-popup-overlay :is(#cl-modes,article footer)>button{flex:1 1 124px}
+#cl-popup-overlay #cl-modes>button:first-child{flex-basis:174px}
+#cl-popup-overlay article{padding:12px;border:1px solid var(--border);border-radius:16px}
+#cl-popup-overlay article section{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;min-width:0}
+#cl-popup-overlay article section span{grid-column:1/-1}
+#cl-popup-overlay .popup-body :is(div,span):empty{display:none}
+#cl-popup-overlay .popup-body :disabled{opacity:.55;cursor:default}
+html:not([data-admin-design]) #cl-popup-overlay #cl-create:enabled{color:#301807!important;background:linear-gradient(120deg,#ffad69,#ff782a)!important}
+@media(min-width:630px){
+ #cl-popup-overlay article section{grid-template-columns:84px minmax(0,1fr) auto}
+ #cl-popup-overlay article section span{grid-column:auto}
+}
+#cl-popup-overlay .popup-body article footer>button{flex:1 1 98px}
+@media(max-width:450px){
+ #cl-popup-overlay article section span{grid-column:1}
+ #cl-popup-overlay article section input{grid-column:1/-1;grid-row:2}
+ #cl-popup-overlay article section button{grid-column:2;grid-row:1}
+}
+#cl-popup-overlay .popup-body{grid-auto-rows:max-content;align-content:start}
+#cl-popup-overlay .popup-body #cl-lecs{grid-auto-rows:max-content}
+#cl-popup-overlay .popup-body #cl-modes:empty,#cl-popup-overlay .popup-body #cl-streams:empty{display:none}
+#cl-popup-overlay .popup-body article section button{min-width:126px;padding-inline:6px}
+#cl-popup-overlay .popup-body #cl-create:disabled{background:var(--stat-bg)!important;color:var(--text)!important;box-shadow:none!important}
 
 #live-popup-overlay #record-service{margin-top:0;gap:16px}
 #live-popup-overlay #record-service label{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin:0;font:500 14px/1.45 var(--body)}
