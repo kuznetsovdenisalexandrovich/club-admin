@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v360 -->
+<!-- FILE_VERSION: admin-v361 -->
 <html lang="ru" data-theme="light">
 <head><script src="admin-theme.js?v=2" data-designs="default layers flow terra mono cassette haze" data-key="theme" data-attribute="theme"></script>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
@@ -1977,6 +1977,42 @@ html:not([data-admin-design]) :is(#waves-popup-overlay,#campaigns-popup,#px-popu
 :is(#campaigns-popup,#waves-popup-overlay,#sec-overlay,#px-popup-overlay) button:focus-visible{outline:2px solid var(--text);outline-offset:2px}
 #sec-body .action-btn{max-width:100%;white-space:normal}
 #px-cards,#px-frames,#px-sigils{gap:14px!important}
+</style>
+<style>
+#gm-insights{color:var(--text);font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+#gm-insights[hidden],#gm-builder[hidden],#gm-progress:empty{display:none}
+#gm-insights h3{margin:0;padding-right:42px;font-size:19px;line-height:1.25}
+#gm-insights p{margin:0;color:var(--text-dim)}
+#gm-insights :is(.gmr-stack,.gmr-line),#gm-insights:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+#gm-insights .gmr-line{border-top:1px solid var(--line);padding-top:14px}
+#gm-insights .gmr-section{background:var(--stat-bg);border-radius:16px;border:1px solid var(--line);padding:0 14px;min-width:0}
+#gm-insights .gmr-section>.gmr-stack{padding:10px 0 16px}
+#gm-insights summary{padding:14px 0;font-weight:650;cursor:pointer;min-height:48px}
+#gm-insights summary::marker{color:var(--lav-deep)}
+#gm-insights .gmr-grid,#gm-insights .gmr-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:16px}
+#gm-insights .gmr-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#gm-insights .gmr-tile{background:var(--stat-bg);border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;align-content:start;gap:10px}
+#gm-insights .gmr-tile strong{font-size:22px;line-height:1.15;font-variant-numeric:tabular-nums}
+#gm-insights .gmr-tile span{font-size:13px;font-weight:550;line-height:1.32}
+#gm-insights .gmr-row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+#gm-insights .gmr-row>*{min-width:0}
+#gm-insights .gmr-bar{height:5px;border-radius:4px;background:var(--line)}
+#gm-insights .gmr-bar i{display:block;height:100%;border-radius:4px;background:var(--lav-deep)}
+#gm-insights label{display:grid;gap:12px;min-width:0;font:600 13px/1.3 var(--body)}
+#gm-insights select{font:500 14px/1.3 var(--body);width:100%;min-width:0;min-height:46px;color:var(--text);background:var(--input-bg);border:1px solid var(--line);border-radius:13px;padding:10px}
+#gm-insights option{color:var(--text);background:var(--popup-bg)}
+#gm-insights button{flex:1 1 98px;min-height:46px;white-space:normal;overflow-wrap:anywhere}
+#gm-insights :focus-visible{outline:2px solid var(--lav-deep);outline-offset:2px}
+#gm-insights .gmr-apply{background:var(--lav-deep);color:#fff}
+#gm-insights .gmr-row:has(button){gap:16px}
+#gm-insights #gm-legacy:empty{display:none}
+@media(max-width:600px){
+ #gm-insights .gmr-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #gm-insights .gmr-filters{grid-template-columns:minmax(0,1fr)}
+ #gm-insights .gmr-section{padding:0 12px}
+ #gm-insights select{font-size:16px}
+ #gm-insights .gmr-tile{padding:10px}
+}
 </style>
 </head>
 
@@ -4316,7 +4352,7 @@ html:not([data-admin-design]) :is(#waves-popup-overlay,#campaigns-popup,#px-popu
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v360';
+const BUILD_VERSION = 'admin-v361';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -26151,6 +26187,7 @@ function openGamesPopup(){
   gmLoad();
 }
 function closeGamesPopup(){
+  gmReportClose();
   document.getElementById('games-popup-overlay').classList.remove('open');
 }
 
@@ -26831,8 +26868,122 @@ async function gmPlayTurn(){
 
 /* ═══ СТАТИСТИКА ═══
    Брошенные партии считаются отдельно — иначе средние врут. */
-async function gmLoadStats(){
-  var box = document.getElementById('gm-editor');
+/* Game statistics stay separate from the editable constructor and its drafts. */
+let gmReportSerial=0;
+function gmReportClose(){
+ const panel=document.getElementById('gm-insights');
+ if(!panel||panel.hidden)return;
+ gmReportSerial++;panel.hidden=true;
+ document.getElementById('gm-builder').hidden=false;
+ document.getElementById('gm-report-btn').focus({preventScroll:true})
+}
+function gmLoadStats(){
+ const box=document.getElementById('gm-insights');
+ document.getElementById('gm-builder').hidden=true;
+ box.hidden=false;
+ box.closest('.popup').scrollTop=0;
+ document.getElementById('gm-period').focus({preventScroll:true});
+ gmReadReport()
+}
+async function gmReadReport(){
+ const box=document.getElementById('gm-insights'),content=document.getElementById('gm-results');
+ const key=++gmReportSerial;
+ const query=new URLSearchParams();
+ box.querySelectorAll('select').forEach(el=>{if(el.value)query.set(el.name,el.value)});
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),16000);
+ const status=document.getElementById('gm-progress');
+ status.textContent='Загружаем статистику…';content.replaceChildren();
+ try{
+  const res=await fetch(API+'/arcades/insights?'+query,{cache:'no-store',signal:controller.signal,headers:{'X-Admin-Token':ADMIN_TOKEN}});
+  if(!res.ok)throw Error();
+  const data=await res.json();
+  if(key!==gmReportSerial||box.hidden)return;
+  function choices(name,list){
+   const el=box.querySelector('select[name="'+name+'"]'),value=el.value;
+   if(value&&!list.some(([k])=>k===value))list.push([value,el.selectedOptions[0].textContent]);
+   el.replaceChildren(...list.map(([val,title])=>new Option(title,val)));
+   el.value=value
+  }
+  choices('game',[['','Все игры'],...Object.entries({invasion:'Вторжение возражений',...data.games})]);
+  choices('source',[['','Все метки'],...data.marks.map(mark=>[mark,mark])]);
+  choices('origin_filter',[['','Все источники'],...data.origins.map(name=>[name,name])]);
+  status.textContent='';
+  gmRenderReport(data,content,query.get('game'))
+ }catch{
+  if(key===gmReportSerial)status.textContent='Не удалось загрузить статистику. Нажми «Обновить».'
+ }finally{clearTimeout(timer)}
+}
+function gmRenderReport(data,host,game){
+ const t=data.total,e=data.events,num=value=>Number(value||0).toLocaleString('ru-RU');
+ const pct=(n,d)=>d?Math.round((n||0)*100/d)+'%':'—';
+ function el(tag,text,cls){
+  const node=document.createElement(tag);node.textContent=text;if(cls)node.className=cls;return node
+ }
+ const words={open:'Открытие',start:'Старт',wave:'Новая волна',hit:'Потеря сердца',bonus:'Пойман бонус',drop:'Выпал бонус',lesson:'Подсказка',pause:'Пауза',resume:'Продолжение',pass:'Босс побеждён',loss:'Поражение',end:'Завершил вручную',leave:'Выход',board:'Доска лидеров',revive:'Купил сердце',decline:'Закрыл приглашение',offer:'Приглашение в клуб',join:'Перешёл к вступлению',share:'Поделиться',shared:'Передал результат',answer:'Ответ',result:'Результат',view:'Экран',material:'Материал',checkout:'Переход к оплате',blocked:'Нет доступа',error:'Ошибка',login:'Вход',back:'Вернулся',gift:'Подарок',first:'Первая оплата',renew:'Продление',return:'Возвращение',heal:'Сердце',triple:'Тройной залп',shield:'Щит',slow:'Замедление',rapid:'Скорострел',portal:'Главная',library:'Библиотека',games:'Игры',profile:'Профиль','club-info':'О клубе',access:'Вступление',premium:'Премиум',schedule:'Расписание',plan:'План',member_pay_click:'Оплата',score:'Проверка результата',heart:'Продолжение',tg:'Telegram',vk:'ВК',web:'Браузер'};
+ const name=k=>Object.hasOwn(words,k)?words[k]:k;
+ function metricGrid(parent,pairs){
+  const grid=el('div','','gmr-grid');
+  for(const [label,value] of pairs){
+   const tile=el('div','','gmr-tile');tile.append(el('strong',value),el('span',label));grid.append(tile)
+  }
+  parent.append(grid)
+ }
+ function detail(label,open=false,parent=host){
+  const block=el('details','','gmr-section');block.open=open;
+  block.append(el('summary',label));parent.append(block);
+  const wrap=el('div','','gmr-stack');block.append(wrap);return wrap
+ }
+ const note=(parent,text)=>parent.append(el('p',text));
+ if(!t.opens){note(host,'Здесь пока нет открытий. Выбери другой период или измени фильтры.');return}
+ metricGrid(host,[['По ссылке',num(t.links)],['Все открытия',num(t.opens)],['Начали играть',num(t.players)],['Партий',num(t.runs)],['К оплате',num(t.checkouts)],['Новых участников',num(t.first)]]);
+ note(host,'Входов гостей — '+num(t.guests)+', участников — '+num(t.members)+'. Начали играть в '+pct(t.players,t.opens)+' открытий. Без профиля — '+num(t.opens-t.known)+'.');
+ const sales=detail('От игры до оплаты');
+ metricGrid(sales,[['Первая оплата',num(t.first)],['Из них играли',num(t.first_played)],['Вернулись',num(t.return)],['Продления',num(t.renew)],['Увидели приглашение',num(e.offer)],['Выбрали вступление',num(e.join)]]);
+ note(sales,'Успешная оплата подписки связана с последним открытием игры за 7 дней до неё. Первые оплаты считаются отдельно от возвратов и продлений. Без привязки к профилю оплату не учитываем. Связь по времени не доказывает причину покупки.');
+ note(sales,'Период задаёт дату открытия по Москве. Для свежих переходов ещё не прошли все 7 дней.');
+ const traffic=detail('Переходы по источникам');
+ for(const row of data.sources){
+  const group=el('div','','gmr-line');
+  group.append(el('b',row.name));note(group,'Открытия — '+num(row.opens)+' · начали — '+num(row.players)+' · к оплате — '+num(row.checkouts)+' · новые участники — '+num(row.first));
+  traffic.append(group)
+ }
+ note(traffic,'Метка указывает на конкретную ссылку. Первый источник берётся из профиля. Площадка показывает, где открыли игру.');
+ const lvlname=x=>x.wave?'Ур. '+x.level+' · '+(x.wave===4?'босс':'волна '+x.wave):'Шаг '+x.level;
+ if(game&&data.levels.length){
+  const lv=detail(game==='invasion'?'Где заканчиваются партии':'Где прерывается игра',true);
+  note(lv,'Показываем долю остановившихся среди дошедших до шага. Тишина означает 30 минут без событий. Игрок может вернуться.');
+  for(const row of data.levels){
+   const stopped=(row.quit||0)+(row.over||0)+(row.silent||0);
+   const item=el('div','','gmr-line'),heading=el('div','','gmr-row');
+   heading.append(el('b',lvlname(row)),el('strong',num(stopped)+' из '+num(row.arrived)+' · '+pct(stopped,row.arrived)));
+   const bar=el('div','','gmr-bar'),fill=el('i','');
+   fill.style.width=pct(stopped,row.arrived);bar.append(fill);
+   item.append(heading,bar);
+   note(item,'Вышли — '+num(row.quit)+' · тишина — '+num(row.silent)+(row.wave?' · проиграли — '+num(row.over):''));
+   if(row.wave)note(item,'Сердец на входе в среднем — '+(row.hp/row.arrived).toLocaleString('ru-RU',{maximumFractionDigits:1})+'. Потеряли — '+num(row.hit)+', поймали — '+num(row.heal)+' из '+num(row.hearts)+', купили — '+num(row.revive)+'.');
+   lv.append(item)
+  }
+ }else if(!game)note(host,'Выбери игру, чтобы увидеть шаги и точки выхода.');
+ const play=detail('Партии и действия');
+ metricGrid(play,[['Поражения',num(t.ended)],['Вышли',num(t.quit)],['Тишина',num(t.silent)],['Ещё играют',num(t.live)],['Победы и финалы',num(t.completed)],['В среднем, сек.',t.runs?num(Math.round(t.seconds/t.runs)):'—']]);
+ for(const key of ['pass','pause','revive','board','share','gift','error'])if(e[key])note(play,name(key)+' · '+num(e[key]));
+ for(const [kind,ref,n] of data.extras)if(['drop','bonus','error','answer'].includes(kind))note(play,name(kind)+' · '+(name(ref)||'всего')+' · '+num(n));
+ const after=detail('Что открыли после игры');
+ note(after,'Первый следующий экран, материал или переход к оплате в этом посещении приложения.');
+ for(const [item,n] of data.paths)note(after,name(item)+' · '+num(n));
+ if(!data.paths.length)note(after,'Переходов пока нет.');
+ const recent=detail('Последние посещения');
+ for(const row of data.recent){
+  const time=new Date(row.at*1000).toLocaleString('ru-RU',{timeZone:'Europe/Moscow',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+  const run=detail(time+' · '+row.title+' · '+(row.member?'участник':'гость'),false,recent);
+  note(run,row.source+' · '+name(row.platform));
+  for(const x of row.path)note(run,[name(x.kind),x.level?lvlname(x):'',name(x.ref),x.wave?'сердец '+x.hp:'',x.score?'счёт '+num(x.score):'',x.sec?num(x.sec)+' с':''].filter(Boolean).join(' · '));
+  for(const k of row.sales)note(run,name(k))
+ }
+}
+
+async function gmLegacyStats(){
+  var box = document.getElementById('gm-legacy');
   box.innerHTML = '<div class="loading">Загрузка...</div>';
   var s, sessions;
   try {
@@ -29584,7 +29735,25 @@ async function dgOpenPdf(id){
   <div class="popup" style="max-width:760px">
     <button class="ui-close-control popup-close-x" onclick="closeGamesPopup()" title="Закрыть" aria-label="Закрыть" type="button"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
     <div class="popup-body" style="padding-top:20px">
-      <div class="popup-section-title" style="margin-top:0">Конструктор игр</div>
+      <section id="gm-insights" hidden>
+<h3>Статистика игр</h3>
+<div class="gmr-filters">
+<label>Период<select id="gm-period" name="days" onchange="gmReadReport()"><option value="1">Сегодня</option><option value="2">Вчера и сегодня</option><option value="7">7 дней</option><option value="30">30 дней</option></select></label>
+<label>Игра<select name="game" onchange="gmReadReport()"><option value="">Все игры</option><option value="invasion" selected>Вторжение возражений</option></select></label>
+</div>
+<details class="gmr-section"><summary>Источник и аудитория</summary>
+<div class="gmr-stack"><div class="gmr-filters">
+<label>Метка ссылки<select name="source" onchange="gmReadReport()"><option value="">Все метки</option></select></label>
+<label>Первый источник<select name="origin_filter" onchange="gmReadReport()"><option value="">Все источники</option></select></label>
+<label>Открыли через<select name="platform" onchange="gmReadReport()"><option value="">Все площадки</option><option value="tg">Telegram</option><option value="vk">ВК</option><option value="web">Браузер</option></select></label>
+<label>При открытии<select name="segment" onchange="gmReadReport()"><option value="">Все игроки</option><option value="guest">Гости</option><option value="member">Участники</option></select></label>
+</div></div></details>
+<div class="gmr-row"><button type="button" class="action-btn" onclick="gmReportClose()">Назад</button><button type="button" class="action-btn gmr-apply" onclick="gmReadReport()">Обновить</button></div>
+<p id="gm-progress" role="status"></p>
+<div id="gm-results" class="gmr-stack"></div>
+<button type="button" class="action-btn" onclick="gmLegacyStats()">Прежняя статистика тренировок с ИИ</button>
+<div id="gm-legacy"></div></section>
+<div id="gm-builder"><div class="popup-section-title" style="margin-top:0">Конструктор игр</div>
       <div style="font-size:11.5px;color:var(--text-faint);margin-bottom:10px;line-height:1.5">
         Новая игра — это запись, а не доработка приложения. Судья не ставит оценку сам:
         он называет только сработавшие правила, а проценты складывает сервер по их цене.
@@ -29592,11 +29761,11 @@ async function dgOpenPdf(id){
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
         <button class="action-btn" onclick="gmNewGame()">+ игра</button>
         <button class="action-btn" onclick="gmOpenStops('')">Общие стоп-фразы</button>
-        <button class="action-btn" onclick="gmLoadStats()">Статистика</button>
+        <button id="gm-report-btn" class="action-btn" onclick="gmLoadStats()">Статистика</button>
         <button class="action-btn" style="margin-left:auto" onclick="gmLoad()">Обновить</button>
       </div>
       <div id="gm-list"><div class="loading">Загрузка...</div></div>
-      <div id="gm-editor" style="margin-top:12px"></div>
+      <div id="gm-editor" style="margin-top:12px"></div></div>
 
     </div>
   </div>
