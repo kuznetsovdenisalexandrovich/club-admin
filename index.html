@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v358 -->
+<!-- FILE_VERSION: admin-v359 -->
 <html lang="ru" data-theme="light">
 <head><script src="admin-theme.js?v=2" data-designs="default layers flow terra mono cassette haze" data-key="theme" data-attribute="theme"></script>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
@@ -4315,7 +4315,7 @@ html:not([data-admin-design]) :is(#waves-popup-overlay,#campaigns-popup,#px-popu
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v358';
+const BUILD_VERSION = 'admin-v359';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -7415,7 +7415,7 @@ async function rewardCommit(panel,work){
   }
 }
 
-const DESIGN_TITLES={layers:'Слои',flow:'Поток',terra:'Терра',mono:'Моно',cassette:'Кассета',haze:'Дымка'};
+const DESIGN_TITLES={layers:'Слои',flow:'Поток',terra:'Терра',mono:'Моно',cassette:'Кассета',haze:'Дымка',arcade:'Аркада'};
 function openDesignRules(){designAdmin(null)}
 function openDesignGift(){if(currentUser?.id)designAdmin(currentUser)}
 function designLevel(n){
@@ -7784,7 +7784,7 @@ async function deleteLevelAccordion(level){
 function addNewLevel(){
   if(!levelsPanel.ready||levelsPanel.busy||!discardLevel())return;
   const level=Math.max(0,...levelConfigRows.map(l=>l.level))+1;
-  levelConfigRows.push({level,points_required:Math.max(0,...levelConfigRows.map(l=>l.points_required))+1000,
+  levelConfigRows.push({level,points_required:Math.max(0,...levelConfigRows.map(l=>l.points_required))+(level>=13?20000:1000),
     reward_keys:[],unlock_keys:[],badge_key:'',unsaved:true});
   levelExpanded=level;
   renderLevelAccordion(level);
