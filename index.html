@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FILE_VERSION: admin-v359 -->
+<!-- FILE_VERSION: admin-v360 -->
 <html lang="ru" data-theme="light">
 <head><script src="admin-theme.js?v=2" data-designs="default layers flow terra mono cassette haze" data-key="theme" data-attribute="theme"></script>
 <script src="https://kuznetsovdenisalexandrovich.github.io/club-app/card-motion.js?v=1"></script>
@@ -2164,6 +2164,7 @@ html:not([data-admin-design]) :is(#waves-popup-overlay,#campaigns-popup,#px-popu
         <div class="tools-grid">
           <button class="action-btn" onclick="openBulkPointsPopup()">Раздать баллы нескольким</button>
           <button class="action-btn" onclick="openDesignRules()">Оформления приложения</button>
+          <button class="action-btn" onclick="openDesignLinks()">Подарочные ссылки на оформления</button>
           <button class="action-btn" onclick="openLevelConfigPopup()">Настроить уровни</button>
           <button class="action-btn" onclick="openRewardCatalogPopup()">Управление наградами</button>
           <button class="action-btn" onclick="openRafflePopup()">Розыгрыши</button>
@@ -4315,7 +4316,7 @@ html:not([data-admin-design]) :is(#waves-popup-overlay,#campaigns-popup,#px-popu
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 // Бэкенд переехал на Timeweb (Москва), 12.08.2026
-const BUILD_VERSION = 'admin-v359';
+const BUILD_VERSION = 'admin-v360';
 const API_PRIMARY = 'https://selectel-api.youselllikeagod-magazine.ru';
 const API_RAILWAY = 'https://kuznetsovdenisalexandrovich-club-backend-3c7e.twc1.net';
 /* v191 · ДАШБОРД УХОДИТ НА ЗАПАСНОЙ. [stated] Denis 13.10: вместо переноса
@@ -7416,6 +7417,7 @@ async function rewardCommit(panel,work){
 }
 
 const DESIGN_TITLES={layers:'Слои',flow:'Поток',terra:'Терра',mono:'Моно',cassette:'Кассета',haze:'Дымка',arcade:'Аркада'};
+function openDesignLinks(){designAdmin(null,true)}
 function openDesignRules(){designAdmin(null)}
 function openDesignGift(){if(currentUser?.id)designAdmin(currentUser)}
 function designLevel(n){
@@ -7464,7 +7466,7 @@ async function designRequest(path,input){
   }
   return data;
 }
-async function designAdmin(person){
+async function designAdmin(person,links=false){
   const dlg=document.getElementById('design-admin'),body=dlg.querySelector('form'),status=dlg.querySelector('[role=status]');
   if(dlg.open)return;
   const uid=person?.id,card=popupSeq;
@@ -7473,7 +7475,7 @@ async function designAdmin(person){
   const live=()=>dlg.open&&dlg.session===panel&&(!uid||(currentUser?.id===uid&&card===popupSeq));
   let busy=false,dirty=()=>false;
   dlg.session=panel;
-  dlg.querySelector('h2').textContent=uid?'Подарить оформление':'Оформления приложения';
+  dlg.querySelector('h2').textContent=links?'Подарочные ссылки':uid?'Подарить оформление':'Оформления приложения';
   const close=dlg.querySelector('button');
   function discard(){
     return !dirty()||confirm('Отменить несохранённые изменения условий?');
@@ -7629,7 +7631,79 @@ async function designAdmin(person){
   watchBulkPointsBar(panel);
   body.parentElement.scrollTop=0;
   dlg.showModal();
+  if(links)return showLinks();
   await load();
+
+  async function showLinks(){
+    const endpoint=API+'/app-designs/links';
+    const picker=rewardNode('select'),hours=rewardNode('input'),limit=rewardNode('input');
+    const create=rewardButton('Создать ссылку',null,'primary');
+    create.type='submit';
+    let rows=[],requestId;
+    for(const k of Object.keys(DESIGN_TITLES))picker.add(new Option(DESIGN_TITLES[k],k));
+    function field(name,node){
+      const label=rewardNode('label',name);
+      label.append(node);body.append(label);
+    }
+    function number(node,max,value){
+      Object.assign(node,{type:'number',inputMode:'numeric',min:1,max,required:true,value});
+    }
+    number(hours,8760,24);number(limit,100000,50);
+    function render(){
+      body.replaceChildren();
+      field('Оформление',picker);
+      field('Срок в часах',hours);
+      field('Количество получателей',limit);
+      body.append(create,rewardNode('p','Срок отсчитывается с создания ссылки. Подарок останется у участника после завершения раздачи.'));
+      if(rows.length)body.append(rewardButton('Обновить список',()=>refresh()));
+      for(const row of rows){
+        const section=rewardNode('section');
+        const end=new Date(row.expires).toLocaleString('ru-RU',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Moscow'});
+        const state=row.status==='open'&&Date.parse(row.expires)<=Date.now()?'expired':row.status;
+        const caption={open:'До '+end+' мск',full:'Все подарки разобрали',expired:'Срок истёк',closed:'Остановлена'};
+        section.append(rewardNode('strong',DESIGN_TITLES[row.key]+' · '+row.used+' из '+row.limit),rewardNode('p',caption[state]));
+        if(state==='open'){
+          const copy=rewardButton('Скопировать ссылку',async()=>{
+            try{await navigator.clipboard.writeText(row.url);copy.textContent='Скопировано';setTimeout(()=>copy.textContent='Скопировать ссылку',1800)}
+            catch{window.prompt('Скопируй ссылку',row.url)}
+          });
+          section.append(copy,rewardButton('Остановить',()=>{
+            if(confirm('Закрыть ссылку на «'+DESIGN_TITLES[row.key]+'»? Выданные подарки сохранятся.'))refresh('/close',{code:row.code});
+          },'danger'));
+        }
+        body.append(section);
+      }
+    }
+    async function refresh(suffix='',input){
+      if(!live()||busy)return;
+      busy=true;lock(true);tell(input?'Сохраняем…':'Загрузка…');
+      try{
+        const data=await designRequest(endpoint+suffix,input);
+        if(!live())return;
+        if(!input)rows=data.items;
+        else{
+          rows=[data,...rows.filter(r=>r.code!==data.code)];
+          if(!suffix)requestId=null;
+        }
+        render();tell('');
+        if(input&&!suffix)body.querySelector('section button')?.focus();
+        else body.parentElement.scrollTop=0;
+      }catch{
+        if(live())tell('Не удалось подтвердить результат. Обнови список.',()=>refresh());
+      }finally{
+        busy=false;
+        if(live())lock(false);
+      }
+    }
+    body.oninput=()=>{requestId=null};
+    body.onsubmit=e=>{
+      e.preventDefault();
+      if(busy||!body.reportValidity())return;
+      requestId ||= crypto.randomUUID().replaceAll('-','');
+      refresh('',{key:picker.value,hours:hours.valueAsNumber,limit:limit.valueAsNumber,request_id:requestId});
+    };
+    await refresh();
+  }
 }
 
 function openLevelConfigPopup(){
@@ -30735,6 +30809,7 @@ function initDashboardNavigation(){
   openViewLog:['analytics','Глазами участника','Журнал сеансов и отзыв ссылок на просмотр.'],
   openDupes:['members','Связанные аккаунты','Проверка связей карточек Telegram, ВК и других входов.'],
   openBulkPointsPopup:['rewards','Начислить баллы','Выдача баллов выбранным участникам.'],
+  openDesignLinks:['rewards','Подарочные ссылки на оформления','Раздать тему участникам по ссылке.'],
   openDesignRules:['rewards','Оформления приложения','Цена в баллах и бесплатный доступ по уровню.'],
   openLevelConfigPopup:['rewards','Уровни участников','Пороги и правила повышения уровня.'],
   openRewardCatalogPopup:['rewards','Каталог наград','Что можно получить за баллы.'],
@@ -33426,6 +33501,7 @@ body:has(#pa-admin[open]){overflow:hidden}
 #design-admin button{cursor:pointer;font-weight:600;white-space:normal;overflow-wrap:anywhere}
 #design-admin>div button{width:44px;height:44px;min-height:44px;flex:none;border-radius:50%;display:grid;place-items:center;padding:0}
 #design-admin p{margin:0}
+#design-admin form section{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;border-top:1px solid currentColor;padding-top:18px;overflow-wrap:anywhere}
 #design-admin :disabled{cursor:default;opacity:.7}
 #design-admin :focus-visible{outline:2px solid var(--lav-deep)!important;outline-offset:3px!important}
 html:not([data-admin-design]) #design-admin .action-btn.primary{color:#291f1a!important}
