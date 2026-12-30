@@ -51,6 +51,7 @@ function mount(){
  <h3 data-an="f-title"></h3><div data-an="f-plot"></div>
  <div data-an="f-metrics"></div>
  <p class="an-note" data-an="f-note"></p>
+ <div class="an-ref" data-an="f-button"></div>
  <div class="an-ref"><h3>Рекомендации участников</h3>
  <p class="an-note">Первые входы за выбранный период по всем площадкам. Покупки этих людей по сегодняшний день. Фильтры фильма сюда не относятся.</p>
  <div data-an="f-ref"></div>
@@ -134,6 +135,25 @@ async function loadFilm(reset){
   el('f-retry').hidden=false;
  }finally{clearTimeout(timeout)}
 }
+function filmButtonReport(test){
+ const title='<h3>Кнопка под фильмом · A/B</h3>';
+ const note=body=>'<p class="an-note">'+body+'</p>';
+ const rows=test?.variants;
+ if(!Array.isArray(rows)||rows.length!==2)return title+note('Данные теста временно недоступны.');
+ if(!rows.some(r=>r.shown))return title+note(rows.map(r=>esc(r.variant)+' «'+esc(r.label)+'»').join(' и ')+'. Пока нет подтверждённых показов.');
+ const context='С '+esc(test.first)+' по всем источникам. Фильтры выше не применяются. Для конверсии считаем первые оплаты, включая пробные, у тех, кто видел кнопку 7 суток назад или раньше.';
+ const pending=rows.some(r=>r.shown>r.mature)&&rows.some(r=>r.mature);
+ return title+note(context)+rows.map((r,i)=>{
+  const outcome=!r.shown?'Показов пока нет':r.mature?'Конверсия за 7 суток — '+number(r.converted)+' из '+number(r.mature)+' ('+pct(r.rate)+')':'Пока ни у кого не прошло 7 суток с показа';
+  const actions=[['Видели',r.shown],['нажали',r.click],['за 10 секунд',r.quick],['увидели тарифы',r.plans],['выбрали тариф',r.choose],['получили ссылку',r.link],['первых оплат на сегодня',r.paid],['из них пробных',r.trial]];
+  const issues=[['Ждали профиль',r.profile_wait],['ошибки',r.failure],['вернулись к фильму',r.back]];
+  const line=items=>items.map(([label,count])=>label+' '+number(count)).join(' · ');
+  return '<div class="series-'+i+'">'+esc(r.variant)+' «'+esc(r.label)+'»</div>'+
+   note('<strong>'+outcome+'.</strong>')+
+   note(line(actions)+'. '+line(issues)+'.');
+ }).join('')+(pending?note('Итог предварительный. Часть зрителей ещё может оплатить в течение своих 7 суток.'):'')+
+ (test.excluded?note('Исключено из сравнения — '+number(test.excluded)+'.'):'');
+}
 function drawFilm(){
  const {groups,referrals:r}=filmData,mode=el('f-mode').value,old=mode==='history';
  const len=old?1890:filmData.length;
@@ -171,6 +191,7 @@ function drawFilm(){
   slider.oninput=()=>show(+slider.value);show(old?15:0);
  }
  const kpis=rows=>'<div class="an-cohort">'+rows.map(([v,label])=>'<div><strong>'+esc(v)+'</strong><span>'+esc(label)+'</span></div>').join('')+'</div>';
+ el('f-button').innerHTML=filmButtonReport(filmData.button_test);
  el('f-metrics').innerHTML=list.map((s,i)=>{
   const g=groups[i];
   return '<div class="series-'+i+'">'+esc(g.title)+'</div>'+kpis([[number(g.starts),'начали смотреть'],[number(s.n),'с замером'],[s.n?stamp(s.average):'—','в среднем'],[percent(s.half,s.n),old?'не менее 15:45':'смотрели середину'],[percent(s.done,s.n),'досмотрели'],[percent(s.paid,s.n),'первая оплата за 7 дней']])+
